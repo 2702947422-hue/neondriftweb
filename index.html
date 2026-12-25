@@ -18914,8 +18914,16 @@ THREE.GLTFLoader = GLTFLoader;
   // 页面托管单应用上限 50MB，四个大模型挪到对象存储用绝对地址取；
   // 对象存储没配 CORS 或暂时不通时，自动回退到同源文件（pub 里还留着就照旧能玩）。
   const MEDIA_BASE = 'https://dirtrally.wuxianhuanjing.com/neon/';
-  const mediaURL = (name) => MEDIA_BASE + name;
-  const mediaLocal = (url) => (String(url).indexOf(MEDIA_BASE) === 0 ? url.slice(MEDIA_BASE.length) : '');
+  const isAbsoluteMediaURL = (u) => /^(?:https?:)?\/\//i.test(String(u)) || /^(?:data|blob):/i.test(String(u));
+  const mediaURL = (name) => {
+    const u = String(name);
+    if (isAbsoluteMediaURL(u)) return u;
+    return MEDIA_BASE + u.replace(/^\.?\//, '');
+  };
+  const mediaLocal = (url) => {
+    const u = String(url);
+    return u.indexOf(MEDIA_BASE) === 0 ? u.slice(MEDIA_BASE.length) : '';
+  };
   // 加载器：先走对象存储，失败或 12 秒没下来就换回同源文件
   function glbLoad(obj, onLoad, onFail) {
     const ld = new THREE.GLTFLoader();
@@ -18936,7 +18944,7 @@ THREE.GLTFLoader = GLTFLoader;
   }
   const EVO_GLB = { url: mediaURL('evo_hd.glb?v=14'), aero: false, scale: 1.0, sx: 1.0, sy: 1.0, rotY: 0, ready: null, failed: false };
   // 战刃 EVOR 海军版：独立同源包，保留原厂 PBR 车漆、轮毂、卡钳与尾翼，不与普通 EVO 共用重涂管线。
-  const EVOR_NAVY_GLB = { url: 'evor_navy.glb?v=1', timeout: 30000, scale: 1.0, lift: 0.004, wheelR: 0.375,
+  const EVOR_NAVY_GLB = { url: mediaURL('evor_navy.glb?v=1'), timeout: 30000, scale: 1.0, lift: 0.004, wheelR: 0.375,
     ready: null, failed: false, loading: false, tries: 0 };
   // 一站式 EVO 材质表：模型自带 6 个材质分组（漆面/玻璃/哑光/灯/胎/轮毂），按名字直接挂上
   const EVO_MAT = {};
@@ -19085,17 +19093,17 @@ THREE.GLTFLoader = GLTFLoader;
   // 每个实例都从缓存的 glb 二进制重新 parse 一份（骨架、权重各算各的，比 clone 蒙皮更稳）
   const FIG_SKIN = {
     // Tripo 出品的新女角色：模型高 1.00 单位、面朝 +X（所以转 -90°）、自带 12k 面 + 2048² 贴图
-    girl: { url: 'girl2.glb?v=1', buf: null, loading: false, failed: false, scale: 2.00 / 1.00, rotY: -Math.PI / 2,
+    girl: { url: mediaURL('girl2.glb?v=1'), buf: null, loading: false, failed: false, scale: 2.00 / 1.00, rotY: -Math.PI / 2,
       liftY: 0.05,
       // 模型自带骨骼动画：wait 待机循环，每隔一段时间接一次 look_around 张望，交叉淡入淡出
       anim: { idle: 'wait.001', look: 'look_around.001', lookAfter: 11, blend: 0.6 },
-      suits: { race: 'girl_race.jpg?v=1', leather: 'girl_leather.jpg?v=1' },
+      suits: { race: mediaURL('girl_race.jpg?v=1'), leather: mediaURL('girl_leather.jpg?v=1') },
       mat: { rough: 0.70, env: 0.78, tint: [1, 1, 1] } },
     // 新男角色高 1.00、面朝 +X；8K 原图已压到 2K，骨骼保留 Mixamo 命名但无剪辑动画
-    boy: { url: 'boy.glb?v=21', buf: null, loading: false, failed: false, scale: 2.02 / 1.00, rotY: -Math.PI / 2, liftY: 0,
+    boy: { url: mediaURL('boy.glb?v=22'), buf: null, loading: false, failed: false, scale: 2.02 / 1.00, rotY: -Math.PI / 2, liftY: 0,
       // 男装整套烘焙贴图：同一张 UV 图集按骨骼部位重新上色（西装版型保留），外部 JPG 必须 flipY=false
-      suits: { tux: 'boy_tux.jpg?v=1', race: 'boy_race.jpg?v=1', leather: 'boy_leather.jpg?v=1',
-        tactical: 'boy_tactical.jpg?v=1', neon: 'boy_neon.jpg?v=1' },
+      suits: { tux: mediaURL('boy_tux.jpg?v=1'), race: mediaURL('boy_race.jpg?v=1'), leather: mediaURL('boy_leather.jpg?v=1'),
+        tactical: mediaURL('boy_tactical.jpg?v=1'), neon: mediaURL('boy_neon.jpg?v=1') },
       suitMat: {
         orig: { rough: 0.52, env: 0.86, coat: 0.16 },
         tux: { rough: 0.56, env: 0.94, coat: 0.34 },
@@ -19132,15 +19140,26 @@ THREE.GLTFLoader = GLTFLoader;
   function currentGirlSuit() {
     try { return (typeof lookState !== 'undefined' && lookState.girlSuit) || 'orig'; } catch (e) { return 'orig'; }
   }
+  function loadMediaTexture(url, onLoad, onError) {
+    let fellBack = false;
+    const attempt = (u) => {
+      new THREE.TextureLoader().load(u, onLoad, undefined, () => {
+        const local = fellBack ? '' : mediaLocal(u);
+        if (local && local !== u) { fellBack = true; attempt(local); }
+        else if (onError) onError();
+      });
+    };
+    attempt(url);
+  }
   function loadGirlSuitTex(id, cb) {
     if (id === 'orig') { cb(null); return; }
     const url = FIG_SKIN.girl.suits && FIG_SKIN.girl.suits[id];
     if (!url) { cb(null); return; }
     if (girlSuitTexCache[id]) { cb(girlSuitTexCache[id]); return; }
-    new THREE.TextureLoader().load(url, (t) => {
+    loadMediaTexture(url, (t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
       girlSuitTexCache[id] = t; cb(t);
-    }, undefined, () => cb(null));
+    }, () => cb(null));
   }
   function applyGirlSuit(root, id) {
     if (!root) return;
@@ -19174,10 +19193,10 @@ THREE.GLTFLoader = GLTFLoader;
     const url = FIG_SKIN.boy.suits && FIG_SKIN.boy.suits[id];
     if (!url) { cb(null); return; }
     if (boySuitTexCache[id]) { cb(boySuitTexCache[id]); return; }
-    new THREE.TextureLoader().load(url, (t) => {
+    loadMediaTexture(url, (t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
       boySuitTexCache[id] = t; cb(t);
-    }, undefined, () => cb(null));
+    }, () => cb(null));
   }
   function applyBoySuit(root, id) {
     if (!root) return;
@@ -20429,7 +20448,7 @@ THREE.GLTFLoader = GLTFLoader;
   /* ===== 兰博基尼 REVUELTO 典藏版：2026-12-23 替换的 HD 烘焙车身（约 29 万面 / 4K 底色 + 2K 法线） =====
      离线处理：丢弃四个独立轮节点（统一走游戏程序轮与改装件），车长归一到 4.45、贴地、车头 +Z，
      gltfpack 减面 35% + 量化，法线转 q92 JPEG，包体约 11MB。同源 pub/lcr_rev.glb。 */
-  const LCR_GLB = { url: 'lcr_rev.glb?v=2', timeout: 30000, ready: null, failed: false, loading: false, tries: 0 };
+  const LCR_GLB = { url: mediaURL('lcr_rev.glb?v=2'), timeout: 30000, ready: null, failed: false, loading: false, tries: 0 };
   let lcrWheels = [];   // 兼容旧逻辑：新车包无自带轮节点，始终为空
   const LCR_MAT = {};
   function lcrMat(src) {
@@ -20529,7 +20548,7 @@ THREE.GLTFLoader = GLTFLoader;
      源模型是 Z 向上、车头朝 -X 的 FBX 导出：离线已在根节点把坐标转成 Y 向上 / 车头 +Z，
      按前后轴对齐到 z=+1.236 / -1.250、车底贴地（车长约 4.45），内嵌贴图后减面到 45% 量化打包。
      模型自带的四个轮子（Wheel / Wheel_001 / 胎 / 轮辋）保留在包里但运行时隐藏，统一走游戏程序轮 + 改装件。 */
-  const LSV_GLB = { url: 'lsv_hd.glb?v=1', timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
+  const LSV_GLB = { url: mediaURL('lsv_hd.glb?v=1'), timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
   const LSV_MAT = {};
   const LSV_BAKED_WHEEL = /^(Wheel(_001)?|Rubber_base|t_rims_black_shiny|t_rims_titanium_matt)$/;
   function lsvMats() {
@@ -20618,7 +20637,7 @@ THREE.GLTFLoader = GLTFLoader;
      源包 13 万面 / 27 张 512 贴图（已去重内嵌，约 4MB）。Y 向上、车头 +Z、车底贴地；
      前轴 z=+1.544 / 后轴 -1.358，离线根节点已平移 -0.093 对中。四个自带轮根节点
      （3DWheel_Front/Rear_L/R，含胎/轮毂/刹车）运行时隐藏，统一走游戏程序轮与改装件。 */
-  const G63_GLB = { url: 'g63_hd.glb?v=1', timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
+  const G63_GLB = { url: mediaURL('g63_hd.glb?v=1'), timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
   const G63_MAT = {};
   const G63_WHEEL_ROOT = /^3DWheel_(Front|Rear)_[LR]$/;
   function g63Mats() {
@@ -20708,7 +20727,7 @@ THREE.GLTFLoader = GLTFLoader;
      Y 向上、车头 +Z；离线根节点 ×0.631 并把轴心中点平移到原点、车底贴地。
      自带胎/轮毂/卡钳网格（CSB_Wheel1A / Wheel2A / Rims1 / PaintCaliper）运行时隐藏，
      统一走游戏程序轮与改装件。主车漆槽 CSB_Paint1，玻璃槽 CSB_Glass*。 */
-  const F488_GLB = { url: 'f488_hd.glb?v=1', timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
+  const F488_GLB = { url: mediaURL('f488_hd.glb?v=1'), timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
   const F488_MAT = {};
   const F488_WHEEL_MAT = /(CSB_Wheel1A|CSB_Wheel2A|(^|_)Rims1$|PaintCaliper)/i;
   function f488Mats() {
@@ -20867,7 +20886,7 @@ THREE.GLTFLoader = GLTFLoader;
   /* ===== 保时捷 911 GT3 RS：Tripo 宽体高模，离线剔轮 / 贴图重编码 / 减面后约 7.7MB =====
      与 REVUELTO 相同：车身使用 GLB，轮胎/轮毂/卡钳统一走游戏程序轮和改装系统。
      该模型按零件保留 46 组烘焙材质，不能压成单材质，否则灯腔/玻璃/碳纤会被车漆色覆盖。 */
-  const P9_GLB = { url: 'p911_hq.glb?v=2', timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
+  const P9_GLB = { url: mediaURL('p911_hq.glb?v=2'), timeout: 45000, ready: null, failed: false, loading: false, tries: 0 };
   const P9_MAT = { cache: new Map(), all: [] };
   function p9TextureStats(tex) {
     const img = tex && tex.image;
