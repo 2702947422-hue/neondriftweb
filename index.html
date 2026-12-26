@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>霓虹漂移 · NEON DRIFT</title>
+<script src="./nd-config.js"></script>
 <style>
   :root{
     --cyan:#5df3ff; --pink:#ff3fa4; --amber:#ffc857; --violet:#9b6bff;
@@ -2822,6 +2823,60 @@
   #menu .drvside .pinfo .pgrid.two{grid-auto-rows:1fr;align-items:stretch;row-gap:8px;}
   #menu .drvside .pinfo .pcell{min-height:0;justify-content:center;}
   #menu .card.menushell .drvside .pinfo .pgrid.two .pcell{min-height:0;}
+
+  /* ================= 赛道内：左下雷达 + 多视角按钮 ================= */
+  #camBtn{display:none;position:absolute;right:22px;top:20px;z-index:7;align-items:center;gap:8px;
+    height:38px;padding:0 12px 0 10px;border-radius:999px;color:#eafcff;
+    border:1px solid rgba(93,243,255,.34);background:linear-gradient(150deg,rgba(20,30,52,.78),rgba(8,10,22,.72));
+    box-shadow:0 10px 26px rgba(0,0,0,.38),0 0 22px rgba(93,243,255,.12),inset 0 1px 0 rgba(255,255,255,.10);
+    backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
+    font:inherit;font-size:12px;letter-spacing:.08em;cursor:pointer;pointer-events:none;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  body.racing #camBtn{display:inline-flex;pointer-events:auto;}
+  #camBtn:active{transform:scale(.96);}
+  #camBtn .camLens{position:relative;width:17px;height:13px;border-radius:4px;display:inline-block;
+    border:1.5px solid rgba(166,246,255,.92);box-shadow:0 0 10px rgba(93,243,255,.35);}
+  #camBtn .camLens::before{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
+    transform:translate(-50%,-50%);background:#5df3ff;box-shadow:0 0 8px #5df3ff;}
+  #camBtn .camLens::after{content:'';position:absolute;left:3px;top:-3px;width:6px;height:2px;border-radius:2px;
+    background:rgba(166,246,255,.92);}
+  #camBtn b{font-weight:700;white-space:nowrap;}
+  #camBtn em{font-style:normal;font-size:9px;line-height:1;padding:3px 5px;border-radius:5px;
+    color:rgba(220,248,255,.72);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);}
+
+  body.racing #mapWrap{left:22px;right:auto;top:auto;bottom:22px;width:158px;height:158px;
+    pointer-events:auto;cursor:zoom-in;touch-action:manipulation;overflow:hidden;
+    background:radial-gradient(circle at 50% 32%,rgba(38,20,66,.95),rgba(8,5,18,.86) 74%);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    transition:width .22s ease,height .22s ease,left .22s ease,bottom .22s ease,box-shadow .22s ease;}
+  body.racing #mapWrap:hover{border-color:rgba(93,243,255,.42);
+    box-shadow:0 12px 32px rgba(0,0,0,.52),0 0 34px rgba(93,243,255,.20),inset 0 1px 0 rgba(255,255,255,.12);}
+  body.racing #mapWrap.expanded{position:fixed;left:50%;top:50%;bottom:auto;
+    width:min(72vw,318px);height:min(72vw,318px);transform:translate(-50%,-50%);
+    cursor:zoom-out;z-index:9;
+    background:radial-gradient(circle at 50% 32%,rgba(38,20,66,.98),rgba(8,5,18,.94) 74%);
+    box-shadow:0 22px 70px rgba(0,0,0,.68),0 0 54px rgba(93,243,255,.28);}
+  #mapZoomGlyph{position:absolute;right:9px;top:9px;z-index:2;width:20px;height:20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;
+    color:rgba(230,252,255,.82);background:rgba(5,10,22,.58);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;}
+  body.racing #mapWrap.expanded #mapZoomGlyph{right:12px;top:12px;}
+  @media (hover:hover) and (pointer:fine) and (min-width:901px){
+    body.racing #driftHud{left:202px;bottom:28px;}
+  }
+  @media (pointer:coarse),(max-width:900px){
+    #camBtn{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));
+      height:34px;padding:0 10px;gap:6px;font-size:11px;}
+    #camBtn em{display:none;}
+    body.racing #mapWrap{width:84px;height:84px;left:calc(10px + env(safe-area-inset-left));
+      bottom:calc(178px + env(safe-area-inset-bottom));padding:5px;}
+    #mapZoomGlyph{width:16px;height:16px;font-size:9px;right:6px;top:6px;}
+    body.racing #mapWrap.expanded{bottom:auto;width:min(74vw,300px);height:min(74vw,300px);padding:7px;}
+  }
+  @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+    body.racing #mapWrap{width:72px;height:72px;bottom:calc(160px + env(safe-area-inset-bottom));}
+    #camBtn{height:30px;top:calc(6px + env(safe-area-inset-top));}
+  }
 </style>
 </head>
 <body>
@@ -2841,7 +2896,10 @@
 
   <div class="panel" id="vboard"></div>
 
-  <div id="mapWrap"><canvas id="minimap" width="300" height="300"></canvas></div>
+  <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
+  <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
+    <canvas id="minimap" width="300" height="300"></canvas><i id="mapZoomGlyph">⤢</i>
+  </div>
   <button id="chatHudBtn" type="button">频道聊天<i id="chatDot">0</i></button>
   <div id="chat">
     <div class="chead"><b>频 道</b>
@@ -2948,7 +3006,7 @@
     <div id="cdLabel">准 备 发 车</div>
   </div>
 </div>
-<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · CTRL 放氮气桶（满槽自动攒，最多 2 桶）· L 车灯 · T 聊天 · 漂移后按 W 喷射</div>
+<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · CTRL 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</div>
 
 <div id="touch">
   <div id="wheel">
@@ -3128,7 +3186,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>12 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3140,7 +3198,6 @@
                 <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
-                <div class="md lock" data-model="lcr"><span>REVUELTO</span><small>典 藏 · 兰 博</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
             <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
                 <div class="md" data-model="evor"><span>ALFA EVO R</span><small>战 刃 · 概 念</small></div>
@@ -8790,6 +8847,11 @@ THREE.GLTFLoader = GLTFLoader;
     launchCd: 0,     // 弹射冷却
     upTapAt: -9      // 上一次按前进键的时刻（双击检测）
   };
+  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr，恢复时统一转到当前可用的战刃 EVOR。
+  function normalizeRetiredCar(m) {
+    return m === 'lcr' ? 'evor' : m;
+  }
+  carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;
   let camSpdS = 0;              // 平滑后的速度比（FOV / 跟车距离都吃这个，防止画面呼吸抖动）
   let wingPaintMat = null;      // 当前车的尾翼涂装材质（buildCar 时生成）
@@ -8831,6 +8893,37 @@ THREE.GLTFLoader = GLTFLoader;
     return `${String(h).padStart(2, '0')} 时 ${String(m).padStart(2, '0')} 分后刷新`;
   }
   let camOverride = null;
+  const CAM_VIEWS = [
+    { id: 'chase', name: '追尾视角', short: '追尾' },
+    { id: 'far', name: '远景视角', short: '远景' },
+    { id: 'hood', name: '车头视角', short: '车头' },
+    { id: 'top', name: '俯视视角', short: '俯视' }
+  ];
+  const CAM_VIEW_KEY = 'neondrift.camview.v1';
+  let camView = 0;
+  let camSnap = false;
+  let camRaceActive = false;
+  try {
+    const savedCam = parseInt(localStorage.getItem(CAM_VIEW_KEY), 10);
+    if (Number.isInteger(savedCam) && savedCam >= 0 && savedCam < CAM_VIEWS.length) camView = savedCam;
+  } catch (e) {}
+  function currentCamView() { return CAM_VIEWS[camView] || CAM_VIEWS[0]; }
+  updateCamViewUI();
+  function updateCamViewUI() {
+    const v = currentCamView();
+    const nameEl = document.getElementById('camName');
+    const btn = document.getElementById('camBtn');
+    if (nameEl) nameEl.textContent = v.short;
+    if (btn) btn.setAttribute('aria-label', '当前' + v.name + '，按 C 切换视角');
+  }
+  function cycleCamView() {
+    if (race.state !== 'race' && race.state !== 'countdown') return;
+    camView = (camView + 1) % CAM_VIEWS.length;
+    camSnap = true;
+    try { localStorage.setItem(CAM_VIEW_KEY, String(camView)); } catch (e) {}
+    updateCamViewUI();
+    if (typeof toast === 'function') toast(currentCamView().name + '（C）');
+  }
   let fillLight;
   let carShadowLight;
   let carHeadLight = null;
@@ -17473,11 +17566,12 @@ THREE.GLTFLoader = GLTFLoader;
       camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 10.9,
       perf: { acc: 1.08, top: 1.03, grip: 1.12, stab: 1.08, yaw: 1.02 }
     },
-    // 典藏：阿尔法 EVO·战刃（2026-12-24 海军版独立高模，车长约 5.07、轮距约 2.0、胎半径约 .375）
+    // 典藏：阿尔法 EVO·战刃（2026-12-26 Apollo Project EVO 高模，车长约 5.13、胎半径 .387）
     evor: {
-      wheelR: 0.375, tireW: 0.245, rimR: 0.268, track: 0.965, axleF: 1.367, axleR: -1.376,
-      contactW: 3.9, contactL: 5.2, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
-      flameX: 0.32, flameY: 0.36, flameZ: -2.48,
+      wheelR: 0.387, tireW: 0.335, rimR: 0.305, track: 0.89,
+      trackF: 0.892, trackR: 0.887, axleF: 1.433, axleR: -1.499, uniformWidth: true,
+      contactW: 3.95, contactL: 5.28, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.32, flameY: 0.36, flameZ: -2.52,
       smokeX: 1.00, smokeBack: 1.50,
       camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 11.1,
       perf: { acc: 1.12, top: 1.06, grip: 1.16, stab: 1.10, yaw: 1.06 }
@@ -18943,9 +19037,47 @@ THREE.GLTFLoader = GLTFLoader;
     start();
   }
   const EVO_GLB = { url: mediaURL('evo_hd.glb?v=14'), aero: false, scale: 1.0, sx: 1.0, sy: 1.0, rotY: 0, ready: null, failed: false };
-  // 战刃 EVOR 海军版：独立同源包，保留原厂 PBR 车漆、轮毂、卡钳与尾翼，不与普通 EVO 共用重涂管线。
-  const EVOR_NAVY_GLB = { url: mediaURL('evor_navy.glb?v=1'), timeout: 30000, scale: 1.0, lift: 0.004, wheelR: 0.375,
-    ready: null, failed: false, loading: false, tries: 0 };
+  // 战刃 EVOR：2026-12-26 替换为 Apollo Project EVO 高模。
+  // GLB 已离线转成 Y-up / 车头 +Z；原厂四轮合并在同一材质网格里，运行时隐藏并使用统一程序轮。
+  const EVOR_NAVY_GLB = { url: mediaURL('apollo_evo.glb?v=2'), timeout: 30000, scale: 1.0, lift: 0.004, wheelR: 0.387,
+    apollo: true, ready: null, failed: false, loading: false, tries: 0 };
+  const APOLLO_EVO_MAT = {};
+  function apolloEvoMats() {
+    if (APOLLO_EVO_MAT.paint) return APOLLO_EVO_MAT;
+    APOLLO_EVO_MAT.paint = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(carState.color || factoryColor('evor')),
+      metalness: 0.24, roughness: 0.21, clearcoat: 1.0, clearcoatRoughness: 0.035,
+      reflectivity: 0.62, envMapIntensity: 1.38
+    });
+    APOLLO_EVO_MAT.glass = new THREE.MeshPhysicalMaterial({
+      color: 0x070b12, metalness: 0.28, roughness: 0.055, clearcoat: 1.0,
+      clearcoatRoughness: 0.02, envMapIntensity: 2.4, side: THREE.DoubleSide
+    });
+    APOLLO_EVO_MAT.carbon = new THREE.MeshPhysicalMaterial({
+      color: 0x07090d, metalness: 0.18, roughness: 0.46, clearcoat: 0.35,
+      clearcoatRoughness: 0.24, envMapIntensity: 0.78, side: THREE.DoubleSide
+    });
+    APOLLO_EVO_MAT.chrome = new THREE.MeshPhysicalMaterial({
+      color: 0xd7dde7, metalness: 1.0, roughness: 0.15, clearcoat: 0.4,
+      envMapIntensity: 1.85, side: THREE.DoubleSide
+    });
+    APOLLO_EVO_MAT.headLamp = new THREE.MeshStandardMaterial({
+      color: 0xeaf7ff, emissive: 0xbfeaff, emissiveIntensity: 2.4, roughness: 0.18
+    });
+    APOLLO_EVO_MAT.tailLamp = new THREE.MeshStandardMaterial({
+      color: 0x5a0208, emissive: 0xff1830, emissiveIntensity: 1.35, roughness: 0.22
+    });
+    APOLLO_EVO_MAT.lens = new THREE.MeshPhysicalMaterial({
+      color: 0xcfe8ff, transparent: true, opacity: 0.42, roughness: 0.04,
+      metalness: 0.0, clearcoat: 1.0, envMapIntensity: 1.8, side: THREE.DoubleSide
+    });
+    return APOLLO_EVO_MAT;
+  }
+  function applyApolloEvoPaint() {
+    if (carState.model !== 'evor' || !APOLLO_EVO_MAT.paint) return;
+    APOLLO_EVO_MAT.paint.color.set(carState.color || factoryColor('evor'));
+    APOLLO_EVO_MAT.paint.needsUpdate = true;
+  }
   // 一站式 EVO 材质表：模型自带 6 个材质分组（漆面/玻璃/哑光/灯/胎/轮毂），按名字直接挂上
   const EVO_MAT = {};
   function evoMats() {
@@ -19078,6 +19210,8 @@ THREE.GLTFLoader = GLTFLoader;
   }
   function applyEvoPaint() {
     if (carState.model !== 'evo' && carState.model !== 'evor') return;
+    try { applyApolloEvoPaint(); } catch (eApolloPaint) {}
+    if (carState.model === 'evor' && EVOR_NAVY_GLB.apollo) return;
     const c = new THREE.Color(carState.color);
     const M = evoMats();
     M.paint.color.copy(c).multiplyScalar(1 / 0.862);
@@ -19768,7 +19902,7 @@ THREE.GLTFLoader = GLTFLoader;
     glbLoad(O, (gltf) => {
       O.loading = false;
       O.ready = gltf.scene;
-      try { prepareEvorNavyGLB(O.ready); } catch (e) {}
+      if (!O.apollo) { try { prepareEvorNavyGLB(O.ready); } catch (e) {} }
       try { scheduleThumbs(); } catch (e) {}
       if (carState.model === 'evor') {
         buildCar(carState.color);
@@ -20036,7 +20170,88 @@ THREE.GLTFLoader = GLTFLoader;
     return moved;
   }
 
+  function attachApolloEvoGLB(g) {
+    const O = EVOR_NAVY_GLB;
+    if (!O.ready) { loadEvorNavyGLB(); return; }
+
+    evorNavyWheels = [];
+    const olds = [];
+    g.traverse((o) => { if (o.userData && o.userData.evoGLB) olds.push(o); });
+    scene.traverse((o) => { if (o.userData && o.userData.evoGLB) olds.push(o); });
+    let killed = 0;
+    for (const o of olds) { if (o.parent) { o.parent.remove(o); killed++; } }
+    if (g.userData.apolloEvoGLB && !killed) return;
+
+    const keep = new Set([carShadow, bellyShadow]);
+    for (const c of g.children) {
+      if (keep.has(c) || (c.userData && c.userData.wheel) || c.type === 'Sprite' || c.type === 'PointLight') continue;
+      c.visible = false;
+    }
+
+    const wrap = new THREE.Group();
+    wrap.name = 'apolloEvoWrap';
+    const clone = O.ready.clone(true);
+    const M = apolloEvoMats();
+    const wheelPart = /^(tire|disc|rim|cali)$/i;
+
+    clone.traverse((o) => {
+      if (!o.isMesh) return;
+      const matName = String((o.material && o.material.name) || o.name || '').toLowerCase();
+      if (wheelPart.test(matName) || /wheel_\d+_(tire|disc|rim|cali)/i.test(o.name || '')) {
+        // 原厂四轮是四个轮子合并成的材质网格，没有独立转向/滚动节点；
+        // 隐藏后使用游戏统一程序轮，保证滚动、转向、卡钳和轮距都由同一套物理参数驱动。
+        o.visible = false;
+        o.raycast = () => {};
+        return;
+      }
+      if (matName === 'paint') o.material = M.paint;
+      else if (matName === 'glass') o.material = M.glass;
+      else if (matName === 'black') o.material = M.carbon;
+      else if (matName === 'chrom') o.material = M.chrome;
+      else if (matName === 'emit') o.material = M.headLamp;
+      else if (matName === 'remit') o.material = M.tailLamp;
+      else if (matName === 'xen') o.material = M.lens;
+      o.castShadow = true;
+      o.receiveShadow = false;
+    });
+
+    wrap.add(clone);
+    wrap.position.set(0, O.lift || 0.004, 0);
+    wrap.scale.setScalar(O.scale || 1);
+    wrap.rotation.order = 'YXZ';
+    wrap.rotation.x = 0.003;
+    wrap.userData.evoGLB = true;
+    wrap.userData.apolloEvoGLB = true;
+
+    let host = g;
+    if (carShell) {
+      let p = carShell;
+      while (p) { if (p === g) { host = carShell; break; } p = p.parent; }
+    }
+    host.add(wrap);
+    wrap.visible = true;
+    for (let p = wrap.parent; p && p !== g; p = p.parent) p.visible = true;
+
+    // 高模接管后隐藏同一台车上的程序化车身/轮拱/灯组，但保留统一程序轮和接地阴影。
+    const inApolloWrap = (o) => { let p = o; while (p) { if (p === wrap) return true; p = p.parent; } return false; };
+    const inApolloWheel = (o) => { let p = o; while (p) { if (p.userData && p.userData.wheel) return true; p = p.parent; } return false; };
+    g.traverse((o) => {
+      if (!o.isMesh || inApolloWrap(o) || inApolloWheel(o)) return;
+      o.visible = false;
+    });
+
+    try { evoLightBand(wrap, clone); } catch (eBand) { console.warn('Apollo EVO light band skipped', eBand); }
+    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
+
+    g.userData.evoGLB = true;
+    g.userData.evorNavyGLB = true;
+    g.userData.apolloEvoGLB = true;
+    applyApolloEvoPaint();
+    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
+  }
+
   function attachEvorNavyGLB(g) {
+    if (EVOR_NAVY_GLB.apollo) return attachApolloEvoGLB(g);
     if (!EVOR_NAVY_GLB.ready) { loadEvorNavyGLB(); return; }
     const olds = [];
     g.traverse((o) => { if (o.userData && o.userData.evoGLB) olds.push(o); });
@@ -21230,7 +21445,8 @@ THREE.GLTFLoader = GLTFLoader;
 
   // 按需加载：只有选到阿尔法EVO 时才会去拉 evo.glb（7MB），其他车型不下载
   function buildCar(colorHex) {
-    // OFFROAD X3 已下线：老存档里停在它上面时自动换回 NEON GT
+    // 已下架车型：老存档/对战同步里停在典藏兰博时，自动换回可用的 EVOR。
+    carState.model = normalizeRetiredCar(carState.model);
     if (!CAR_SPEC[carState.model]) carState.model = 'sports';
     if (carGroup) {
       scene.remove(carGroup);
@@ -21853,11 +22069,12 @@ THREE.GLTFLoader = GLTFLoader;
     // EVO 前轮偏宽：前轴轮距按 +0.035 外扩、胎宽还跟后轮一样，
     // 装上高模的窄前翼子板就"探出"来了。这里前轴内收 12mm、胎宽收到 86%，
     // 后轴保持原样（后轮宽是超跑的正当比例，不动）。
-    const frontIn = evoCar ? 0.012 : 0;
+    const frontIn = evoCar && !spec.uniformWidth ? 0.012 : 0;
     // 跑车比例：前轮比后轮小一圈、窄一档（GT / F8 / 兰博 / F12 在 CAR_SPEC 里给了 wheelRF / tireWF，
-    // 其余车型没有这两个键，前轮就和后轮一样）。半径差用整体缩放实现，胎宽单独传。
+    // 其余车型没有这两个键，前轮就和后轮一样）。Apollo 战刃四轮等宽，使用实测轮距/轴位。
     const RF0 = spec.wheelRF || R, WDF0 = spec.tireWF || WD0, sF0 = RF0 / R;
-    const trackF = spec.track + 0.035 - frontIn, trackR = spec.track + 0.035;
+    const trackF = spec.trackF != null ? spec.trackF : spec.track + 0.035 - frontIn;
+    const trackR = spec.trackR != null ? spec.trackR : spec.track + 0.035;
     const wheelPos = [
       [trackF, spec.axleF, true, RF0, WDF0, sF0], [-trackF, spec.axleF, true, RF0, WDF0, sF0],
       [trackR, spec.axleR, false, R, WD0, 1], [-trackR, spec.axleR, false, R, WD0, 1]
@@ -21874,15 +22091,17 @@ THREE.GLTFLoader = GLTFLoader;
     const innerMat = new THREE.MeshStandardMaterial({ color: 0x0b0c11, metalness: 0.02, roughness: 0.96, envMapIntensity: 0.25, side: THREE.DoubleSide });
     for (const [sx, sz, front, Rw, WDa, sA] of wheelPos) {
       const pivot = new THREE.Group();
+      const narrowFront = evoCar && front && !spec.uniformWidth;
+      const wheelW = narrowFront ? WDa * 0.86 : WDa;
       // 轮胎下沉 1.2cm：与路面咬合处被“压平”，视觉上真正压在地上
       // 前轮半径更小 → 轮心也随之降低，轮胎照样贴地
       pivot.position.set(sx, Rw - Rw * 0.035, sz);
       const spin = new THREE.Group();
-      spin.add(makeWheel(evoCar && front ? WDa * 0.86 : WDa, sx, sA));
+      spin.add(makeWheel(wheelW, sx, sA));
       pivot.add(spin);
       // 卡钳（不随轮子转动）：贴着刹车盘外缘的一段弧形卡钳体，正对 12 点方向、略微前倾。
       // 旧版是塞在轮心的小方块，看着像贴了块砖；现在按刹车盘半径做弧，并有凸棱与桥板，侧看是「夹住盘」的体积。
-      const wdThis = evoCar && front ? WDa * 0.86 : WDa;
+      const wdThis = wheelW;
       // 卡钳贴在刹车盘外缘：前沿停在轮辐背面之后，永远不会扎穿轮辐
       // 这里的 sx 是轮子的 x 坐标（约 0.9m），不是 ±1：必须取符号再乘偏移。
       // 之前直接乘坐标，卡钳被推到挡泥盘里面，只露出一点点红，看着像卡钳不见了。
@@ -25136,13 +25355,25 @@ THREE.GLTFLoader = GLTFLoader;
     }
 
     const f = forwardOf(c.yaw), r = rightOf(c.yaw);
+    const drivingCamActive = race.state === 'race' || race.state === 'countdown' || race.state === 'pause';
+    if (drivingCamActive && !camRaceActive) camSnap = true;
+    camRaceActive = drivingCamActive;
     const speed = Math.hypot(c.vel.x, c.vel.z);
     camSpdS += (clamp(speed / PHYS.maxSpeed, 0, 1.2) - camSpdS) * Math.min(1, dt * 4.5);
     const spdRatio = camSpdS;
     // 竖屏视野窄，机位后拉 + 抬高，补回两侧被裁掉的画面
     const portK = camera.aspect < 1 ? Math.min(1, 1 / camera.aspect - 1) : 0;
-    const back = 6.9 + spdRatio * 2.1 + (carSpec ? carSpec.camBack : 0) + portK * 1.35;
-    const height = 2.55 + spdRatio * 0.65 + (carSpec ? carSpec.camHeight : 0) + portK * 0.4;
+    const camViewDef = currentCamView();
+    let back = 6.9 + spdRatio * 2.1 + (carSpec ? carSpec.camBack : 0) + portK * 1.35;
+    let height = 2.55 + spdRatio * 0.65 + (carSpec ? carSpec.camHeight : 0) + portK * 0.4;
+    let lookAhead = 6;
+    let lookHeight = 1.05;
+    if (camViewDef.id === 'far') {
+      back = back * 1.32 + 1.35;
+      height = height * 1.24 + 0.55;
+      lookAhead = 8.5;
+      lookHeight = 1.18;
+    }
     const lean = clamp(c.vLat * 0.075, -1.5, 1.5);
     const boosting = race.state === 'race' && input.boost && c.boost > 0 && !c.boostLock;
 
@@ -25153,17 +25384,65 @@ THREE.GLTFLoader = GLTFLoader;
     const sy = (Math.cos(ts * 29.1) * 0.6 + Math.sin(ts * 13.7) * 0.4) * shK * 0.12;
     const sz = (Math.sin(ts * 24.3) * 0.55 + Math.cos(ts * 41.9) * 0.45) * shK * 0.10;
 
+    if (camViewDef.id === 'hood' || camViewDef.id === 'top') {
+      let desiredX, desiredY, desiredZ, lookX, lookY, lookZ, viewK, targetFov;
+      if (camViewDef.id === 'hood') {
+        // 前保险杠机位：轴位 + 前悬估算，避免把相机塞进驾驶舱被不透明车壳挡住。
+        const axleF = carSpec && carSpec.axleF != null ? carSpec.axleF : 1.43;
+        const frontDist = axleF + 0.74;
+        desiredX = c.pos.x + f.x * frontDist + r.x * lean * 0.12 + sx * 0.22;
+        desiredZ = c.pos.z + f.z * frontDist + r.z * lean * 0.12 + sz * 0.22;
+        desiredY = (c.pos.y || 0) + 0.98 + sy * 0.28;
+        lookX = c.pos.x + f.x * 26 + r.x * lean * 0.08;
+        lookZ = c.pos.z + f.z * 26 + r.z * lean * 0.08;
+        lookY = (c.pos.y || 0) + 0.82;
+        viewK = camSnap ? 1 : 1 - Math.exp(-dt * 18);
+        targetFov = 69 + spdRatio * 12 + (boosting ? 6 : 0)
+          + (camera.aspect < 1 ? 15 : 0)
+          + (c.burstT > 0 ? 7 : 0) + (c.launchT > 0 ? 8 : 0);
+      } else {
+        desiredX = c.pos.x - f.x * 1.1;
+        desiredZ = c.pos.z - f.z * 1.1;
+        desiredY = (c.pos.y || 0) + 18.5 + spdRatio * 3.2;
+        lookX = c.pos.x + f.x * 5.5;
+        lookZ = c.pos.z + f.z * 5.5;
+        lookY = (c.pos.y || 0);
+        viewK = camSnap ? 1 : 1 - Math.exp(-dt * 5.2);
+        targetFov = 53 + spdRatio * 5 + (camera.aspect < 1 ? 18 : 0);
+      }
+      if (camSnap) {
+        camera.position.set(desiredX, desiredY, desiredZ);
+        camLook.x = lookX; camLook.y = lookY; camLook.z = lookZ;
+        camSnap = false;
+      } else {
+        camera.position.x = lerp(camera.position.x, desiredX, viewK);
+        camera.position.y = lerp(camera.position.y, desiredY, viewK);
+        camera.position.z = lerp(camera.position.z, desiredZ, viewK);
+        camLook.x = lerp(camLook.x, lookX, viewK);
+        camLook.y = lerp(camLook.y, lookY, viewK);
+        camLook.z = lerp(camLook.z, lookZ, viewK);
+      }
+      camera.lookAt(camLook.x, camLook.y, camLook.z);
+      const nfov = lerp(camera.fov, targetFov, 1 - Math.exp(-dt * 5));
+      if (Math.abs(nfov - camera.fov) > 0.005) {
+        camera.fov = nfov;
+        camera.updateProjectionMatrix();
+      }
+      return;
+    }
+
     const desiredX = c.pos.x - f.x * back + r.x * lean + sx;
     const desiredZ = c.pos.z - f.z * back + r.z * lean + sy;
     const desiredY = height + (c.pos.y || 0) + sz;
 
-    const k = 1 - Math.exp(-dt * 8.6);
+    const k = camSnap ? 1 : 1 - Math.exp(-dt * 8.6);
+    camSnap = false;
     camera.position.x = lerp(camera.position.x, desiredX, k);
     camera.position.y = lerp(camera.position.y, desiredY, k);
     camera.position.z = lerp(camera.position.z, desiredZ, k);
 
-    const lookX = c.pos.x + f.x * 6 + r.x * lean * 0.55;
-    const lookZ = c.pos.z + f.z * 6 + r.z * lean * 0.55;
+    const lookX = c.pos.x + f.x * lookAhead + r.x * lean * 0.55;
+    const lookZ = c.pos.z + f.z * lookAhead + r.z * lean * 0.55;
     // 山道：相机不许钻进山坡里（发卡弯内侧坡会挡住机位）
     if (THEME.id === 'akina') {
       const gy = akinaHeight(camera.position.x, camera.position.z) + 1.55;
@@ -25177,14 +25456,16 @@ THREE.GLTFLoader = GLTFLoader;
       }
     }
     camLook.x = lerp(camLook.x, lookX, k);
-    camLook.y = lerp(camLook.y, 1.05 + (c.pos.y || 0), k);
+    camLook.y = lerp(camLook.y, lookHeight + (c.pos.y || 0), k);
     camLook.z = lerp(camLook.z, lookZ, k);
     camera.lookAt(camLook.x, camLook.y, camLook.z);
 
-    const targetFov = 58 + spdRatio * 17 + (boosting ? 8 : 0)
+    const fovSpeedGain = camViewDef.id === 'far' ? 11 : 17;
+    let targetFov = 58 + spdRatio * fovSpeedGain + (boosting ? 8 : 0)
       + (camera.aspect < 1 ? (1 - camera.aspect) * 34 : 0)
       + (c.burstT > 0 ? 9 + 5 * (c.burstT / Math.max(0.01, c.burstDur)) : 0)
       + (c.launchT > 0 ? 11 * (c.launchT / Math.max(0.01, c.launchDur)) : 0);
+    if (camViewDef.id === 'far') targetFov -= 2.5;
     const nfov = lerp(camera.fov, targetFov, 1 - Math.exp(-dt * 4));
     if (Math.abs(nfov - camera.fov) > 0.005) {
       camera.fov = nfov;
@@ -25227,7 +25508,27 @@ THREE.GLTFLoader = GLTFLoader;
   }
   const burstTipEl = $('burstTip');
   const mapCanvas = $('minimap'), mctx = mapCanvas.getContext('2d');
+  const mapWrapEl = $('mapWrap'), mapZoomGlyphEl = $('mapZoomGlyph');
   let mapPath = null, mapBox = null, mapBase = null;
+  function setMapExpanded(on) {
+    if (!mapWrapEl) return;
+    mapWrapEl.classList.toggle('expanded', !!on);
+    if (mapZoomGlyphEl) mapZoomGlyphEl.textContent = on ? '⤡' : '⤢';
+    mapWrapEl.setAttribute('aria-label', on ? '点击收起小地图' : '点击放大或收起小地图');
+  }
+  if (mapWrapEl) {
+    mapWrapEl.addEventListener('click', (e) => {
+      if (!document.body.classList.contains('racing')) return;
+      e.preventDefault();
+      setMapExpanded(!mapWrapEl.classList.contains('expanded'));
+    });
+    mapWrapEl.addEventListener('keydown', (e) => {
+      if ((e.code === 'Enter' || e.code === 'Space') && document.body.classList.contains('racing')) {
+        e.preventDefault();
+        setMapExpanded(!mapWrapEl.classList.contains('expanded'));
+      }
+    });
+  }
   const fmt = (ms) => {
     if (!isFinite(ms)) return '--:--.---';
     const m = Math.floor(ms / 60000);
@@ -25330,6 +25631,17 @@ THREE.GLTFLoader = GLTFLoader;
     mctx.setTransform(1, 0, 0, 1, 0, 0);
     mctx.clearRect(0, 0, size, size);
     mctx.drawImage(mapBase, 0, 0);
+
+    // 北向标记：地图保持北向上，玩家箭头自己旋转；放大后也能快速判断山道走向。
+    mctx.save();
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    mctx.font = '800 ' + Math.round(size * 0.064) + 'px system-ui, sans-serif';
+    mctx.shadowColor = 'rgba(0,0,0,.8)';
+    mctx.shadowBlur = 5;
+    mctx.fillStyle = 'rgba(232,250,255,.72)';
+    mctx.fillText('N', size / 2, size * 0.075);
+    mctx.restore();
 
     // 外圈进度：这一圈跑到哪了，直接沿地图边缘标出来（青 → 粉，跟 HUD 配色一致）
     const lapN = Math.max(1, race.totalLaps || 3);
@@ -26823,6 +27135,7 @@ THREE.GLTFLoader = GLTFLoader;
           break;
         }
         case 'KeyR': if (race.state !== 'menu') restartRace(); break;
+        case 'KeyC': if (!e.repeat) cycleCamView(); break;
         case 'KeyM': Sfx.toggle(); break;
         case 'KeyK': { const on = Music.toggleMusic(); toast(on ? '音乐 开' : '音乐 关'); break; }
         case 'KeyL': { setHeadlights(!headOn); toast(headOn ? '车灯 开' : '车灯 关'); break; }
@@ -26842,6 +27155,15 @@ THREE.GLTFLoader = GLTFLoader;
     window.addEventListener('blur', () => {
       input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
     });
+
+    const camBtn = $('camBtn');
+    if (camBtn) {
+      camBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cycleCamView();
+      }, { passive: false });
+    }
 
     // ---- 触屏操控：按「离手指最近的按键」判定，手指滑动可无缝换键，支持多点触控 ----
     const COARSE = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
@@ -27150,7 +27472,7 @@ THREE.GLTFLoader = GLTFLoader;
     l: ['AVENTADOR', '限定 · 兰博基尼', '全图通关且每图达标才解锁：加速、极速、抓地、稳定全面抬升。'],
     f12: ['F12 BERLINETTA', '限定 · 法拉利 V12', '前置 V12 长车头 GT：全图通关且每图达标解锁，极速再上一档、车身更稳。'],
     evo: ['ALFA EVO', '顶级 · 意大利概念', '中置概念超跑，全车最高等级：低趴姿态、门后大侧面进气槽、双刀尾翼；加速、极速、抓地、稳定四项全满。'],
-    evor: ['ALFA EVO R', '顶级 · 海军版', '2026 海军版独立高模：原厂银灰赛道车身、红色灯组与战斗尾翼，四轮独立滚动/转向；抓地、加速再抬一档。'],
+    evor: ['ALFA EVO R', '顶级 · APOLLO EVO', '2026 Apollo Project EVO 高模：低趴宽体、黑色碳纤维套件与贯穿式尾灯；统一运动轮支持滚动、转向和卡钳改装，抓地与加速保持顶级水准。'],
     lcr: ['REVUELTO', '典藏 · 兰博基尼', '2026 全新旗舰高模 + 4K 原厂烘焙贴图：全图达标后再用游戏币解锁；加速、极速、抓地全面抬升，车身最稳。'],
     lsv: ['REVUELTO SV', '典藏 · 兰博基尼 SV', '2026-12-25 新增的第二台兰博高模：独立车漆、独立改装存档，曼蒂斯绿出厂色；动力与抓地再抬一档，是全车库最快的一台。']
   };
@@ -32728,6 +33050,13 @@ THREE.GLTFLoader = GLTFLoader;
     // 单人开跑：若还挂在房间里，先退出房间
     if (NET.mode === 'online') { leaveRoom(true); NET.mode = 'solo'; }
     race.totalLaps = LapsCfg.n;
+    // 已下架的典藏兰博不能再进入比赛：旧入口/旧战绩恢复时改派战刃 EVOR。
+    if (carState.model === 'lcr') {
+      carState.model = 'evor';
+      applyLook('evor');
+      Array.from($('models').children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
+      buildCar(carState.color);
+    }
     // 锁定中的限定车不允许上场（换回基础车）
     if (!carUnlocked(carState.model) || (carState.model === 'evo' && EVO_LOCKED)) {
       carState.model = 'sports';
@@ -33344,6 +33673,9 @@ THREE.GLTFLoader = GLTFLoader;
     menuT = 0;
     if (!mapPath) buildMinimap();
     $('hud').classList.remove('on');
+    setMapExpanded(false);
+    camSnap = true;
+    camRaceActive = false;
     $('hintbar').classList.add('on');
     if (menuScreenOn()) {
       parkInStage();
