@@ -658,7 +658,8 @@
     const t = nowSec();
     for (let i = 0; i < parkAnim.length; i++) {
       const a = parkAnim[i];
-      if (a.type === 'crane') {
+      if (a.tick) a.tick(t, dt);
+      else if (a.type === 'crane') {
         const p = t * a.rate + a.phase;
         a.g.position.y = a.baseY + Math.sin(p) * 0.14;
         const flap = Math.sin(t * 1.6 + a.phase);

@@ -459,6 +459,8 @@
       u.uHorizon.value.setHex(MENU_SKY.horizon);
       u.uSun.value.setHex(MENU_SKY.sun);
       if (u.uMoon) u.uMoon.value = 1;
+      u.uGlow.value = 1;
+      u.uSunK.value = 1;
       u.uStar.value = 1.0;
     }
     menuT = 0.9;

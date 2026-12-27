@@ -103,6 +103,56 @@
       arp: 'x..x..x.x..x..x.', arpOct: 12, arpGain: 0.042, arpWave: 'triangle', arpDecay: 0.2,
       padGain: 0.048, padCut: 1180, padAttack: 0.46, padWave: 'sawtooth',
       kickGain: 0.86, snareGain: 0.28, hatGain: 0.1, snareType: 'noise'
+    },
+    // 海底世界：慢速深潜，长 pad 像水压，高音点缀像气泡
+    ocean: {
+      bpm: 88, level: 0.32, root: 53,
+      chords: [[0, 3, 7], [5, 8, 12], [-4, 0, 3], [-2, 3, 7]],
+      kick: 'x.......x..x....', snare: '........x.......', hat: '....x.......x...',
+      bass: 'x.....x.x.......', bassOct: -12, bassLen: 0.7, bassWave: 'sine', bassCut: 240,
+      arp: 'x..x..x...x..x..', arpOct: 24, arpGain: 0.05, arpWave: 'sine', arpDecay: 0.7,
+      padGain: 0.09, padCut: 760, padAttack: 1.1, padWave: 'sawtooth',
+      kickGain: 0.46, snareGain: 0.13, hatGain: 0.035, snareType: 'rim'
+    },
+    // 废旧工厂：工业电子，方波低音顶着密集军鼓，像机器还在转
+    factory: {
+      bpm: 128, level: 0.31, root: 50,
+      chords: [[0, 3, 7], [0, 3, 8], [-2, 1, 5], [-4, 0, 3]],
+      kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.',
+      bass: 'x.xx.xx.x.xx.xx.', bassOct: -12, bassLen: 0.1, bassWave: 'square', bassCut: 480,
+      arp: '..x.....x.x.....', arpOct: 0, arpGain: 0.04, arpWave: 'square', arpDecay: 0.09,
+      padGain: 0.034, padCut: 700, padAttack: 0.1, padWave: 'sawtooth',
+      kickGain: 0.98, snareGain: 0.32, hatGain: 0.085, snareType: 'noise'
+    },
+    // 熔岩火山：弗里几亚调式 + 三连感底鼓，压迫感往前推
+    volcano: {
+      bpm: 138, level: 0.32, root: 52,
+      chords: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 1, 5]],
+      kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: '..x...x...x...x.',
+      bass: 'x.xxx.xxx.xxx.xx', bassOct: -12, bassLen: 0.12, bassWave: 'sawtooth', bassCut: 420,
+      arp: 'x..x..x..x..x.x.', arpOct: 12, arpGain: 0.036, arpWave: 'sawtooth', arpDecay: 0.14,
+      padGain: 0.05, padCut: 820, padAttack: 0.3, padWave: 'sawtooth',
+      kickGain: 1.0, snareGain: 0.3, hatGain: 0.09, snareType: 'noise'
+    },
+    // 月球基地：空旷的太空合成器，琶音不停、鼓很轻
+    moon: {
+      bpm: 112, level: 0.32, root: 54,
+      chords: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [2, 5, 9]],
+      kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.',
+      bass: 'x..x..x.x..x..x.', bassOct: -12, bassLen: 0.22, bassWave: 'triangle', bassCut: 380,
+      arp: 'xxxxxxxxxxxxxxxx', arpOct: 12, arpGain: 0.026, arpWave: 'triangle', arpDecay: 0.22,
+      padGain: 0.07, padCut: 1000, padAttack: 0.9, padWave: 'sawtooth',
+      kickGain: 0.62, snareGain: 0.16, hatGain: 0.06, snareType: 'rim'
+    },
+    // 糖果王国：高八度木琴 + 弹跳低音，甜得发脆
+    candy: {
+      bpm: 126, level: 0.33, root: 60,
+      chords: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [-5, -1, 2]],
+      kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.',
+      bass: 'x..x..x.x..x..x.', bassOct: -12, bassLen: 0.13, bassWave: 'triangle', bassCut: 360,
+      arp: 'x.x.xx.xx.x.xx.x', arpOct: 24, arpGain: 0.05, arpWave: 'triangle', arpDecay: 0.18,
+      padGain: 0.036, padCut: 1700, padAttack: 0.16, padWave: 'triangle',
+      kickGain: 0.74, snareGain: 0.24, hatGain: 0.075, snareType: 'wood'
     }
   };
 

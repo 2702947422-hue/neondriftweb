@@ -974,6 +974,7 @@
   }
 
   function buildScenery() {
+    if (MAP_KIT[THEME.id]) { MAP_KIT[THEME.id].build(); return; }
     if (THEME.id === 'circuit') { buildCircuitScenery(); return; }
     if (THEME.id === 'park') { buildParkScenery(); return; }
     if (THEME.id === 'bridge') { buildBridgeScenery(); return; }

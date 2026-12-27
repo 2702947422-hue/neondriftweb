@@ -119,7 +119,7 @@
   // 每张地图的"目标时间"按赛道长度 / 弯道密度 / 路面特性定，3 圈基准；
   // 数值参考线上真实成绩设定：干净的跑法能过，磕磕碰碰过不了。
   const TRACK_PAR = {
-    neon:    { ms: 38700,  diff: '中',  note: '城市窄弯 · 13 个弯心' },
+    neon:    { ms: 135000, diff: '中',  note: '城市窄弯 · 13 个弯心' },
     circuit: { ms: 51000,  diff: '难',  note: '长直道 + 连续弯' },
     bridge:  { ms: 100000, diff: '长',  note: '超长往返 · 拼耐力' },
     park:    { ms: 53200,  diff: '中',  note: '欢乐环道 · 起伏多' },
@@ -127,11 +127,16 @@
     xiangyuan: { ms: 84000,  diff: '困难', note: '古城长街 · 城墙夹道 · 窄弯多' },
     coast:   { ms: 82000,  diff: '中',  note: '海岸公路 · 礁石隧道' },
     skycity: { ms: 94000, diff: '难',  note: '云海长环 · 高空大弯' },
-    akina:   { ms: 244000, diff: '极限', note: '傍晚山道 · 上山下山环绕山 · 双发卡急弯' }
+    akina:   { ms: 244000, diff: '极限', note: '傍晚山道 · 上山下山环绕山 · 双发卡急弯' },
+    ocean:   { ms: 94000, diff: '中',  note: '海床长弯 · 玻璃隧道' },
+    factory: { ms: 79000, diff: '困难', note: '直角弯多 · 贯穿厂房' },
+    volcano: { ms: 97000, diff: '难',  note: '环火山口 · 快慢弯交替' },
+    moon:    { ms: 110000, diff: '中',  note: '超长高速弯 · 拼极速' },
+    candy:   { ms: 79000, diff: '中',  note: '弯多弯密 · 节奏图' }
   };
 
   /* 每张地图的难度星级（1-5 星） */
-  const TRACK_STARS = { neon: 3, circuit: 3, bridge: 4, park: 2, ice: 4, xiangyuan: 5, coast: 3, skycity: 4, akina: 5 };
+  const TRACK_STARS = { neon: 3, circuit: 3, bridge: 4, park: 2, ice: 4, xiangyuan: 5, coast: 3, skycity: 4, akina: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
   function paintTrackStars() {
     document.querySelectorAll('#tracks .md.tk').forEach((el) => {
       const k = el.dataset.track;
@@ -339,7 +344,9 @@
   function drawTrackScenery(ctx, key, W, H) {
     let sd = 1337 + key.length * 977;
     const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    if (key === 'neon') {
+    if (MAP_KIT[key]) {
+      MAP_KIT[key].preview(ctx, W, H, rnd);
+    } else if (key === 'neon') {
       for (let i = 0; i < 16; i++) {
         const w = 12 + rnd() * 26, h = 26 + rnd() * 92, x = rnd() * W;
         ctx.fillStyle = 'rgba(9,7,24,.8)';
@@ -605,6 +612,7 @@
     const wrap = $('tpick');
     if (!wrap) return;
     const keys = Object.keys(TRACK_DEFS);
+    if ($('tpCount')) $('tpCount').textContent = keys.length;
     if (!wrap.children.length) {
       keys.forEach((k) => {
         const def = TRACK_DEFS[k] || {};

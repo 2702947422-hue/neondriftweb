@@ -206,6 +206,102 @@
       sun: { color: 0xffb97a, intensity: 2.35 },
       hemi: { sky: 0x9a8ad8, ground: 0x3a3f30, intensity: 1.20 },
       edgeL: 0x9a9588, edgeR: 0x74705f
+    },
+    /* ---- 以下几张图的布景在 10-world/72 ~ 76，look 为天空与补光参数 ----
+       star 星空 / moon 月亮 / glow 地平线霞光 / sunDisc 太阳圆盘 / rim 轮廓光 / fill 补光 */
+    // 海底世界：海床公路，穿玻璃隧道、沉船与神庙遗迹，头顶是晃动的水面
+    ocean: {
+      id: 'ocean', name: '海底世界',
+      kicker: 'DEEP BLUE · UNDERWATER RUN',
+      sub: '3 圈计时赛 · 海床公路 · 穿过玻璃隧道与沉没神庙，鲸群从头顶游过',
+      halfW: 9.0, arches: false, ground: 'kit',
+      points: [
+        [0, 250], [90, 240], [160, 196], [196, 126], [176, 52], [112, 14], [78, -44],
+        [112, -104], [168, -150], [150, -222], [76, -252], [-6, -232], [-58, -176],
+        [-64, -104], [-112, -58], [-186, -44], [-232, 14], [-214, 92], [-150, 126],
+        [-118, 182], [-70, 236]
+      ],
+      sky: { top: 0x8fe6f2, mid: 0x4fb4d2, horizon: 0x3a93b4, sun: 0xffffff },
+      fog: 0x0f5c80, fogDensity: 0.0046,
+      sun: { color: 0xbdf4ff, intensity: 2.1 },
+      hemi: { sky: 0x8fe4ff, ground: 0x2b6a78, intensity: 1.75 },
+      look: { star: 0, moon: 0, glow: 0, sunDisc: 0, rim: 0x6ff0ff, rimI: 1.1, fill: 0.8 },
+      edgeL: 0x4dffe1, edgeR: 0xff8fd0
+    },
+    // 废旧工厂：停产的重工业区，贯穿主厂房，管廊与输送带横在头顶
+    factory: {
+      id: 'factory', name: '废旧工厂',
+      kicker: 'RUST BELT · ABANDONED WORKS',
+      sub: '3 圈计时赛 · 停产厂区 · 贯穿主厂房，直角弯接直角弯，刹车要狠',
+      halfW: 8.2, arches: false, ground: 'kit',
+      points: [
+        [0, 190], [110, 190], [168, 176], [184, 120], [184, 50], [168, 6], [110, -8],
+        [64, -26], [56, -76], [60, -140], [36, -180], [-30, -188], [-90, -180],
+        [-110, -136], [-108, -70], [-128, -30], [-180, -14], [-204, 30], [-200, 90],
+        [-170, 124], [-120, 134], [-92, 166], [-56, 188]
+      ],
+      sky: { top: 0x9aa6ae, mid: 0xccbda8, horizon: 0xeed6b0, sun: 0xffe0b0 },
+      fog: 0xa5937c, fogDensity: 0.0019,
+      sun: { color: 0xffe2c0, intensity: 2.5 },
+      hemi: { sky: 0xd4d8da, ground: 0x6e6254, intensity: 1.3 },
+      look: { star: 0, moon: 0, glow: 0.3, sunDisc: 0.6, rim: 0xffd0a0, rimI: 1.1, fill: 0.75 },
+      edgeL: 0xffb02e, edgeR: 0xc9502a
+    },
+    // 熔岩火山：绕着喷发中的火山口跑，脚边就是熔岩湖
+    volcano: {
+      id: 'volcano', name: '熔岩火山',
+      kicker: 'INFERNO RIDGE · LAVA RUN',
+      sub: '3 圈计时赛 · 环绕喷发的火山口 · 从巨龙遗骨下穿过，弯外就是熔岩湖',
+      halfW: 8.4, arches: false, ground: 'kit',
+      points: [
+        [0, 236], [84, 226], [150, 184], [182, 116], [228, 60], [236, -16], [190, -70],
+        [160, -130], [176, -196], [120, -236], [48, -212], [-10, -172], [-70, -196],
+        [-132, -226], [-196, -190], [-208, -116], [-166, -58], [-170, 14], [-226, 66],
+        [-216, 142], [-150, 190], [-76, 214]
+      ],
+      sky: { top: 0x24121c, mid: 0x7c2a1c, horizon: 0xe2622a, sun: 0xff9a50 },
+      fog: 0x6a2817, fogDensity: 0.0018,
+      sun: { color: 0xffb488, intensity: 2.6 },
+      hemi: { sky: 0xe09a88, ground: 0xff7a44, intensity: 1.9 },
+      look: { star: 0.2, moon: 0, glow: 0.8, sunDisc: 0.25, rim: 0xff6a2a, rimI: 1.9, fill: 0.8 },
+      edgeL: 0xff7a1e, edgeR: 0xffc23a
+    },
+    // 月球基地：没有空气也就没有雾，黑天、长影、地球悬在头顶
+    moon: {
+      id: 'moon', name: '月球基地',
+      kicker: 'LUNAR BASE · ZERO HOUR',
+      sub: '3 圈计时赛 · 环形山间的高速大弯 · 抬头看得见地球',
+      halfW: 9.6, arches: false, ground: 'kit',
+      points: [
+        [0, 280], [120, 268], [206, 204], [222, 108], [164, 36], [150, -48], [206, -122],
+        [188, -210], [96, -256], [4, -220], [-40, -136], [-20, -50], [-72, 16], [-160, 6],
+        [-238, -48], [-296, 0], [-280, 90], [-200, 140], [-150, 206], [-84, 262]
+      ],
+      sky: { top: 0x05060c, mid: 0x07080f, horizon: 0x0b0d16, sun: 0xffffff },
+      fog: 0x07080c, fogDensity: 0.0009,
+      sun: { color: 0xfff6e8, intensity: 3.4 },
+      hemi: { sky: 0x8fa4d0, ground: 0x4a4c55, intensity: 0.75 },
+      look: { star: 1, moon: 0, glow: 0.12, sunDisc: 1, rim: 0x6fa8ff, rimI: 1.0, fill: 0.7 },
+      edgeL: 0x5df3ff, edgeR: 0xff9a3c
+    },
+    // 糖果王国：巧克力路面、甜甜圈拱门、奶油山丘
+    candy: {
+      id: 'candy', name: '糖果王国',
+      kicker: 'CANDY KINGDOM · SUGAR RUSH',
+      sub: '3 圈计时赛 · 巧克力公路 · 钻甜甜圈、绕棒棒糖林，弯多但不凶',
+      halfW: 8.6, arches: false, ground: 'kit',
+      points: [
+        [0, 160], [72, 166], [130, 132], [136, 70], [92, 34], [84, -18], [128, -62],
+        [118, -124], [56, -150], [6, -118], [-22, -62], [-66, -52], [-96, -98],
+        [-150, -110], [-186, -62], [-168, -6], [-118, 18], [-112, 66], [-150, 106],
+        [-118, 156], [-56, 148]
+      ],
+      sky: { top: 0x74c4f5, mid: 0xc4ddfb, horizon: 0xffd3ea, sun: 0xfff4d8 },
+      fog: 0xffc4e0, fogDensity: 0.0013,
+      sun: { color: 0xfff0dc, intensity: 2.15 },
+      hemi: { sky: 0xdff0ff, ground: 0xffb0d0, intensity: 1.2 },
+      look: { star: 0, moon: 0, glow: 0.15, sunDisc: 0.6, rim: 0xffc8ec, rimI: 1.2, fill: 0.85 },
+      edgeL: 0xff7ac0, edgeR: 0x7ae8ff
     }
   };
 

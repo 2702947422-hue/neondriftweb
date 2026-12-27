@@ -130,14 +130,16 @@
         uSun: { value: new THREE.Color(0xffd9a8) },
         uMoon: { value: 1 },
         uTime: { value: 0 },
-        uStar: { value: 1.0 }
+        uStar: { value: 1.0 },
+        uGlow: { value: 1.0 },   // 地平线霞光 / 薄雾 / 星云带强度，水下和月面要关掉
+        uSunK: { value: 1.0 }    // 太阳圆盘与光晕强度
       },
       vertexShader: `
         varying vec3 vPos;
         void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
       `,
       fragmentShader: `
-        uniform vec3 uTop, uMid, uHorizon, uSun; uniform float uTime; uniform float uStar; uniform float uMoon;
+        uniform vec3 uTop, uMid, uHorizon, uSun; uniform float uTime; uniform float uStar; uniform float uMoon; uniform float uGlow; uniform float uSunK;
         varying vec3 vPos;
         float hash13(vec3 p){
           p = fract(p * 0.3183099 + vec3(0.1, 0.17, 0.13));
@@ -151,13 +153,13 @@
           col = mix(col, uTop, smoothstep(0.18, 0.92, h));
           vec3 sunDir = normalize(vec3(-0.62, 0.12, -0.78));
           float sd = max(dot(d, sunDir), 0.0);
-          col += uSun * pow(sd, 22.0) * 0.55;
-          col += uSun * smoothstep(0.9982, 0.9993, sd) * 2.6;
-          col += vec3(1.0, 0.42, 0.32) * exp(-abs(h) * 26.0) * 0.45;
+          col += uSun * pow(sd, 22.0) * 0.55 * uSunK;
+          col += uSun * smoothstep(0.9982, 0.9993, sd) * 2.6 * uSunK;
+          col += vec3(1.0, 0.42, 0.32) * exp(-abs(h) * 26.0) * 0.45 * uGlow;
 
           // 银河星云带
           float band = smoothstep(0.18, 0.96, h) * (0.5 + 0.5 * sin(d.x * 8.4 + d.z * 5.6 + 1.7));
-          col += vec3(0.44, 0.56, 1.0) * pow(band, 1.7) * 0.12;
+          col += vec3(0.44, 0.56, 1.0) * pow(band, 1.7) * 0.12 * uGlow;
 
           // 星场：粗格亮星 + 细格暗星，带呼吸闪烁（白天主题整体压暗）
           if (h > 0.015 && uStar > 0.01) {
@@ -181,7 +183,7 @@
           col += vec3(0.40, 0.52, 0.95) * pow(md, 22.0) * 0.10 * mK;
 
           // 地平线附近的薄雾
-          col += vec3(0.62, 0.54, 0.92) * exp(-abs(h) * 8.0) * 0.055;
+          col += vec3(0.62, 0.54, 0.92) * exp(-abs(h) * 8.0) * 0.055 * uGlow;
 
           gl_FragColor = vec4(col, 1.0);
         }

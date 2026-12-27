@@ -21,6 +21,17 @@
     rimLight.color.setHex(def.id === 'circuit' ? 0x9ad0ff : (def.id === 'park' ? 0xd8ffd0 : (def.id === 'xiangyuan' ? 0xffc07a : (def.id === 'coast' ? 0xffe6b8 : (def.id === 'skycity' ? 0xfff0c8 : (def.id === 'akina' ? 0xffb27a : 0x64ddff))))));
     rimLight.intensity = def.id === 'bridge' ? 1.1 : (def.id === 'park' ? 1.3 : (def.id === 'xiangyuan' ? 1.25 : (def.id === 'skycity' ? 1.35 : (def.id === 'akina' ? 1.15 : 1.5))));
     fillLight.intensity = def.id === 'bridge' ? 0.55 : (def.id === 'park' ? 0.9 : (def.id === 'xiangyuan' ? 0.95 : (def.id === 'skycity' ? 0.92 : (def.id === 'akina' ? 0.62 : 0.85))));
+    // 地图数据里带 look 的（71-map-kit 之后的新图）直接按数据来
+    const look = def.look || {};
+    u.uGlow.value = look.glow == null ? 1 : look.glow;
+    u.uSunK.value = look.sunDisc == null ? 1 : look.sunDisc;
+    if (def.look) {
+      u.uStar.value = look.star;
+      u.uMoon.value = look.moon;
+      rimLight.color.setHex(look.rim);
+      rimLight.intensity = look.rimI;
+      fillLight.intensity = look.fill;
+    }
   }
 
   function disposeWorld() {
@@ -99,14 +110,17 @@
     }
 
     // --- 路面纹理 ---
-    const roadTex = THEME.id === 'ice' ? makeSnowRoadTexture()
+    const kit = MAP_KIT[THEME.id];
+    const roadTex = kit ? null : THEME.id === 'ice' ? makeSnowRoadTexture()
       : (THEME.id === 'xiangyuan' ? makeAncientRoadTexture()
         : (THEME.id === 'coast' ? makeCoastRoadTexture()
           : (THEME.id === 'skycity' ? makeCloudRoadTexture()
             : (THEME.id === 'akina' ? makeMountainRoadTexture() : makeRoadTexture()))));
-    roadTex.wrapT = THREE.RepeatWrapping;
-    roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const roadMat = new THREE.MeshStandardMaterial({
+    if (roadTex) {
+      roadTex.wrapT = THREE.RepeatWrapping;
+      roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    }
+    const roadMat = kit ? kit.road() : new THREE.MeshStandardMaterial({
       map: roadTex, color: THEME.id === 'skycity' ? 0xdae7f8 : 0xffffff,
       roughness: THEME.id === 'ice' ? 0.38 : (THEME.id === 'xiangyuan' ? 0.9 : (THEME.id === 'skycity' ? 0.68 : (THEME.id === 'akina' ? 0.84 : 0.54))),
       metalness: THEME.id === 'ice' ? 0.14 : (THEME.id === 'xiangyuan' ? 0.04 : (THEME.id === 'skycity' ? 0.03 : (THEME.id === 'akina' ? 0.05 : 0.26))),
@@ -126,9 +140,11 @@
     const isAncient = THEME.id === 'xiangyuan';
     const isCloud = THEME.id === 'skycity';
     const isMountain = THEME.id === 'akina';
-    const curbW = isSnow ? 1.12 : (isAncient ? 1.26 : (isCloud ? 1.0 : (isMountain ? 1.32 : 1.5)));
+    const curbW = kit ? kit.curbW : isSnow ? 1.12 : (isAncient ? 1.26 : (isCloud ? 1.0 : (isMountain ? 1.32 : 1.5)));
     let curbMat;
-    if (isAncient) {
+    if (kit) {
+      curbMat = kit.curb();
+    } else if (isAncient) {
       // 古街不铺红白减速条，换成花岗岩条石路缘
       const actx = makeAncientCurbTexture();
       actx.wrapT = THREE.RepeatWrapping;
@@ -161,7 +177,7 @@
     RIB_CLIP = null;
 
     // --- 外圈缓冲带 ---
-    if (THEME.ground !== 'water' && THEME.id !== 'akina') {
+    if (THEME.ground !== 'water' && THEME.id !== 'akina' && !kit) {   // 套件地图的地形自己贴到路边
       const apronMat = new THREE.MeshStandardMaterial({
         color: THEME.id === 'circuit' ? 0x463d34
           : (THEME.id === 'park' ? 0x2f6b47 : (THEME.id === 'ice' ? 0x93aec6
@@ -234,6 +250,9 @@
       // 山道不立钢架龙门，换成木制山门 + 「秋名山」匾额
       while (gate.children.length) gate.remove(gate.children[0]);
       buildAkinaGate(gate);
+    } else if (kit) {
+      while (gate.children.length) gate.remove(gate.children[0]);
+      kit.gate(gate);
     }
     gate.position.set(s0.p.x, s0.p.y || 0, s0.p.z);
     gate.visible = THEME.id !== 'skycity';
@@ -480,7 +499,7 @@
       });
     };
 
-    const cfg = {
+    const cfg = MAP_KIT[id] ? MAP_KIT[id].rail : {
       neon: { rail: 0x2a1d47, metal: 0.7, rough: 0.35, post: 0x382a5c, postH: 0.94, bars: [[0.48, 0.075], [0.82, 0.05]], glow: THEME.edgeL },
       circuit: { rail: 0xd8dbde, metal: 0.6, rough: 0.36, post: 0x9ba2a9, postH: 0.95, bars: [[0.62, 0.16], [0.88, 0.1]], glow: 0xffffff },
       park: { rail: 0x8b6337, metal: 0.05, rough: 0.88, post: 0x63431f, postH: 0.98, bars: [[0.78, 0.09], [0.46, 0.09]], glow: 0xffe0a8 },

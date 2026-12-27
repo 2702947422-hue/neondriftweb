@@ -100,7 +100,7 @@
   #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow{padding:1.5px 2px;font-size:11.5px;}
   #menu .card.menushell .mpane[data-pane="garage"] .garcol .carnote{font-size:11.5px;line-height:1.6;}
   #menu .card.menushell .mpane[data-pane="garage"] .garcol .carstats{margin-top:6px;padding-top:7px;gap:12px;}
-  /* 目标时间列表改双列：9 条赛道从 9 行压到 5 行 */
+  /* 目标时间列表改双列：赛道多，行数减半 */
   #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrows{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start;}
   #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow{border-bottom:none;border-bottom:1px dashed rgba(255,255,255,.05);
     padding:3px 2px;font-size:11px;line-height:1.25;}
@@ -135,8 +135,10 @@
     animation:boostHitPulse .42s ease;}
   @keyframes boostHitPulse{0%{filter:brightness(2.1) saturate(1.8);}100%{filter:none;}}
 
-  /* 赛道卡：给最小宽度，9 张图自动换行，不再挤成一排被裁掉 */
-  #menu .tracks .md{flex:1 1 122px;min-width:118px;}
+  /* 赛道卡：等宽网格自动换行，末行不足时不拉伸 */
+  #menu .tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));}
+  #menu .tracks .md{min-width:0;}
+  @media (max-width:880px){#menu #mpanes{width:100%;}}   /* 竖排布局里面板占满整行，不随内容收窄 */
   /* 改装页内容多：面板内滚动（滑杆由通用 .sbx 自动生成） */
   #mpanes>.mpane.on{min-height:0;}
 
