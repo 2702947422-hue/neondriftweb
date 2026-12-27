@@ -3357,7 +3357,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>12 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3372,6 +3372,7 @@
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
             <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
                 <div class="md" data-model="evor"><span>ALFA EVO R</span><small>战 刃 · 概 念</small></div>
+                <div class="md" data-model="hr"><span>幻 刃</span><small>概 念 · 新 车</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
@@ -8753,7 +8754,8 @@ THREE.GLTFLoader = GLTFLoader;
     lcr: '#ffffff',      // AVENTADOR SV 典藏 · 纯白
     lsv: '#1f7a45',      // REVUELTO SV 典藏 · 曼蒂斯绿
     evo: '#eef1f5',      // ALFA EVO · 银白
-    evor: '#f4f6f8'      // EVO 战刃海军版 · 原厂银白
+    evor: '#f4f6f8',     // EVO 战刃海军版 · 原厂银白
+    hr: '#ffffff'        // 幻刃 · 原厂彩色涂装（白＝不改色，选色后整车染色）
   };
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
@@ -8799,9 +8801,9 @@ THREE.GLTFLoader = GLTFLoader;
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'evor' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'evor' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'evor' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'evor' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
     // EVO / 战刃 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;
@@ -17815,6 +17817,18 @@ THREE.GLTFLoader = GLTFLoader;
       camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 11.1,
       perf: { acc: 1.12, top: 1.06, grip: 1.16, stab: 1.10, yaw: 1.06 }
     },
+    // 幻刃：2026-12-27 新增，Apollo Project EVO「2022 updated」低模版（5.5 万面 / 7 张贴图）。
+    // 离线已烘焙成与战刃同一套规范（Y-up、车头 +Z、长 5.07 / 宽 2.10 / 高 1.32、胎底 -0.66），
+    // 轮位实测与战刃一致，直接共用同一套程序轮参数；原厂彩色涂装保留不改色，动力再上调一档。
+    hr: {
+      wheelR: 0.376, tireW: 0.364, tireWF: 0.299, rimR: 0.296,
+      trackF: 0.878, trackR: 0.838, axleF: 1.398, axleR: -1.393, uniformWidth: true,
+      contactW: 3.95, contactL: 5.28, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.32, flameY: 0.36, flameZ: -2.52,
+      smokeX: 1.00, smokeBack: 1.50,
+      camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 11.1,
+      perf: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 }
+    },
     // 典藏版兰博 REVUELTO（2026-12-23 换新高模：车长 4.45、车宽 1.96、车高 1.11，
     // 轴距 2.46、胎半径约 0.33，按 revuelto_hd 实测 ×0.90。
     // 胎宽/轮距按反馈收窄内收，后轴向后平移 28mm；轮径收小到后 .326 / 前 .306 后，
@@ -17853,6 +17867,7 @@ THREE.GLTFLoader = GLTFLoader;
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
     evo: { acc: 1.19, top: 1.165, grip: 1.17, yaw: 1.07, stab: 1.40 },
     evor: { acc: 1.21, top: 1.175, grip: 1.19, yaw: 1.08, stab: 1.38 },
+    hr: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 },
     lcr: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 },
     lsv: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
   };
@@ -19117,6 +19132,7 @@ THREE.GLTFLoader = GLTFLoader;
     // EVO / 战刃：前后车牌全部不挂（模型车尾那块白底黑字的牌子就是这里挂上去的）
     evo: { w: 0.30, noFront: true, noRear: true, rearK: 0.58 },
     evor: { w: 0.30, noFront: true, noRear: true },
+    hr: { w: 0.30, noFront: true, noRear: true },      // 幻刃：同壳型，前后牌照都不挂
     lcr: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博：前后牌照都不挂
     lsv: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博 SV：同样不挂牌照
     g: { w: 0.32, noFront: true, noRear: true },     // G63 高模：前后牌照不挂
@@ -20219,6 +20235,156 @@ THREE.GLTFLoader = GLTFLoader;
     O.tries = (O.tries || 0) + 1;
     O.url = mediaURL('apollo_evo.glb?v=5');
     loadEvorNavyGLB();
+  }
+
+  // ===== 幻刃（2026-12-27 新增）=====
+  // 用户上传的 Apollo Project EVO「2022 updated」低模版：14 组材质、7 张贴图、5.5 万面。
+  // 与战刃同源同壳，离线烘焙成同一套规范（Y-up / 车头 +Z / 5.07×2.10×1.32 / 胎底 -.66），
+  // 装配走自己的轻量管线：保留原厂彩色贴图，只替换玻璃与尾灯，四轮交给统一程序轮。
+  const HR_GLB = { url: mediaURL('huanren.glb?v=1'), timeout: 10000, scale: 1.0, lift: 0.648, wheelR: 0.376,
+    ready: null, failed: false, loading: false, tries: 0 };
+  let hrMatsCache = null;
+  function huanrenMats() {
+    if (hrMatsCache) return hrMatsCache;
+    hrMatsCache = {
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x070b12, metalness: 0.28, roughness: 0.055, clearcoat: 1.0,
+        clearcoatRoughness: 0.02, envMapIntensity: 2.4, side: THREE.DoubleSide
+      }),
+      tail: new THREE.MeshStandardMaterial({
+        color: 0x5a0208, emissive: 0xff1830, emissiveIntensity: 1.4, roughness: 0.22
+      })
+    };
+    return hrMatsCache;
+  }
+  function prepHuanrenGLB(src) {
+    src.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+        if (!m || !m.map) return;
+        try { m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 8; m.map.needsUpdate = true; } catch (e) {}
+      });
+    });
+  }
+  function loadHuanrenGLB() {
+    const O = HR_GLB;
+    if (O.ready || O.loading || !THREE.GLTFLoader) return;
+    O.loading = true; O.failed = false; O.tries = (O.tries || 0) + 1;
+    glbLoad(O, (gltf) => {
+      O.loading = false;
+      O.ready = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+      try { prepHuanrenGLB(O.ready); } catch (e) { console.warn('幻刃：模型预处理跳过', e); }
+      try { scheduleThumbs(); } catch (e) {}
+      if (carState.model === 'hr') {
+        try {
+          buildCar(carState.color);
+          if (carGroup) {
+            carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
+            carGroup.rotation.set(0, carState.yaw, 0);
+          }
+          showSig = ''; syncShowCar();
+        } catch (e) { console.warn('幻刃：模型就绪后重建跳过', e); }
+      }
+    }, () => {
+      O.loading = false; O.failed = true;
+      try { console.warn('[hr] 幻刃模型加载失败，重新选择该车辆可重试'); } catch (e) {}
+    });
+  }
+  function retryHuanrenGLB() {
+    const O = HR_GLB;
+    if (O.ready || O.loading) return;
+    O.failed = false;
+    O.url = mediaURL('huanren.glb?v=1');
+    loadHuanrenGLB();
+  }
+  function attachHuanrenGLB(g) {
+    const O = HR_GLB;
+    if (!O.ready) { if (O.failed) retryHuanrenGLB(); else loadHuanrenGLB(); return; }
+
+    const olds = [];
+    g.traverse((o) => { if (o.userData && o.userData.hrGLB) olds.push(o); });
+    scene.traverse((o) => { if (o.userData && o.userData.hrGLB) olds.push(o); });
+    let killed = 0;
+    for (const o of olds) { if (o.parent) { o.parent.remove(o); killed++; } }
+    if (g.userData.hrGLB && !killed) return;
+
+    // 接管车身：先藏掉同一台车上的程序化壳件，保留统一程序轮与接地阴影
+    const keep = new Set([carShadow, bellyShadow]);
+    for (const c of g.children) {
+      if (keep.has(c) || (c.userData && c.userData.wheel) || c.type === 'Sprite' || c.type === 'PointLight') continue;
+      c.visible = false;
+    }
+
+    const wrap = new THREE.Group();
+    wrap.name = 'huanrenWrap';
+    const clone = O.ready.clone(true);
+    const M = huanrenMats();
+
+    clone.traverse((o) => {
+      if (!o.isMesh) return;
+      const matName = String((o.material && o.material.name) || '').toLowerCase();
+      const nodeName = String(o.name || '').toLowerCase();
+      // 四只轮子（胎 / 轮辋 / 刹车盘 / 卡钳）在模型里是合并网格，隐藏后交给统一程序轮
+      if (/tire|tyre|caliper|rim|wheel/.test(matName) || /tire|tyre|caliper|wheel/.test(nodeName)) {
+        o.visible = false;
+        o.raycast = () => {};
+        return;
+      }
+      if (/glass/.test(matName)) o.material = M.glass;
+      else if (/emissive/.test(matName)) o.material = M.tail;
+      else {
+        // 车身件：保留原厂彩色贴图，只把 PBR 参数调成游戏里的漆面 / 碳纤质感
+        const m = o.material;
+        if (m && m.map) {
+          const carbonish = /carbon|grid|underside|interior|steering|diffuser|trunk/.test(matName);
+          m.color = new THREE.Color(0xffffff);
+          m.metalness = carbonish ? 0.26 : 0.52;
+          m.roughness = carbonish ? 0.46 : 0.3;
+          if ('clearcoat' in m) {
+            m.clearcoat = carbonish ? 0.3 : 1.0;
+            m.clearcoatRoughness = carbonish ? 0.3 : 0.045;
+          }
+          m.envMapIntensity = carbonish ? 0.82 : 1.32;
+          m.side = THREE.DoubleSide;
+          m.needsUpdate = true;
+        }
+      }
+      o.castShadow = true;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+    });
+
+    wrap.add(clone);
+    wrap.position.set(0, O.lift || 0.004, 0);
+    wrap.scale.setScalar(O.scale || 1);
+    wrap.rotation.order = 'YXZ';
+    wrap.rotation.x = 0.003;
+    wrap.userData.evoGLB = true;
+    wrap.userData.hrGLB = true;
+
+    let host = g;
+    if (carShell) {
+      let p = carShell;
+      while (p) { if (p === g) { host = carShell; break; } p = p.parent; }
+    }
+    host.add(wrap);
+    wrap.visible = true;
+    for (let p = wrap.parent; p && p !== g; p = p.parent) p.visible = true;
+
+    const inWrap = (o) => { let p = o; while (p) { if (p === wrap) return true; p = p.parent; } return false; };
+    const inWheel = (o) => { let p = o; while (p) { if (p.userData && p.userData.wheel) return true; p = p.parent; } return false; };
+    g.traverse((o) => {
+      if (!o.isMesh || inWrap(o) || inWheel(o)) return;
+      o.visible = false;
+    });
+    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
+
+    g.userData.evoGLB = true;
+    g.userData.hrGLB = true;
+    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
   }
 
   function loadEvoGLB() {
@@ -22242,7 +22408,7 @@ THREE.GLTFLoader = GLTFLoader;
     g.add(pool);
 
     // ---- 轮子 ----
-    const evoCar = (carState.model === 'evo' || carState.model === 'evor');
+    const evoCar = (carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr');
     const tireMat = new THREE.MeshStandardMaterial({ color: evoCar ? 0x111216 : 0x26272f, roughness: 0.9, metalness: 0.06, envMapIntensity: evoCar ? 0.45 : 0.7 });
     const rimToneCfg = rimToneDef();
     const rimMat = new THREE.MeshStandardMaterial({
@@ -22250,12 +22416,12 @@ THREE.GLTFLoader = GLTFLoader;
         envMapIntensity: rimToneCfg.env
       });
     // 典藏车也跟随「轮毂涂装」选择，不再写死颜色
-    if (carState.model === 'evor') { rimMat.metalness = Math.max(rimMat.metalness, 0.9); rimMat.roughness = Math.min(rimMat.roughness, 0.2); }
+    if (carState.model === 'evor' || carState.model === 'hr') { rimMat.metalness = Math.max(rimMat.metalness, 0.9); rimMat.roughness = Math.min(rimMat.roughness, 0.2); }
     // EVO / 战刃：展台和夜赛环境极暗，纯高金属度会整块发黑（像黑轮毂），
     // 压一点金属度、抬环境反射，轮辋才会是「亮银」而不是黑洞。
     // 但抬反射只该给亮色档：熏黑/暗红这类深色档被 6 倍环境反射一照，就又亮回银灰，
     // 选「熏黑」看不出变化 —— 深色档单独压低反射和自发光，让它真的是黑的。
-    if (carState.model === 'evo' || carState.model === 'evor') {
+    if (carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr') {
       const _rc = new THREE.Color(rimToneCfg.hex);
       const rimDark = (0.2126 * _rc.r + 0.7152 * _rc.g + 0.0722 * _rc.b) < 0.24;
       rimMat.metalness = rimDark ? 0.50 : Math.min(rimMat.metalness, 0.40);
@@ -22538,6 +22704,7 @@ THREE.GLTFLoader = GLTFLoader;
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
     if (carState.model === 'p911') attachP9GLB(g);
+    if (carState.model === 'hr') attachHuanrenGLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，
     // 车一旦被塞进 worldGroup，下次切图 disposeWorld 会把车的几何和材质一起销毁，整车凭空消失
     THREE.Object3D.prototype.add.call(scene, carGroup);
@@ -26578,7 +26745,7 @@ THREE.GLTFLoader = GLTFLoader;
       this._flare += (flareTgt - this._flare) * (thr ? 0.17 : 0.075);
       const rev = this._flare;
       this._rev = rev;
-      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor' || carState.model === 'f';
+      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr' || carState.model === 'f';
       if (proCar) {
         this.engGain.gain.setTargetAtTime(0, t, 0.06);
         this.updatePro(rpm, boosting, firing);
@@ -26660,7 +26827,7 @@ THREE.GLTFLoader = GLTFLoader;
       const t = this.ctx.currentTime;
       const racing = race.state === 'race';
       const thr = racing && input.up ? 1 : 0;
-      const isEvo = carState.model === 'evo' || carState.model === 'evor';
+      const isEvo = carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr';
       // EVO 是顶级车：转速抬得更快、红线更高（响应更"尖"），其余性能车沿用原来的曲线
       const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), isEvo ? 0.74 : 0.82);
       // 基频整体下移：怠速 68Hz、红线约 404Hz。V12 的"高"来自点密和泛音，
@@ -26784,7 +26951,7 @@ THREE.GLTFLoader = GLTFLoader;
       og.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
       o.connect(og); og.connect(this.master);
       o.start(t); o.stop(t + 0.56);
-      if (carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor') this.crackle(0.85);
+      if (carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr') this.crackle(0.85);
     },
     whoosh(power) {
       if (!this.ready || this.muted) return;
@@ -27978,7 +28145,8 @@ THREE.GLTFLoader = GLTFLoader;
     evo: ['ALFA EVO', '顶级 · 意大利概念', '中置概念超跑，全车最高等级：低趴姿态、门后大侧面进气槽、双刀尾翼；加速、极速、抓地、稳定四项全满。'],
     evor: ['ALFA EVO R', '顶级 · APOLLO EVO', '2026 Apollo Project EVO 高模：低趴宽体、黑色碳纤维套件与贯穿式尾灯；统一运动轮支持滚动、转向和卡钳改装，抓地与加速保持顶级水准。'],
     lcr: ['REVUELTO', '典藏 · 兰博基尼', '2026 全新旗舰高模 + 4K 原厂烘焙贴图：全图达标后再用游戏币解锁；加速、极速、抓地全面抬升，车身最稳。'],
-    lsv: ['REVUELTO SV', '典藏 · 兰博基尼 SV', '2026-12-25 新增的第二台兰博高模：独立车漆、独立改装存档，曼蒂斯绿出厂色；动力与抓地再抬一档，是全车库最快的一台。']
+    lsv: ['REVUELTO SV', '典藏 · 兰博基尼 SV', '2026-12-25 新增的第二台兰博高模：独立车漆、独立改装存档，曼蒂斯绿出厂色；动力与抓地再抬一档，是全车库最快的一台。'],
+    hr: ['幻 刃', '概念 · APOLLO EVO', '2026-12-27 新增：Apollo Project EVO「2022 updated」低模版，全车 5.5 万面、原厂彩色涂装（熔岩橙 + 青蓝渐变）原样保留；低趴宽体加贯穿尾灯，加速、极速、抓地三项为全车库最高。']
   };
 
   const AVATAR_SVG = '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -29962,6 +30130,13 @@ THREE.GLTFLoader = GLTFLoader;
       glass: 'M60 31 C70 25 80 22 94 22 L116 22 C128 24 138 28 146 34 L64 35 Z',
       stripe: [30, 35], wx: [44, 156], wr: 13.5
     },
+    // 幻刃：与战刃同壳型（Apollo EVO），侧面图沿用同一套轮廓
+    hr: {
+      body: 'M4 56 L4 50 C5 46 9 43 16 42 L40 38 L58 30 C68 24 78 21 94 21 L118 21 C138 23 152 29 164 37 L186 42 C192 44 195 47 195 52 L195 56 Z',
+      wing: 'M148 24 L180 18 L181 24 L150 30 Z M152 25 L156 30 L166 28 L164 23 Z',
+      glass: 'M60 31 C70 25 80 22 94 22 L116 22 C128 24 138 28 146 34 L64 35 Z',
+      stripe: [38, 43], wx: [44, 156], wr: 13.5
+    },
     // 皮卡：货斗 + 高底盘 + 双排座舱
     r: {
       body: 'M8 54 L8 30 L12 29 L92 28 L96 28 C100 17 108 12 122 11 L142 11 C152 12 158 16 162 26 L186 31 C191 33 194 37 194 43 L194 54 Z',
@@ -30188,8 +30363,9 @@ THREE.GLTFLoader = GLTFLoader;
   function thumbSig(m) {
     const l = lookResolved(m);
     const glbOk = m === 'evor' ? !!EVOR_NAVY_GLB.ready
+      : (m === 'hr' ? !!HR_GLB.ready
       : (m === 'evo' ? !!EVO_GLB.ready
-        : (m === 'lcr' ? !!LCR_GLB.ready : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p911' ? !!P9_GLB.ready : true))))));
+        : (m === 'lcr' ? !!LCR_GLB.ready : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p911' ? !!P9_GLB.ready : true)))))));
     return 'v4|' + (glbOk ? 'h' : 'p') + '|' + m + '|' + l.color + '|' + (l.decals.side + '/' + l.decals.hood + '/' + l.decals.wing)
       + '|' + l.nitroIdx + '|' + (l.wingIdx || 0) + '|' + (l.hoodIdx || 0)
       + '|' + Math.round(l.wingGloss * 100) + '|' + (l.decalSpot || 0)
@@ -30202,6 +30378,11 @@ THREE.GLTFLoader = GLTFLoader;
     if (m === 'evor') {
       if (EVOR_NAVY_GLB.failed) return false;
       if (!EVOR_NAVY_GLB.ready) { loadEvorNavyGLB(); return true; }
+      return false;
+    }
+    if (m === 'hr') {
+      if (HR_GLB.failed) return false;
+      if (!HR_GLB.ready) { loadHuanrenGLB(); return true; }
       return false;
     }
     if (m === 'evo') { if (!EVO_GLB.ready) { loadEvoGLB(); return true; } return false; }
@@ -30667,14 +30848,23 @@ THREE.GLTFLoader = GLTFLoader;
     });
     return out;
   }
-  function isEvoCar() { return carState.model === 'evo' || carState.model === 'evor'; }
+  function isEvoCar() { return carState.model === 'evo' || carState.model === 'evor' || carState.model === 'hr'; }
   function applyEvoBake() {
     if (!isEvoCar()) return;
     const ms = evoBakeMats();
     if (!ms.length) return;
     const col = new THREE.Color(carState.color);
     const g = glossVal(carState.bodyGloss);
+    const isHr = carState.model === 'hr';
     for (const m of ms) {
+      // 幻刃的碳纤 / 底护板 / 内饰件不参与整车染色，保持原厂深色质感
+      if (isHr && /carbon|grid|underside|interior|steering/.test(String(m.name || '').toLowerCase())) {
+        m.color.set(0xffffff);
+        m.roughness = 0.46;
+        m.envMapIntensity = 0.82;
+        m.needsUpdate = true;
+        continue;
+      }
       // 乘色：海军版默认色接近白，保留原厂烘焙；玩家自选车漆时仍可整体染色。
       m.color.copy(col);
       m.roughness = 0.34 - 0.22 * g;
@@ -30701,9 +30891,11 @@ THREE.GLTFLoader = GLTFLoader;
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo' || carState.model === 'evor') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
     const hint = $('evoTuneHint');
-    if (hint) hint.textContent = (carState.model === 'f488')
+    if (hint) hint.textContent = (carState.model === 'hr')
+      ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
+      : (carState.model === 'f488')
       ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'g')
       ? 'G63 AMG 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
@@ -30875,7 +31067,7 @@ THREE.GLTFLoader = GLTFLoader;
   }
 
   // 典藏车（EVO / EVO R）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','evor','lcr','lsv','g','f488'].includes(carState.model);
+  const rimFree = () => ['evo','evor','hr','lcr','lsv','g','f488'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();
@@ -33365,6 +33557,7 @@ THREE.GLTFLoader = GLTFLoader;
   async function bootWaitCar(score, tick) {
     const want = {
       evor: () => (window.EVOR_NAVY_GLB),
+      hr: () => (window.HR_GLB),
       evo: () => (window.EVO_GLB),
       lcr: () => (window.LCR_GLB),
       lsv: () => (window.LSV_GLB),
@@ -33374,6 +33567,7 @@ THREE.GLTFLoader = GLTFLoader;
     let holder = null;
     try {
       if (carState.model === 'evor' && typeof EVOR_NAVY_GLB !== 'undefined') holder = EVOR_NAVY_GLB;
+      else if (carState.model === 'hr' && typeof HR_GLB !== 'undefined') holder = HR_GLB;
       else if (carState.model === 'evo' && typeof EVO_GLB !== 'undefined') holder = EVO_GLB;
       else if (carState.model === 'lcr' && typeof LCR_GLB !== 'undefined') holder = LCR_GLB;
       else if (carState.model === 'lsv' && typeof LSV_GLB !== 'undefined') holder = LSV_GLB;
@@ -33384,6 +33578,7 @@ THREE.GLTFLoader = GLTFLoader;
     if (holder.ready) return;
     try {
       if (carState.model === 'evor') { if (EVOR_NAVY_GLB.failed) retryEvorNavyGLB(); else loadEvorNavyGLB(); }
+      else if (carState.model === 'hr') { if (HR_GLB.failed) retryHuanrenGLB(); else loadHuanrenGLB(); }
       else if (carState.model === 'evo') loadEvoGLB();
       else if (carState.model === 'lcr') loadLcrGLB();
       else if (carState.model === 'lsv') loadLsvGLB();
@@ -34727,7 +34922,7 @@ THREE.GLTFLoader = GLTFLoader;
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const m0 = carState.model;
     const key = m0 === 'lsv' ? 'lsvGLB' : (m0 === 'g' ? 'g63GLB' : (m0 === 'f488' ? 'f488GLB' : (m0 === 'lcr' ? 'lcrGLB' : (m0 === 'p911' ? 'p9GLB'
-      : ((m0 === 'evo' || m0 === 'evor') ? 'evoGLB' : '')))));
+      : (m0 === 'hr' ? 'hrGLB' : ((m0 === 'evo' || m0 === 'evor') ? 'evoGLB' : ''))))));
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {
@@ -34759,7 +34954,8 @@ THREE.GLTFLoader = GLTFLoader;
         : (m1 === 'f488' ? !!F488_GLB.ready
         : (m1 === 'lcr' ? !!LCR_GLB.ready
           : (m1 === 'p911' ? !!P9_GLB.ready
-            : (m1 === 'evor' ? (!!EVOR_NAVY_GLB.ready || !!EVO_GLB.ready) : !!EVO_GLB.ready)))));
+            : (m1 === 'hr' ? !!HR_GLB.ready
+            : (m1 === 'evor' ? (!!EVOR_NAVY_GLB.ready || !!EVO_GLB.ready) : !!EVO_GLB.ready))))));
       // 高模已就绪却没有挂载根/可见网格：挂载被切图销毁或移除，需要重建。
       // 高模仍在加载时保留程序 fallback，不用少量网格数误触发重建。
       bodyMissing = glbReady && (high.roots === 0 || high.visible === 0);
