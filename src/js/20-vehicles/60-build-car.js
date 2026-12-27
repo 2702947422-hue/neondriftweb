@@ -8,10 +8,9 @@
     if (!CAR_SPEC[carState.model]) carState.model = 'sports';
     if (carGroup) {
       scene.remove(carGroup);
-      // 重要：高模 EVO 的几何是所有副本共享的，重建车时不能 dispose，否则车身直接消失（只剩轮子）
-      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lcrGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB || p.userData.p9GLB)) return true; p = p.parent; } return false; };
+      // 高模几何是所有副本共用的（glbLoad 打了 sharedModel 标记），只释放这台车自己生成的轮子、贴片、灯带等
       carGroup.traverse((o) => {
-        if (o.geometry && !sharedGeo(o)) o.geometry.dispose();
+        if (o.geometry && !o.isSprite && !o.geometry.userData.sharedModel) o.geometry.dispose();
       });
     }
     wheels = [];

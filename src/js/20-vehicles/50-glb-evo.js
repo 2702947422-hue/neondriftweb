@@ -529,7 +529,8 @@
     clone.add(kit);
   }
 
-  function attachEvoDetails(clone, accentHex) {
+  const evoDetailHits = new WeakMap();   // 车模 → 尾灯 / 排气的落点，同一个车模只打一次射线
+  function attachEvoDetails(src, clone, accentHex) {
     const box = new THREE.Box3().setFromObject(clone);
     if (!isFinite(box.min.z)) return;
     const zR = box.min.z, zF = box.max.z, yT = box.max.y;
@@ -537,10 +538,16 @@
     clone.traverse((o) => { if (o.isMesh && !(/^w[01][01]$/.test(o.name || ''))) shells.push(o); });
     if (!shells.length) return;
     const ray = new THREE.Raycaster();
+    if (!evoDetailHits.has(src)) evoDetailHits.set(src, new Map());
+    const hits = evoDetailHits.get(src);
     const hit = (from, dir) => {
-      ray.set(from, dir.clone().normalize());
-      const h = ray.intersectObjects(shells, false);
-      return h.length ? h[0].point : null;
+      const key = from.x + ',' + from.y;
+      if (!hits.has(key)) {
+        ray.set(from, dir.clone().normalize());
+        const h = ray.intersectObjects(shells, false);
+        hits.set(key, h.length ? h[0].point : null);
+      }
+      return hits.get(key);
     };
     const det = new THREE.Group();
     const emis = new THREE.MeshStandardMaterial({ color: 0x0a0508, emissive: new THREE.Color(accentHex),
@@ -729,7 +736,7 @@
       o.visible = false;
     });
 
-    try { evoLightBand(wrap, clone); } catch (eBand) { console.warn('Apollo EVO light band skipped', eBand); }
+    try { evoLightBand(O.ready, wrap, clone); } catch (eBand) { console.warn('Apollo EVO light band skipped', eBand); }
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
 
     g.userData.evoGLB = true;
@@ -957,7 +964,7 @@
     for (let p = wrap.parent; p && p !== g; p = p.parent) p.visible = true;
 
     try { recollectEvorLowerCover(clone, g); } catch (eCover) { console.warn('EVOR lower cover skipped', eCover); }
-    try { evoLightBand(wrap, clone); } catch (eBand) { console.warn('EVOR band skipped', eBand); }
+    try { evoLightBand(EVOR_NAVY_GLB.ready, wrap, clone); } catch (eBand) { console.warn('EVOR band skipped', eBand); }
 
     for (const w of wheels) { if (w.pivot) w.pivot.visible = false; }
     const inWrap = (o) => { let p = o; while (p) { if (p === wrap) return true; p = p.parent; } return false; };
@@ -999,39 +1006,69 @@
     evoBandMats.push(m);
     return m;
   }
-  function evoLightBand(wrap, clone) {
-    if (!wrap || !clone) return;
-    const on = (carState.evoLight === undefined || carState.evoLight === null) ? 1 : (carState.evoLight | 0);
-    const olds = [];
-    wrap.traverse((o) => { if (o.userData && o.userData.evoBand) olds.push(o); });
-    for (const o of olds) { if (o.parent) o.parent.remove(o); if (o.traverse) o.traverse((q) => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); }
-    evoBandMats = [];
-    if (!on) return;
-    wrap.updateMatrixWorld(true);
+  // 从 origin 朝水平一圈 N 个方向看出去，每个方向碰到的第一处车身有多远（0 = 没碰到）。
+  // 结果与逐条打射线一致，但所有方向共用一次三角面扫描：高模几十万个面，打 120 条射线要卡上百毫秒到数秒。
+  function sliceRadii(root, origin, N, far) {
+    const best = new Array(N).fill(Infinity), step = Math.PI * 2 / N;
+    const v = new THREE.Vector3(), cut = [0, 0, 0, 0];
+    root.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.material || !o.geometry.attributes.position) return;
+      const pos = o.geometry.attributes.position, index = o.geometry.index;
+      const p = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(origin).toArray(p, i * 3);
+      const flip = o.matrixWorld.determinant() < 0 ? -1 : 1, total = index ? index.count : pos.count;
+      const parts = Array.isArray(o.material) ? o.geometry.groups : [{ start: 0, count: total, materialIndex: 0 }];
+      for (const part of parts) {
+        const mat = Array.isArray(o.material) ? o.material[part.materialIndex] : o.material;
+        if (!mat) continue;
+        const facing = mat.side === THREE.DoubleSide ? 0 : (mat.side === THREE.BackSide ? -flip : flip);
+        for (let i = part.start, end = Math.min(total, part.start + part.count); i + 2 < end; i += 3) {
+          const a = (index ? index.getX(i) : i) * 3, b = (index ? index.getX(i + 1) : i + 1) * 3, c = (index ? index.getX(i + 2) : i + 2) * 3;
+          const ay = p[a + 1], by = p[b + 1], cy = p[c + 1];
+          if ((ay > 0 && by > 0 && cy > 0) || (ay < 0 && by < 0 && cy < 0)) continue;
+          // 三角面与水平面的交线段（x,z）
+          let n = 0;
+          for (const [s, e] of [[a, b], [b, c], [c, a]]) {
+            const sy = p[s + 1], ey = p[e + 1];
+            if (n === 4 || (sy > 0) === (ey > 0)) continue;
+            const k = sy / (sy - ey);
+            cut[n++] = p[s] + (p[e] - p[s]) * k;
+            cut[n++] = p[s + 2] + (p[e + 2] - p[s + 2]) * k;
+          }
+          if (n < 4) continue;
+          const nx = (by - ay) * (p[c + 2] - p[a + 2]) - (p[b + 2] - p[a + 2]) * (cy - ay);
+          const nz = (p[b] - p[a]) * (cy - ay) - (by - ay) * (p[c] - p[a]);
+          const px = cut[0], pz = cut[1], ex = cut[2] - px, ez = cut[3] - pz;
+          const from = Math.atan2(px, pz);
+          let span = Math.atan2(cut[2], cut[3]) - from;
+          if (span > Math.PI) span -= Math.PI * 2; else if (span < -Math.PI) span += Math.PI * 2;
+          const hi = Math.floor(Math.max(from, from + span) / step);
+          for (let q = Math.ceil(Math.min(from, from + span) / step); q <= hi; q++) {
+            const dx = Math.sin(q * step), dz = Math.cos(q * step);
+            if (facing && (dx * nx + dz * nz) * facing >= 0) continue;      // 与材质的单面剔除保持一致
+            const det = dx * ez - dz * ex;
+            if (!det) continue;
+            const r = (px * ez - pz * ex) / det, slot = ((q % N) + N) % N;
+            if (r > 0 && r <= far && r < best[slot]) best[slot] = r;
+          }
+        }
+      }
+    });
+    return best.map((r) => (r === Infinity ? 0 : r));
+  }
+
+  // 灯带走线只取决于车模本身，和车漆、改装无关：每个车模算一次，换车 / 改装重建时直接复用
+  const evoBandPaths = new WeakMap();
+  function evoBandPath(src, wrap, clone) {
+    if (evoBandPaths.has(src)) return evoBandPaths.get(src);
+    wrap.updateWorldMatrix(true, true);
     const box = new THREE.Box3().setFromObject(clone);
-    if (!isFinite(box.min.x) || !isFinite(box.max.z)) return;
+    if (!isFinite(box.min.x) || !isFinite(box.max.z)) return null;
     const ctr = box.getCenter(new THREE.Vector3());
     const hgt = Math.max(box.max.y - box.min.y, 0.2);
     const y = box.min.y + hgt * 0.34;
     const N = 120;
-    const rc = new THREE.Raycaster();
-    rc.far = 6;
-    const origin = new THREE.Vector3(ctr.x, y, ctr.z);
-    const dir = new THREE.Vector3();
-    const rs = [];
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * Math.PI * 2;
-      dir.set(Math.sin(a), 0, Math.cos(a));
-      rc.set(origin, dir);
-      const hits = rc.intersectObject(clone, true);
-      let r = 0;
-      for (let h = 0; h < hits.length; h++) {
-        const o = hits[h].object;
-        if (!o || o.visible === false) continue;
-        r = hits[h].distance; break;
-      }
-      rs.push(r);
-    }
+    const rs = sliceRadii(clone, new THREE.Vector3(ctr.x, y, ctr.z), N, 6);
     const solid = rs.filter((v) => v > 0).sort((a, b) => a - b);
     const med = solid.length ? solid[Math.floor(solid.length / 2)] : 1;
     const pts = [];
@@ -1042,6 +1079,20 @@
       pts.push(wrap.worldToLocal(new THREE.Vector3(
         ctr.x + Math.sin(a) * (r + 0.026), y, ctr.z + Math.cos(a) * (r + 0.026))));
     }
+    evoBandPaths.set(src, pts);
+    return pts;
+  }
+
+  function evoLightBand(src, wrap, clone) {
+    if (!src || !wrap || !clone) return;
+    const on = (carState.evoLight === undefined || carState.evoLight === null) ? 1 : (carState.evoLight | 0);
+    const olds = [];
+    wrap.traverse((o) => { if (o.userData && o.userData.evoBand) olds.push(o); });
+    for (const o of olds) { if (o.parent) o.parent.remove(o); if (o.traverse) o.traverse((q) => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); }
+    evoBandMats = [];
+    if (!on) return;
+    const pts = evoBandPath(src, wrap, clone);
+    if (!pts) return;
     const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.4);
     const grp = new THREE.Group();
     grp.name = 'evoLightBand';
@@ -1084,7 +1135,7 @@
       const skipKey = (o) => keepMats.indexOf(o.material) >= 0;
       clone.traverse((o) => { if (o.isMesh && !onWheel(o) && !skipKey(o)) o.material = RM; });
     }
-    try { attachEvoDetails(clone, carState.model === 'evor' ? 0x2ce8ff : 0xff3a1e); } catch (e) {}
+    try { attachEvoDetails(EVO_GLB.ready, clone, carState.model === 'evor' ? 0x2ce8ff : 0xff3a1e); } catch (e) {}
     if (EVO_GLB.aero !== false) { try { evoAeroKit(clone, carState.model === 'evor' ? 0x2ce8ff : 0xff3a1e, carState.color); } catch (e) {} }
     wrap.add(clone);
     wrap.rotation.y = (EVO_GLB.rotY == null ? Math.PI : EVO_GLB.rotY);   // 烘焙后车头朝 +Z，与游戏前进方向一致，不用转
@@ -1103,7 +1154,7 @@
     wrap.visible = true;
     for (let p = wrap.parent; p && p !== g; p = p.parent) p.visible = true;
     try { applyEvoBake(); paintEvoTune(); } catch (e) {}
-    try { evoLightBand(wrap, clone); } catch (eBand) { console.warn('EVO band skipped', eBand); }
+    try { evoLightBand(EVO_GLB.ready, wrap, clone); } catch (eBand) { console.warn('EVO band skipped', eBand); }
     // 高模自带的四个轮子是整块焊出来的：辐条薄片被拉碎、胎面外缘一圈亮灰碎齿，
     // 就是一直说的「轮子四周发虚 / 边缘毛刺」。轮子改为程序化轮（几何干净、能换轮毂涂装、能转向自转），
     // 直径与位置按高模轮拱实测对齐（半宽 0.235、半径 0.323）。

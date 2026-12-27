@@ -119,6 +119,8 @@
         .catch((e) => { mediaDrop(mediaKey(obj.url)); throw e; }))
       .then((gltf) => {
         paintLoadProgress(obj, null);
+        // 车模几何由所有副本共用，重建车时靠这个标记跳过释放
+        gltf.scene.traverse((o) => { if (o.geometry) o.geometry.userData.sharedModel = true; });
         try { onLoad(gltf); } catch (e) { console.error('[model] setup failed', obj.url, e); }
       }, (e) => {
         paintLoadProgress(obj, null);

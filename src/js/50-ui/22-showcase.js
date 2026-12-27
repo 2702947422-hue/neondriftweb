@@ -183,7 +183,9 @@
     const cv = $('showCanvas');
     if (!cv || !showRnd) return;
     const w = cv.clientWidth || 480, h = cv.clientHeight || 222;
-    showRnd.setSize(w, h, false);
+    // 尺寸没变就不动画布：setSize 会重新分配整块画面缓冲，换一次车要走到这里好几遍
+    const now = showRnd.getSize(new THREE.Vector2());
+    if (now.x !== w || now.y !== h) showRnd.setSize(w, h, false);
     showCam.aspect = w / h;
     // 极宽扁的展台（手机横屏矮屏）拉大纵向视角，避免整车被裁掉上下
     const ar = w / h;
