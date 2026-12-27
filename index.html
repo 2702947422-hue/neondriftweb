@@ -20243,6 +20243,38 @@ THREE.GLTFLoader = GLTFLoader;
   // 装配走自己的轻量管线：保留原厂彩色贴图，只替换玻璃与尾灯，四轮交给统一程序轮。
   const HR_GLB = { url: mediaURL('huanren.glb?v=1'), timeout: 10000, scale: 1.0, lift: 0.648, wheelR: 0.376,
     ready: null, failed: false, loading: false, tries: 0 };
+  // 幻刃专属渐变涂装：素材预览图是「车头青蓝 → 车身金橙 → 车尾橙红」的流光。
+  // 原厂贴图只有白车身 + 黑色套件，这里在片元里按车头方向（模型局部 +Z）叠一层渐变，
+  // 白色区染成渐变、黑色套件仍压暗，既保住原厂细节又得到预览图那种炫彩。
+  const HR_GRAD = { head: 0x1ed8f0, mid: 0xffb42e, tail: 0xff4d1d };
+  function hrGradientize(mat) {
+    if (!mat || mat.userData.hrGrad) return;
+    mat.userData.hrGrad = true;
+    const uA = { value: new THREE.Color(HR_GRAD.head) };
+    const uB = { value: new THREE.Color(HR_GRAD.mid) };
+    const uC = { value: new THREE.Color(HR_GRAD.tail) };
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.hrA = uA; shader.uniforms.hrB = uB; shader.uniforms.hrC = uC;
+      shader.vertexShader = 'varying float vHrZ;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n  vHrZ = position.z;'
+      );
+      shader.fragmentShader = 'uniform vec3 hrA;\nuniform vec3 hrB;\nuniform vec3 hrC;\nvarying float vHrZ;\n' + shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        [
+          '#include <map_fragment>',
+          '{',
+          '  float tz = clamp(vHrZ / 2.35, -1.0, 1.0);',
+          '  vec3 hg = tz >= 0.0 ? mix(hrB, hrA, smoothstep(0.02, 0.92, tz)) : mix(hrB, hrC, smoothstep(0.02, 0.95, -tz));',
+          '  float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));',
+          '  float wmask = smoothstep(0.10, 0.5, lum);',
+          '  diffuseColor.rgb = mix(diffuseColor.rgb, hg * (0.86 + 0.5 * lum), wmask * 0.94);',
+          '}'
+        ].join('\n')
+      );
+    };
+    mat.needsUpdate = true;
+  }
   let hrMatsCache = null;
   function huanrenMats() {
     if (hrMatsCache) return hrMatsCache;
@@ -20336,21 +20368,22 @@ THREE.GLTFLoader = GLTFLoader;
       if (/glass/.test(matName)) o.material = M.glass;
       else if (/emissive/.test(matName)) o.material = M.tail;
       else {
-        // 车身件：保留原厂彩色贴图，只把 PBR 参数调成游戏里的漆面 / 碳纤质感
+        // 车身件：有贴图的保留原厂彩色贴花（只调 PBR 参数），无贴图的按件上色；
+        // 非碳纤的漆面统一叠一层「车头青蓝 → 车身金橙 → 车尾橙红」的幻刃渐变。
         const m = o.material;
-        if (m && m.map) {
-          const carbonish = /carbon|grid|underside|interior|steering|diffuser|trunk/.test(matName);
-          m.color = new THREE.Color(0xffffff);
-          m.metalness = carbonish ? 0.26 : 0.52;
-          m.roughness = carbonish ? 0.46 : 0.3;
-          if ('clearcoat' in m) {
-            m.clearcoat = carbonish ? 0.3 : 1.0;
-            m.clearcoatRoughness = carbonish ? 0.3 : 0.045;
-          }
-          m.envMapIntensity = carbonish ? 0.82 : 1.32;
-          m.side = THREE.DoubleSide;
-          m.needsUpdate = true;
+        if (!m) return;
+        const carbonish = /carbon|grid|underside|diffuser|interior|steering|seat|trim/.test(matName);
+        m.color = new THREE.Color(carbonish ? 0x14161c : 0xffffff);
+        m.metalness = carbonish ? 0.3 : 0.24;
+        m.roughness = carbonish ? 0.5 : 0.34;
+        if ('clearcoat' in m) {
+          m.clearcoat = carbonish ? 0.3 : 1.0;
+          m.clearcoatRoughness = carbonish ? 0.3 : 0.045;
         }
+        m.envMapIntensity = carbonish ? 0.72 : 1.3;
+        m.side = THREE.DoubleSide;
+        if (!carbonish) hrGradientize(m);
+        m.needsUpdate = true;
       }
       o.castShadow = true;
       o.receiveShadow = false;
