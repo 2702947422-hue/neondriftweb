@@ -28,6 +28,11 @@
   <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
   <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
     <canvas id="minimap" width="300" height="300"></canvas><i id="mapZoomGlyph">⤢</i>
+    <div id="mapInfo">
+      <div id="mapTurn"><b>↑</b><span>直 线</span></div>
+      <div id="mapMeta"><span id="mapTrackName">霓 虹 湾</span><i id="mapLapTxt">1/3</i></div>
+      <div id="mapExtra"><span><em>目标</em><b id="mapPar">--</b></span><span><em>本圈</em><b id="mapCur">--</b></span><span><em>氮气桶</em><b id="mapCans">0</b></span></div>
+    </div>
   </div>
   <button id="chatHudBtn" type="button">频道聊天<i id="chatDot">0</i></button>
   <div id="chat">
@@ -173,7 +178,7 @@
     <div class="gkicker">NEON DRIFT · 山道漂移</div>
     <div class="gbig">霓 虹 漂 移</div>
     <h2 id="gateTitle">选 择 进 入 方 式</h2>
-    <p class="gsub" id="gateSub">账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。</p>
+    <p class="gsub" id="gateSub">账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。</p>
 
     <div class="gstep" id="gatePick">
       <div class="gcards">
@@ -183,7 +188,7 @@
         </button>
         <button class="gcard" id="gateGuestBtn" type="button">
           <b>游 客 模 式</b>
-          <span>不用注册，直接进游戏<br>进度只存在本机</span>
+          <span>不用注册，填个名字就开跑<br>进度自动存在本机</span>
         </button>
       </div>
     </div>
@@ -218,7 +223,7 @@
     </div>
 
     <div class="gstep" id="gateChar" hidden>
-      <div class="gpreview" id="gateCharHint">账号已登录，最后一步：创建你的车手。</div>
+      <div class="gpreview" id="gateCharHint">最后一步：创建你的车手。</div>
       <div class="fieldlabel">选 择 性 别</div>
       <div class="chips" id="gateGender">
         <button class="chip sel" data-gg="m" type="button">帅 哥</button>
@@ -228,7 +233,7 @@
       <input class="nameinput" id="gateName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
       <div class="accmsg" id="gateMsg2"></div>
       <button class="btn" id="gateEnter" type="button">创 建 角 色 · 进 入 游 戏</button>
-      <button class="btn ghost" id="gateCharBack" type="button">换 个 账 号</button>
+      <button class="btn ghost" id="gateCharBack" type="button">返 回 上 一 步</button>
     </div>
   </div>
 </div>
@@ -238,12 +243,16 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
+        <div class="ndver" id="ndVer"></div>
         <h1>霓虹漂移</h1>
         
       </div>
       <div class="mherometa">
         <span class="cloudchip" id="cloudChip" style="display:none"></span>
         <span class="coinchip" id="coinChip" title="游戏币：跑图按评级获得，可解锁改装件与限定车"><i>◆</i><b>0</b></span>
+        <button class="cppill" id="cpChip" type="button" title="点券充值：1 元 = 100 点券">
+          <i>✦</i><b id="cpNum">0</b><em>＋</em>
+        </button>
         <button class="cloudchip hl" id="accChip" type="button" title="游玩模式 · 点此登录账号 / 换形象">游玩模式 · 游客</button>
         <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
@@ -271,6 +280,7 @@
           <div class="driverbox">
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
+              <div class="showhint" id="showDragHint">按住拖动看形象 · 滚轮缩放 · 双击复位</div>
               <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
                                         </div>
             <div class="drvside">
@@ -323,13 +333,13 @@
                 <div class="md" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
                 <div class="md" data-model="f"><span>F8 TRIBUTO</span><small>超 跑</small></div>
                 <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
-                <div class="md" data-model="r"><span>RAPTOR</span><small>皮 卡</small></div>
                 <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
-            <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
-                <div class="md" data-model="evor"><span>ALFA EVO R</span><small>战 刃 · 概 念</small></div>
+                <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
+                <div class="md" data-model="hr"><span>幻 刃</span><small>概 念 · 新 车</small></div>
+                <div class="md" data-model="f1"><span>SF-26</span><small>F1 · 方 程 式</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
@@ -587,6 +597,22 @@
   </div>
 </div>
 
+<div class="accsheet" id="nameSheet" hidden>
+  <div class="accsheet-mask" id="nameMask"></div>
+  <div class="accsheet-box" role="dialog" aria-label="修改车手名">
+    <div class="accsheet-head">
+      <b>车 手 名</b>
+      <span>2-12 个字 · 展示台 / 榜单 / 聊天都用它</span>
+      <button class="accx" id="nameClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <input class="nameinput" id="nameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
+    <div class="accmsg" id="nameMsg"></div>
+    <div class="accbtns">
+      <button class="btn" id="nameSave" type="button">保 存 名 字</button>
+    </div>
+  </div>
+</div>
+
 <div class="accsheet" id="accSheet" hidden>
   <div class="accsheet-mask" id="accMask"></div>
   <div class="accsheet-box" role="dialog" aria-label="游玩模式与账号">
@@ -598,6 +624,10 @@
     <button class="accfig" id="accFig" type="button">
       <b>改 变 人 物 形 象 · 换 装</b>
       <span id="accFigSub">选性别、换造型、改配色，左边展示台实时预览</span>
+    </button>
+    <button class="accfig" id="accRename" type="button">
+      <b>修 改 车 手 名</b>
+      <span id="accNameSub">展示台、榜单和聊天里显示的名字</span>
     </button>
 <div class="accwrap">
 
@@ -640,17 +670,17 @@
                 <button class="btn" id="accReset" type="button">重 置 密 码</button>
               </div>
 
-              <p class="panehint">没登录也能玩（游客模式），进度只存在这台设备上。注册或登录后，车辆解锁与改装、人物形象、设置和战绩都会自动存到云端，换手机或电脑登录同一账号就能接着玩。</p>
+              <p class="panehint">没登录也能玩（游客模式），车辆解锁与改装、人物形象、设置和战绩都会自动保存在这台设备上，无需手动上传。注册或登录后，进度会自动同步到云端，换手机或电脑登录同一账号即可继续。</p>
             </div>
 
             <div id="accMember" hidden>
               <div class="accme">
                 <b id="accName">已登录</b>
-                <span id="accState">云端存档：已同步</span>
+                <span id="accState">自动存档：已开启</span>
               </div>
               <div class="accbtns">
-                <button class="btn" id="accPush" type="button">立 即 上 传 存 档</button>
-                <button class="btn ghost" id="accPull" type="button">从 云 端 恢 复</button>
+                <button class="btn ghost" id="accRecharge" type="button">点 券 充 值 · 1 元 = 100</button>
+                <button class="btn ghost" id="accPull" type="button">立即同步云端存档</button>
                 <button class="btn quit" id="accLogout" type="button">退 出 登 录</button>
               </div>
               <div class="acccol">
@@ -659,13 +689,59 @@
                 <input class="nameinput" id="accNew" type="password" maxlength="32" autocomplete="off" placeholder="新密码（至少 6 位）" style="margin-top:6px">
                 <button class="btn ghost" id="accChg" type="button" style="margin-top:10px">确 认 修 改</button>
               </div>
-              <p class="panehint">进度改动后约 3 秒自动上传；「从云端恢复」会把云端存档和这台设备的进度合并后重新载入。</p>
+              <p class="panehint">车辆、改装、形象、设置和战绩变化后会自动保存，无需手动上传；网络中断时会在恢复后自动补存。「立即同步云端存档」可手动合并一次云端进度并刷新页面。</p>
             </div>
 
             <div class="accmsg" id="accMsg"></div>
           
   </div>
 </div>
+</div>
+
+<div class="accsheet" id="paySheet" hidden>
+  <div class="accsheet-mask" id="payMask"></div>
+  <div class="accsheet-box paybox" role="dialog" aria-label="点券充值">
+    <div class="accsheet-head">
+      <b>点 券 充 值</b>
+      <span class="pay-head-sub">汇率 1 元 = 100 点券 · 点券可用于购车、改装与外观（即将开放）</span>
+      <button class="accx" id="payClose" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="pay-balance">
+      <div>
+        <div class="lb">当 前 点 券</div>
+        <div class="num"><i>✦</i><b id="payBalance">0</b><small>CP</small></div>
+      </div>
+      <div class="right">
+        <div>累计充值 <b id="payTotal">¥0.00</b></div>
+        <div id="payModeTip">本机演示钱包</div>
+      </div>
+    </div>
+
+    <div class="pay-seclabel">选 择 充 值 金 额</div>
+    <div class="pay-grid" id="payPkgs"></div>
+    <div class="pay-custom">
+      <input class="nameinput" id="payCustom" inputmode="decimal" maxlength="7" placeholder="自定义金额（元，1 ~ 5000）">
+      <span class="unit">元 = <b id="payCustomCp" style="color:#ffd6f0">0</b> 点券</span>
+    </div>
+
+    <div class="pay-seclabel">支 付 方 式</div>
+    <div class="pay-channels" id="payChannels">
+      <button class="pay-ch sel" type="button" data-ch="mock">演示支付<span class="tag">即时到账</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="wechat">微信支付<span class="tag">未开通</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="alipay">支付宝<span class="tag">未开通</span></button>
+    </div>
+
+    <button class="pay-submit" id="paySubmit" type="button">立 即 充 值</button>
+    <div class="pay-msg" id="payMsg"></div>
+
+    <div class="pay-orders">
+      <div class="pay-seclabel" style="margin-top:2px">最 近 订 单</div>
+      <div id="payOrderList"><div class="pay-empty">还没有充值记录</div></div>
+    </div>
+
+    <p class="pay-login-tip" id="payLoginTip">游客模式下为<b>本机演示充值</b>，点券与订单只保存在当前浏览器；登录 / 注册账号后由服务器记账，换设备不丢失。</p>
+  </div>
 </div>
 
 <div class="screen" id="trackPick">

@@ -90,13 +90,6 @@
       }
     }
 
-    // 海军版战刃：保留下来的原厂四轮按实测半径滚动，前轮走转向节节点。
-    if (evorNavyWheels.length) {
-      for (const w of evorNavyWheels) {
-        w.spin.rotation.x += (c.vLong * dt) / (w.r || 0.375);
-        if (w.steer) w.steer.rotation.y = lerp(w.steer.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
-      }
-    }
     // 高模 EVO：轮胎是模型自带的独立节点，按车速自转
     if (evoWheels.length) {
       const rr = 0.323;   // 烘焙后胎外径实测 0.323，跟地面同速，不出现"打滑跳一下"

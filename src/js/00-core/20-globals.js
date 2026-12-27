@@ -55,9 +55,9 @@
     launchCd: 0,     // 弹射冷却
     upTapAt: -9      // 上一次按前进键的时刻（双击检测）
   };
-  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr，恢复时统一转到当前可用的战刃 EVOR。
+  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr / r，恢复时统一转到当前可用的车型。
   function normalizeRetiredCar(m) {
-    return m === 'lcr' ? 'evor' : m;
+    return m === 'lcr' ? 'sports' : (m === 'r' ? 'sports' : (m === 'evor' ? 'evo' : m));
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;

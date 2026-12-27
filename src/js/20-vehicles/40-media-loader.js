@@ -129,7 +129,3 @@
       });
   }
   const EVO_GLB = { url: mediaURL('evo_hd.glb?v=14'), aero: false, scale: 1.0, sx: 1.0, sy: 1.0, rotY: 0, card: 'evo', ready: null, failed: false, tries: 0 };
-  // 战刃 EVOR：2026-12-26 替换为 Apollo Project EVO 高模。
-  // GLB 已离线转成 Y-up / 车头 +Z；原厂四轮合并在同一材质网格里，运行时隐藏并使用统一程序轮。
-  const EVOR_NAVY_GLB = { url: mediaURL('apollo_evo.glb?v=2'), card: 'evor', scale: 1.0, lift: 0.004, wheelR: 0.387,
-    apollo: true, ready: null, failed: false, loading: false, tries: 0 };

@@ -3,7 +3,7 @@
   const carBlobTexture = () => carBlobTexShared || (carBlobTexShared = makeShadowTexture());
   // 按需加载：只有选到阿尔法EVO 时才会去拉 evo.glb（7MB），其他车型不下载
   function buildCar(colorHex) {
-    // 已下架车型：老存档/对战同步里停在典藏兰博时，自动换回可用的 EVOR。
+    // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
     carState.model = normalizeRetiredCar(carState.model);
     if (!CAR_SPEC[carState.model]) carState.model = 'sports';
     if (carGroup) {
@@ -15,7 +15,6 @@
     }
     wheels = [];
     evoWheels = [];
-    evorNavyWheels = [];
     lcrWheels = [];
     boostFlames = [];
     liveryUniforms.length = 0;
@@ -24,7 +23,7 @@
     lamboWingPivot = null;
 
     const liv = liveryFor(colorHex);
-    const accent = (carState.model === 'evo' && !liv.accent) ? 0xd21f2c : ((carState.model === 'evor' && !liv.accent) ? 0x23e2ff : (liv.accent || 0xff3d6e));
+    const accent = (carState.model === 'evo' && !liv.accent) ? 0xd21f2c : (liv.accent || 0xff3d6e);
     const g = new THREE.Group();
 
     const paintMat = new THREE.MeshPhysicalMaterial({
@@ -110,9 +109,9 @@
       buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'f12') {
       buildF12(g, paintMat, trimMat, glassMat, chromeMat, accent);
-    } else if (carState.model === 'evo' || carState.model === 'evor') {
-      // 高模就绪时不再建程序化车身（避免两套车身叠在一起），只用 GLB；未就绪时先用程序化车顶上
+    } else if (carState.model === 'evo') {
       if (EVO_GLB.ready) {
+        // 典藏 EVO 高模就绪：只用 GLB，不建程序化车身
         evoProcCount = 0;
       } else {
         buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -124,8 +123,9 @@
     } else if (carState.model === 'lsv') {
       // 典藏兰博 SV：同一套逻辑，模型没到先用限定兰博车身顶着
       if (!LSV_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
-    } else if (carState.model === 'r') {
-      buildRaptor(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'hr' || carState.model === 'f1') {
+      // 幻刃 / SF-26 没有自己的程序化车身：模型没到先用 EVO 概念壳顶着，加载完立刻重建
+      if (!thumbModelOf(carState.model).ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 't') {
       buildTesla(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else {
@@ -313,7 +313,7 @@
     addCarDetails(g, spec, paintMat, trimMat, glassMat, chromeMat, accent);
 
     // ---- 轮拱 / 翼子板（所有车型统一，避免轮胎穿出车壳）----
-    if (carState.model === 'g' || carState.model === 'r') {
+    if (carState.model === 'g') {
       const plastic = new THREE.MeshStandardMaterial({
         color: 0x191a20, metalness: 0.28, roughness: 0.78, side: THREE.DoubleSide
       });
@@ -322,7 +322,8 @@
         rad: spec.wheelR + 0.042, wd: spec.tireW + 0.17, arc: Math.PI * 1.12,
         bulge: 0.078, taper: 0.18, out: 0.052
       });
-    } else {
+    } else if ((carState.model !== 'hr' && carState.model !== 'f1') || g.children.length) {
+      // 幻刃 / SF-26 用高模时没有程序化车身，轮拱已经在模型里
       buildWheelArches(g, spec, paintMat, trimMat, carArchDeck);
     }
 
@@ -420,7 +421,7 @@
     g.add(pool);
 
     // ---- 轮子 ----
-    const evoCar = (carState.model === 'evo' || carState.model === 'evor');
+    const evoCar = (carState.model === 'evo' || carState.model === 'hr');
     const tireMat = new THREE.MeshStandardMaterial({ color: evoCar ? 0x111216 : 0x26272f, roughness: 0.9, metalness: 0.06, envMapIntensity: evoCar ? 0.45 : 0.7 });
     const rimToneCfg = rimToneDef();
     const rimMat = new THREE.MeshStandardMaterial({
@@ -428,12 +429,12 @@
         envMapIntensity: rimToneCfg.env
       });
     // 典藏车也跟随「轮毂涂装」选择，不再写死颜色
-    if (carState.model === 'evor') { rimMat.metalness = Math.max(rimMat.metalness, 0.9); rimMat.roughness = Math.min(rimMat.roughness, 0.2); }
-    // EVO / 战刃：展台和夜赛环境极暗，纯高金属度会整块发黑（像黑轮毂），
+    if (carState.model === 'hr') { rimMat.metalness = Math.max(rimMat.metalness, 0.9); rimMat.roughness = Math.min(rimMat.roughness, 0.2); }
+    // EVO：展台和夜赛环境极暗，纯高金属度会整块发黑（像黑轮毂），
     // 压一点金属度、抬环境反射，轮辋才会是「亮银」而不是黑洞。
     // 但抬反射只该给亮色档：熏黑/暗红这类深色档被 6 倍环境反射一照，就又亮回银灰，
     // 选「熏黑」看不出变化 —— 深色档单独压低反射和自发光，让它真的是黑的。
-    if (carState.model === 'evo' || carState.model === 'evor') {
+    if (carState.model === 'evo' || carState.model === 'hr') {
       const _rc = new THREE.Color(rimToneCfg.hex);
       const rimDark = (0.2126 * _rc.r + 0.7152 * _rc.g + 0.0722 * _rc.b) < 0.24;
       rimMat.metalness = rimDark ? 0.50 : Math.min(rimMat.metalness, 0.40);
@@ -628,7 +629,7 @@
     // 后轴保持原样（后轮宽是超跑的正当比例，不动）。
     const frontIn = evoCar && !spec.uniformWidth ? 0.012 : 0;
     // 跑车比例：前轮比后轮小一圈、窄一档（GT / F8 / 兰博 / F12 在 CAR_SPEC 里给了 wheelRF / tireWF，
-    // 其余车型没有这两个键，前轮就和后轮一样）。Apollo 战刃四轮等宽，使用实测轮距/轴位。
+    // 其余车型没有这两个键，前轮就和后轮一样）。幻刃四轮等宽，使用实测轮距/轴位。
     const RF0 = spec.wheelRF || R, WDF0 = spec.tireWF || WD0, sF0 = RF0 / R;
     const trackF = spec.trackF != null ? spec.trackF : spec.track + 0.035 - frontIn;
     const trackR = spec.trackR != null ? spec.trackR : spec.track + 0.035;
@@ -710,12 +711,14 @@
       }
     }
     carGroup = g;
-    if (carState.model === 'evo' || carState.model === 'evor') attachEvoGLB(g);
+    if (carState.model === 'evo') attachEvoGLB(g);
     if (carState.model === 'lcr') attachLcrGLB(g);
     if (carState.model === 'lsv') attachLsvGLB(g);
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
     if (carState.model === 'p911') attachP9GLB(g);
+    if (carState.model === 'hr') attachHuanrenGLB(g);
+    if (carState.model === 'f1') attachF1GLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，
     // 车一旦被塞进 worldGroup，下次切图 disposeWorld 会把车的几何和材质一起销毁，整车凭空消失
     THREE.Object3D.prototype.add.call(scene, carGroup);

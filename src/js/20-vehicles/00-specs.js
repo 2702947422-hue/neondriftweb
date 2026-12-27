@@ -40,13 +40,6 @@
       camBack: -0.16, camHeight: -0.10, lookY: 0.85, menuRad: 11.2,
       perf: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 }
     },
-    r: {
-      wheelR: 0.52, tireW: 0.36, rimR: 0.30, track: 0.96, axleF: 1.66, axleR: -1.60,
-      contactW: 4.2, contactL: 6.4, glowW: 5.6, glowL: 7.0, poolZ: 9.2,
-      flameX: 0.52, flameY: 0.56, flameZ: -2.92,
-      smokeX: 1.06, smokeBack: 1.70,
-      camBack: 1.35, camHeight: 1.05, lookY: 1.36, menuRad: 14.0
-    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -81,15 +74,30 @@
       camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 10.9,
       perf: { acc: 1.08, top: 1.03, grip: 1.12, stab: 1.08, yaw: 1.02 }
     },
-    // 典藏：阿尔法 EVO·战刃（2026-12-26 Apollo Project EVO 高模，车长约 5.13、胎半径 .387）
-    evor: {
-      wheelR: 0.387, tireW: 0.335, rimR: 0.305, track: 0.89,
-      trackF: 0.892, trackR: 0.887, axleF: 1.433, axleR: -1.499, uniformWidth: true,
+    // 幻刃：2026-12-27 新增，Apollo Project EVO「2022 updated」低模版（5.5 万面 / 7 张贴图）。
+    // 模型已离线规范化（Y-up、车头 +Z、长 5.07 / 宽 2.10 / 高 1.32、胎底 -0.66）。
+    // 轮位由轮胎顶点实测：前 z=+1.398/x=±0.878/宽 .299，后 z=-1.393/x=±0.838/宽 .364，胎半径 .376。
+    hr: {
+      wheelR: 0.376, tireW: 0.364, tireWF: 0.299, rimR: 0.296,
+      track: 0.878, trackF: 0.878, trackR: 0.838, axleF: 1.398, axleR: -1.393, uniformWidth: true,
       contactW: 3.95, contactL: 5.28, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
       flameX: 0.32, flameY: 0.36, flameZ: -2.52,
       smokeX: 1.00, smokeBack: 1.50,
       camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 11.1,
-      perf: { acc: 1.12, top: 1.06, grip: 1.16, stab: 1.10, yaw: 1.06 }
+      perf: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 }
+    },
+    // SF-26（2026-12-27 新增）：Ferrari 2026 赛季 F1 赛车（FBX 源包），离线烘焙成游戏规范
+    // （Y-up、车头 +Z、长 5.53 / 宽 1.96 / 高 1.226、胎底 -0.66），贴图内嵌。
+    // 轮位由 tyre_tread 顶点聚类实测：前 z=+1.499 / x=±0.803 / 胎宽 .30，后 z=-2.035 / x=±0.767 / 胎宽 .405，
+    // 胎半径 .360、18 寸轮毂（rimR .229）。四轮外露，直接交给统一程序轮。
+    f1: {
+      wheelR: 0.352, wheelRF: 0.350, tireW: 0.350, tireWF: 0.272, rimR: 0.236,
+      track: 0.795, trackF: 0.795, trackR: 0.760, axleF: 1.499, axleR: -2.035, uniformWidth: false,
+      contactW: 4.10, contactL: 5.60, glowW: 5.6, glowL: 6.4, poolZ: 9.2,
+      flameX: 0.16, flameY: 0.30, flameZ: -2.86,
+      smokeX: 0.86, smokeBack: 1.56,
+      camBack: -0.24, camHeight: -0.14, lookY: 0.72, menuRad: 11.9,
+      perf: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 }
     },
     // 典藏版兰博 REVUELTO（2026-12-23 换新高模：车长 4.45、车宽 1.96、车高 1.11，
     // 轴距 2.46、胎半径约 0.33，按 revuelto_hd 实测 ×0.90。
@@ -123,12 +131,12 @@
     g: { acc: 0.92, top: 0.84, grip: 1.06, yaw: 0.94, stab: 1.18 },
     f: { acc: 1.05, top: 1.05, grip: 1.03, yaw: 1.02, stab: 1.06 },
     f488: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 },
-    r: { acc: 0.95, top: 0.88, grip: 1.02, yaw: 0.96, stab: 1.10 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
     evo: { acc: 1.19, top: 1.165, grip: 1.17, yaw: 1.07, stab: 1.40 },
-    evor: { acc: 1.21, top: 1.175, grip: 1.19, yaw: 1.08, stab: 1.38 },
+    hr: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 },
+    f1: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 },
     lcr: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 },
     lsv: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
   };

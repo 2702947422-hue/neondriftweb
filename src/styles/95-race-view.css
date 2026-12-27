@@ -18,7 +18,7 @@
   #camBtn em{font-style:normal;font-size:9px;line-height:1;padding:3px 5px;border-radius:5px;
     color:rgba(220,248,255,.72);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);}
 
-  body.racing #mapWrap{left:22px;right:auto;top:auto;bottom:22px;width:158px;height:158px;
+  body.racing #mapWrap{left:22px;right:auto;top:auto;bottom:22px;width:190px;height:190px;
     pointer-events:auto;cursor:zoom-in;touch-action:manipulation;overflow:hidden;
     background:radial-gradient(circle at 50% 32%,rgba(38,20,66,.95),rgba(8,5,18,.86) 74%);
     backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -35,8 +35,45 @@
     color:rgba(230,252,255,.82);background:rgba(5,10,22,.58);border:1px solid rgba(255,255,255,.18);
     box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;}
   body.racing #mapWrap.expanded #mapZoomGlyph{right:12px;top:12px;}
+  /* 地图信息层：赛道名 / 圈数常驻，弯道提示常驻，放大后再补目标、本圈、氮气桶 */
+  #mapInfo{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;padding:0 0 20px;font-variant-numeric:tabular-nums;}
+  #mapTurn{display:flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;margin-bottom:0;
+    background:rgba(4,8,18,.80);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 3px 12px rgba(0,0,0,.55);
+    font-size:10px;letter-spacing:.08em;color:rgba(232,248,255,.92);white-space:nowrap;
+    transition:color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;opacity:0;}
+  #mapTurn.on{opacity:1;}
+  #mapTurn b{font-size:11.5px;line-height:1;color:#fff;}
+  #mapTurn.hair{color:#ffd88a;border-color:rgba(255,206,120,.5);box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 10px rgba(255,180,80,.22);}
+  #mapTurn.hair b{color:#ffd88a;}
+  #mapTurn.sharp{color:#ffb0cd;border-color:rgba(255,90,150,.55);box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 12px rgba(255,60,120,.3);}
+  #mapTurn.sharp b{color:#ff7cb0;}
+  /* 赛道名 / 圈数挂在圆的上沿之外，圆内底部只留弯道提示，两者不再互相挤压 */
+  #mapMeta{position:absolute;left:50%;top:-28px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;
+    background:rgba(4,8,18,.9);border:1px solid rgba(93,243,255,.26);
+    box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 12px rgba(93,243,255,.1);
+    font-size:10px;letter-spacing:.06em;color:rgba(232,248,255,.94);white-space:nowrap;}
+  #mapMeta i{font-style:normal;color:#9df3ff;font-weight:700;}
+  #mapExtra{display:none;gap:6px;margin-top:4px;padding:2px 8px;border-radius:12px;
+    background:rgba(6,10,20,.66);border:1px solid rgba(255,255,255,.10);
+    font-size:9px;letter-spacing:.04em;color:rgba(228,248,255,.9);white-space:nowrap;}
+  #mapExtra span{display:flex;align-items:center;gap:3px;}
+  #mapExtra em{font-style:normal;color:rgba(190,215,235,.55);font-size:8px;}
+  #mapExtra b{color:#9df3ff;font-weight:700;}
+  /* 菜单 / 车库 / 排行等非比赛界面：小地图保持纯净，信息层整体隐藏 */
+  body:not(.racing) #mapInfo{display:none;}
+  body.racing #mapWrap.expanded #mapExtra{display:flex;}
+  /* 放大态圆足够大：信息层整体收进圆内底部，一行行往上排 */
+  body.racing #mapWrap.expanded #mapInfo{padding-bottom:34px;}
+  body.racing #mapWrap.expanded #mapExtra{font-size:10px;padding:3px 11px;gap:8px;}
+  body.racing #mapWrap.expanded #mapTurn{font-size:11px;padding:3px 10px;margin-bottom:6px;}
+  body.racing #mapWrap.expanded #mapTurn b{font-size:13px;}
+  body.racing #mapWrap.expanded #mapMeta{position:static;transform:none;top:auto;
+    font-size:11px;padding:3px 11px;}
   @media (hover:hover) and (pointer:fine) and (min-width:901px){
-    body.racing #driftHud{left:202px;bottom:28px;}
+    body.racing #driftHud{left:232px;bottom:28px;}
   }
   @media (pointer:coarse),(max-width:900px){
     #camBtn{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));
@@ -46,6 +83,11 @@
       bottom:calc(178px + env(safe-area-inset-bottom));padding:5px;}
     #mapZoomGlyph{width:16px;height:16px;font-size:9px;right:6px;top:6px;}
     body.racing #mapWrap.expanded{bottom:auto;width:min(74vw,300px);height:min(74vw,300px);padding:7px;}
+    /* 小尺寸圆放不下常驻文字：只留弯道提示，赛道名/圈数隐藏 */
+    body.racing #mapWrap:not(.expanded) #mapInfo{padding-bottom:11px;}
+    body.racing #mapWrap:not(.expanded) #mapTurn{font-size:7.5px;padding:1px 5px;letter-spacing:.02em;}
+    body.racing #mapWrap:not(.expanded) #mapTurn b{font-size:8.5px;}
+    body.racing #mapWrap:not(.expanded) #mapMeta{display:none;}
   }
   @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
     body.racing #mapWrap{width:72px;height:72px;bottom:calc(160px + env(safe-area-inset-bottom));}

@@ -44,19 +44,19 @@
       glass: 'M60 31 C70 25 80 22 94 22 L116 22 C128 24 138 28 146 34 L64 35 Z',
       stripe: [46, 51], wx: [44, 156], wr: 13.5
     },
-    evor: {
+    // 幻刃（Apollo EVO）的侧面轮廓
+    hr: {
       body: 'M4 56 L4 50 C5 46 9 43 16 42 L40 38 L58 30 C68 24 78 21 94 21 L118 21 C138 23 152 29 164 37 L186 42 C192 44 195 47 195 52 L195 56 Z',
       wing: 'M148 24 L180 18 L181 24 L150 30 Z M152 25 L156 30 L166 28 L164 23 Z',
       glass: 'M60 31 C70 25 80 22 94 22 L116 22 C128 24 138 28 146 34 L64 35 Z',
-      stripe: [30, 35], wx: [44, 156], wr: 13.5
+      stripe: [38, 43], wx: [44, 156], wr: 13.5
     },
-    // 皮卡：货斗 + 高底盘 + 双排座舱
-    r: {
-      body: 'M8 54 L8 30 L12 29 L92 28 L96 28 C100 17 108 12 122 11 L142 11 C152 12 158 16 162 26 L186 31 C191 33 194 37 194 43 L194 54 Z',
-      wing: null,
-      glass: 'M102 26 C106 18 112 14 122 13 L140 13 C147 14 151 18 154 25 Z',
-      bedline: 'M92 28 L92 52',
-      stripe: [40, 45], wx: [50, 152], wr: 15
+    // SF-26：开轮式单座，细长车鼻 + 高尾翼 + 外露四轮
+    f1: {
+      body: 'M8 56 L8 51 L20 48 L36 45 L48 41 L60 34 C70 29 80 27 92 26 L104 26 C114 27 122 30 128 35 L142 44 L156 47 L176 51 L194 54 L196 56 Z',
+      wing: 'M10 15 L46 14 L47 21 L12 23 Z M46 13 L48 29 L52 29 L50 12 Z M13 19 L15 37 L19 37 L17 19 Z M178 50 L199 48 L200 54 L178 55 Z',
+      glass: 'M106 26 C113 24 121 25 127 29 L121 31 L108 29 Z',
+      stripe: [29, 33], wx: [30, 170], wr: 13
     },
     // 电动轿车：溜背、平滑、大玻璃顶
     t: {
@@ -276,7 +276,7 @@
 
   // 靠高模的车型 → 它的模型；其余车型是程序车，随时能画
   function thumbModelOf(m) {
-    return { evor: EVOR_NAVY_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB, p911: P9_GLB }[m] || null;
+    return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB, p911: P9_GLB }[m] || null;
   }
   // 外观 + 模型版本的指纹：和 CAR_THUMBS 里记的一致，就说明预制图可以直接用
   function thumbSig(m) {
@@ -299,14 +299,14 @@
       rim: carState.rimIdx || 0, rmt: carState.rimTone || 0, adj: decalAdjOf(),
       bg: carState.bodyGloss, hg: carState.hoodGloss
     };
-    // 和实车同一份解析：出厂色（EVO 白 / 战刃淡紫 / 越野灰白 / 兰博白）、出厂轮毂样式与涂装
+    // 和实车同一份解析：出厂色（EVO 白 / 越野灰白 / 兰博白）、出厂轮毂样式与涂装
     carState.model = m;
     Object.assign(carState, lookResolved(m));
     buildCar(carState.color);
     // 各车型的专属涂装管线（实车 rebuildLookCar 用的同一套），不跑这一步高模车会是一块未着色的黑件
     try { applyEvoPaint(); } catch (e) {}
     try { applyEvoBake(); } catch (e) {}
-    try { applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {} } catch (e) {}
+    applyModelPaints();
     const clone = carGroup.clone(true);
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
@@ -447,7 +447,7 @@
   // 按出厂外观重画全部预制图，交给本地预览服务写进 src/images/cars（见 README「车库预制图」）
   async function bakeCarThumbs() {
     const models = Array.from(document.querySelectorAll('#models .md[data-model]')).map((c) => c.dataset.model);
-    const load = { g: loadG63GLB, f488: loadF488GLB, lsv: loadLsvGLB, evo: loadEvoGLB, evor: loadEvorNavyGLB };
+    const load = { g: loadG63GLB, f488: loadF488GLB, lsv: loadLsvGLB, evo: loadEvoGLB, hr: loadHuanrenGLB, f1: loadF1GLB };
     for (const m of models) {
       const glb = thumbModelOf(m);
       if (glb && !glb.ready) load[m]();
@@ -462,7 +462,7 @@
     return (await fetch('/__bake', { method: 'POST', body: JSON.stringify(out) })).text();
   }
   // 上次改装后渲染的卡片图：读出来直接用，不必等车模
-  Promise.all(['sports', 'g', 'f', 'f488', 'r', 't', 'l', 'f12', 'lsv', 'evo', 'evor'].map((m) =>
+  Promise.all(['sports', 'g', 'f', 'f488', 't', 'l', 'f12', 'lsv', 'evo', 'hr', 'f1'].map((m) =>
     mediaGet('thumb:' + m).then((v) => { if (v && v.sig && v.url && !thumbCache[m]) thumbCache[m] = v; })))
     .then(() => { thumbSaved = true; scheduleThumbs(); });
 

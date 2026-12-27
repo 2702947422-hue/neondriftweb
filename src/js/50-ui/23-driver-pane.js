@@ -190,7 +190,7 @@
   // 轮播内容都用当前存档/网络的真值生成，不写死数字
   const NOTICE_ROLL = [
     () => ({ tag: '赛 季', text: '秋名山夜战开放：3 圈制，跑进目标时间即记达标。' }),
-    () => ({ tag: '新 车', text: 'ALFA EVO R「战刃」已入库，顶级性能、四轮独立滚动。' }),
+    () => ({ tag: '新 车', text: '概念车「幻刃」已入库，车头青蓝到车尾橙红的流光渐变涂装。' }),
     () => ({ tag: '榜 单', text: '云端排行每 3 天刷一次，登顶有游戏币奖励。' }),
     () => {
       const nf = (SOCIAL && SOCIAL.friends) ? SOCIAL.friends.length : 0;
@@ -254,11 +254,12 @@
     const nf = (friends && friends.friends) ? friends.friends.length : 0;
     const netOk = cloud.state === 'ok';
     const netSync = cloud.state === 'sync';
+    const pvCar = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
     grid.innerHTML =
       pcellHtml('通 关 地 图', d + ' <small>/ ' + n + '</small>', d >= n ? 'gold' : '') +
       pcellHtml('目 标 达 标', f + ' <small>/ ' + n + '</small>', f >= n ? 'gold' : '') +
       pcellHtml('限 定 车', unlocked ? '已解锁' : '未解锁', unlocked ? 'gold' : '') +
-      pcellHtml('当 前 战 车', car[0], 'hi', car[1]) +
+      pcellHtml(pvCar ? '预 览 车 型' : '当 前 战 车', car[0], 'hi', pvCar ? '未解锁 · 可看不可驾驶' : car[1]) +
       '<div class="psep">社 交 与 云 端</div>' +
       pcellHtml('好 友', nf + ' <small>位</small>', nf ? 'hi' : '') +
       pcellHtml('云 端 榜 单', netOk ? '在线' : (netSync ? '同步中' : '离线'), netOk ? 'hi' : '');

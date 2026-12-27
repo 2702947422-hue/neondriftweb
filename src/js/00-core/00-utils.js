@@ -130,7 +130,6 @@
     f12:    [0.48, 2.30, 1.04],
     t:      [0.76, 2.12, 1.00],
     g:      [1.14, 2.60, 0.995],
-    r:      [1.16, 2.74, 1.045],
     evo:    [0.62, 2.24, 1.02]
   };
   const hoodPaintDef = () => WING_PAINTS[carState.hoodIdx] || WING_PAINTS[0];
@@ -150,14 +149,14 @@
     g: '#e9edf2',      // G63 AMG · 极地白
     f: '#ff8a1e',        // F8 TRIBUTO · 熔金橙
     f488: '#d8111d',     // 488 PISTA · 法拉利赛道红
-    r: '#2f7dff',        // RAPTOR · 赛道蓝
     t: '#5df3ff',        // MODEL 3 · 冰青
     l: '#ff2f7a',        // AVENTADOR · 霓虹粉
     f12: '#8a4bff',      // F12 BERLINETTA · 紫电
     lcr: '#ffffff',      // AVENTADOR SV 典藏 · 纯白
     lsv: '#1f7a45',      // REVUELTO SV 典藏 · 曼蒂斯绿
     evo: '#eef1f5',      // ALFA EVO · 银白
-    evor: '#f4f6f8'      // EVO 战刃海军版 · 原厂银白
+    hr: '#ffffff',       // 幻刃 · 原厂彩色涂装（白＝不改色，选色后整车染色）
+    f1: '#ffffff'        // SF-26 · F1 原厂涂装（白＝不改色，选色后整车染色）
   };
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
@@ -203,10 +202,10 @@
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'evor' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'evor' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
-    // EVO / 战刃 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
+    // EVO 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;
     // 车身流光灯带：EVO 出厂就亮（1 开 / 0 关），老存档没有这个键也按开处理

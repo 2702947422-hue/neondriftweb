@@ -43,6 +43,7 @@
       attached: !!(carGroup && (() => { let f=false; carGroup.traverse((o)=>{ if(o.userData&&o.userData.f488GLB) f=true; }); return f; })()) }),
     f488Mat: () => ({ paint: F488_MAT.paint ? '#' + F488_MAT.paint.color.getHexString() : '' }),
     applyF488Paint, loadF488GLB,
+    evoHd: () => ({ ready: !!EVO_GLB.ready, failed: !!EVO_GLB.failed, url: EVO_GLB.url }),
     lcr: () => ({ ready: !!LCR_GLB.ready, failed: !!LCR_GLB.failed, loading: !!LCR_GLB.loading,
       wheels: lcrWheels.length, fronts: lcrWheels.filter((w) => w.userData.front).length,
       mats: (() => { const s = new Set(); if (carGroup) carGroup.traverse((o) => { if (o.isMesh && o.visible && o.material) s.add(o.material); }); return s.size; })() }),

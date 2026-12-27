@@ -68,6 +68,11 @@
     .btn{padding:12px 30px;font-size:14px;}
   }
   .kicker{font-size:10px;letter-spacing:.44em;font-weight:500;color:var(--cyan);opacity:.9;}
+  /* 版本号：菜单左上角小字，样式必须低调，别抢标题 */
+  .ndver{margin-top:6px;font-size:10px;letter-spacing:.14em;font-weight:500;color:rgba(190,222,255,.52);
+    font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text;}
+  #menu .mhero .ndver{color:rgba(190,222,255,.46);}
+  @media (max-width:760px){ .ndver{margin-top:2px;font-size:9px;letter-spacing:.06em;} }
   h1{margin:10px 0 6px;font-size:clamp(38px,6vw,62px);line-height:1;letter-spacing:.02em;font-weight:800;
     background:linear-gradient(100deg,#fff 10%,#ffd0ec 32%,#ff3fa4 55%,#7c5cff 78%,#5df3ff 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -212,6 +217,20 @@
     padding:1px 5px;border-radius:6px;white-space:nowrap;}
   .md.evolock{opacity:.62;filter:saturate(.5);}
   .md.evolock::after{content:'🔧 打 磨 中';color:#cfe8ff;border-color:rgba(120,200,255,.45);}
+  /* 未解锁车也能点开预览：卡片恢复亮度 + 青色虚线框 + 右上角“预览”角标 */
+  .md.pv{position:relative;opacity:1;filter:none;border-color:rgba(120,235,255,.85);
+    box-shadow:0 0 0 2px rgba(120,235,255,.18), 0 10px 22px rgba(20,180,255,.22);}
+  .md.pv .carart{opacity:1;}
+  .md.pv::before{content:'预 览';position:absolute;left:-4px;top:-8px;font-size:8.5px;letter-spacing:.06em;
+    color:#0b0f18;background:linear-gradient(120deg,#9df3ff,#7ad1ff);font-weight:700;
+    padding:1px 5px;border-radius:6px;white-space:nowrap;}
+  .md.pv.lock::after{color:#ffe6b0;}
+  .unlocktip.pv{color:#9df3ff;border-color:rgba(120,235,255,.4);}
+  /* 预览标记：展台车名后缀 / 车库信息卡角标 */
+  #showMeta.pv{color:#9df3ff;}
+  .pvtag{font-style:normal;font-size:.82em;letter-spacing:.04em;color:#0d1119;
+    background:linear-gradient(120deg,#9df3ff,#7ad1ff);border-radius:5px;padding:1px 5px;margin-left:2px;}
+  .carnote .pvtag{vertical-align:1px;}
   .md.legend{border-color:rgba(255,206,120,.55);
     background:linear-gradient(150deg, rgba(255,206,120,.18), rgba(255,63,164,.1));
     box-shadow:0 0 0 1px rgba(255,206,120,.12), 0 8px 22px rgba(255,150,40,.16);}

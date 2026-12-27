@@ -7,7 +7,6 @@
     f12: { sill: 0.800, cabinZ: -0.22 },
     t: { sill: 0.785, cabinZ: -0.02 },
     g: { sill: 1.120, cabinZ: 0.26 },
-    r: { sill: 1.150, cabinZ: 0.30 }
   };
 
   function addCarDetails(g, spec, paintMat, trimMat, glassMat, chromeMat, accent) {
@@ -283,15 +282,15 @@
 
   // 个别车型的牌照微调：w=牌宽，frontK/rearK=车身高度比例（0 底 1 顶）
   const PLATE_TUNE = {
-    // EVO / 战刃：前后车牌全部不挂（模型车尾那块白底黑字的牌子就是这里挂上去的）
+    // EVO 系：前后车牌全部不挂（模型车尾那块白底黑字的牌子就是这里挂上去的）
     evo: { w: 0.30, noFront: true, noRear: true, rearK: 0.58 },
-    evor: { w: 0.30, noFront: true, noRear: true },
+    hr: { w: 0.30, noFront: true, noRear: true },      // 幻刃：同壳型，前后牌照都不挂
+    f1: { w: 0.30, noFront: true, noRear: true },      // SF-26：F1 本来不挂牌照
     lcr: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博：前后牌照都不挂
     lsv: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博 SV：同样不挂牌照
     g: { w: 0.32, noFront: true, noRear: true },     // G63 高模：前后牌照不挂
     f488: { w: 0.30, noFront: true, noRear: true },  // 488 Pista 高模：前后牌照不挂
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
-    r: { frontKs: [0.30, 0.34, 0.28, 0.36, 0.26, 0.38] }
   };
 
   function addLicensePlates(g) {

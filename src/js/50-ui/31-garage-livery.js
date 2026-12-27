@@ -6,7 +6,9 @@
     const tops = PERF_ROWS.slice().sort((a, b2) => (perf[b2[0]] || 0) - (perf[a[0]] || 0));
     const strong = tops.slice(0, 2).map((r) => r[1]).join(' / ');
     const weak = tops[tops.length - 1][1];
-    note.innerHTML = '<b>' + c[0] + '</b> · ' + c[1] + '<br>' + c[2] +
+    const pvNow = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
+    note.innerHTML = '<b>' + c[0] + '</b>' + (pvNow ? ' <i class="pvtag">预 览 · 未 解 锁</i>' : '') +
+      ' · ' + c[1] + '<br>' + c[2] +
       '<br><span style="color:rgba(255,255,255,.36)">强项：' + strong + ' · 弱项：' + weak + '</span>';
     renderCarStats();
     paintCarArt();

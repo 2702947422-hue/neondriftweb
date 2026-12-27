@@ -172,6 +172,106 @@
     if (hn) hn.textContent = hoodPaintDef().label;
   }
 
+  // 选车合帧：快速连点多张卡片时，中间车型的 buildCar（高模克隆 / 灯带射线 / 材质与着色器）
+  // 全部跳过，一帧内只构建最后选中的那台；卡片高亮和音效仍然即时反馈，不会觉得点了没反应。
+  let garageCarBuildQueued = 0;
+  function flushGarageCarBuild() {
+    garageCarBuildQueued = 0;
+    const m = carState.model;
+    // 换车 = 换那台车自己的改装档案（车漆 / 喷绘 / 氮气焰色都各管各的）
+    applyLook(m);
+    renderCarStats();
+    // 上次没下成功的高模：重新选这台车就再试，不必刷新页面
+    const glb = thumbModelOf(m);
+    if (glb && glb.failed && !glb.loading) { glb.failed = false; glb.tries = 0; }
+    buildCar(carState.color);
+    if (carGroup) {
+      carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
+      carGroup.rotation.y = carState.yaw;
+    }
+    buildSwatches();
+    buildNitroSwatches();
+    buildWingSwatches();
+    buildHoodSwatches();
+    paintTune();
+    paintGarage();
+  }
+  function scheduleGarageCarBuild() {
+    if (garageCarBuildQueued) return;
+    garageCarBuildQueued = requestAnimationFrame(() => {
+      try { flushGarageCarBuild(); }
+      catch (e) { console.warn('garage car build failed', e); }
+    });
+  }
+
+  /* =========================================================
+     未解锁车预览
+     限定车在解锁前也能点开车模看看外形：
+     临时把 carState.model 指到预览车渲染（复用整车构建管线），
+     真实选择存在 garagePrevModel 里，退出预览 / 开赛 / 存档时都还原，
+     所以预览不会把未解锁车带进比赛，也不会写进存档。
+     ========================================================= */
+  let garagePreview = null;      // 正在预览的车型（null = 没有预览）
+  let garagePrevModel = null;    // 预览前的真实选中车型
+
+  function previewTip(mk) {
+    const el = $('unlockTip');
+    if (!el) return;
+    if (!garagePreview) {
+      el.classList.remove('pv');
+      try { refreshLamboCard(); } catch (e) {}
+      return;
+    }
+    const all = trackKeys().length;
+    const name = (CAR_LABEL[mk] || mk).toUpperCase();
+    const ownedCar = !!(CAR_PRICE[mk] && owned.cars[mk]);
+    const money = ownedCar
+      ? '游戏币已付，就差全图达标'
+      : '达标 ' + fastCount() + '/' + all + ' · 通关 ' + doneCount() + '/' + all +
+        (CAR_PRICE[mk] ? ' · 购车 ◆' + fmtCoin(CAR_PRICE[mk]) : '');
+    el.classList.add('pv');
+    el.textContent = '预览 · ' + name + '（未解锁，可看不可驾驶）· ' + money + ' · 再点一次卡片看解锁条件';
+  }
+
+  function paintPreviewCards() {
+    const wrap = $('models');
+    if (!wrap) return;
+    Array.from(wrap.children).forEach((m) => {
+      const isPv = !!garagePreview && m.dataset.model === garagePreview;
+      m.classList.toggle('pv', isPv);
+      m.classList.toggle('sel', isPv || (!garagePreview && m.dataset.model === carState.model));
+    });
+  }
+
+  function enterGaragePreview(mk) {
+    if (garagePreview === mk) return;
+    if (!garagePreview) garagePrevModel = carState.model;
+    garagePreview = mk;
+    carState.model = mk;
+    paintPreviewCards();
+    previewTip(mk);
+    if (typeof Sfx === 'object' && Sfx.blip) Sfx.blip(520, 0.1, 0.06, 'sine', 0);
+    scheduleGarageCarBuild();
+    // 展台同步成预览车，方便在车手页看整车
+    try { syncShowCar(); } catch (e) {}
+  }
+
+  function exitGaragePreview(restore) {
+    if (!garagePreview) return false;
+    const back = garagePrevModel || 'sports';
+    garagePreview = null;
+    garagePrevModel = null;
+    if (restore !== false) {
+      carState.model = back;
+      try { applyLook(back); } catch (e) {}
+      scheduleGarageCarBuild();
+      try { syncShowCar(); } catch (e) {}
+    }
+    paintPreviewCards();
+    previewTip(null);
+    return true;
+  }
+
   function buildModelPicker() {
     const wrap = $('models');
     if (!wrap) return;
@@ -189,10 +289,17 @@
         // 限定车：未通关全部地图时锁定
         if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lcr' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
           const all = trackKeys().length;
+          const mk = n.dataset.model;
+          // 第一次点：先让它上车模预览；已经在预览这台时再点，才走解锁/购车引导
+          if (garagePreview !== mk) {
+            n.classList.remove('shake');
+            enterGaragePreview(mk);
+            toast('预览 ' + (CAR_LABEL[mk] || mk) + ' · 未解锁，可看不可驾驶');
+            return;
+          }
           n.classList.remove('shake');
           void n.offsetWidth;
           n.classList.add('shake');
-          const mk = n.dataset.model;
           // 第一道门槛：全图通关且每图冲进目标时间
           if (!lamboUnlocked()) {
             toast('限定车需先全图达标（达标 ' + fastCount() + '/' + all + ' · 通关 ' + doneCount() + '/' + all + '），再用游戏币解锁');
@@ -205,31 +312,30 @@
               saveOwned();
               paintCarPrices();
               try { refreshLamboCard(); } catch (e) {}
-              setTimeout(() => { try { n.click(); } catch (e) {} }, 40);
+              setTimeout(() => {
+                try {
+                  // 买完直接把这台车正式选中（先退出预览再选）
+                  exitGaragePreview(false);
+                  garagePrevModel = null;
+                  carState.model = mk;
+                  applyLook(mk);
+                  paintPreviewCards();
+                  scheduleGarageCarBuild();
+                } catch (e) {}
+              }, 40);
             });
             return;
           }
           return;
         }
-        if (carState.model === n.dataset.model) return;
+        // 选中已解锁车：若有预览，先退掉预览再按正常流程选
+        if (garagePreview) exitGaragePreview(false);
+        if (carState.model === n.dataset.model) { paintPreviewCards(); return; }
         carState.model = n.dataset.model;
         Array.from(wrap.children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
-        // 换车 = 换那台车自己的改装档案（车漆 / 喷绘 / 氮气焰色都各管各的）
-        applyLook(carState.model);
-        renderCarStats();
-        // 上次没下成功的高模：重新选这台车就再试，不必刷新页面
-        const glb = thumbModelOf(carState.model);
-        if (glb && glb.failed && !glb.loading) { glb.failed = false; glb.tries = 0; }
-        buildCar(carState.color);
-        carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
-        carGroup.rotation.y = carState.yaw;
-        buildSwatches();
-        buildNitroSwatches();
-        buildWingSwatches();
-        buildHoodSwatches();
-        paintTune();
-        paintGarage();
         if (typeof Sfx === 'object' && Sfx.blip) Sfx.blip(430, 0.1, 0.07, 'sine', 0);
+        // 重型构建合到下一帧：连点时只构建最后一台，避免每点一张卡就完整重建一次高模
+        scheduleGarageCarBuild();
       });
     });
   }

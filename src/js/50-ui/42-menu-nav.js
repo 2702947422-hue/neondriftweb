@@ -1,6 +1,11 @@
   function showPane(name, quiet) {
     if (MENU_PANES.indexOf(name) < 0) name = 'driver';
     if (lookEditing) setLookEditing(false);
+    // 预览只允许在车库/车手两个页看车模；进改装、赛道、对战、排行、设置一律先退回真实车，
+    // 免得把未解锁车带进改装档案、房间报名或存档。
+    if (name !== 'garage' && name !== 'driver' && typeof garagePreview !== 'undefined' && garagePreview) {
+      try { exitGaragePreview(true); } catch (e) {}
+    }
     menuPane = name;
     Array.from(document.querySelectorAll('#mnav .mni')).forEach((n) => {
       n.classList.toggle('sel', n.dataset.pane === name);
@@ -38,6 +43,7 @@
     const md = $('models');
     if (md) md.addEventListener('click', () => setTimeout(paintGarage, 0));
     bindLookUI();
+    bindNameSheet();
     const tl = $('toLook');
     if (tl) tl.addEventListener('click', () => openLookEdit());
     const lb = $('lookBack');

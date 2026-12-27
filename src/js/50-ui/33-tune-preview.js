@@ -74,7 +74,7 @@
     // 高模车的专属涂装管线，实车就是靠这几步上色的
     try { applyEvoPaint(); } catch (e) {}
     try { applyEvoBake(); } catch (e) {}
-    try { applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {} } catch (e) {}
+    applyModelPaints();
     const clone = carGroup.clone(true);
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
@@ -82,7 +82,7 @@
     // 车身呼吸高光），材质一共用，预览里那台车就跟着一起明暗闪 —— GT / F8 / F12 这种深色糖果漆最明显。
     clone.traverse((o) => {
       if (!o.isMesh || !o.material) return;
-      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : cloneBodyMaterial(o.material);
     });
     pvScene.add(clone);
     clone.updateMatrixWorld(true);

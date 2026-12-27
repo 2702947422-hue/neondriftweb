@@ -40,33 +40,11 @@
   }
   // 等当前车型的 GLB 就绪：不同车型挂的东西不一样，没就绪就先把它拉起来
   async function bootWaitCar(score, tick) {
-    const want = {
-      evor: () => (window.EVOR_NAVY_GLB),
-      evo: () => (window.EVO_GLB),
-      lcr: () => (window.LCR_GLB),
-      lsv: () => (window.LSV_GLB),
-      g: () => (window.G63_GLB),
-      f488: () => (window.F488_GLB)
-    }[carState.model];
-    let holder = null;
-    try {
-      if (carState.model === 'evor' && typeof EVOR_NAVY_GLB !== 'undefined') holder = EVOR_NAVY_GLB;
-      else if (carState.model === 'evo' && typeof EVO_GLB !== 'undefined') holder = EVO_GLB;
-      else if (carState.model === 'lcr' && typeof LCR_GLB !== 'undefined') holder = LCR_GLB;
-      else if (carState.model === 'lsv' && typeof LSV_GLB !== 'undefined') holder = LSV_GLB;
-      else if (carState.model === 'g' && typeof G63_GLB !== 'undefined') holder = G63_GLB;
-      else if (carState.model === 'f488' && typeof F488_GLB !== 'undefined') holder = F488_GLB;
-    } catch (e) {}
-    if (!holder) return;
-    if (holder.ready) return;
-    try {
-      if (carState.model === 'evor') loadEvorNavyGLB();
-      else if (carState.model === 'evo') loadEvoGLB();
-      else if (carState.model === 'lcr') loadLcrGLB();
-      else if (carState.model === 'lsv') loadLsvGLB();
-      else if (carState.model === 'g') loadG63GLB();
-      else if (carState.model === 'f488') loadF488GLB();
-    } catch (e) {}
+    const holder = thumbModelOf(carState.model);
+    if (!holder || holder.ready) return;
+    const load = { f1: loadF1GLB, hr: loadHuanrenGLB, evo: loadEvoGLB, lcr: loadLcrGLB, lsv: loadLsvGLB, g: loadG63GLB, f488: loadF488GLB }[carState.model];
+    if (!load) return;
+    load();
     const limit = 9000 * Math.min(1.6, Math.max(0.7, score));
     const t0 = performance.now();
     while (performance.now() - t0 < limit) {
@@ -144,6 +122,12 @@
       if (stepPick) stepPick.hidden = k !== 'pick';
       if (stepLogin) stepLogin.hidden = k !== 'login';
       if (stepChar) stepChar.hidden = k !== 'char';
+      if (k === 'char') {
+        const h = $('gateCharHint');
+        if (h) h.textContent = (AUTH && AUTH.token)
+          ? '账号已登录，最后一步：创建你的车手。'
+          : '游客模式：填个名字、选个性别就能开跑。';
+      }
       paintBg();
     };
     const openGate = (k) => { gate.style.display = ''; gate.classList.add('on'); document.body.classList.add('gating'); GATING = true; showStep(k); };
@@ -181,27 +165,40 @@
       try { if (AUTH && AUTH.saveNow && !offlineAcc) AUTH.saveNow(); } catch (e) {}
     };
 
-    // ---- 启动判断 ----
-    const ch = gateParse(CHAR_KEY);
-    const logged = !!(AUTH && AUTH.token);
-    if (ch && ch.done) { closeGate(); try { bootWarm(); } catch (e) {} return; }   // 已建过角色，直接进（顺带预热）
-    if (logged) {                                        // 账号登录过但还没建角色
-      gender = lookGender(); paintGender();
-      if (title) title.textContent = '创 建 车 手';
-      if (sub) sub.textContent = '选一个性别、取个名字，就能进山道了。';
-      const nm = $('gateName');
-      if (nm && savedName()) nm.value = savedName();
-      openGate('char');
-    } else openGate('pick');
-    // 两种情况都要继续往下绑定按钮，否则登录后没建角色就刷新的玩家会卡在这一页
+    // ---- 启动判断（放到所有事件绑定之后调用，避免提前 return 让按钮失效） ----
+    const runStartStep = () => {
+      const ch = gateParse(CHAR_KEY);
+      const logged = !!(AUTH && AUTH.token);
+      const gk = gateParse(GATE_KEY);
+      if (ch && ch.done) { closeGate(); try { bootWarm(); } catch (e) {} return; }   // 已建过角色，直接进（顺带预热）
+      if (logged || (gk && gk.guest && gk.step === 'char')) {   // 已选游客/账号但还没建角色
+        gender = lookGender(); paintGender();
+        if (title) title.textContent = '创 建 车 手';
+        if (sub) sub.textContent = logged
+          ? '选一个性别、取个名字，就能进山道了。'
+          : '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+        const nm = $('gateName');
+        if (nm && savedName()) nm.value = savedName();
+        openGate('char');
+        return;
+      }
+      openGate('pick');
+    };
 
     // ---- 游客模式 ----
     const btnGuest = $('gateGuestBtn');
     if (btnGuest) btnGuest.addEventListener('click', () => {
-      try { localStorage.setItem(GATE_KEY, JSON.stringify({ guest: 1, ts: Date.now() })); } catch (e) {}
-      closeGate();
-      // 选完游玩模式就进入加载：把模型/贴图/着色器提前装好，进赛道不卡
-      try { bootWarm(); } catch (e) {}
+      try { localStorage.setItem(GATE_KEY, JSON.stringify({ guest: 1, step: 'char', ts: Date.now() })); } catch (e) {}
+      // 第一次进来也要先填名字：车手档案展示台、排行榜、聊天里的名字都取这里，
+      // 不再允许“没名字直接进游戏”导致展示台空着。
+      if (title) title.textContent = '创 建 车 手';
+      if (sub) sub.textContent = '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+      say(msg2, '');
+      showStep('char');
+      paintGender();
+      const nm = $('gateName');
+      if (nm && !nm.value && savedName()) nm.value = savedName();
+      setTimeout(() => { if (nm) { try { nm.focus(); } catch (e) {} } }, 120);
     });
 
     // ---- 账号登录：入口 ----
@@ -216,7 +213,7 @@
     if (btnBack) btnBack.addEventListener('click', () => {
       say(msg, '');
       if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。';
+      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
       openGate('pick');
     });
 
@@ -319,9 +316,11 @@
     const btnCB = $('gateCharBack');
     if (btnCB) btnCB.addEventListener('click', async () => {
       try { await AUTH.logout(); } catch (e) {}
+      // 返回上一步就取消“游客建档中”的标记，刷新后回到选择方式，而不是又被拉回建档页
+      try { localStorage.removeItem(GATE_KEY); } catch (e) {}
       say(msg2, '');
       if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。';
+      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
       openGate('pick');
     });
 
@@ -335,6 +334,9 @@
       saveChar(nm);
       setTimeout(() => { try { location.reload(); } catch (e) {} }, 420);
     });
+
+    // 所有按钮都绑好了，最后再决定停在“选方式”“登录”还是“建角色”
+    runStartStep();
   }
 
   function bindAccountUI() {
@@ -418,18 +420,13 @@
         AUTH.msg('密码已重置，请用新密码登录', 'ok');
       } else AUTH.msg((r && r.err) || '重置失败', 'err');
     });
-    const btnPush = $('accPush');
-    if (btnPush) btnPush.addEventListener('click', async function () {
-      AUTH.msg('正在上传…');
-      const r = await AUTH.saveNow();
-      if (r && r.ok) AUTH.msg('已上传到云端', 'ok'); else AUTH.msg((r && r.err) || '上传失败', 'err');
-    });
     const btnPull = $('accPull');
     if (btnPull) btnPull.addEventListener('click', async function () {
-      AUTH.msg('正在从云端恢复…');
+      AUTH.msg('正在同步云端存档…');
       const ok = await AUTH.boot();
-      if (ok) { AUTH.msg('已恢复，正在重新载入…', 'ok'); setTimeout(function () { location.reload(); }, 500); }
-      else AUTH.msg('恢复失败，请重新登录', 'err');
+      AUTH.paint();
+      if (ok) { AUTH.msg('同步完成，正在重新载入…', 'ok'); setTimeout(function () { location.reload(); }, 500); }
+      else AUTH.msg('同步失败，请检查网络或重新登录', 'err');
     });
     const btnLogout = $('accLogout');
     if (btnLogout) btnLogout.addEventListener('click', async function () {
@@ -552,6 +549,16 @@
   $('btnBackMenu').addEventListener('click', quitToMenu);
     bindOnlineUI();
     bindMenuUI();
+    try { bindNDCursor(); } catch (eCur) {}
+    try { CP.init(); bindPaySheet(); } catch (ePay) {}
+  }
+
+  // 霓虹指针：只在有真实鼠标的设备启用；形状由 CSS 里的系统光标图决定，
+  // 不再另画一个跟随圆环，避免出现“系统箭头 + 圆环”双光标
+  function bindNDCursor() {
+    if (!window.matchMedia) return;
+    if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    document.documentElement.classList.add('nd-cursor');
   }
 
   function startRaceFlow() {
@@ -566,12 +573,13 @@
     // 单人开跑：若还挂在房间里，先退出房间
     if (NET.mode === 'online') { leaveRoom(true); NET.mode = 'solo'; }
     race.totalLaps = LapsCfg.n;
-    // 已下架的典藏兰博不能再进入比赛：旧入口/旧战绩恢复时改派战刃 EVOR。
-    if (carState.model === 'lcr') {
-      carState.model = 'evor';
-      applyLook('evor');
-      Array.from($('models').children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
-      buildCar(carState.color);
+    // 未解锁车的预览只用于看车模，开赛前一定退回真实选中车
+    if (garagePreview) exitGaragePreview(true);
+    // 选车合帧的 rAF 还没执行就直接开赛（极速连点）：先同步把最后选中的车建好
+    if (garageCarBuildQueued) {
+      cancelAnimationFrame(garageCarBuildQueued);
+      garageCarBuildQueued = 0;
+      try { flushGarageCarBuild(); } catch (eFlush) {}
     }
     // 锁定中的限定车不允许上场（换回基础车）
     if (!carUnlocked(carState.model) || (carState.model === 'evo' && EVO_LOCKED)) {

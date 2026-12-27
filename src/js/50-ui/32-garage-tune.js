@@ -1,8 +1,9 @@
-  /* ---------------- EVO / 战刃 专属改装 ----------------
+  /* ---------------- EVO 专属改装 ----------------
      EVO 是整壳高模 + 原厂图集贴图，通用那套（渐变涂装 / 车身喷绘 / 尾翼与机盖涂装）
      对它不起作用 —— 那些改的是程序化车身的 shader。所以 EVO 单独一套，只留真正
      作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装、氮气焰色。 */
   const EVO_TINTS = [
+    { hex: '#ffffff', name: '原 厂 涂 装', only: ['hr', 'f1'] },
     { hex: '#eef1f5', name: '银 白' }, { hex: '#f6f1ff', name: '真 珠 白' },
     { hex: '#0f1114', name: '哑 光 黑' }, { hex: '#d6dbe2', name: '钢 灰' },
     { hex: '#2a2e35', name: '石 墨 灰' }, { hex: '#cc1620', name: '赛 红' },
@@ -20,9 +21,9 @@
     });
     return out;
   }
-  function isEvoCar() { return carState.model === 'evo' || carState.model === 'evor'; }
+  function isEvoCar() { return carState.model === 'evo' || carState.model === 'hr'; }
   function applyEvoBake() {
-    if (!isEvoCar()) return;
+    if (carState.model !== 'evo') return;
     const ms = evoBakeMats();
     if (!ms.length) return;
     const col = new THREE.Color(carState.color);
@@ -40,7 +41,7 @@
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488';
+    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'f1';
     const baked = evo || lcr;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
@@ -50,13 +51,17 @@
     // 典藏兰博的轮胎/轮毂已改用游戏统一程序轮，因此和 EVO 一样开放轮毂样式、色调与卡钳
     const rimBox = $('tuneRimBox');
     if (rimBox) rimBox.style.display = '';
-    // 流光灯带只挂在高模这条线（EVO / 战刃）上，别的车不显示这个开关
+    // 流光灯带只挂在高模这条线（EVO）上，别的车不显示这个开关
     const lightBox = $('tuneLightBox');
-    if (lightBox) lightBox.style.display = (carState.model === 'evo' || carState.model === 'evor') ? '' : 'none';
+    if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'f1') ? 'S F - 2 6 · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
     const hint = $('evoTuneHint');
-    if (hint) hint.textContent = (carState.model === 'f488')
+    if (hint) hint.textContent = (carState.model === 'hr')
+      ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
+      : (carState.model === 'f1')
+      ? 'SF-26 是独立整车高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给车身染色，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
+      : (carState.model === 'f488')
       ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'g')
       ? 'G63 AMG 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
@@ -86,7 +91,7 @@
             carGroup.rotation.y = carState.yaw;
           }
           applyEvoBake();
-          applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {}
+          applyModelPaints();
           paintTune();
           if (typeof syncShowCar === 'function') syncShowCar();
           Sfx.blip(560, 0.06, 0.05, 'sine', 0);
@@ -104,14 +109,18 @@
           if (gv) gv.textContent = gs.value;
           applyGloss();
           applyEvoBake();
-          applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {}
+          applyModelPaints();
         });
       }
     }
-    Array.from(wrap ? wrap.children : []).forEach((n) => n.classList.toggle('sel', n.dataset.color === carState.color));
+    const fits = (t) => !t.only || t.only.includes(carState.model);
+    Array.from(wrap ? wrap.children : []).forEach((n, i) => {
+      n.style.display = fits(EVO_TINTS[i]) ? '' : 'none';
+      n.classList.toggle('sel', n.dataset.color === carState.color);
+    });
     const nm = $('evoPaintName');
     if (nm) {
-      const hit = EVO_TINTS.filter((t) => t.hex === carState.color)[0];
+      const hit = EVO_TINTS.filter((t) => t.hex === carState.color && fits(t))[0];
       nm.textContent = hit ? hit.name : '自 定 义';
     }
     const gs = $('evoGloss');
@@ -122,7 +131,7 @@
   // 取消本车全部改装：所有档位回到出厂值，并把这台车的改装存档清掉
   function resetAllLook() {
     const m = carState.model;
-    const top = (m === 'evo' || m === 'evor' || m === 'lcr' || m === 'lsv' || m === 'g');
+    const top = (m === 'evo' || m === 'lcr' || m === 'lsv' || m === 'g');
     carState.color = factoryColor(m);
     carState.solid = 0;
     carState.decal = 'none';
@@ -171,12 +180,12 @@
     paintTune();
     applyEvoPaint();
     applyEvoBake();
-    applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {}
+    applyModelPaints();
     paintEvoTune();
     if (typeof syncShowCar === 'function') syncShowCar();
   }
 
-  // 车身流光灯带开关（只有 EVO / 战刃这条高模线有这套灯带）
+  // 车身流光灯带开关（只有 EVO 有这套灯带）
   function buildLightUI() {
     const row = $('lightRow');
     if (!row || row.__bound) return;
@@ -227,8 +236,8 @@
     syncLightUI();
   }
 
-  // 典藏车（EVO / EVO R）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','evor','lcr','lsv','g','f488'].includes(carState.model);
+  // 典藏车（EVO 等）不参与轮毂付费：直接可用
+  const rimFree = () => ['evo','hr','lcr','lsv','g','f488'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();

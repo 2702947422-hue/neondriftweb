@@ -172,6 +172,14 @@
     bc.fillStyle = 'rgba(232,250,255,.72)';
     bc.fillText('N', size / 2, size * 0.075);
     bc.restore();
+    // 四等分节点：一眼看出自己跑到赛道的哪一段
+    for (let k = 1; k < 4; k++) {
+      const q = worldToMap(samples[Math.floor(N_SAMPLES * k / 4)].p.x, samples[Math.floor(N_SAMPLES * k / 4)].p.z);
+      bc.beginPath();
+      bc.arc(q.x, q.y, 2.3, 0, Math.PI * 2);
+      bc.fillStyle = 'rgba(238,252,255,.62)';
+      bc.fill();
+    }
     // 进度圈底环 + 起点刻度（12 点方向一小段白，永远标着发车线）
     const ringR = size / 2 - 4.5;
     bc.save();
@@ -249,6 +257,24 @@
       mctx.stroke();
     }
 
+    // 对手（在线对战 / 幽灵）：小圆点带描边，颜色沿用对方车色，人多时也能分清谁在哪
+    for (const gp in ghosts) {
+      const go = ghosts[gp];
+      if (!go || !go.g || go.g.visible === false) continue;
+      const gp3 = go.g.position;
+      if (!isFinite(gp3.x) || !isFinite(gp3.z)) continue;
+      const q = worldToMap(gp3.x, gp3.z);
+      mctx.beginPath();
+      mctx.arc(q.x, q.y, 4.2, 0, Math.PI * 2);
+      mctx.fillStyle = go.color || '#5df3ff';
+      mctx.globalAlpha = 0.92;
+      mctx.fill();
+      mctx.globalAlpha = 1;
+      mctx.lineWidth = 1.6;
+      mctx.strokeStyle = 'rgba(10,8,20,.8)';
+      mctx.stroke();
+    }
+
     // 车辆：外圈光晕 + 描边箭头，白色实心，夜间地图上第一眼能找到自己
     const p = worldToMap(carState.pos.x, carState.pos.z);
     mctx.save();
@@ -272,6 +298,98 @@
     mctx.lineJoin = 'round';
     mctx.stroke();
     mctx.restore();
+
+    paintMapInfo();
+  }
+
+  /* 前方第一个弯：从当前位置沿赛道往前看 170 米，返回 { at: 距弯多少米, deg: 总转角, left }。
+     转角从入弯处累计到方向回正或反打为止，所以连续弯会分开报。 */
+  function nextBend() {
+    const n = samples.length;
+    if (!n) return null;
+    const per = trackLength / n, step = Math.max(1, Math.round(5 / per));
+    const i0 = ((carState.idx | 0) % n + n) % n;
+    const heading = (k) => { const t = samples[(i0 + k) % n].t; return Math.atan2(t.x, t.z); };
+    let prev = heading(0), at = -1, sum = 0;
+    for (let k = step; k * per <= 170 || at >= 0; k += step) {
+      if (k >= n) break;
+      const h = heading(k);
+      let d = (h - prev) * 180 / Math.PI;
+      if (d > 180) d -= 360; else if (d < -180) d += 360;
+      prev = h;
+      const rate = d / (step * per);                 // 每米转多少度：0.25 约等于半径 230 米
+      if (at < 0) {
+        if (Math.abs(rate) >= 0.25) { at = (k - step) * per; sum = d; }
+      } else if (Math.abs(rate) < 0.25 || (rate > 0) !== (sum > 0)) {
+        if (Math.abs(sum) >= 10) break;              // 太小的折线不算弯，继续往前找
+        at = -1; sum = 0;
+      } else sum += d;
+    }
+    return at >= 0 && Math.abs(sum) >= 10 ? { at, deg: Math.abs(sum), left: sum > 0 } : null;
+  }
+
+  /* 地图信息层：前方弯道提示 + 赛道名 / 圈数（放大态再补目标、本圈、氮气桶） */
+  let mapInfoTick = 0;
+  function paintMapInfo() {
+    // 每 6 帧刷一次（HUD 30Hz → 5Hz），文字与弯道判断都不需要逐帧
+    if ((mapInfoTick++ % 6) !== 0) return;
+    try {
+      const turnEl = $('mapTurn');
+      if (turnEl) {
+        const racing = race.state === 'race' || race.state === 'countdown';
+        const bend = racing ? nextBend() : null;
+        const spanEl = turnEl.querySelector('span');
+        const bEl = turnEl.querySelector('b');
+        if (!racing) {
+          turnEl.className = '';
+          bEl.textContent = '↑';
+          spanEl.textContent = '待 发 车';
+        } else if (!bend || bend.at > 60) {
+          // 直道：告诉玩家下个弯还有多远，空着不如给信息
+          turnEl.className = 'on';
+          bEl.textContent = '↑';
+          spanEl.textContent = bend
+            ? '直 线 · ' + Math.round(bend.at / 5) * 5 + 'm 后' + (bend.left ? '左' : '右') + '弯'
+            : '直 线 · 全 油';
+        } else {
+          // 转角越大弯越急：>110° 发卡，>60° 急弯，>30° 中速弯，其余缓弯
+          const { deg, left, at } = bend;
+          turnEl.className = 'on ' + (deg > 110 ? 'sharp' : (deg > 60 ? 'hair' : ''));
+          bEl.textContent = left ? '↰' : '↱';
+          spanEl.textContent = (deg > 110 ? '发 卡 弯' : (deg > 60 ? '急 弯' : (deg > 30 ? '中 速 弯' : '缓 弯')))
+            + ' ' + (left ? '左' : '右') + (at < 10 ? '' : ' · ' + Math.round(at / 5) * 5 + 'm');
+        }
+      }
+      const nameEl = $('mapTrackName');
+      if (nameEl) {
+        const def = TRACK_DEFS[carState.track] || {};
+        const nm = (def.name || def.kicker || carState.track || '').toUpperCase();
+        if (nameEl.textContent !== nm) nameEl.textContent = nm;
+      }
+      const lapEl = $('mapLapTxt');
+      if (lapEl) {
+        const txt = Math.min(race.lap || 1, race.totalLaps || 3) + '/' + (race.totalLaps || 3);
+        if (lapEl.textContent !== txt) lapEl.textContent = txt;
+      }
+      const parEl = $('mapPar');
+      if (parEl) {
+        const v = fmtPar(parMs(carState.track));
+        if (parEl.textContent !== v) parEl.textContent = v;
+      }
+      const curEl = $('mapCur');
+      if (curEl) {
+        const racing = race.state === 'race';
+        const v = racing ? fmt(performance.now() - race.lapStart) : (race.best && isFinite(race.best) ? fmt(race.best) : '--');
+        if (curEl.textContent !== v) curEl.textContent = v;
+      }
+      const canEl = $('mapCans');
+      if (canEl) {
+        const v = String(carState.cans || 0);
+        if (canEl.textContent !== v) canEl.textContent = v;
+      }
+    } catch (eMapInfo) {
+      // 地图信息层出错不能拖累主 HUD，静默降级即可
+    }
   }
 
   // 表盘（弧线 / 拖尾 / 指针光点 / 过热配色）单独逐帧刷新：

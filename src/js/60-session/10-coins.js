@@ -240,6 +240,8 @@
       tip.classList.toggle('on', ok);
     }
     paintTrackPars();
+    // 预览提示优先：别让解锁文案把“预览中”覆盖掉
+    if (typeof garagePreview !== 'undefined' && garagePreview) { try { previewTip(garagePreview); } catch (e) {} }
   }
 
   // 赛道卡片上标出目标时间；达标的卡片描金
@@ -878,13 +880,89 @@
 
   function bindNameInput() {
     const el = $('playerName');
-    if (!el) return;
-    el.value = playerName;
-    el.addEventListener('input', () => {
-      playerName = el.value.slice(0, 12);
-      try { localStorage.setItem(LS_NAME, playerName); } catch (e) {}
+    if (el) {
+      el.value = playerName;
+      el.addEventListener('input', () => {
+        playerName = el.value.slice(0, 12);
+        try { localStorage.setItem(LS_NAME, playerName); } catch (e) {}
+        paintShowName();
+      });
+      el.addEventListener('keydown', (e) => { if (e.code === 'Enter') el.blur(); });
+    }
+    window.addEventListener('nd:save-applied', () => {
+      try { playerName = localStorage.getItem(LS_NAME) || ''; } catch (e) {}
+      paintShowName();
     });
-    el.addEventListener('keydown', (e) => { if (e.code === 'Enter') el.blur(); });
+  }
+
+  // 车手档案展示台左上角名称：建档写入、输入框改名、云端合并后都统一走这里刷新。
+  function paintShowName() {
+    const nm = $('showName');
+    if (!nm) return;
+    let saved = '';
+    try { saved = (localStorage.getItem(LS_NAME) || playerName || '').trim(); } catch (e) { saved = (playerName || '').trim(); }
+    nm.textContent = saved || '车 手';
+  }
+
+  /* ===== 改名：展示台点名字 / 游玩模式面板都能打开 =====
+     老玩家建档后原本没有任何填名字的地方，这里补一个独立的改名弹层。 */
+  function openNameSheet() {
+    const box = $('nameSheet');
+    if (!box) return;
+    const inp = $('nameInput'), msg = $('nameMsg');
+    try { playerName = localStorage.getItem(LS_NAME) || playerName || ''; } catch (e) {}
+    if (inp) inp.value = (playerName || '').trim();
+    if (msg) { msg.textContent = ''; msg.className = 'accmsg'; }
+    box.hidden = false;
+    setTimeout(() => { if (inp) { try { inp.focus(); inp.select(); } catch (e) {} } }, 60);
+  }
+  function closeNameSheet() {
+    const box = $('nameSheet');
+    if (box) box.hidden = true;
+  }
+  function applyPlayerName(raw) {
+    const name = String(raw || '').trim();
+    playerName = name;
+    try { localStorage.setItem(LS_NAME, name); } catch (e) {}
+    // 建档记录里的名字一起改，避免旧名字在开场/重载时被读回来
+    try {
+      const ch = JSON.parse(localStorage.getItem('nd_char_v1') || 'null');
+      if (ch && ch.done) { ch.name = name; ch.ts = Date.now(); localStorage.setItem('nd_char_v1', JSON.stringify(ch)); }
+      else if (name) { localStorage.setItem('nd_char_v1', JSON.stringify({ done: 1, name: name, ts: Date.now() })); }
+    } catch (e) {}
+    paintShowName();
+    // 登录账号：名字跟着自动存档一起同步到云端
+    AUTH.touch();
+  }
+  function bindNameSheet() {
+    const box = $('nameSheet');
+    if (!box || box.__bound) return;
+    box.__bound = 1;
+    const inp = $('nameInput'), msg = $('nameMsg');
+    const say = (t, k) => { if (msg) { msg.textContent = t || ''; msg.className = 'accmsg' + (k ? ' ' + k : ''); } };
+    const close = () => closeNameSheet();
+    const save = () => {
+      const name = inp ? inp.value.trim() : '';
+      const chars = Array.from(name).length;
+      if (chars < 2) { say('车手名至少 2 个字', 'err'); return; }
+      if (chars > 12) { say('车手名最多 12 个字', 'err'); return; }
+      applyPlayerName(name);
+      say('已保存', 'ok');
+      if (typeof toast === 'function') toast('车手名已改为 ' + name);
+      setTimeout(close, 350);
+    };
+    const mask = $('nameMask'), cl = $('nameClose'), sv = $('nameSave');
+    if (mask) mask.addEventListener('click', close);
+    if (cl) cl.addEventListener('click', close);
+    if (sv) sv.addEventListener('click', save);
+    if (inp) inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      e.stopPropagation();
+    });
+    // 展示台上的名字不再作为改名入口（避免误触），改名统一走「游玩模式」面板
+    const rn = $('accRename');
+    if (rn) rn.addEventListener('click', () => { closeAccSheet(); openNameSheet(); });
   }
 
   function shade(hex, amt) {

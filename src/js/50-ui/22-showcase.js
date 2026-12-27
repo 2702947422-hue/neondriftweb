@@ -3,9 +3,10 @@
   // 展示车的喷绘用自己一套 uniform / 自己的车壳矩阵，跟主车解耦
   let showLiveryU = [], showClonedMats = [], showCarShell = null;
   const showInvM = new THREE.Matrix4();
-  let showFigX = -1.72, showFigShadow = null;   // 人物站位：长车（大 G / 皮卡）自动往左让，避免被车身挡住
+  let showFigX = -1.72, showFigShadow = null;   // 人物站位：长车（大 G）自动往左让，避免被车身挡住
   let showSig = '', figSig = '', showRaf = 0, showAz = 0.52, showAzT = 0.52;
   let showDrag = null;
+  let showZoomK = 1;      // 展示台滚轮缩放（1 = 默认取景）
   const showFx = [];
   let showZoom = 0;   // 调试用：>0 时把展示台相机拉到人物身上
   let showZoomY = 0.94;
@@ -279,7 +280,9 @@
     }
     // 签名覆盖全部外观改装项（轮毂 / 尾翼 / 机盖 / 光泽 / 喷绘微调都算），改了哪项档案里的车都跟着换
     const sig = showCarSig();
-    if (!showCar || sig !== showSig) {
+    // 车库/改装页时展示台不可见：选车瞬间不必把高模整车再 clone 一遍并逐网格算包围盒，
+    // 只标记签名过期；切回车手页时 paintDriver→syncShowCar 会自动补建。
+    if ((!showCar || sig !== showSig) && showVisible()) {
       if (showCar) {
         showGroup.remove(showCar);
         for (let i = 0; i < showClonedMats.length; i++) { try { showClonedMats[i].dispose(); } catch (e) {} }
@@ -313,10 +316,10 @@
             if (mm.userData && mm.userData.liveryU && mm.userData.liveryU.uCarInv) showLiveryU.push(mm.userData.liveryU.uCarInv);
           });
           showCarShell = cloneCounterpart(carGroup, carShell, c);
-          const FRAME = { sports: [5.70, 0.50], f: [5.80, 0.52], t: [5.80, 0.52], l: [6.00, 0.56], f12: [6.45, 0.72], g: [6.30, 0.60], r: [7.05, 0.68] };
+          const FRAME = { sports: [5.70, 0.50], f: [5.80, 0.52], t: [5.80, 0.52], l: [6.00, 0.56], f12: [6.45, 0.72], g: [6.30, 0.60] };
           const fr = FRAME[carState.model] || [5.05, 0.36];
           // 车太长时人物左移让位
-          const OFF = { g: 0.42, r: 0.78 };
+          const OFF = { g: 0.42 };
           const sh = OFF[carState.model] || 0;
           showFigX = -1.72 - sh;
           if (showFigShadow) showFigShadow.position.x = showFigX;
@@ -346,15 +349,13 @@
       }
     }
     syncShowFig();
-    const nm = $('showName');
-    if (nm) {
-      const pn = $('playerName');
-      nm.textContent = (pn && pn.value.trim()) || '无 名 车 手';
-    }
+    try { if (typeof paintShowName === 'function') paintShowName(); } catch (e) {}
     const mt = $('showMeta');
     if (mt) {
       const car = CAR_BLURB[carState.model] || CAR_BLURB.sports;
-      mt.textContent = car[0];
+      const pv = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
+      mt.textContent = car[0] + (pv ? ' · 预 览（未 解 锁）' : '');
+      mt.classList.toggle('pv', pv);
     }
   }
 
@@ -383,7 +384,8 @@
     const halfTan = Math.tan(showCam.fov * Math.PI / 360);
     // 展示台变宽后横摇到侧视角时车尾容易顶到画框，安全边从 1.04 提到 1.16
     const Rfit = Math.max(6.0, (need / (2 * halfTan * asp)) * 1.09);
-    const R = showZoom || Rfit;
+    // 滚轮缩放只乘在取景距离上；限幅保证镜头不会钻进车里，也不会把车缩成一小团
+    const R = (showZoom || Rfit) * showZoomK;
     const ax = showAimX || 0.34;
     if (showZoom) {
       showCam.position.set(-1.72 + Math.sin(showAz) * R, showZoomY + 0.22, 0.6 + Math.cos(showAz) * R);
@@ -393,7 +395,7 @@
       // 男生会举手抛花瓣，镜头稍微后拉并上抬，保证手和花瓣都在画面里
       const tall = !!(showFig && showFig.userData && showFig.userData.petals);
       showEditK += ((tall ? 1 : 0) - showEditK) * 0.09;
-      const Rz = 4.45 + showEditK * 0.5, ea = showAz * 0.78;
+      const Rz = (4.45 + showEditK * 0.5) * showZoomK, ea = showAz * 0.78;
       showCam.position.set(showFigX + Math.sin(ea) * Rz, 1.14 + showEditK * 0.12 + Math.sin(t * 0.4) * 0.03, 0.6 + Math.cos(ea) * Rz);
       showCam.lookAt(showFigX, 0.90 + showEditK * 0.12, 0.6);
     } else {
@@ -432,9 +434,12 @@
   function bindShowcaseDrag() {
     const cv = $('showCanvas');
     if (!cv) return;
+    const stage = cv.closest('.showstage');
+    // 鼠标看形象：按住拖动转视角、滚轮拉近拉远、双击回到正面
     const down = (e) => {
       const p = e.touches ? e.touches[0] : e;
       showDrag = { x: p.clientX, a: showAzT };
+      if (stage) stage.classList.add('dragging');
       if (e.cancelable) e.preventDefault();
     };
     const move = (e) => {
@@ -444,13 +449,45 @@
       showAzT = Math.max(-1.15, Math.min(1.35, showDrag.a + d));
       if (e.cancelable) e.preventDefault();
     };
-    const up = () => { showDrag = null; };
+    const up = () => { showDrag = null; if (stage) stage.classList.remove('dragging'); };
     cv.addEventListener('mousedown', down);
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
     cv.addEventListener('touchstart', down, { passive: false });
     cv.addEventListener('touchmove', move, { passive: false });
     window.addEventListener('touchend', up);
+
+    // 滚轮缩放：只改取景距离，不动车模本身，避免贴图重算
+    cv.addEventListener('wheel', (e) => {
+      if (!showVisible()) return;
+      // 页面本身需要滚动时把滚轮还给页面，别让展示台独占
+      const de = document.documentElement;
+      if (de.scrollHeight > de.clientHeight + 4) return;
+      e.preventDefault();
+      const k = e.deltaY > 0 ? 1.07 : 0.93;
+      showZoomK = Math.max(0.72, Math.min(1.55, showZoomK * k));
+    }, { passive: false });
+
+    // 双击复位视角与缩放
+    cv.addEventListener('dblclick', () => {
+      showAzT = 0.52;
+      showZoomK = 1;
+    });
+
+    // 悬停提示：鼠标进来显示操作提示，离开就收起
+    if (stage) {
+      let tipT = 0;
+      stage.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        clearTimeout(tipT);
+        stage.classList.add('tip');
+      });
+      stage.addEventListener('pointerleave', () => {
+        clearTimeout(tipT);
+        tipT = setTimeout(() => stage.classList.remove('tip'), 120);
+      });
+    }
+
     window.addEventListener('resize', () => setTimeout(resizeShow, 60));
   }
 

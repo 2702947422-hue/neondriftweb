@@ -7,6 +7,80 @@
   #menu .coinchip b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffe9bd;}
   #menu .coinchip.pulse{animation:coinPulse .62s cubic-bezier(.3,1.4,.4,1);}
   @keyframes coinPulse{0%{transform:scale(1)}34%{transform:scale(1.13)}100%{transform:scale(1)}}
+  /* 点券胶囊：充值货币，紫粉配色与金色游戏币区分；点 + 直接打开充值 */
+  #menu .cppill{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 10px;border-radius:999px;
+    border:1px solid rgba(190,140,255,.5);cursor:pointer;white-space:nowrap;
+    background:linear-gradient(120deg,rgba(155,107,255,.24),rgba(255,63,164,.12));
+    color:#efe2ff;font-size:11px;letter-spacing:.05em;transition:box-shadow .16s,border-color .16s,transform .12s;}
+  #menu .cppill:hover{border-color:rgba(255,150,220,.85);box-shadow:0 0 14px rgba(214,90,255,.4);transform:translateY(-1px);}
+  #menu .cppill i{font-style:normal;font-size:12px;color:#e3b8ff;text-shadow:0 0 8px rgba(190,120,255,.9);}
+  #menu .cppill b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#f6ecff;min-width:24px;text-align:right;}
+  #menu .cppill em{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;
+    font-size:13px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff5fb8,#9b6bff);
+    box-shadow:0 0 8px rgba(255,95,184,.7);}
+  #menu .cppill.pulse{animation:coinPulse .62s cubic-bezier(.3,1.4,.4,1);}
+  @media (max-width:900px){ #menu .cppill{padding:2px 5px 2px 7px;gap:3px;} #menu .cppill b{font-size:10.5px;} #menu .cppill em{width:14px;height:14px;font-size:11px;} }
+
+  /* ---------- 充值面板 ---------- */
+  .paybox{width:min(640px,95vw);}
+  .pay-head-sub{font-size:11px;letter-spacing:.12em;color:rgba(190,210,240,.75);margin-top:3px;}
+  .pay-balance{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 12px;
+    padding:14px 18px;border-radius:14px;border:1px solid rgba(190,140,255,.35);
+    background:linear-gradient(115deg,rgba(120,70,220,.32),rgba(255,63,164,.14) 70%,rgba(255,63,164,.05));}
+  .pay-balance .lb{font-size:11px;letter-spacing:.2em;color:rgba(225,210,255,.8);}
+  .pay-balance .num{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
+  .pay-balance .num i{font-style:normal;color:#e3b8ff;text-shadow:0 0 10px rgba(190,120,255,.9);}
+  .pay-balance .num b{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,#fff,#e7c6ff 55%,#ffb3e2);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .pay-balance .num small{font-size:11px;color:rgba(225,210,255,.7);}
+  .pay-balance .right{text-align:right;font-size:11px;line-height:1.8;color:rgba(210,220,240,.78);}
+  .pay-balance .right b{color:#ffd9a8;font-variant-numeric:tabular-nums;}
+  .pay-seclabel{font-size:11px;letter-spacing:.2em;color:rgba(180,205,235,.7);margin:14px 2px 8px;}
+  .pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .pay-pkg{position:relative;text-align:left;padding:12px 13px;border-radius:13px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#eaf2ff;
+    transition:border-color .15s,background .15s,transform .1s,box-shadow .15s;}
+  .pay-pkg:hover{border-color:rgba(190,140,255,.55);transform:translateY(-1px);}
+  .pay-pkg.sel{border-color:rgba(255,120,210,.9);background:linear-gradient(150deg,rgba(155,107,255,.26),rgba(255,63,164,.16));
+    box-shadow:0 0 0 1px rgba(255,120,210,.35),0 8px 22px rgba(180,70,220,.22);}
+  .pay-pkg .cny{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pay-pkg .cp{margin-top:3px;font-size:11.5px;color:#d9c4ff;letter-spacing:.04em;}
+  .pay-pkg .cp b{color:#ffd6f0;font-weight:800;}
+  .pay-custom{display:flex;align-items:center;gap:8px;margin-top:9px;}
+  .pay-custom input{flex:1;min-width:0;}
+  .pay-custom .unit{font-size:12px;color:rgba(210,225,245,.75);white-space:nowrap;}
+  .pay-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .pay-ch{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;color:#dce8ff;
+    transition:border-color .15s,background .15s;}
+  .pay-ch.sel{border-color:rgba(120,235,255,.8);background:rgba(93,243,255,.1);}
+  .pay-ch.disabled{opacity:.55;}
+  .pay-ch .tag{font-size:9px;padding:1px 6px;border-radius:999px;background:rgba(255,200,90,.18);
+    border:1px solid rgba(255,200,90,.4);color:#ffd98a;}
+  .pay-submit{width:100%;margin-top:15px;padding:14px;border:none;border-radius:13px;cursor:pointer;
+    font-size:15px;font-weight:800;letter-spacing:.18em;color:#fff;
+    background:linear-gradient(90deg,#8a5bff,#ff3fa4);box-shadow:0 10px 26px rgba(214,64,190,.32);
+    transition:filter .15s,transform .1s;}
+  .pay-submit:hover{filter:brightness(1.08);}
+  .pay-submit:active{transform:scale(.99);}
+  .pay-submit[disabled]{opacity:.6;cursor:not-allowed;}
+  .pay-msg{min-height:18px;margin-top:9px;font-size:12px;text-align:center;color:#ffb0c8;}
+  .pay-msg.ok{color:#8ff0c8;}
+  .pay-orders{margin-top:6px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;}
+  .pay-order{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;
+    border-bottom:1px dashed rgba(255,255,255,.07);font-size:11.5px;}
+  .pay-order .l{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .pay-order .no{color:rgba(170,190,220,.6);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pay-order .t{color:rgba(210,225,245,.85);}
+  .pay-order .r{text-align:right;flex:none;}
+  .pay-order .cp{color:#ffd6f0;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pay-order .st{font-size:10px;margin-top:2px;}
+  .pay-order .st.paid{color:#7fe6bd;} .pay-order .st.pending{color:#ffd98a;}
+  .pay-empty{text-align:center;color:rgba(170,190,220,.55);font-size:11.5px;padding:14px 0 6px;}
+  .pay-login-tip{margin-top:10px;font-size:11px;line-height:1.7;color:rgba(190,205,230,.62);text-align:center;}
+  #paySheet .paybox{animation:payIn .18s ease;}
+  @keyframes payIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
+
   #menu .md{position:relative;}
   #menu .md .cprice{font-style:normal;font-size:9.5px;letter-spacing:.04em;margin-top:2px;
     color:#ffd88a;background:rgba(24,12,2,.62);border:1px solid rgba(255,198,90,.4);border-radius:6px;padding:1px 6px;

@@ -505,7 +505,7 @@
     return t;
   }
 
-  // 方块车身（G 系 / 皮卡）的上亮下暗分层
+  // 方块车身（G 系）的上亮下暗分层
   function shadeBoxGeo(geo) {
     const pos = geo.attributes.position;
     const p = geo.parameters || {};

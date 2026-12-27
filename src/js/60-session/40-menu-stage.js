@@ -500,9 +500,7 @@
   }
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
-    const m0 = carState.model;
-    const key = m0 === 'lsv' ? 'lsvGLB' : (m0 === 'g' ? 'g63GLB' : (m0 === 'f488' ? 'f488GLB' : (m0 === 'lcr' ? 'lcrGLB' : (m0 === 'p911' ? 'p9GLB'
-      : ((m0 === 'evo' || m0 === 'evor') ? 'evoGLB' : '')))));
+    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p911: 'p9GLB' }[carState.model] || '';
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {
@@ -528,13 +526,7 @@
     const high = attachedHighBodyInfo();
     let bodyMissing = false;
     if (high.key) {
-      const m1 = carState.model;
-      const glbReady = m1 === 'lsv' ? !!LSV_GLB.ready
-        : (m1 === 'g' ? !!G63_GLB.ready
-        : (m1 === 'f488' ? !!F488_GLB.ready
-        : (m1 === 'lcr' ? !!LCR_GLB.ready
-          : (m1 === 'p911' ? !!P9_GLB.ready
-            : (m1 === 'evor' ? (!!EVOR_NAVY_GLB.ready || !!EVO_GLB.ready) : !!EVO_GLB.ready)))));
+      const glbReady = !!thumbModelOf(carState.model).ready;
       // 高模已就绪却没有挂载根/可见网格：挂载被切图销毁或移除，需要重建。
       // 高模仍在加载时保留程序 fallback，不用少量网格数误触发重建。
       bodyMissing = glbReady && (high.roots === 0 || high.visible === 0);

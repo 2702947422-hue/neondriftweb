@@ -244,17 +244,16 @@
       this._flare += (flareTgt - this._flare) * (thr ? 0.17 : 0.075);
       const rev = this._flare;
       this._rev = rev;
-      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor' || carState.model === 'f';
+      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr' || carState.model === 'f';
       if (proCar) {
         this.engGain.gain.setTargetAtTime(0, t, 0.06);
         this.updatePro(rpm, boosting, firing);
       } else {
         if (this.pro) this.pro.out.gain.setTargetAtTime(0, t, 0.08);
-        // 不同车不同的嗓子：皮卡低沉、电车是高频电流声、其余居中
+        // 不同车不同的嗓子：电车是高频电流声、其余居中
         const ev = carState.model === 't';
-        const truck = carState.model === 'r';
-        const base = ev ? 168 : (truck ? 38 : 50);
-        const span = ev ? 560 : (truck ? 112 : 152);
+        const base = ev ? 168 : 50;
+        const span = ev ? 560 : 152;
         const f1 = base + rev * span + (boosting ? 24 : 0) + (firing ? 38 : 0);
         this.osc1.frequency.setTargetAtTime(f1, t, 0.05);
         this.osc3.frequency.setTargetAtTime(f1 * 1.0075, t, 0.05);
@@ -326,7 +325,7 @@
       const t = this.ctx.currentTime;
       const racing = race.state === 'race';
       const thr = racing && input.up ? 1 : 0;
-      const isEvo = carState.model === 'evo' || carState.model === 'evor';
+      const isEvo = carState.model === 'evo' || carState.model === 'hr';
       // EVO 是顶级车：转速抬得更快、红线更高（响应更"尖"），其余性能车沿用原来的曲线
       const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), isEvo ? 0.74 : 0.82);
       // 基频整体下移：怠速 68Hz、红线约 404Hz。V12 的"高"来自点密和泛音，
@@ -450,7 +449,7 @@
       og.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
       o.connect(og); og.connect(this.master);
       o.start(t); o.stop(t + 0.56);
-      if (carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'evor') this.crackle(0.85);
+      if (carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr') this.crackle(0.85);
     },
     whoosh(power) {
       if (!this.ready || this.muted) return;

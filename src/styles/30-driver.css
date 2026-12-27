@@ -33,6 +33,14 @@
   .showbar span{font-size:10px;letter-spacing:.18em;color:rgba(160,195,230,.9);text-transform:uppercase;}
   .showhint{position:absolute;right:12px;top:10px;font-size:9px;letter-spacing:.16em;
     color:rgba(160,195,230,.45);pointer-events:none;}
+  /* 展示台鼠标交互：抓取光标 + 悬停提示（拖动转视角 / 滚轮缩放 / 双击复位） */
+  .showstage canvas{cursor:grab;}
+  .showstage.dragging canvas{cursor:grabbing;}
+  #showDragHint{z-index:5;padding:3px 9px;border-radius:8px;font-size:9.5px;letter-spacing:.1em;
+    background:rgba(8,10,22,.62);border:1px solid rgba(150,205,255,.16);
+    color:rgba(205,232,255,.9);opacity:0;transform:translateY(-3px);
+    transition:opacity .22s ease,transform .22s ease;}
+  .showstage.tip #showDragHint{opacity:1;transform:none;}
   .pinfo .pgrid.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;}
   .drvside .lookbox{flex:none;padding:8px 10px 9px;}
   .drvside .lookbox .lookhead{margin-bottom:6px;}

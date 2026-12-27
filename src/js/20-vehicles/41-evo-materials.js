@@ -1,40 +1,3 @@
-  const APOLLO_EVO_MAT = {};
-  function apolloEvoMats() {
-    if (APOLLO_EVO_MAT.paint) return APOLLO_EVO_MAT;
-    APOLLO_EVO_MAT.paint = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(carState.color || factoryColor('evor')),
-      metalness: 0.24, roughness: 0.21, clearcoat: 1.0, clearcoatRoughness: 0.035,
-      reflectivity: 0.62, envMapIntensity: 1.38
-    });
-    APOLLO_EVO_MAT.glass = new THREE.MeshPhysicalMaterial({
-      color: 0x070b12, metalness: 0.28, roughness: 0.055, clearcoat: 1.0,
-      clearcoatRoughness: 0.02, envMapIntensity: 2.4, side: THREE.DoubleSide
-    });
-    APOLLO_EVO_MAT.carbon = new THREE.MeshPhysicalMaterial({
-      color: 0x07090d, metalness: 0.18, roughness: 0.46, clearcoat: 0.35,
-      clearcoatRoughness: 0.24, envMapIntensity: 0.78, side: THREE.DoubleSide
-    });
-    APOLLO_EVO_MAT.chrome = new THREE.MeshPhysicalMaterial({
-      color: 0xd7dde7, metalness: 1.0, roughness: 0.15, clearcoat: 0.4,
-      envMapIntensity: 1.85, side: THREE.DoubleSide
-    });
-    APOLLO_EVO_MAT.headLamp = new THREE.MeshStandardMaterial({
-      color: 0xeaf7ff, emissive: 0xbfeaff, emissiveIntensity: 2.4, roughness: 0.18
-    });
-    APOLLO_EVO_MAT.tailLamp = new THREE.MeshStandardMaterial({
-      color: 0x5a0208, emissive: 0xff1830, emissiveIntensity: 1.35, roughness: 0.22
-    });
-    APOLLO_EVO_MAT.lens = new THREE.MeshPhysicalMaterial({
-      color: 0xcfe8ff, transparent: true, opacity: 0.42, roughness: 0.04,
-      metalness: 0.0, clearcoat: 1.0, envMapIntensity: 1.8, side: THREE.DoubleSide
-    });
-    return APOLLO_EVO_MAT;
-  }
-  function applyApolloEvoPaint() {
-    if (carState.model !== 'evor' || !APOLLO_EVO_MAT.paint) return;
-    APOLLO_EVO_MAT.paint.color.set(carState.color || factoryColor('evor'));
-    APOLLO_EVO_MAT.paint.needsUpdate = true;
-  }
   // 一站式 EVO 材质表：模型自带 6 个材质分组（漆面/玻璃/哑光/灯/胎/轮毂），按名字直接挂上
   const EVO_MAT = {};
   function evoMats() {
@@ -93,54 +56,6 @@
     return t;
   }
 
-  // ===== 阿尔法 EVO·战刃：同一具结构模型，走 shader 重涂（不复制几何、不多下一份模型）=====
-  let _evoRaceMat = null;
-  function evoRaceMat() {
-    if (_evoRaceMat) return _evoRaceMat;
-    const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.46, roughness: 0.125,
-      clearcoat: 1.0, clearcoatRoughness: 0.03, reflectivity: 0.62, envMapIntensity: 0.86, side: THREE.FrontSide });
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uTint = { value: new THREE.Color(0xffffff) };
-      m.userData.sh = sh;
-      sh.vertexShader = 'varying vec3 vLP;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n  vLP = position;');
-      sh.fragmentShader = 'varying vec3 vLP;\nuniform vec3 uTint;\n' + sh.fragmentShader.replace('#include <color_fragment>', `
-  #include <color_fragment>
-  #ifdef USE_COLOR
-    float _lum = vColor.r;
-    float _h = clamp(vLP.y / 1.39, 0.0, 1.0);
-    float _ax = abs(vLP.x);
-    if (_lum > 0.40) {
-      vec3 cLow = vec3(0.045, 0.010, 0.080);
-      vec3 cMid = vec3(0.255, 0.048, 0.470);
-      vec3 cTop = vec3(0.640, 0.360, 0.930);
-      vec3 col = mix(cLow, cMid, smoothstep(0.04, 0.52, _h));
-      col = mix(col, cTop, smoothstep(0.50, 0.985, _h) * 0.80);
-      float blade = smoothstep(0.56, 0.90, _ax) * smoothstep(0.02, 0.15, _h) * (1.0 - smoothstep(0.19, 0.33, _h));
-      col = mix(col, vec3(0.07, 0.84, 1.00), blade * 0.95);
-      float gold = smoothstep(0.925, 0.995, _h);
-      col = mix(col, vec3(1.00, 0.71, 0.20), gold * 0.70);
-      col *= uTint;
-      float sh2 = smoothstep(0.34, 0.52, _h) * (1.0 - smoothstep(0.52, 0.72, _h));
-      col += vec3(0.10, 0.02, 0.14) * sh2;
-      // 尾翼 / 后甲板暗金描边
-      float rear = smoothstep(-1.55, -2.05, vLP.z) * smoothstep(0.50, 0.72, _h);
-      col = mix(col, vec3(1.00, 0.74, 0.26), rear * 0.45);
-      diffuseColor.rgb = pow(col, vec3(0.94));
-    } else {
-      // 黑件：低处碳纤，高处座舱做成蓝紫镜面
-      vec3 carb = vec3(0.009, 0.008, 0.014);
-      vec3 gls = vec3(0.035, 0.030, 0.080);
-      diffuseColor.rgb = mix(carb, gls, smoothstep(0.54, 0.66, _h));
-    }
-  #endif
-`);
-    };
-    m.customProgramCacheKey = () => 'evorace2';
-    _evoRaceMat = m;
-    return m;
-  }
-
   // 高模 EVO 的车漆跟随车库「车身涂装」：白色顶点色 × 选中车色（黑件因为顶点色接近 0，仍是黑的）
   // 高模 EVO 的轮辋：几何是烘死的，但涂装（亮银/熏黑/古铜）按选项染上去
   function applyEvoRim() {
@@ -166,17 +81,11 @@
     }
   }
   function applyEvoPaint() {
-    if (carState.model !== 'evo' && carState.model !== 'evor') return;
-    try { applyApolloEvoPaint(); } catch (eApolloPaint) {}
-    if (carState.model === 'evor' && EVOR_NAVY_GLB.apollo) return;
+    if (carState.model !== 'evo') return;
     const c = new THREE.Color(carState.color);
     const M = evoMats();
     M.paint.color.copy(c).multiplyScalar(1 / 0.862);
-    if (_evoRaceMat && _evoRaceMat.userData && _evoRaceMat.userData.sh) {
-      _evoRaceMat.userData.sh.uniforms.uTint.value.copy(c).multiplyScalar(1 / 0.862);
-    }
     applyEvoRim();
   }
   let evoProcCount = 0;  // 程序化车身的子件数（接管高模后用来判空）
   let evoWheels = [];   // 高模 EVO 自带的四个轮子节点
-  let evorNavyWheels = []; // 海军版战刃的四轮滚动/转向节点
