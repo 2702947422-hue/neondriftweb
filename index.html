@@ -846,6 +846,11 @@
     z-index:4;padding:6px 12px 7px;border-radius:11px;
     background:linear-gradient(100deg,rgba(6,5,16,.72),rgba(6,5,16,.28) 70%,rgba(6,5,16,0));}
   .showbar b{font-size:16px;letter-spacing:.1em;color:#eaf6ff;text-shadow:0 2px 12px rgba(0,0,0,.75);}
+  /* 展示台上的名字可点改名：平时淡淡的笔尖提示，鼠标移上去高亮 */
+  #showName{cursor:pointer;pointer-events:auto;transition:color .16s;}
+  #showName::after{content:"✎";margin-left:6px;font-size:11px;letter-spacing:0;opacity:.4;transition:opacity .16s;}
+  #showName:hover{color:#ff9ecb;}
+  #showName:hover::after{opacity:.95;}
   .showbar span{font-size:10px;letter-spacing:.18em;color:rgba(160,195,230,.9);text-transform:uppercase;}
   .showhint{position:absolute;right:12px;top:10px;font-size:9px;letter-spacing:.16em;
     color:rgba(160,195,230,.45);pointer-events:none;}
@@ -3142,7 +3147,7 @@
           <div class="driverbox">
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
-              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
+              <div class="showbar"><b id="showName" title="点击修改车手名">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
                                         </div>
             <div class="drvside">
               <div class="drvview" id="drvView">
@@ -3458,6 +3463,22 @@
   </div>
 </div>
 
+<div class="accsheet" id="nameSheet" hidden>
+  <div class="accsheet-mask" id="nameMask"></div>
+  <div class="accsheet-box" role="dialog" aria-label="修改车手名">
+    <div class="accsheet-head">
+      <b>车 手 名</b>
+      <span>2-12 个字 · 展示台 / 榜单 / 聊天都用它</span>
+      <button class="accx" id="nameClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <input class="nameinput" id="nameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
+    <div class="accmsg" id="nameMsg"></div>
+    <div class="accbtns">
+      <button class="btn" id="nameSave" type="button">保 存 名 字</button>
+    </div>
+  </div>
+</div>
+
 <div class="accsheet" id="accSheet" hidden>
   <div class="accsheet-mask" id="accMask"></div>
   <div class="accsheet-box" role="dialog" aria-label="游玩模式与账号">
@@ -3469,6 +3490,10 @@
     <button class="accfig" id="accFig" type="button">
       <b>改 变 人 物 形 象 · 换 装</b>
       <span id="accFigSub">选性别、换造型、改配色，左边展示台实时预览</span>
+    </button>
+    <button class="accfig" id="accRename" type="button">
+      <b>修 改 车 手 名</b>
+      <span id="accNameSub">展示台、榜单和聊天里显示的名字</span>
     </button>
 <div class="accwrap">
 
@@ -31113,6 +31138,7 @@ THREE.GLTFLoader = GLTFLoader;
     const md = $('models');
     if (md) md.addEventListener('click', () => setTimeout(paintGarage, 0));
     bindLookUI();
+    bindNameSheet();
     const tl = $('toLook');
     if (tl) tl.addEventListener('click', () => openLookEdit());
     const lb = $('lookBack');
@@ -32285,6 +32311,68 @@ THREE.GLTFLoader = GLTFLoader;
     let saved = '';
     try { saved = (localStorage.getItem(LS_NAME) || playerName || '').trim(); } catch (e) { saved = (playerName || '').trim(); }
     nm.textContent = saved || '车 手';
+  }
+
+  /* ===== 改名：展示台点名字 / 游玩模式面板都能打开 =====
+     老玩家建档后原本没有任何填名字的地方，这里补一个独立的改名弹层。 */
+  function openNameSheet() {
+    const box = $('nameSheet');
+    if (!box) return;
+    const inp = $('nameInput'), msg = $('nameMsg');
+    try { playerName = localStorage.getItem(LS_NAME) || playerName || ''; } catch (e) {}
+    if (inp) inp.value = (playerName || '').trim();
+    if (msg) { msg.textContent = ''; msg.className = 'accmsg'; }
+    box.hidden = false;
+    setTimeout(() => { if (inp) { try { inp.focus(); inp.select(); } catch (e) {} } }, 60);
+  }
+  function closeNameSheet() {
+    const box = $('nameSheet');
+    if (box) box.hidden = true;
+  }
+  function applyPlayerName(raw) {
+    const name = String(raw || '').trim();
+    playerName = name;
+    try { localStorage.setItem(LS_NAME, name); } catch (e) {}
+    // 建档记录里的名字一起改，避免旧名字在开场/重载时被读回来
+    try {
+      const ch = JSON.parse(localStorage.getItem('nd_char_v1') || 'null');
+      if (ch && ch.done) { ch.name = name; ch.ts = Date.now(); localStorage.setItem('nd_char_v1', JSON.stringify(ch)); }
+      else if (name) { localStorage.setItem('nd_char_v1', JSON.stringify({ done: 1, name: name, ts: Date.now() })); }
+    } catch (e) {}
+    paintShowName();
+    // 登录账号：名字跟着自动存档一起同步到云端
+    try { if (window.AUTH && AUTH.token && AUTH.touch) AUTH.touch(); } catch (e) {}
+  }
+  function bindNameSheet() {
+    const box = $('nameSheet');
+    if (!box || box.__bound) return;
+    box.__bound = 1;
+    const inp = $('nameInput'), msg = $('nameMsg');
+    const say = (t, k) => { if (msg) { msg.textContent = t || ''; msg.className = 'accmsg' + (k ? ' ' + k : ''); } };
+    const close = () => closeNameSheet();
+    const save = () => {
+      const name = inp ? inp.value.trim() : '';
+      const chars = Array.from(name).length;
+      if (chars < 2) { say('车手名至少 2 个字', 'err'); return; }
+      if (chars > 12) { say('车手名最多 12 个字', 'err'); return; }
+      applyPlayerName(name);
+      say('已保存', 'ok');
+      if (typeof toast === 'function') toast('车手名已改为 ' + name);
+      setTimeout(close, 350);
+    };
+    const mask = $('nameMask'), cl = $('nameClose'), sv = $('nameSave');
+    if (mask) mask.addEventListener('click', close);
+    if (cl) cl.addEventListener('click', close);
+    if (sv) sv.addEventListener('click', save);
+    if (inp) inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      e.stopPropagation();
+    });
+    const sn = $('showName');
+    if (sn) sn.addEventListener('click', openNameSheet);
+    const rn = $('accRename');
+    if (rn) rn.addEventListener('click', () => { closeAccSheet(); openNameSheet(); });
   }
 
   function shade(hex, amt) {
