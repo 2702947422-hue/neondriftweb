@@ -19943,7 +19943,7 @@ THREE.GLTFLoader = GLTFLoader;
   // 27.2 万面、31 组材质、31 张原厂贴图全部内嵌；Y-up / 车头 +Z / 5.53×1.96×1.226 / 胎底 -.66。
   // 四只轮子（胎 / 轮辋 / 刹车盘）在模型里是合并网格，隐藏后交给统一程序轮；
   // 车身保持原厂红白涂装与赞助贴花，只统一 PBR 参数，玻璃与尾灯换成游戏内的发光材质。
-  const F1_GLB = { url: mediaURL('f1.glb?v=1'), timeout: 26000, scale: 1.0, lift: 0.656, wheelR: 0.352,
+  const F1_GLB = { url: mediaURL('f1.glb?v=2'), timeout: 26000, scale: 1.0, lift: 0.656, wheelR: 0.352,
     ready: null, failed: false, loading: false, tries: 0 };
   let f1MatsCache = null;
   function f1Mats() {
