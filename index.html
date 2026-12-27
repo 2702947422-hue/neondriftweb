@@ -846,14 +846,17 @@
     z-index:4;padding:6px 12px 7px;border-radius:11px;
     background:linear-gradient(100deg,rgba(6,5,16,.72),rgba(6,5,16,.28) 70%,rgba(6,5,16,0));}
   .showbar b{font-size:16px;letter-spacing:.1em;color:#eaf6ff;text-shadow:0 2px 12px rgba(0,0,0,.75);}
-  /* 展示台上的名字可点改名：平时淡淡的笔尖提示，鼠标移上去高亮 */
-  #showName{cursor:pointer;pointer-events:auto;transition:color .16s;}
-  #showName::after{content:"✎";margin-left:6px;font-size:11px;letter-spacing:0;opacity:.4;transition:opacity .16s;}
-  #showName:hover{color:#ff9ecb;}
-  #showName:hover::after{opacity:.95;}
   .showbar span{font-size:10px;letter-spacing:.18em;color:rgba(160,195,230,.9);text-transform:uppercase;}
   .showhint{position:absolute;right:12px;top:10px;font-size:9px;letter-spacing:.16em;
     color:rgba(160,195,230,.45);pointer-events:none;}
+  /* 展示台鼠标交互：抓取光标 + 悬停提示（拖动转视角 / 滚轮缩放 / 双击复位） */
+  .showstage canvas{cursor:grab;}
+  .showstage.dragging canvas{cursor:grabbing;}
+  #showDragHint{z-index:5;padding:3px 9px;border-radius:8px;font-size:9.5px;letter-spacing:.1em;
+    background:rgba(8,10,22,.62);border:1px solid rgba(150,205,255,.16);
+    color:rgba(205,232,255,.9);opacity:0;transform:translateY(-3px);
+    transition:opacity .22s ease,transform .22s ease;}
+  .showstage.tip #showDragHint{opacity:1;transform:none;}
   .pinfo .pgrid.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;}
   .drvside .lookbox{flex:none;padding:8px 10px 9px;}
   .drvside .lookbox .lookhead{margin-bottom:6px;}
@@ -3147,7 +3150,8 @@
           <div class="driverbox">
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
-              <div class="showbar"><b id="showName" title="点击修改车手名">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
+              <div class="showhint" id="showDragHint">按住拖动看形象 · 滚轮缩放 · 双击复位</div>
+              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
                                         </div>
             <div class="drvside">
               <div class="drvview" id="drvView">
@@ -28806,6 +28810,7 @@ THREE.GLTFLoader = GLTFLoader;
   let showFigX = -1.72, showFigShadow = null;   // 人物站位：长车（大 G / 皮卡）自动往左让，避免被车身挡住
   let showSig = '', figSig = '', showRaf = 0, showAz = 0.52, showAzT = 0.52;
   let showDrag = null;
+  let showZoomK = 1;      // 展示台滚轮缩放（1 = 默认取景）
   const showFx = [];
   let showZoom = 0;   // 调试用：>0 时把展示台相机拉到人物身上
   let showZoomY = 0.94;
@@ -29179,7 +29184,8 @@ THREE.GLTFLoader = GLTFLoader;
     const halfTan = Math.tan(showCam.fov * Math.PI / 360);
     // 展示台变宽后横摇到侧视角时车尾容易顶到画框，安全边从 1.04 提到 1.16
     const Rfit = Math.max(6.0, (need / (2 * halfTan * asp)) * 1.09);
-    const R = showZoom || Rfit;
+    // 滚轮缩放只乘在取景距离上；限幅保证镜头不会钻进车里，也不会把车缩成一小团
+    const R = (showZoom || Rfit) * showZoomK;
     const ax = showAimX || 0.34;
     if (showZoom) {
       showCam.position.set(-1.72 + Math.sin(showAz) * R, showZoomY + 0.22, 0.6 + Math.cos(showAz) * R);
@@ -29189,7 +29195,7 @@ THREE.GLTFLoader = GLTFLoader;
       // 男生会举手抛花瓣，镜头稍微后拉并上抬，保证手和花瓣都在画面里
       const tall = !!(showFig && showFig.userData && showFig.userData.petals);
       showEditK += ((tall ? 1 : 0) - showEditK) * 0.09;
-      const Rz = 4.45 + showEditK * 0.5, ea = showAz * 0.78;
+      const Rz = (4.45 + showEditK * 0.5) * showZoomK, ea = showAz * 0.78;
       showCam.position.set(showFigX + Math.sin(ea) * Rz, 1.14 + showEditK * 0.12 + Math.sin(t * 0.4) * 0.03, 0.6 + Math.cos(ea) * Rz);
       showCam.lookAt(showFigX, 0.90 + showEditK * 0.12, 0.6);
     } else {
@@ -29228,9 +29234,12 @@ THREE.GLTFLoader = GLTFLoader;
   function bindShowcaseDrag() {
     const cv = $('showCanvas');
     if (!cv) return;
+    const stage = cv.closest('.showstage');
+    // 鼠标看形象：按住拖动转视角、滚轮拉近拉远、双击回到正面
     const down = (e) => {
       const p = e.touches ? e.touches[0] : e;
       showDrag = { x: p.clientX, a: showAzT };
+      if (stage) stage.classList.add('dragging');
       if (e.cancelable) e.preventDefault();
     };
     const move = (e) => {
@@ -29240,13 +29249,45 @@ THREE.GLTFLoader = GLTFLoader;
       showAzT = Math.max(-1.15, Math.min(1.35, showDrag.a + d));
       if (e.cancelable) e.preventDefault();
     };
-    const up = () => { showDrag = null; };
+    const up = () => { showDrag = null; if (stage) stage.classList.remove('dragging'); };
     cv.addEventListener('mousedown', down);
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
     cv.addEventListener('touchstart', down, { passive: false });
     cv.addEventListener('touchmove', move, { passive: false });
     window.addEventListener('touchend', up);
+
+    // 滚轮缩放：只改取景距离，不动车模本身，避免贴图重算
+    cv.addEventListener('wheel', (e) => {
+      if (!showVisible()) return;
+      // 页面本身需要滚动时把滚轮还给页面，别让展示台独占
+      const de = document.documentElement;
+      if (de.scrollHeight > de.clientHeight + 4) return;
+      e.preventDefault();
+      const k = e.deltaY > 0 ? 1.07 : 0.93;
+      showZoomK = Math.max(0.72, Math.min(1.55, showZoomK * k));
+    }, { passive: false });
+
+    // 双击复位视角与缩放
+    cv.addEventListener('dblclick', () => {
+      showAzT = 0.52;
+      showZoomK = 1;
+    });
+
+    // 悬停提示：鼠标进来显示操作提示，离开就收起
+    if (stage) {
+      let tipT = 0;
+      stage.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        clearTimeout(tipT);
+        stage.classList.add('tip');
+      });
+      stage.addEventListener('pointerleave', () => {
+        clearTimeout(tipT);
+        tipT = setTimeout(() => stage.classList.remove('tip'), 120);
+      });
+    }
+
     window.addEventListener('resize', () => setTimeout(resizeShow, 60));
   }
 
@@ -32369,8 +32410,7 @@ THREE.GLTFLoader = GLTFLoader;
       else if (e.key === 'Escape') { e.preventDefault(); close(); }
       e.stopPropagation();
     });
-    const sn = $('showName');
-    if (sn) sn.addEventListener('click', openNameSheet);
+    // 展示台上的名字不再作为改名入口（避免误触），改名统一走「游玩模式」面板
     const rn = $('accRename');
     if (rn) rn.addEventListener('click', () => { closeAccSheet(); openNameSheet(); });
   }
