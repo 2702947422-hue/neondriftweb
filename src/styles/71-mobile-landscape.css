@@ -1,0 +1,169 @@
+  /* ===== 改装页（横屏）：三列仪表盘，色块缩小、滑杆变细，不再竖着堆成一长条 ===== */
+  @media (orientation:landscape) and (max-height:540px){
+    #menu .mpane.on[data-pane="tune"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:7px 16px;align-content:start;height:100%;min-height:0;overflow-y:auto;padding-right:2px;}
+    #menu .mpane[data-pane="tune"]>.panehead{grid-column:1/-1;grid-row:1;}
+    #menu .mpane[data-pane="tune"]>.tuneprev{grid-column:1/-1;grid-row:4;}
+    /* 三列两行排位：涂装|焰色|尾翼 / 机盖|轮毂|喷绘，预览条压在最底一行 */
+    #menu .mpane[data-pane="tune"]>.tunegrid>div:nth-child(1){grid-column:1;grid-row:2;}
+    #menu .mpane[data-pane="tune"]>.tunegrid>div:nth-child(2){grid-column:2;grid-row:2;}
+    #menu .mpane[data-pane="tune"]>.wingbox:nth-child(3){grid-column:3;grid-row:2;}
+    #menu .mpane[data-pane="tune"]>.wingbox:nth-child(4){grid-column:1;grid-row:3;}
+    #menu .mpane[data-pane="tune"]>.wingbox:nth-child(5){grid-column:2;grid-row:3;align-self:start;}
+    #menu .mpane[data-pane="tune"]>.decalbox{grid-column:3;grid-row:3;align-self:start;}
+    #menu .mpane[data-pane="tune"]>.panehint{display:none;}
+    #menu .mpane[data-pane="tune"]>.tunegrid{display:contents;}
+    #menu .mpane[data-pane="tune"] .fieldlabel{font-size:8.5px;letter-spacing:.12em;margin:0 0 4px;}
+    #menu .mpane[data-pane="tune"] .swatches{gap:5px;max-width:none;flex-wrap:wrap;}
+    #menu .mpane[data-pane="tune"] .sw{width:23px;height:23px;border-radius:7px;}
+    /* 价格角标原来贴在色块下方 13px，缩小后正好砸在下一行色块上 */
+    #menu .mpane[data-pane="tune"] .sw .swprice{bottom:-8px;font-size:6.5px;letter-spacing:0;}
+    /* 滑杆：细轨 + 小圆钮，别再是一根大粉条 */
+    #menu .mpane[data-pane="tune"] .gslider{-webkit-appearance:none;appearance:none;background:transparent;
+      height:14px;margin:0;}
+    #menu .mpane[data-pane="tune"] .gslider::-webkit-slider-runnable-track{height:3px;border-radius:2px;
+      background:linear-gradient(90deg,rgba(255,59,107,.85),rgba(255,138,176,.55));}
+    #menu .mpane[data-pane="tune"] .gslider::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;
+      margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 7px rgba(255,59,107,.75);}
+    #menu .mpane[data-pane="tune"] .gslider::-moz-range-track{height:3px;border-radius:2px;background:rgba(255,59,107,.7);}
+    #menu .mpane[data-pane="tune"] .gslider::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#fff;}
+    #menu .mpane[data-pane="tune"] .swatches.nitros .sw::after{inset:4px;}
+    /* 尾翼 / 机盖 / 轮毂：每块自己一列，标签-色块-滑杆竖排 */
+    #menu .mpane[data-pane="tune"]>.wingbox{display:block;margin:0;}
+    #menu .mpane[data-pane="tune"] .glossrow{margin-top:5px;gap:6px;}
+    #menu .mpane[data-pane="tune"] .glossrow .glabel{font-size:8px;letter-spacing:.1em;}
+    #menu .mpane[data-pane="tune"] .glossrow .gslider{flex:1;width:auto;height:14px;}
+    #menu .mpane[data-pane="tune"] .glossrow .gval{font-size:9px;min-width:16px;}
+    #menu .mpane[data-pane="tune"] .sopt{padding:3px 8px;font-size:9px;border-radius:7px;}
+    #menu .mpane[data-pane="tune"] .spotrow{gap:5px;}
+    #menu .mpane[data-pane="tune"] .spotrow .splabel{font-size:8.5px;}
+    /* 喷绘：整行铺开，色块一行、位置一行、微调三列 */
+    #menu .mpane[data-pane="tune"] .decalbox{padding:7px 9px;border-radius:10px;}
+    #menu .mpane[data-pane="tune"] .decalhead{gap:8px;margin-bottom:5px;}
+    #menu .mpane[data-pane="tune"] .decalhead .dlabel{font-size:8.5px;}
+    #menu .mpane[data-pane="tune"] .decalhead .dnote{display:none;}
+    #menu .mpane[data-pane="tune"] .decalrow{gap:5px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;}
+    #menu .mpane[data-pane="tune"] .decalbox .fieldlabel{font-size:8px;letter-spacing:.1em;}
+    #menu .mpane[data-pane="tune"] .decalbox .sopt{padding:2px 6px;font-size:8.5px;}
+    #menu .mpane[data-pane="tune"] .decalbox .spotrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;margin-top:4px;}
+    #menu .mpane[data-pane="tune"] .decalbox .sw{width:21px;height:21px;border-radius:6px;}
+    #menu .mpane[data-pane="tune"] .decalbox .sw .swprice{bottom:-7px;font-size:6px;}
+    #menu .mpane[data-pane="tune"] .decalfine{margin-top:5px;padding-top:5px;
+      display:block;gap:0;}
+    #menu .mpane[data-pane="tune"] .dfrow{display:block;margin:0;}
+    #menu .mpane[data-pane="tune"] .dfrow .dfk{display:block;font-size:8px;letter-spacing:.1em;
+      color:rgba(150,215,255,.72);margin-bottom:2px;}
+    #menu .mpane[data-pane="tune"] .dfit{display:flex;align-items:center;gap:5px;margin-bottom:2px;}
+    #menu .mpane[data-pane="tune"] .dfit i{flex:0 0 20px;font-size:7.5px;color:rgba(214,226,255,.5);}
+    #menu .mpane[data-pane="tune"] .dfit .gslider{flex:1;width:auto;height:12px;}
+    #menu .mpane[data-pane="tune"] .dfit b{flex:0 0 22px;font-size:8px;text-align:right;color:#ffd7e2;}
+    #menu .mpane[data-pane="tune"] .dfnote{display:flex;align-items:center;gap:8px;margin-top:2px;}
+    #menu .mpane[data-pane="tune"] .dfnote span{display:none;}
+    #menu .mpane[data-pane="tune"] .dfnote .dfreset{margin-left:auto;}
+    /* 底部预览条收成一条 */
+    #menu .mpane[data-pane="tune"] .tuneprev{margin:0;padding:6px 10px;border-radius:10px;gap:10px;}
+    #menu .mpane[data-pane="tune"] .tchip{width:56px;height:34px;border-radius:8px;}
+    #menu .mpane[data-pane="tune"] .tcanvas{width:104px;height:58px;border-radius:8px;}
+    #menu .mpane[data-pane="tune"] .tinfo b{font-size:10.5px;margin-bottom:2px;}
+    #menu .mpane[data-pane="tune"] .tinfo span{display:none;}
+    #menu .mpane[data-pane="tune"] .tflames{margin-top:4px;gap:5px;}
+    #menu .mpane[data-pane="tune"] .tflames i{width:12px;height:12px;border-radius:4px;}
+  }
+  /* 更矮的横屏（390 高以下）：档案卡再收一档，六格战绩 + 最好成绩都要在一屏里 */
+  @media (orientation:landscape) and (max-height:430px){
+    #menu .showbar{padding:2px 7px 3px;gap:5px;}
+    #menu .showbar b{font-size:10.5px;}
+    #menu .showbar span{font-size:7px;}
+    #menu .drvside{padding:6px 8px;}
+    #menu .drvside .drvview{gap:4px;}
+    #menu .drvside .lookgo{height:21px;font-size:8px;padding:0 8px;}
+    #menu .drvside .lookcard .lkrow b{font-size:8px;}
+    #menu .drvside .lookcard .lkrow span{font-size:9px;}
+    #menu .drvside .nameinput{height:24px;font-size:10.5px;padding:1px 9px;}
+    #menu .drvside .prank{font-size:7.5px;padding:2px 7px;}
+    #menu .drvside .pinfo{gap:4px 6px;}
+    #menu .drvside .pgrid.two{gap:3px;}
+    #menu .drvside .pcell{padding:3px 5px;}
+    #menu .drvside .pcell .k{font-size:6.5px;}
+    #menu .drvside .pcell .v{font-size:10.5px;}
+    #menu .drvside .pbest{font-size:8px;padding:3px 7px;}
+  }
+  /* 340 高上下：内容照旧全在，只再缩一点字号，超出部分用卡片里的细滑杆拖 */
+  @media (orientation:landscape) and (max-height:370px){
+    #menu .drvside .drvview{gap:3px;justify-content:flex-start;}
+    #menu .drvside .lookcard .lkrow span{font-size:8.5px;}
+    #menu .drvside .nameinput{height:22px;}
+    #menu .drvside .pcell{padding:2px 5px;}
+    #menu .drvside .pcell .v{font-size:10px;}
+    #menu .drvside .pbest{font-size:7.5px;padding:2px 6px;}
+  }
+  /* 430 高以内的档案卡：把 12px 的溢出收掉，六格战绩 + 最好成绩都不被裁 */
+  @media (orientation:landscape) and (max-height:430px){
+    #menu .drvside .drvview{gap:4px;}
+    #menu .drvside .lookcard{padding:2px 6px;}
+    #menu .drvside .nameinput{height:26px;}
+    #menu .drvside .pcell{padding:2px 6px;}
+    #menu .drvside .pbest{padding:3px 7px;margin:0;}
+  }
+  /* 400 高左右的机型（844×390 / 812×375）：色块再小一档，涂装能塞进一行，少滚一点 */
+  @media (orientation:landscape) and (max-height:420px){
+    #menu .mpane[data-pane="tune"].on{gap:5px 12px;}
+    #menu .mpane[data-pane="tune"]>.panehead{margin-bottom:2px;}
+    #menu .mpane[data-pane="tune"] .sw{width:21px;height:21px;border-radius:6px;}
+    #menu .mpane[data-pane="tune"] .swatches{gap:4px;}
+    #menu .mpane[data-pane="tune"] .fieldlabel{font-size:8px;margin-bottom:3px;}
+    #menu .mpane[data-pane="tune"] .decalbox .sw{width:19px;height:19px;}
+  }
+  /* ===== 横屏：所有会滚的地方都给出看得见的细滑杆（手机默认滑杆是隐形的，用户以为内容丢了） ===== */
+  @media (orientation:landscape) and (max-height:540px){
+    #menu .mpane.on{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;padding-right:3px;}
+    #menu .mpane.on[data-pane="driver"]{overflow:hidden;padding-right:0;}
+    #menu .mpane.on,
+    #menu .drvside .drvview,
+    #menu .models,
+    #menu .decalrow,
+    #menu .mpane .spotrow,
+    #menu .mpane .swatches{scrollbar-width:thin;
+      scrollbar-color:rgba(110,222,255,.62) rgba(255,255,255,.07);}
+    #menu .mpane.on::-webkit-scrollbar,
+    #menu .drvside .drvview::-webkit-scrollbar,
+    #menu .models::-webkit-scrollbar,
+    #menu .decalrow::-webkit-scrollbar,
+    #menu .mpane .spotrow::-webkit-scrollbar,
+    #menu .mpane .swatches::-webkit-scrollbar{width:5px;height:5px;}
+    #menu .mpane.on::-webkit-scrollbar-track,
+    #menu .drvside .drvview::-webkit-scrollbar-track,
+    #menu .models::-webkit-scrollbar-track,
+    #menu .decalrow::-webkit-scrollbar-track,
+    #menu .mpane .spotrow::-webkit-scrollbar-track,
+    #menu .mpane .swatches::-webkit-scrollbar-track{background:rgba(255,255,255,.07);border-radius:99px;}
+    #menu .mpane.on::-webkit-scrollbar-thumb,
+    #menu .drvside .drvview::-webkit-scrollbar-thumb,
+    #menu .models::-webkit-scrollbar-thumb,
+    #menu .decalrow::-webkit-scrollbar-thumb,
+    #menu .mpane .spotrow::-webkit-scrollbar-thumb,
+    #menu .mpane .swatches::-webkit-scrollbar-thumb{border-radius:99px;
+      background:linear-gradient(180deg,rgba(93,243,255,.9),rgba(255,95,158,.82));
+      box-shadow:0 0 7px rgba(93,243,255,.5);}
+    #menu .models::-webkit-scrollbar-thumb{background:linear-gradient(90deg,rgba(93,243,255,.9),rgba(255,95,158,.82));}
+    /* 内容确实超出一屏时，底部留一点余量，最后一行不被滑杆和 CTA 夹住 */
+    #menu .mpane.on{padding-bottom:6px;}
+    #menu .mpane.on[data-pane="tune"]{padding-bottom:2px;}
+  }
+  /* 手机/横屏：氮气进度条与「漂移喷射就绪」提示统一收到屏幕最下方的控制空档，
+     不再压在中上部的车身上；进度条横跨左轮盘与右侧按键之间的空档 */
+  @media (pointer:coarse),(max-width:620px),(max-height:600px){
+    #boostLabel{display:none;}
+    #boostWrap{left:236px;right:calc(202px + env(safe-area-inset-right));width:auto;
+      transform:none;top:auto;bottom:calc(15px + env(safe-area-inset-bottom));height:6px;border-radius:5px;}
+    #boostBar{border-radius:5px;}
+    #burstTip{left:50%;bottom:calc(33px + env(safe-area-inset-bottom));font-size:10px;padding:5px 12px;}
+  }
+  /* 竖屏：轮盘贴左、刹车贴右，进度条只占两者之间的窄缝，绝不越界 */
+  @media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:620px){
+    #boostWrap{left:calc(224px + env(safe-area-inset-left));right:calc(106px + env(safe-area-inset-right));}
+    /* 竖屏：底部窄缝只放进度条，提示挪到轮盘上方一层，避开加大的氮气键 */
+    #burstTip{left:50%;max-width:none;font-size:9.5px;letter-spacing:.1em;padding:4px 9px;
+      bottom:calc(226px + env(safe-area-inset-bottom));}
+  }

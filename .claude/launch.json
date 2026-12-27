@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/dev-server.mjs"
+      ],
+      "port": 10015
+    },
+    {
+      "name": "bake",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/dev-server.mjs",
+        "--bake"
+      ],
+      "port": 10015
+    }
+  ]
+}

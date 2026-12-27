@@ -1,0 +1,192 @@
+  /* ===== 手机底部右侧三个动作键：加大、贴身、排成拇指弧，氮气/漂移不再远到够不着 ===== */
+  body.mob #touch .tb{width:88px;height:88px;}
+  body.mob #touch #tBrake{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+    width:88px;height:88px;font-size:14px;letter-spacing:.1em;
+    border-color:rgba(255,150,120,.5);color:#ffe6dd;
+    background:linear-gradient(180deg,rgba(46,24,26,.72),rgba(14,8,10,.84));}
+  body.mob #touch #tBoost{right:calc(112px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));
+    width:76px;height:76px;font-size:12.5px;letter-spacing:.06em;
+    border-color:rgba(93,243,255,.62);color:#d6fbff;
+    background:linear-gradient(180deg,rgba(20,42,54,.74),rgba(6,14,22,.86));
+    box-shadow:0 8px 22px rgba(0,0,0,.42),0 0 18px rgba(93,243,255,.18),inset 0 1px 0 rgba(255,255,255,.10);}
+  body.mob #touch #tDrift{right:calc(24px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));
+    width:70px;height:70px;font-size:12.5px;letter-spacing:.06em;
+    border-color:rgba(255,206,120,.55);color:#ffe9c6;
+    background:linear-gradient(180deg,rgba(46,34,18,.74),rgba(16,10,6,.86));}
+  body.mob #touch #tBoost.down,body.mob #touch #tDrift.down{transform:scale(.94);}
+  /* 矮横屏整体略缩，保证三键不顶到暂停键 */
+  @media (max-height:430px){
+    body.mob #touch #tBrake{width:78px;height:78px;font-size:12.5px;}
+    body.mob #touch #tBoost{right:calc(102px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));
+      width:68px;height:68px;font-size:11.5px;}
+    body.mob #touch #tDrift{right:calc(22px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));
+      width:64px;height:64px;font-size:11.5px;}
+    #boostWrap{right:calc(186px + env(safe-area-inset-right)) !important;}
+  }
+  /* 窄屏竖机（≤400）：右侧三键沿右边竖排，把底部左侧的空档留给氮气进度条 */
+  @media (max-width:400px) and (orientation:portrait){
+    body.mob #touch #tBrake{right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));
+      width:70px;height:70px;font-size:12px;}
+    body.mob #touch #tDrift{right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));
+      width:64px;height:64px;font-size:11.5px;}
+    body.mob #touch #tBoost{right:calc(12px + env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom));
+      width:60px;height:60px;font-size:11px;}
+    #boostWrap{left:calc(200px + env(safe-area-inset-left)) !important;right:calc(92px + env(safe-area-inset-right)) !important;}
+    #burstTip{left:calc(200px + env(safe-area-inset-left));right:calc(92px + env(safe-area-inset-right));
+      max-width:none;font-size:9px;letter-spacing:.08em;padding:3px 6px;bottom:calc(28px + env(safe-area-inset-bottom));
+      transform:translate(0,8px) scale(.94);}
+    #burstTip.on{transform:translate(0,0) scale(1);}
+  }
+
+  /* ===== 手机方向盘：可抓盘面转动的真实手感（覆盖旧轮盘皮肤） ===== */
+  #wheel{background:none;border:none;box-shadow:none;}
+  #wheel.on{box-shadow:none;}
+  #wheel .wrot{position:absolute;inset:4px;transform-origin:50% 50%;transition:transform .16s cubic-bezier(.2,.9,.3,1.2);
+    will-change:transform;}
+  #wheel.drag .wrot{transition:none;}
+  #wheel .wrim{position:absolute;inset:0;border-radius:50%;
+    border:16px solid rgba(18,24,36,.92);
+    background:
+      radial-gradient(circle at 50% 18%,rgba(255,255,255,.10),rgba(255,255,255,0) 58%),
+      radial-gradient(circle at 50% 50%,rgba(8,12,20,0) 56%,rgba(93,243,255,.05) 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(150,200,255,.20),
+      inset 0 0 0 3px rgba(93,243,255,.10),
+      0 10px 26px rgba(0,0,0,.45),
+      0 0 22px rgba(93,243,255,.10);
+    -webkit-mask:radial-gradient(circle,transparent 0 44%,#000 45%);
+    mask:radial-gradient(circle,transparent 0 44%,#000 45%);}
+  #wheel.on .wrim{border-color:rgba(26,34,50,.96);
+    box-shadow:
+      inset 0 0 0 2px rgba(150,210,255,.34),
+      inset 0 0 22px rgba(93,243,255,.20),
+      0 10px 26px rgba(0,0,0,.45),
+      0 0 30px rgba(93,243,255,.26);}
+  #wheel .wspk{position:absolute;left:50%;top:50%;height:15px;margin-top:-7.5px;
+    width:42%;transform-origin:0 50%;border-radius:0 8px 8px 0;
+    background:linear-gradient(90deg,rgba(28,36,52,.98),rgba(14,19,30,.98));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 10px rgba(0,0,0,.35);}
+  #wheel .wspk.l{transform:rotate(158deg);}
+  #wheel .wspk.r{transform:rotate(22deg);}
+  #wheel .wspk.b{transform:rotate(90deg);width:36%;height:13px;margin-top:-6.5px;}
+  #wheel .whub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%,rgba(42,54,74,.96),rgba(10,14,22,.98));
+    border:1px solid rgba(140,200,240,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.5);}
+  #wheel .whub b{font-weight:800;font-size:11px;letter-spacing:.10em;color:rgba(232,246,255,.90);}
+  #wheel.on .whub{border-color:rgba(93,243,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(93,243,255,.42);}
+  #wheel.on .whub b{color:#c8fbff;}
+  #wheel .wtop{position:absolute;left:50%;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%,#ff5f7a,#b31434);box-shadow:0 0 10px rgba(255,70,110,.7);}
+  #wheel .wtick{position:absolute;left:50%;top:50%;width:2px;height:9px;margin-left:-1px;border-radius:2px;
+    background:rgba(150,210,255,.30);transform-origin:50% 0;}
+  #wheel .wtick.t1{transform:rotate(-52deg) translateY(calc(-1 * var(--wrad,76px)));}
+  #wheel .wtick.t2{transform:rotate(-26deg) translateY(calc(-1 * var(--wrad,76px)));}
+  #wheel .wtick.t3{transform:rotate(0deg) translateY(calc(-1 * var(--wrad,76px)));}
+  #wheel .wtick.t4{transform:rotate(26deg) translateY(calc(-1 * var(--wrad,76px)));}
+  #wheel .wtick.t5{transform:rotate(52deg) translateY(calc(-1 * var(--wrad,76px)));}
+  #wheel.on .wtick{background:rgba(150,230,255,.55);}
+  #wheel .warc{inset:0;opacity:0;background:conic-gradient(from 0deg,rgba(93,243,255,.95) 0deg,rgba(93,243,255,.95) calc(var(--a,0) * 118deg),rgba(93,243,255,0) calc(var(--a,0) * 118deg + 3deg));
+    -webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%);
+    mask:radial-gradient(closest-side,transparent 88%,#000 90%);}
+  #wheel.go-l .warc{transform:scaleX(-1);}
+  #wheel .warr{top:50%;margin-top:-11px;font-size:15px;opacity:.42;}
+  #wheel .warr.wl{left:-2px;} #wheel .warr.wr{right:-2px;}
+  #wheel.go-l .warr.wl,#wheel.go-r .warr.wr{opacity:1;}
+  @media (max-width:380px){
+    #wheel{--wrad:68px;}
+    #wheel .wrim{border-width:14px;}
+    #wheel .whub{width:58px;height:58px;margin:-29px 0 0 -29px;}
+  }
+
+  /* ===== 手机横屏：面板自己成为滚动容器（高度受限、能下拉），并给出可见滑杆 ===== */
+  @media (orientation:landscape) and (max-height:540px){
+    #menu .mpanes{display:flex;flex-direction:column;flex:1 1 auto;height:100%;min-height:0;overflow:hidden;padding-right:0;}
+    #menu .mpane.on{flex:1 1 auto;min-height:0;height:auto;max-height:100%;
+      overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+      overscroll-behavior:contain;padding-right:12px;padding-bottom:8px;}
+    #menu .mpane.on[data-pane="driver"]{overflow:hidden;padding-right:0;padding-bottom:0;}
+    /* 车库：车辆横带与车卡整体在一页里纵向滚，不再被裁 */
+    #menu .mpane.on[data-pane="garage"]{display:flex;flex-direction:column;}
+  }
+  /* 手机上也要看得见、能拖的滑杆（原生滚动条被系统藏了） */
+  @media (pointer:coarse){
+    body.mob .sbx{display:block;width:7px;border-radius:99px;background:rgba(255,255,255,.13);
+      box-shadow:0 0 0 1px rgba(0,0,0,.35);}
+    body.mob .sbx::after{content:'';position:absolute;left:-10px;right:-10px;top:-6px;bottom:-6px;border-radius:99px;}
+    body.mob .sbx.on{opacity:.92;pointer-events:auto;}
+    body.mob .sbx i{width:7px;min-height:34px;border-radius:99px;}
+    body.mob .sbx.touch{opacity:.55;pointer-events:none;}
+  }
+
+  /* ===== 手机动作键 3D 立体皮肤：氮气＝黄，漂移＝蓝，刹车＝红 ===== */
+  body.mob #touch .tb{
+    border:0;border-radius:50%;overflow:hidden;
+    font-weight:800;letter-spacing:.10em;
+    transition:transform .09s cubic-bezier(.2,.9,.3,1.35),box-shadow .12s ease,filter .12s ease;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  body.mob #touch .tb::after{
+    content:'';position:absolute;left:9%;right:9%;top:5%;height:44%;
+    border-radius:50%/64% 64% 38% 38%;
+    background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,0));
+    pointer-events:none;
+  }
+  body.mob #touch .tb::before{
+    content:'';position:absolute;left:16%;right:16%;bottom:5%;height:24%;
+    border-radius:50%;
+    background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.34),rgba(255,255,255,0) 72%);
+    pointer-events:none;
+  }
+  /* 氮气：琥珀黄，亮面 + 深色压边 */
+  body.mob #touch #tBoost{
+    border-color:transparent;
+    color:#4a2700;text-shadow:0 1px 0 rgba(255,255,255,.55);
+    background:
+      radial-gradient(circle at 50% 24%,#fff6c4 0%,#ffdf6b 18%,#ffc21f 42%,#f08d00 72%,#a95c00 100%);
+    box-shadow:
+      0 12px 24px rgba(0,0,0,.48),
+      0 0 26px rgba(255,188,44,.42),
+      inset 0 4px 7px rgba(255,255,255,.72),
+      inset 0 -9px 14px rgba(118,58,0,.62),
+      inset 0 0 0 3px rgba(255,255,255,.22);
+  }
+  /* 漂移：电光蓝 */
+  body.mob #touch #tDrift{
+    border-color:transparent;
+    color:#eaf8ff;text-shadow:0 1px 2px rgba(0,22,70,.75);
+    background:
+      radial-gradient(circle at 50% 24%,#e6faff 0%,#8adcff 18%,#3ea8f6 44%,#1557c8 74%,#08205e 100%);
+    box-shadow:
+      0 12px 24px rgba(0,0,0,.48),
+      0 0 26px rgba(62,150,255,.45),
+      inset 0 4px 7px rgba(255,255,255,.62),
+      inset 0 -9px 14px rgba(2,16,64,.66),
+      inset 0 0 0 3px rgba(255,255,255,.18);
+  }
+  /* 刹车：深红，同样立体 */
+  body.mob #touch #tBrake{
+    border-color:transparent;
+    color:#ffe9e2;text-shadow:0 1px 2px rgba(60,0,0,.7);
+    background:
+      radial-gradient(circle at 50% 24%,#ffd8cc 0%,#ff8f79 16%,#e63a34 46%,#9d1616 76%,#4c0505 100%);
+    box-shadow:
+      0 12px 24px rgba(0,0,0,.48),
+      0 0 22px rgba(255,70,60,.34),
+      inset 0 4px 7px rgba(255,255,255,.5),
+      inset 0 -9px 14px rgba(50,0,0,.62),
+      inset 0 0 0 3px rgba(255,255,255,.16);
+  }
+  body.mob #touch #tBoost.down,body.mob #touch #tDrift.down,body.mob #touch #tBrake.down{
+    transform:scale(.92) translateY(2px);
+    filter:brightness(1.12) saturate(1.05);
+  }
+  body.mob #touch #tBoost.down{
+    box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 34px rgba(255,200,60,.6),
+      inset 0 5px 10px rgba(120,60,0,.55),inset 0 0 0 3px rgba(255,255,255,.26);
+  }
+  body.mob #touch #tDrift.down{
+    box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 34px rgba(80,170,255,.6),
+      inset 0 5px 10px rgba(2,18,70,.6),inset 0 0 0 3px rgba(255,255,255,.22);
+  }

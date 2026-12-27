@@ -3,7 +3,7 @@
 """
 把《霓虹漂移》当前运行时模型和角色外观贴图上传到阿里云 OSS。
 
-只扫描 pub/ 根目录的 .glb/.GLB 以及 boy_*.jpg、girl_*.jpg，
+只扫描 public/ 根目录的 .glb/.GLB 以及 boy_*.jpg、girl_*.jpg，
 不会上传 models/ 下几 GB 的 FBX、高模和中间处理文件。
 
 用法：
@@ -14,7 +14,7 @@
   OSS_ENDPOINT   默认 oss-cn-shenzhen.aliyuncs.com
   OSS_BUCKET     默认 dirtrally
   OSS_PREFIX     默认 neon/
-  OSS_DIR        默认工程 pub 目录
+  OSS_DIR        默认工程 public 目录
   OSS_DRY_RUN=1  只列出待传文件，不实际上传
 """
 import base64
@@ -31,7 +31,7 @@ from pathlib import Path
 ENDPOINT = os.environ.get('OSS_ENDPOINT', 'oss-cn-shenzhen.aliyuncs.com')
 BUCKET = os.environ.get('OSS_BUCKET', 'dirtrally')
 PREFIX = os.environ.get('OSS_PREFIX', 'neon/').strip('/') + '/'
-DEFAULT_DIR = Path(__file__).resolve().parents[1] / 'pub'
+DEFAULT_DIR = Path(__file__).resolve().parents[1] / 'public'
 SRC_DIR = Path(os.environ.get('OSS_DIR', str(DEFAULT_DIR)))
 AK = os.environ.get('OSS_AK', '').strip()
 SK = os.environ.get('OSS_SK', '').strip()
@@ -39,7 +39,7 @@ DRY_RUN = os.environ.get('OSS_DRY_RUN') == '1'
 SET_CORS = os.environ.get('OSS_CORS') == '1'
 HOST = f'{BUCKET}.{ENDPOINT}'
 
-# 这些文件曾由旧流程上传；本地 pub 可能为了控制托管包体积而删除，但线上仍从 OSS 读取。
+# 这些文件曾由旧流程上传；本地 public 可能为了控制托管包体积而删除，但线上仍从 OSS 读取。
 KNOWN_REMOTE = ['evo_hd.glb']
 
 

@@ -1,0 +1,125 @@
+// 构建：src/ + public/ -> dist/
+//   node tools/build.mjs            生产包（压缩、内容哈希、预压缩 .gz）
+//   node tools/build.mjs --dev      不压缩，便于断点调试
+//   附加 --watch 监听 src/ 自动重建，--serve 同时启动本地预览
+import { build, transform } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { watch } from 'node:fs';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const src = path.join(root, 'src');
+const dist = path.join(root, 'dist');
+const flags = new Set(process.argv.slice(2));
+const dev = flags.has('--dev');
+const target = ['es2020', 'chrome87', 'safari14', 'firefox78'];
+const gz = promisify(gzip);
+
+const read = (file) => readFile(path.join(src, file), 'utf8');
+
+/** 目录下的全部同类文件，按路径排序——文件名前的序号就是拼接顺序。 */
+async function listSources(dir, ext) {
+  const names = await readdir(path.join(src, dir), { recursive: true });
+  return names.filter((n) => n.endsWith(ext)).map((n) => `${dir}/${n.replaceAll('\\', '/')}`).sort();
+}
+
+/** 游戏脚本的各个片段共享同一个闭包：拼起来再统一压缩，变量名可以放心缩短。 */
+async function bundleGame() {
+  const parts = [];
+  for (const file of await listSources('js', '.js')) parts.push((dev ? `  // ---- ${file} ----\n` : '') + await read(file));
+  return `(function () {\n  'use strict';\n\n  const CAR_THUMBS = ${JSON.stringify(await buildCarThumbs())};\n${parts.join('')}})();\n${await read('car-slider.js')}`;
+}
+
+/** 车库缩略图预制图：thumbs.json 记着每张图对应的外观指纹，由 npm run bake 生成。 */
+async function buildCarThumbs() {
+  const sigs = JSON.parse(await readFile(path.join(src, 'images/cars/thumbs.json'), 'utf8').catch(() => '{}'));
+  const out = {};
+  for (const [model, sig] of Object.entries(sigs)) {
+    const data = await readFile(path.join(src, `images/cars/${model}.webp`));
+    const hash = createHash('sha256').update(data).digest('hex').slice(0, 10);
+    const file = dev ? `car-${model}.webp` : `car-${model}.${hash}.webp`;
+    await writeFile(path.join(dist, 'assets', file), data);
+    out[model] = { url: `./assets/${file}`, sig };
+  }
+  return out;
+}
+
+async function minify(code, sourcefile) {
+  const out = await transform(code, {
+    loader: 'js', target, charset: 'utf8', legalComments: 'inline', minify: !dev, sourcemap: 'external', sourcefile,
+  });
+  return out;
+}
+
+async function emit(name, ext, code, map) {
+  const hash = createHash('sha256').update(code).digest('hex').slice(0, 10);
+  const file = dev ? `${name}.${ext}` : `${name}.${hash}.${ext}`;
+  await writeAsset(file, map ? `${code}\n//# sourceMappingURL=${file}.map\n` : code);
+  if (map) await writeFile(path.join(dist, 'assets', `${file}.map`), map);
+  return `./assets/${file}`;
+}
+
+async function writeAsset(file, data) {
+  await writeFile(path.join(dist, 'assets', file), data);
+  if (!dev) await writeFile(path.join(dist, 'assets', `${file}.gz`), await gz(data, { level: 9 }));
+}
+
+async function buildStyles() {
+  const files = await listSources('styles', '.css');
+  const out = await build({
+    stdin: { contents: files.map((f) => `@import "./${f}";`).join('\n'), loader: 'css', resolveDir: src },
+    bundle: true, write: false, outdir: path.join(dist, 'assets'), minify: !dev, target, charset: 'utf8',
+    loader: { '.jpg': 'file' }, assetNames: dev ? '[name]' : '[name].[hash]',
+  });
+  let css = '';
+  for (const f of out.outputFiles) {
+    if (f.path.endsWith('.css')) css = f.text;
+    else await writeFile(f.path, f.contents);
+  }
+  return emit('game', 'css', css);
+}
+
+async function buildAll() {
+  const t0 = performance.now();
+  if (!dev || !flags.has('--watch')) await rm(dist, { recursive: true, force: true });
+  await mkdir(path.join(dist, 'assets'), { recursive: true });
+
+  const [css, vendor, game] = await Promise.all([
+    buildStyles(),
+    // three.min.js 开头是一句「该文件已弃用」的 console.warn，锁定版本使用，去掉这行噪音
+    Promise.all([read('vendor/three.min.js'), read('vendor/gltf-loader.js')])
+      .then(([three, gltf]) => minify(`${three.replace(/^console\.warn\('[^']*'\),/, 'void 0,')}\n${gltf}`, 'vendor.js'))
+      .then((r) => emit('vendor', 'js', r.code)),
+    bundleGame().then((code) => minify(code, 'game.js')).then((r) => emit('game', 'js', r.code, r.map)),
+    cp(path.join(root, 'public'), dist, { recursive: true }),
+  ]);
+
+  const html = (await read('index.html'))
+    .replace('<!-- build:styles -->', () => [
+      `<link rel="preload" href="${vendor}" as="script">`,
+      `<link rel="preload" href="${game}" as="script">`,
+      `<link rel="stylesheet" href="${css}">`,
+    ].join('\n'))
+    .replace('<!-- build:scripts -->', () => `<script src="${vendor}"></script>\n<script src="${game}"></script>`);
+  await writeFile(path.join(dist, 'index.html'), html);
+  if (!dev) await writeFile(path.join(dist, 'index.html.gz'), await gz(html, { level: 9 }));
+  console.log(`[build] ${dev ? 'dev' : 'production'} ${Math.round(performance.now() - t0)}ms`);
+}
+
+await buildAll();
+
+if (flags.has('--watch')) {
+  let timer = 0;
+  watch(src, { recursive: true }, () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => buildAll().catch((e) => console.error(`[build] ${e.message}`)), 80);
+  });
+}
+if (flags.has('--serve')) {
+  process.argv.length = 2;
+  await import('./dev-server.mjs');
+}

@@ -1,0 +1,140 @@
+
+  /* =========================================================
+     2. 全局对象
+     ========================================================= */
+  let renderer, scene, camera, clock;
+  let skyMat, sunLight, hemiLight, rimLight;
+  let worldGroup = null;
+  let samples = [], trackCurve, trackLength = 0;
+  let carGroup, carShell, carShadow, bellyShadow, bellyShadowBaseW = 2.0, bellyShadowBaseL = 4.6, shadowTex, car, wheels = [], brakeMat, tailPoolMat, boostFlames = [], nitroJets = [], nitroI = 0, nitroAge = 9, nitroPrev = 0, carNitroLight;
+  const _nitroV = new THREE.Vector3();
+  const TAIL_RED_COL = new THREE.Color(0xff2a4c), NITRO_BLUE_COL = new THREE.Color(0x4fb6ff);
+  let carSpec = null;
+  let parkAnim = [];
+  let smoke, skid, glowTex, spark, sparkLight, sparkGlowTarget = 0;
+  const tmpV = { x: 0, z: 0 };
+
+  const input = { up: false, down: false, left: false, right: false, hand: false, boost: false };
+  const race = {
+    state: 'menu',          // menu | countdown | race | pause | finish
+    lap: 1, totalLaps: 3,
+    lapStart: 0, totalStart: 0, best: Infinity,
+    drift: 0, combo: 1, maxCombo: 1,
+    countdownT: 0, finishT: 0
+  };
+  const carState = {
+    color: '#e8233f',
+    nitroIdx: 0,           // 氮气焰色预设索引
+    wingIdx: 0,            // 尾翼涂装预设索引（0 = 车身同色）
+    hoodIdx: 0,            // 机盖涂装预设索引（0 = 车身同色）
+    wingGloss: 0.5,        // 尾翼光泽 0 = 哑光 / 1 = 镜面
+    decalSpot: 0,          // 喷绘位置 0 = 车身两侧 / 1 = 机盖 / 2 = 两侧 + 机盖
+    rimIdx: 0,             // 轮毂样式 0 = 标准十辐 / 1 = 多辐 / 2 = 五辐
+    rimTone: 0,            // 轮毂表面 0 = 亮银 / 1 = 熏黑 / 2 = 古铜
+    caliper: 0,            // 刹车卡钳 0 = 原厂（跟轮毂涂装）/ 1..4 = 竞技红 · 赛道黄 · 电光蓝 · 曜石黑
+    decal: 'none',         // 最近一次选的喷绘（旧字段，兼容存档 / 菜单文案）
+    decals: { side: 'none', hood: 'none', wing: 'none' },  // 三个贴图位置各自独立存图案，互不影响
+    decalAdj: { ss: 1, sx: 0, sy: 0, hs: 1, hx: 0, hz: 0 },   // 喷绘微调：两侧/机盖 的大小与位置
+    bodyGloss: 0.5,        // 车身涂装光泽 0 = 哑光 / 1 = 镜面
+    hoodGloss: 0.5,        // 机盖涂装光泽 0 = 哑光 / 1 = 镜面
+    model: 'sports',       // sports | g | f
+    track: 'neon',         // neon | circuit | bridge
+    pos: { x: 0, z: 0 },
+    vel: { x: 0, z: 0 },
+    yaw: 0, steer: 0, vLong: 0, vLat: 0,
+    boost: 40, idx: 6, drifting: false, driftTime: 0, idleDrift: 0,
+    canFlash: 0,      // 攒到 / 用掉氮气桶时的提示计时
+    cans: 0,          // 氮气桶库存（满槽自动打包，最多 2 个，CTRL 释放）
+    boostWasFull: false,  // 上一帧氮气槽是否已满（满槽打包只在"刚满"那一下触发）
+    slip: 0,
+    burstReady: 0,   // 漂移结束后可用的喷射次数（0/1）
+    burstT: 0,       // 喷射持续时间（秒）
+    prevUp: false,   // 上帧 W 状态，用于检测按下
+    launchT: 0,      // 起步弹射剩余时间
+    launchDur: 0.72,
+    launchCd: 0,     // 弹射冷却
+    upTapAt: -9      // 上一次按前进键的时刻（双击检测）
+  };
+  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr，恢复时统一转到当前可用的战刃 EVOR。
+  function normalizeRetiredCar(m) {
+    return m === 'lcr' ? 'evor' : m;
+  }
+  carState.model = normalizeRetiredCar(carState.model);
+  let shake = 0, physAcc = 0;
+  let camSpdS = 0;              // 平滑后的速度比（FOV / 跟车距离都吃这个，防止画面呼吸抖动）
+  let wingPaintMat = null;      // 当前车的尾翼涂装材质（buildCar 时生成）
+  // 行驶质感 / 帧率相关
+  let carAccelS = 0;            // 平滑后的纵向加速度（车身俯仰用）
+  let PR_MAX = 1, prCap = 1;    // 动态分辨率上限 / 当前值
+  let perfAcc = 0, perfFrames = 0, hudAcc = 0;
+  let lowFpsRuns = 0;          // 连续低帧采样次数
+  let perfQuietUntil = 0;      // 静默期：进图/切后台刚回来时，帧率采样不作数
+  let perfFps = 60;            // 最近一次采样的帧率（调试/暂停面板用）
+
+  /* ---------------- 云端排行榜配置（腾讯云开发 CloudBase） ----------------
+     接口：CloudBase 事件函数 lbapi + HTTP 网关路由，统一 POST JSON
+       { op:'list',   track }                          -> { scores:[...], count, online }
+       { op:'submit', track, name, total, best, ... }  -> { scores:[...], rank, count, online }
+     数据存于 CloudBase PostgreSQL(public.lb_scores)，所有端共享同一份排行。 */
+  const CLOUD = {
+    enabled: true,
+    base: (function () {
+      try {
+        if (typeof window !== 'undefined' && window.ND_API_BASE) return window.ND_API_BASE;
+        const saved = localStorage.getItem('nd_api_base');
+        if (saved) return saved;
+      } catch (e) {}
+      return 'https://realistic-quelea-d5ex4dk9ff7c89e-1563753414.ap-shanghai.app.tcloudbase.com/lbapi';
+    })(),
+    timeout: 9000
+  };
+  const cloud = { online: false, state: 'off', seasonEndsAt: 0, season: 0 };   // off | sync | ok | err
+  const SEASON_MS = 3 * 86400000;              // 榜单 3 天一期，跨期自动清空重排
+  function seasonNow() { return Math.floor(Date.now() / SEASON_MS); }
+  function seasonLabel(endsAt) {
+    const left = Math.max(0, (endsAt || 0) - Date.now());
+    if (!left) return '';
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor((left % 86400000) / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    if (d > 0) return `${d} 天 ${String(h).padStart(2, '0')} 时后刷新`;
+    return `${String(h).padStart(2, '0')} 时 ${String(m).padStart(2, '0')} 分后刷新`;
+  }
+  let camOverride = null;
+  const CAM_VIEWS = [
+    { id: 'chase', name: '追尾视角', short: '追尾' },
+    { id: 'far', name: '远景视角', short: '远景' },
+    { id: 'hood', name: '车头视角', short: '车头' },
+    { id: 'top', name: '俯视视角', short: '俯视' }
+  ];
+  const CAM_VIEW_KEY = 'neondrift.camview.v1';
+  let camView = 0;
+  let camSnap = false;
+  let camRaceActive = false;
+  try {
+    const savedCam = parseInt(localStorage.getItem(CAM_VIEW_KEY), 10);
+    if (Number.isInteger(savedCam) && savedCam >= 0 && savedCam < CAM_VIEWS.length) camView = savedCam;
+  } catch (e) {}
+  function currentCamView() { return CAM_VIEWS[camView] || CAM_VIEWS[0]; }
+  updateCamViewUI();
+  function updateCamViewUI() {
+    const v = currentCamView();
+    const nameEl = document.getElementById('camName');
+    const btn = document.getElementById('camBtn');
+    if (nameEl) nameEl.textContent = v.short;
+    if (btn) btn.setAttribute('aria-label', '当前' + v.name + '，按 C 切换视角');
+  }
+  function cycleCamView() {
+    if (race.state !== 'race' && race.state !== 'countdown') return;
+    camView = (camView + 1) % CAM_VIEWS.length;
+    camSnap = true;
+    try { localStorage.setItem(CAM_VIEW_KEY, String(camView)); } catch (e) {}
+    updateCamViewUI();
+    if (typeof toast === 'function') toast(currentCamView().name + '（C）');
+  }
+  let fillLight;
+  let carShadowLight;
+  let carHeadLight = null;
+  const camLook = { x: 0, y: 1, z: 0 };
+  let menuT = 0;
+  let thumbBusy = false;   // 正在画车库缩略图：全局 carGroup 临时是别的车

@@ -1,28 +1,84 @@
 # 霓虹漂移 Neondrift Web
 
-纯静态前端发布目录，包含 `index.html`、模型、贴图、音频等资源。
+three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只发布 `dist/`。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/index.html` | 页面骨架（样式和脚本在构建时注入） |
+| `src/styles/` | 样式，按文件名顺序拼接 |
+| `src/js/` | 游戏代码，按目录和文件名顺序拼进**同一个闭包** |
+| `src/vendor/` | three.js r158 与 GLTFLoader |
+| `src/images/` | 登录门背景图、车库预制缩略图（`cars/`） |
+| `public/` | 模型、贴图、音频、`nd-config.js`，原样拷进产物 |
+| `tools/build.mjs` | 构建脚本（esbuild 压缩、内容哈希、预压缩 gzip） |
+| `tools/dev-server.mjs` | 本地静态服务，并把 `/lbapi` 转发到本机后端 |
+
+`src/js/` 的分层：`00-core` 基础与赛道数据 → `10-world` 场景 → `20-vehicles` 车辆 → `30-gameplay` 物理与 HUD →
+`40-audio` 声音 → `50-ui` 菜单界面 → `60-session` 比赛流程 → `70-online` 联机 → `80-app` 主循环与启动。
+
+这些文件是同一个作用域的片段，不是 ES 模块：可以直接互相引用函数，但**文件名前缀决定执行顺序**，
+顶层 `let`/`const` 必须排在首次执行到它的代码之前。
+
+## 开发
+
+需要 Node.js 20 及以上。
+
+```bash
+npm ci
+npm run dev       # 监听改动重新打包（不压缩），http://127.0.0.1:10015
+npm run build     # 生产构建，输出 dist/
+npm run preview   # 预览 dist/
+```
+
+本地服务会把接口固定指到 `/lbapi`，再转发给本机后端（默认 `http://127.0.0.1:8787`，用环境变量 `API` 修改），
+不会碰到线上数据。
 
 ## 部署
 
-将本目录全部文件上传到 Nginx 站点根目录或对象存储静态网站即可。
+执行 `npm run build`，把 **`dist/` 里的全部文件**上传到 Nginx 站点根目录或对象存储静态网站。
+
+- `assets/` 下的文件名带内容哈希，可以永久缓存；`index.html` 和 `nd-config.js` 不要缓存。
+- 旁边的 `.gz` 供 nginx `gzip_static on` 直接使用，不支持的环境忽略即可。
 
 ## 接口地址（运行时配置）
 
-`index.html` 头部会加载同目录的 `nd-config.js`，用它在运行时指定后端地址，不需要改主文件：
+页面会加载同目录的 `nd-config.js`，用它在运行时指定后端地址，不需要重新构建：
 
 ```js
 window.ND_API_BASE = '/lbapi';
 ```
 
-- 留空（默认）时沿用内置原腾讯云接口，本地直接打开、不影响已有发布版本。
+- 留空（默认）时沿用内置原腾讯云接口。
 - 也可以在浏览器里用 `localStorage.setItem('nd_api_base', 'https://<域名>/lbapi')` 临时覆盖。
 
 ## Docker 部署
 
 `deploy/` 里是前端容器配置：
 
-- `Dockerfile.web`：nginx:alpine 托管静态资源。
-- `nginx.conf`：静态托管 + `/lbapi` 反代到 Compose 里的 `api:10010`，模型/贴图长缓存、页面不缓存。
+- `Dockerfile.web`：先用 Node 构建，再用 nginx:alpine 托管 `dist/`。
+- `nginx.conf`：静态托管 + `/lbapi` 反代到 Compose 里的 `api:10010`，带哈希的资源永久缓存、模型/贴图 30 天、页面不缓存。
 - `40-nd-config.sh`：容器启动时按环境变量 `ND_API_BASE` 生成 `nd-config.js`，默认 `/lbapi`。
 
 后端仓库的 `docker-compose.yml` 会以本目录为 build context 构建前端镜像，宿主机端口 10015。
+
+## 模型加载
+
+- 只下载当前选中的车和当前性别的人物；车库卡片用 `src/images/cars/` 里的预制图，不为缩略图下载整台车模。
+- 下载过的 `.glb` 存进浏览器 IndexedDB（库名 `nd-media`），以后直接从本地读。键是「文件名 + `?v=` 版本号」，
+  所以**换模型文件时必须同时改代码里的 `?v=`**，否则老玩家会一直用旧模型。
+- 顺序是本地库 → OSS → 同源文件。连续 15 秒没有收到新数据才算超时。
+
+**车库预制图**：换了车模、出厂颜色或默认改装后要重画一次。先 `npm run build`，再 `npm run bake`，
+打开 http://localhost:10015 在控制台执行 `await __ND.bakeThumbs()`，图片会写回 `src/images/cars/`，最后重新构建。
+没有重画时，程序车会现场渲染，靠高模的车会先显示旧图，等模型下载后再更新。
+
+**CDN 缓存**：给 `/neon/*.glb` 配缓存规则（例如 30 天，保留查询参数），否则每次请求都会回源。
+
+## 上传模型到 OSS
+
+```bash
+OSS_DRY_RUN=1 python3 tools/oss_upload_runtime.py          # 先看会传哪些
+OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
+```

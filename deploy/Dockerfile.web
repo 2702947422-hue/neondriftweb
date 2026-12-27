@@ -1,4 +1,14 @@
-# 霓虹漂移前端镜像：nginx 托管静态资源，并把 /lbapi 反代到 api 容器
+# syntax=docker/dockerfile:1
+# 霓虹漂移前端镜像：先打包 src/ 与 public/，再由 nginx 托管产物，并把 /lbapi 反代到 api 容器
+FROM node:22-alpine AS build
+WORKDIR /web
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tools/ tools/
+COPY src/ src/
+COPY public/ public/
+RUN npm run build
+
 FROM nginx:1.27-alpine
 
 ENV TZ=Asia/Shanghai \
@@ -9,8 +19,8 @@ COPY deploy/nginx.conf /etc/nginx/conf.d/neondrift.conf
 COPY deploy/40-nd-config.sh /docker-entrypoint.d/40-nd-config.sh
 RUN chmod +x /docker-entrypoint.d/40-nd-config.sh
 
-COPY . /usr/share/nginx/html
-# 容器启动脚本会按环境变量重写这一份，先删掉仓库里的空壳
-RUN rm -f /usr/share/nginx/html/nd-config.js
+COPY --from=build /web/dist /usr/share/nginx/html
+# 容器启动脚本会按环境变量重写这一份，先删掉仓库里的空壳（连同可能的预压缩副本）
+RUN rm -f /usr/share/nginx/html/nd-config.js /usr/share/nginx/html/nd-config.js.gz
 
 EXPOSE 80

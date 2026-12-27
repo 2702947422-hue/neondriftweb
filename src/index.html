@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>霓虹漂移 · NEON DRIFT</title>
+<link rel="preconnect" href="https://dirtrally.wuxianhuanjing.com" crossorigin>
+<script src="./nd-config.js"></script>
+<!-- build:styles -->
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<div id="hud">
+  <div id="nflash"></div>
+  <div id="rush"></div>
+  <div id="closeTip">第一名 <i></i> 已冲线 · 关门 <b>10.0</b>s</div>
+  <div class="panel" id="lapPanel">
+    <div class="row"><span class="k">圈数 LAP</span><span class="v"><b id="lapNow">1</b><i id="lapTotal">/ 3</i></span></div>
+    <div class="num" id="lapTime">00:00.000</div>
+    <div class="pips" id="lapPips"><i class="cur"></i><i></i><i></i></div>
+    <div class="row small"><span class="k">最佳</span><span class="v num" id="bestLap">--:--.---</span></div>
+  </div>
+
+  <div class="panel" id="vboard"></div>
+
+  <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
+  <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
+    <canvas id="minimap" width="300" height="300"></canvas><i id="mapZoomGlyph">⤢</i>
+  </div>
+  <button id="chatHudBtn" type="button">频道聊天<i id="chatDot">0</i></button>
+  <div id="chat">
+    <div class="chead"><b>频 道</b>
+      <div id="ctabs">
+        <button class="ctb sel" data-ch="world" type="button">世界</button>
+        <button class="ctb" data-ch="track" type="button">本图</button>
+        <button class="ctb" data-ch="team" type="button">车队</button>
+      </div>
+      <button id="cclose" type="button" aria-label="关闭聊天">×</button>
+    </div>
+    <div id="cmsg"></div>
+    <div class="cfoot">
+      <div id="cquick"><button class="qk" type="button">一起跑一把？</button><button class="qk" type="button">这条路我熟</button><button class="qk" type="button">牛</button></div>
+      <div class="crow"><input id="cinput" maxlength="80" autocomplete="off" spellcheck="false" placeholder="说点什么…（Enter 发送）"><button id="csend" type="button">发 送</button></div>
+    </div>
+  </div>
+  <div id="achPop"><div class="ai">旗</div><div><div class="an"></div><div class="ad"></div></div></div>
+
+  <button id="hlBtn" aria-label="前大灯开关（L）"><i></i><b>车灯 开</b></button>
+
+  <div id="driftHud">
+    <div class="label">DRIFT SCORE</div>
+    <div id="driftScore" class="num">0</div>
+    <div id="combo" class="num">×1.0</div>
+  </div>
+
+  <div id="speedHud">
+    <div id="speedGlow"></div>
+    <svg id="dial" viewBox="0 0 220 220">
+      <defs>
+        <linearGradient id="gSpeed" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2ea8ff"/><stop offset="38%" stop-color="#5df3ff"/>
+          <stop offset="72%" stop-color="#ffe08a"/><stop offset="100%" stop-color="#ff3fa4"/>
+        </linearGradient>
+        <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff3fa4"/><stop offset="100%" stop-color="#ff8a3d"/>
+        </linearGradient>
+      </defs>
+      <g id="dialTicks"></g>
+      <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"
+        stroke-dasharray="3 7"/>
+      <circle id="dialRing" cx="110" cy="110" r="99" fill="none" stroke="rgba(255,255,255,.16)"
+        stroke-width="1.4" stroke-dasharray="2 26" stroke-linecap="round"/>
+      <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="8"
+        stroke-dasharray="405.3 540.4" transform="rotate(135 110 110)" stroke-linecap="round"/>
+      <circle cx="110" cy="110" r="86" fill="none" stroke="url(#gRed)" stroke-width="8"
+        stroke-dasharray="101.3 900" stroke-dashoffset="-304" transform="rotate(135 110 110)"
+        stroke-linecap="round" opacity=".75" style="filter:drop-shadow(0 0 8px rgba(255,63,164,.6))"/>
+      <circle id="speedGhost" cx="110" cy="110" r="86" fill="none" stroke="#ffffff" stroke-width="3"
+        stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3" transform="rotate(135 110 110)"
+        stroke-linecap="round"/>
+      <circle id="speedArc" cx="110" cy="110" r="86" fill="none" stroke="url(#gSpeed)" stroke-width="8.5"
+        stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3" transform="rotate(135 110 110)"
+        stroke-linecap="round" style="filter:drop-shadow(0 0 11px rgba(93,243,255,.8))"/>
+      <circle id="dialTip" cx="110" cy="196" r="4.6" fill="#ffffff"
+        style="filter:drop-shadow(0 0 10px rgba(255,255,255,.95));opacity:0"/>
+    </svg>
+    <div id="speedVal" class="num">0</div>
+    <div id="speedUnit">KM / H</div>
+    <div id="gearVal" class="num">N</div>
+  </div>
+
+  <div id="burstTip">漂移喷射就绪 · 按 ↑</div>
+  <div id="boostLabel">BOOST</div>
+  <div id="boostWrap"><div id="boostBar"></div><div id="canPips"><i></i><i></i></div></div>
+</div>
+
+<div id="toast"></div>
+<div id="friCard" aria-hidden="true">
+  <div class="fcmask" data-fc="mask"></div>
+  <div class="fcbox" role="dialog" aria-label="好友资料">
+    <button id="fcClose" type="button" aria-label="关闭好友资料">×</button>
+    <div class="fchead">
+      <div class="fcav" id="fcAv">车</div>
+      <div class="fcid">
+        <b id="fcName">好友</b>
+        <span class="fcst" id="fcState">离线</span>
+      </div>
+    </div>
+    <div class="fcgrid">
+      <div class="fccell"><i>好 友 码</i><b id="fcCode">—</b></div>
+      <div class="fccell"><i>所 在 房 间</i><b id="fcRoom">—</b></div>
+      <div class="fccell"><i>在 线 记 录</i><b id="fcSeen">尚未同步</b></div>
+      <div class="fccell"><i>认 识 时 间</i><b id="fcSince">—</b></div>
+    </div>
+    <div class="fcbest">
+      <div class="fcbt">本 期 榜 单</div>
+      <div class="fcbl" id="fcBest">暂无该好友的榜单成绩</div>
+    </div>
+    <div class="fcacts">
+      <button class="mini" id="fcInvite" type="button" title="邀请这位好友进你的房间">邀 请</button>
+      <button class="mini" id="fcCopyCode" type="button" title="复制好友码发给别人">复 制 码</button>
+      <button class="mini" id="fcRoomJoin" type="button" style="display:none" title="进这位好友所在的房间">进 房</button>
+      <button class="mini warn2" id="fcDel" type="button" title="从好友列表里移除，需要再点一次确认">删 除</button>
+    </div>
+  </div>
+</div>
+<div id="cdFlash"></div>
+<canvas id="fw"></canvas>
+<div id="countdown">
+  <div id="cdInner">
+    <div id="cdLights"><i></i><i></i><i></i></div>
+    <div id="cdNum">3</div>
+    <div id="cdLabel">准 备 发 车</div>
+  </div>
+</div>
+<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · CTRL 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</div>
+
+<div id="touch">
+  <div id="wheel">
+    <i class="warc"></i>
+    <div class="wrot">
+      <i class="wrim"></i>
+      <i class="wtick t1"></i><i class="wtick t2"></i><i class="wtick t3"></i>
+      <i class="wtick t4"></i><i class="wtick t5"></i>
+      <i class="wspk l"></i><i class="wspk r"></i><i class="wspk b"></i>
+      <i class="whub"><b>油 门</b></i>
+      <i class="wtop"></i>
+    </div>
+    <i class="warr wl">◀</i>
+    <i class="warr wr">▶</i>
+  </div>
+  <div class="tb" id="tBrake">刹车</div>
+  <div class="tb" id="tDrift">漂移</div>
+  <div class="tb" id="tBoost">氮气</div>
+</div>
+<button id="pauseBtn" type="button" aria-label="暂停">❚❚</button>
+
+
+<!-- ===== 开场门：账号登录 / 游客模式 / 创建角色 ===== -->
+<div id="bootLoad" aria-live="polite">
+  <div class="blInner">
+    <div class="blMark"><b>霓 虹 漂 移</b><span>NEON DRIFT</span></div>
+    <div class="blBar"><i id="bootFill"></i></div>
+    <div class="blRow"><span id="bootText">加载中…</span><b id="bootPct">0%</b></div>
+    <div class="blHint">首次进入会把赛车模型、人物贴图和着色器提前装好，进赛道更顺</div>
+  </div>
+</div>
+<div id="gate">
+  <div class="gbg" aria-hidden="true"><i class="gl pick on"></i><i class="gl male"></i><i class="gl female"></i><i class="gl fog"></i><i class="gsheen"></i><i class="gstreak"></i></div>
+  <div class="gatebox">
+    <div class="gkicker">NEON DRIFT · 山道漂移</div>
+    <div class="gbig">霓 虹 漂 移</div>
+    <h2 id="gateTitle">选 择 进 入 方 式</h2>
+    <p class="gsub" id="gateSub">账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。</p>
+
+    <div class="gstep" id="gatePick">
+      <div class="gcards">
+        <button class="gcard" id="gateAcc" type="button">
+          <b>账 号 登 录</b>
+          <span>云端存档 · 全端排行榜<br>换手机 / 换电脑接着玩</span>
+        </button>
+        <button class="gcard" id="gateGuestBtn" type="button">
+          <b>游 客 模 式</b>
+          <span>不用注册，直接进游戏<br>进度只存在本机</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="gstep" id="gateLogin" hidden>
+      <div class="chips" id="gateTabs">
+        <button class="chip sel" data-gtab="login" type="button">登 录</button>
+        <button class="chip" data-gtab="reg" type="button">注 册</button>
+      </div>
+      <div id="gateFormLogin">
+        <div class="fieldlabel">用 户 名</div>
+        <input class="nameinput" id="gateUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
+        <div class="fieldlabel">密 码</div>
+        <input class="nameinput" id="gatePwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
+        <button class="btn" id="gateGo" type="button">登 录</button>
+      </div>
+      <div id="gateFormReg" hidden>
+        <div class="fieldlabel">用 户 名</div>
+        <input class="nameinput" id="gateRegUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
+        <div class="fieldlabel">密 码</div>
+        <input class="nameinput" id="gateRegPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
+        <div class="fieldlabel">密 保 问 题</div>
+        <select class="accsel" id="gateRegQ"></select>
+        <div class="fieldlabel">密 保 答 案</div>
+        <input class="nameinput" id="gateRegA" maxlength="32" autocomplete="off" spellcheck="false" placeholder="找回密码要用，记住它">
+        <button class="btn" id="gateRegBtn" type="button">注 册</button>
+      </div>
+      <div class="accmsg" id="gateMsg"></div>
+      <div class="accmsg" id="gateLocalTip" style="display:none"></div>
+      <button class="btn" id="gateLocal" type="button" style="display:none;margin-bottom:10px">用 本 机 账 号 继 续</button>
+      <button class="btn ghost" id="gateBack" type="button">返 回 上 一 步</button>
+    </div>
+
+    <div class="gstep" id="gateChar" hidden>
+      <div class="gpreview" id="gateCharHint">账号已登录，最后一步：创建你的车手。</div>
+      <div class="fieldlabel">选 择 性 别</div>
+      <div class="chips" id="gateGender">
+        <button class="chip sel" data-gg="m" type="button">帅 哥</button>
+        <button class="chip" data-gg="f" type="button">美 女</button>
+      </div>
+      <div class="fieldlabel">角 色 名</div>
+      <input class="nameinput" id="gateName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
+      <div class="accmsg" id="gateMsg2"></div>
+      <button class="btn" id="gateEnter" type="button">创 建 角 色 · 进 入 游 戏</button>
+      <button class="btn ghost" id="gateCharBack" type="button">换 个 账 号</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen on" id="menu">
+  <div class="card menushell">
+    <div class="mhero">
+      <div class="mherotxt">
+        <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
+        <h1>霓虹漂移</h1>
+        
+      </div>
+      <div class="mherometa">
+        <span class="cloudchip" id="cloudChip" style="display:none"></span>
+        <span class="coinchip" id="coinChip" title="游戏币：跑图按评级获得，可解锁改装件与限定车"><i>◆</i><b>0</b></span>
+        <button class="cloudchip hl" id="accChip" type="button" title="游玩模式 · 点此登录账号 / 换形象">游玩模式 · 游客</button>
+        <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
+        <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
+        <span class="cloudchip sea" id="seasonChip" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="msbody">
+      <nav class="mnav" id="mnav">
+        <button class="mni sel" data-pane="driver"><b>车 手</b><small>DRIVER</small></button>
+        <button class="mni" data-pane="garage"><b>车 库</b><small>GARAGE</small></button>
+        <button class="mni" data-pane="tune"><b>改 装</b><small>TUNING</small></button>
+        <button class="mni" data-pane="track"><b>赛 道</b><small>TRACK</small></button>
+        <button class="mni" data-pane="versus"><b>对 战</b><small>VERSUS</small></button>
+        <button class="mni" data-pane="rank"><b>排 行</b><small>RANK</small></button>
+        <button class="mni" data-pane="ach"><b>成 就</b><small>ACHIEVEMENT</small><i class="nbadge" id="navAchBadge">0/14</i></button>
+        <button class="mni" data-pane="setting"><b>设 置</b><small>OPTION</small></button>
+
+      </nav>
+
+      <div class="mpanes" id="mpanes">
+
+        <section class="mpane on" data-pane="driver">
+          
+          <div class="driverbox">
+            <div class="showstage">
+              <canvas id="showCanvas"></canvas>
+              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
+                                        </div>
+            <div class="drvside">
+              <div class="drvview" id="drvView">
+              <div class="lookcard">
+                <div class="lkrow"><b>当 前 形 象</b><span id="lookSummary">帅哥 · 街头</span></div>
+              </div>
+              <div class="pinfo">
+                <div class="prank" id="driverRank">街头新星 · 初露锋芒</div>
+                <div class="noticecard">
+                  <div class="nthead"><b>公 告 栏</b><span id="ntStamp">更 新</span></div>
+                  <div class="ntlist" id="ntList"></div>
+                </div>
+                <div class="pdiv"></div>
+                <div class="pgrid two" id="driverGrid"></div>
+                <div class="pbest" id="driverBest"></div>
+              </div>
+              </div>
+              <div class="drvedit" id="drvEdit" hidden>
+                <div class="lookbox" id="lookbox">
+                  <div class="lookhead"><b>形 象 定 制</b><span>点一下，左边实时换装</span><span class="lookmini"><button class="lkmini" id="lookRand" type="button">随 机</button><button class="lkmini" id="lookRst" type="button">还 原</button><button class="lkdone" id="lookBack" type="button">完 成</button></span></div>
+                  <div class="lookgrid">
+                    <div class="lookrow"><span class="lk">性 别</span><div class="chips" id="genderChips"></div></div>
+                    <div class="lookrow wide"><span class="lk">造 型</span><div class="chips" id="outfitChips"></div></div>
+                    <div class="lookrow wide" id="girlSuitRow" hidden><span class="lk">套 装</span><div class="chips" id="girlSuitChips"></div></div>
+                    <div class="lookrow wide" id="boySuitRow" hidden><span class="lk">套 装</span><div class="chips" id="boySuitChips"></div></div>
+                    <div class="lookrow"><span class="lk">上 衣</span><div class="swatches looksm" id="topSw"></div></div>
+                    <div class="lookrow"><span class="lk">下 装</span><div class="swatches looksm" id="bottomSw"></div></div>
+                    <div class="lookrow"><span class="lk">鞋 靴</span><div class="swatches looksm" id="shoeSw"></div></div>
+                    <div class="lookrow"><span class="lk">发 色</span><div class="swatches looksm" id="hairSw"></div></div>
+                    <div class="lookrow wide"><span class="lk">小腿袜</span><div class="chips" id="sockChips"></div></div>
+                  </div>
+                </div>
+                <div class="lookinfo">
+                  <div class="fieldlabel">当 前 形 象</div>
+                  <div class="pgrid two" id="lookStats"></div>
+                  <div class="looktip">拖动左边展示台可以转视角看前后</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mpane" data-pane="garage">
+          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="gargrid">
+            <div>
+              <div class="models" id="models">
+                <div class="md sel" data-model="sports"><span>NEON GT</span><small>跑 车</small></div>
+                <div class="md" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
+                <div class="md" data-model="f"><span>F8 TRIBUTO</span><small>超 跑</small></div>
+                <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
+                <div class="md" data-model="r"><span>RAPTOR</span><small>皮 卡</small></div>
+                <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
+                <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
+                <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
+                <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
+            <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
+                <div class="md" data-model="evor"><span>ALFA EVO R</span><small>战 刃 · 概 念</small></div>
+              </div>
+              <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
+              <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
+            </div>
+            <div class="garcol">
+              <div class="garinfo">
+                <div class="fieldlabel">当 前 车 辆 <i class="pickname">点上面任意一台切换</i></div>
+                <div class="carnote" id="carNote"></div>
+                <div class="fieldlabel substats">性 能</div>
+                <div class="carstats" id="carStats"></div>
+              </div>
+              <div class="gartime">
+                <div class="fieldlabel">目 标 时 间 <i class="pickname">每圈冲进目标时间</i></div>
+                <div class="parrows" id="parRows"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mpane" data-pane="tune">
+          <div class="panehead"><b>改 装</b><span>车身涂装 · 氮气焰色</span></div>
+          <div class="tuneprev">
+            <canvas class="tcanvas" id="tuneCanvas" width="600" height="320"></canvas>
+            <div class="tinfo">
+              <b id="tuneTitle">烈焰红 · 双白条</b>
+              <span id="tuneDesc">主色 + 双条纹 + 上亮下暗的漆面渐变，车顶与包围跟着压深一档。</span>
+              <div class="tflames" id="tuneFlames"></div>
+            </div>
+          </div>
+          <div class="evotune" id="evoTuneBox" style="display:none">
+            <div class="fieldlabel" id="evoPaintLabel">E V O 专 属 · 车 漆 色 <i class="pickname" id="evoPaintName">银 白</i></div>
+            <div class="swatches" id="evoSwatches"></div>
+            <div class="glossrow">
+              <span class="glabel">光 泽</span>
+              <input type="range" class="gslider" id="evoGloss" min="0" max="100" step="1" value="100" aria-label="EVO 车漆光泽">
+              <i class="gval" id="evoGlossVal">100</i>
+            </div>
+            <p class="panehint" id="evoTuneHint" style="margin:8px 0 0">EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。</p>
+          </div>
+          <div class="tunegrid" id="tunePaintGrid">
+            <div id="tunePaintBox">
+              <div class="fieldlabel">车 身 涂 装 <i class="pickname" id="liveryName"></i></div>
+              <div class="spotrow" id="paintModeRow" style="margin-bottom:10px">
+                <button type="button" class="sopt on" data-pmode="0">渐 变 涂 装</button>
+                <button type="button" class="sopt" data-pmode="1">纯 色</button>
+              </div>
+              <div class="swatches" id="swatches"></div>
+              <div class="glossrow">
+                <span class="glabel">光 泽</span>
+                <input type="range" class="gslider" id="bodyGloss" min="0" max="100" step="1" value="50" aria-label="车身涂装光泽">
+                <i class="gval" id="bodyGlossVal">50</i>
+              </div>
+            </div>
+            <div>
+              <div class="fieldlabel">氮 气 焰 色 <i class="pickname" id="nitroName"></i></div>
+              <div class="swatches nitros" id="nitroSwatches"></div>
+            </div>
+          </div>
+          <div class="wingbox" id="tuneWingBox">
+            <div class="fieldlabel">尾 翼 涂 装 <i class="pickname" id="wingName">车 身 同 色</i></div>
+            <div class="swatches wingsw" id="wingSwatches"></div>
+            <div class="glossrow">
+              <span class="glabel">光 泽</span>
+              <input type="range" class="gslider" id="wingGloss" min="0" max="100" step="1" value="50" aria-label="尾翼光泽">
+              <i class="gval" id="wingGlossVal">50</i>
+            </div>
+          </div>
+          <div class="wingbox" id="tuneHoodBox">
+            <div class="fieldlabel">机 盖 涂 装 <i class="pickname" id="hoodName">车 身 同 色</i></div>
+            <div class="swatches wingsw" id="hoodSwatches"></div>
+            <div class="glossrow">
+              <span class="glabel">光 泽</span>
+              <input type="range" class="gslider" id="hoodGloss" min="0" max="100" step="1" value="50" aria-label="机盖涂装光泽">
+              <i class="gval" id="hoodGlossVal">50</i>
+            </div>
+          </div>
+          <div class="wingbox" id="tuneRimBox">
+            <div class="fieldlabel">轮 毂 样 式 <i class="pickname" id="rimName">标 准 十 辐</i></div>
+            <div class="spotrow" id="rimStyleRow">
+              <button type="button" class="sopt rimos" data-rim="0">标 准 十 辐</button>
+              <button type="button" class="sopt rimos" data-rim="1">多 辐</button>
+              <button type="button" class="sopt rimos" data-rim="2">五 辐</button>
+              <button type="button" class="sopt rimos" data-rim="3">原 厂 涡 轮</button>
+            </div>
+            <div class="fieldlabel" style="margin-top:11px">轮 毂 涂 装 <i class="pickname" id="rimToneName">亮 银</i></div>
+            <div class="swatches wingsw" id="rimToneSwatches"></div>
+            <div class="fieldlabel" style="margin-top:11px">刹 车 卡 钳 <i class="pickname" id="caliperName">原 厂</i></div>
+            <div class="spotrow" id="caliperRow"></div>
+            <div class="spotrow lookresetrow">
+              <span class="splabel">还 原</span>
+              <button type="button" class="sopt" id="lookResetBtn" title="车身涂装 / 涂装模式 / 光泽 / 喷绘及位置微调 / 尾翼与机盖涂装 / 轮毂样式与轮毂涂装 / 氮气焰色 一次性恢复出厂，只清这台车">取 消 本 车 全 部 改 装</button>
+            </div>
+          </div>
+          <div class="wingbox" id="tuneLightBox">
+            <div class="fieldlabel">车 身 流 光 灯 带 <i class="pickname" id="lightName">开 启</i></div>
+            <div class="spotrow" id="lightRow">
+              <button type="button" class="sopt" data-light="1">开 启</button>
+              <button type="button" class="sopt" data-light="0">关 闭</button>
+            </div>
+          </div>
+          <p class="panehint">涂装是分层渐变 + 双条赛车条纹，不是整块单色；焰色同时作用于弹射起步、SHIFT 氮气与漂移喷射。尾翼涂装只改尾翼/鸭尾叶片，机盖涂装只改前机盖区域（双条纹会压在机盖色上面），选「车身同色」都跟着车漆一起变。</p>
+          <div class="decalbox" id="tuneDecalBox">
+            <div class="decalhead">
+              <span class="dlabel">车 身 喷 绘</span>
+              <i class="pickname" id="decalName">无喷绘</i>
+              <span class="dnote" id="decalNote">贴在两侧车门到后翼子板，跟着车身曲面前后延伸。</span>
+            </div>
+            <div class="decalrow" id="decalRow"></div>
+            <div class="spotrow">
+              <span class="splabel">贴 图 位 置</span>
+              <button type="button" class="sopt" data-spot="0">车身两侧</button>
+              <button type="button" class="sopt" data-spot="1">机盖</button>
+              <button type="button" class="sopt" data-spot="2">两侧 + 机盖</button>
+              <button type="button" class="sopt" data-spot="3">尾 翼</button>
+            </div>
+            <div class="decalfine" id="decalFine">
+              <div class="dfrow">
+                <span class="dfk">车 身 两 侧</span>
+                <label class="dfit"><i>大 小</i><input type="range" class="gslider" id="decSSize" min="40" max="220" step="1" value="100" aria-label="两侧喷绘大小"><b id="decSSizeVal">100</b></label>
+                <label class="dfit"><i>前 后</i><input type="range" class="gslider" id="decSPosX" min="-60" max="60" step="1" value="0" aria-label="两侧喷绘前后"><b id="decSPosXVal">0</b></label>
+                <label class="dfit"><i>上 下</i><input type="range" class="gslider" id="decSPosY" min="-40" max="40" step="1" value="0" aria-label="两侧喷绘上下"><b id="decSPosYVal">0</b></label>
+              </div>
+              <div class="dfrow">
+                <span class="dfk">机 盖</span>
+                <label class="dfit"><i>大 小</i><input type="range" class="gslider" id="decHSize" min="40" max="220" step="1" value="100" aria-label="机盖喷绘大小"><b id="decHSizeVal">100</b></label>
+                <label class="dfit"><i>左 右</i><input type="range" class="gslider" id="decHPosX" min="-50" max="50" step="1" value="0" aria-label="机盖喷绘左右"><b id="decHPosXVal">0</b></label>
+                <label class="dfit"><i>前 后</i><input type="range" class="gslider" id="decHPosZ" min="-50" max="50" step="1" value="0" aria-label="机盖喷绘前后"><b id="decHPosZVal">0</b></label>
+              </div>
+              <div class="dfrow">
+                <span class="dfk">尾 翼</span>
+                <label class="dfit"><i>大 小</i><input type="range" class="gslider" id="decWSize" min="40" max="220" step="1" value="100" aria-label="尾翼喷绘大小"><b id="decWSizeVal">100</b></label>
+                <label class="dfit"><i>左 右</i><input type="range" class="gslider" id="decWPosX" min="-50" max="50" step="1" value="0" aria-label="尾翼喷绘左右"><b id="decWPosXVal">0</b></label>
+                <label class="dfit"><i>前 后</i><input type="range" class="gslider" id="decWPosZ" min="-50" max="50" step="1" value="0" aria-label="尾翼喷绘前后"><b id="decWPosZVal">0</b></label>
+              </div>
+              <div class="dfnote">
+                <span>数值 100 = 原始大小，0 = 不偏移。两侧的「前后」沿车身长度走，「上下」沿车门高度走；机盖的「左右」沿车宽走；尾翼按翼面自身的长宽铺，跟着翼面迎角一起转。每台车的微调各自保存。</span>
+                <button type="button" class="sopt dfreset" id="decReset">复 位</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mpane" data-pane="track">
+          <div class="panehead"><b>赛 道</b><span id="trackKicker">NEON BAY CIRCUIT · TIME ATTACK</span></div>
+          <p class="sub" id="trackSub">3 圈计时赛 · 甩尾积攒氮气 · 连击越高分数越炸</p>
+          <div class="tracks" id="tracks">
+            <div class="md tk sel" data-track="neon"><span>霓 虹 湾</span><small>城市夜赛</small></div>
+            <div class="md tk" data-track="circuit"><span>赛 车 场</span><small>专业赛道</small></div>
+            <div class="md tk" data-track="bridge"><span>海 上 大 桥</span><small>跨海高架</small></div>
+            <div class="md tk" data-track="park"><span>游 乐 场</span><small>森林环道</small></div>
+            <div class="md tk" data-track="ice"><span>冰 雪 世 界</span><small>圣诞雪原</small></div>
+            <div class="md tk" data-track="xiangyuan"><span>古 城 襄 垣</span><small>城墙古街</small></div>
+            <div class="md tk" data-track="coast"><span>黄 金 海 岸</span><small>海岸隧道</small></div>
+            <div class="md tk" data-track="skycity"><span>天 空 之 城</span><small>云海仙宫</small></div>
+            <div class="md tk" data-track="akina"><span>秋 名 山</span><small>山道发卡弯</small></div>
+          </div>
+          <div class="pgrid tgrid" id="trackStats"></div>
+          <div class="fieldlabel" style="margin-top:9px">本 赛 道 排 行 · 总 耗 时</div>
+          <ol class="board" id="menuBoard"></ol>
+          <p class="panehint" id="trackHint">卡片副标题里是这条图的目标时间，跑进目标会描金打勾；全图「通关 + 达标」才解锁限定车。</p>
+        </section>
+
+        <section class="mpane" data-pane="versus">
+          <div class="panehead"><b>线 上 对 战</b><span>最多 5 人同场</span></div>
+          <ul class="pfeatures">
+            <li><b>开房 / 加入</b>：房主拿到 5 位房号，一键发车，各端同步倒数</li>
+            <li><b>幽灵车同步</b>：对手画在赛道上，谁跑哪了实时可见，物理各跑各的不吃延迟</li>
+            <li><b>好友开黑</b>：好友码互加，房间里一键把人拉进来</li>
+          </ul>
+          <div class="pgrid vgrid" id="versusStats"></div>
+          <button class="btn" id="btnOnline" style="width:100%;margin-top:18px">线 上 对 战 · 最 多 5 人</button>
+          <p class="panehint">房号在房间页可以复制成邀请文案；好友面板就在对战大厅里，加了好友就能一键拉人。</p>
+        </section>
+
+        <section class="mpane" data-pane="rank">
+          <div class="panehead"><b>排 行 榜</b><span>三天一期 · 总耗时榜</span></div>
+          <div class="rankhead">
+            <div class="chips" id="rankTracks"></div>
+            <span class="cloudchip sea" id="rankSeason" style="display:none"></span>
+          </div>
+          <ol class="board ranklist" id="rankBoard"></ol>
+          <div class="pgrid two rankstats" id="rankStats"></div>
+          <p class="panehint">只统计当前这一期（每 3 天清零重排）：跑完 3 圈即入榜，按总耗时从快到慢排。云同步开启时会合并各端成绩。</p>
+        </section>
+
+        <section class="mpane" data-pane="ach">
+          <div class="panehead"><b>成 就 墙</b><span>解锁即发游戏币 · 成就点计入档案</span></div>
+          <div class="achbar">
+            <span class="num" id="achCount">已 解 锁 0 / 14</span>
+            <span class="lb">成 就 点</span><span class="num" id="achPts">0 / 2,920</span>
+          </div>
+          <div id="achGrid"></div>
+          <p class="panehint">成就按「累计」记账，换车、换图、重开都不会清零；解锁的奖励直接进钱包，不用领。</p>
+        </section>
+
+        <section class="mpane" data-pane="setting">
+
+
+          <div class="panehead"><b>设 置</b><span>音量与按键</span></div>
+          <div class="volbox" style="max-width:360px">
+            <div class="volrow">
+              <span>音 乐</span>
+              <input type="range" class="volrange" id="volMusic" min="0" max="100" step="1" value="100" aria-label="背景音乐音量">
+              <b class="volval" id="volMusicV">100</b>
+            </div>
+            <div class="volrow">
+              <span>音 效</span>
+              <input type="range" class="volrange" id="volSfx" min="0" max="100" step="1" value="100" aria-label="游戏音效音量">
+              <b class="volval" id="volSfxV">100</b>
+            </div>
+          </div>
+          <div class="fieldlabel" style="margin-top:22px">车 灯</div>
+          <div class="hlrow">
+            <span>前 大 灯</span>
+            <div class="hlbtn" id="hlOn">开</div>
+            <div class="hlbtn" id="hlOff">关</div>
+            <em id="hlHint">关闭后车头灯组熄灭，夜里不再照路</em>
+          </div>
+          <div class="fieldlabel" style="margin-top:22px">漂 移 喷 射</div>
+          <div class="hlrow">
+            <span>触 发</span>
+            <div class="hlbtn" id="burstAuto">自动</div>
+            <div class="hlbtn" id="burstManual">手动</div>
+            <em id="burstHint">自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后再按一次前进才喷</em>
+          </div>
+          <div class="fieldlabel" style="margin-top:22px">按 键</div>
+          <div class="keysline">
+            <span><kbd>W</kbd>油门</span>
+            <span><kbd>S</kbd>刹车/倒车</span>
+            <span><kbd>A</kbd><kbd>D</kbd>转向</span>
+            <span><kbd>SPACE</kbd>手刹漂移</span>
+            <span><kbd>SHIFT</kbd>氮气</span>
+            <span><kbd>W</kbd>漂移后喷射</span>
+            <span><kbd>ESC</kbd>暂停</span>
+            <span><kbd>R</kbd>重开</span>
+            <span><kbd>K</kbd><kbd>M</kbd>音频</span>
+            <span><kbd>L</kbd>车灯开关</span>
+            <span><kbd>T</kbd>聊天呼出/关闭</span>
+          </div>
+        </section>
+
+
+        <div class="mpfade" id="mpfade" aria-hidden="true"></div>
+
+      </div>
+    </div>
+
+    <div class="ctafix">
+      <button class="btn start" id="btnStart">
+        <span class="s1">开 始 比 赛</span>
+        <span class="s2" id="startSub">3 圈计时赛 · 3 · 2 · 1 倒数发车</span>
+      </button>
+      <button class="btn ghost" id="btnGoVersus">线 上 对 战 · 最 多 5 人</button>
+    </div>
+  </div>
+</div>
+
+<div class="accsheet" id="accSheet" hidden>
+  <div class="accsheet-mask" id="accMask"></div>
+  <div class="accsheet-box" role="dialog" aria-label="游玩模式与账号">
+    <div class="accsheet-head">
+      <b>游 玩 模 式</b>
+      <span id="accModeSub">游客 · 进度只存在这台设备</span>
+      <button class="accx" id="accClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <button class="accfig" id="accFig" type="button">
+      <b>改 变 人 物 形 象 · 换 装</b>
+      <span id="accFigSub">选性别、换造型、改配色，左边展示台实时预览</span>
+    </button>
+<div class="accwrap">
+
+            <div id="accGuest">
+              <div class="chips" id="accTabs">
+                <button class="chip sel" data-atab="login" type="button">登 录</button>
+                <button class="chip" data-atab="reg" type="button">注 册</button>
+                <button class="chip" data-atab="reset" type="button">忘记密码</button>
+              </div>
+
+              <div class="accform" id="accFormLogin">
+                <div class="fieldlabel">用 户 名</div>
+                <input class="nameinput" id="accUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
+                <div class="fieldlabel" style="margin-top:10px">密 码</div>
+                <input class="nameinput" id="accPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
+                <button class="btn" id="accLogin" type="button">登 录 并 同 步 存 档</button>
+              </div>
+
+              <div class="accform" id="accFormReg" hidden>
+                <div class="fieldlabel">用 户 名</div>
+                <input class="nameinput" id="regUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
+                <div class="fieldlabel" style="margin-top:10px">密 码</div>
+                <input class="nameinput" id="regPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
+                <div class="fieldlabel" style="margin-top:10px">密 保 问 题（忘记密码时用来找回）</div>
+                <select class="accsel" id="regSecq"></select>
+                <div class="fieldlabel" style="margin-top:10px">密 保 答 案</div>
+                <input class="nameinput" id="regSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="记住它，找回密码要用">
+                <button class="btn" id="accReg" type="button">注 册 并 登 录</button>
+              </div>
+
+              <div class="accform" id="accFormReset" hidden>
+                <div class="fieldlabel">用 户 名</div>
+                <input class="nameinput" id="rstUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="要找回的账号">
+                <button class="btn ghost" id="accResetQ" type="button" style="margin-top:10px">查 询 密 保 问 题</button>
+                <div class="accsecq" id="rstQ" hidden style="margin-top:10px"></div>
+                <div class="fieldlabel" style="margin-top:10px">密 保 答 案</div>
+                <input class="nameinput" id="rstSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="注册时填的答案">
+                <div class="fieldlabel" style="margin-top:10px">新 密 码</div>
+                <input class="nameinput" id="rstPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
+                <button class="btn" id="accReset" type="button">重 置 密 码</button>
+              </div>
+
+              <p class="panehint">没登录也能玩（游客模式），进度只存在这台设备上。注册或登录后，车辆解锁与改装、人物形象、设置和战绩都会自动存到云端，换手机或电脑登录同一账号就能接着玩。</p>
+            </div>
+
+            <div id="accMember" hidden>
+              <div class="accme">
+                <b id="accName">已登录</b>
+                <span id="accState">云端存档：已同步</span>
+              </div>
+              <div class="accbtns">
+                <button class="btn" id="accPush" type="button">立 即 上 传 存 档</button>
+                <button class="btn ghost" id="accPull" type="button">从 云 端 恢 复</button>
+                <button class="btn quit" id="accLogout" type="button">退 出 登 录</button>
+              </div>
+              <div class="acccol">
+                <div class="fieldlabel">修 改 密 码</div>
+                <input class="nameinput" id="accOld" type="password" maxlength="32" autocomplete="off" placeholder="原密码">
+                <input class="nameinput" id="accNew" type="password" maxlength="32" autocomplete="off" placeholder="新密码（至少 6 位）" style="margin-top:6px">
+                <button class="btn ghost" id="accChg" type="button" style="margin-top:10px">确 认 修 改</button>
+              </div>
+              <p class="panehint">进度改动后约 3 秒自动上传；「从云端恢复」会把云端存档和这台设备的进度合并后重新载入。</p>
+            </div>
+
+            <div class="accmsg" id="accMsg"></div>
+          
+  </div>
+</div>
+</div>
+
+<div class="screen" id="trackPick">
+  <div class="card tpcard">
+    <div class="kicker">SELECT CIRCUIT · 5 TRACKS</div>
+    <h1 style="font-size:38px">选 择 赛 道</h1>
+    <p class="sub" id="tpSub">按场地生成的赛道演示图 · 点一张图看详情，确认后倒数发车</p>
+    <div class="tpick" id="tpick"></div>
+    <div class="tpLaps">
+      <span>圈 数</span>
+      <div class="hlbtn" id="laps3">3 圈</div>
+      <div class="hlbtn" id="laps5">5 圈</div>
+      <em id="lapsHint">3 圈短平快 · 5 圈更吃节奏</em>
+    </div>
+    <div class="tpfoot">
+      <button class="btn ghost" id="tpBack">返 回 菜 单</button>
+      <button class="btn start" id="tpGo">
+        <span class="s1">进 入 赛 道</span>
+        <span class="s2" id="tpGoSub">霓虹湾 · 3 圈计时赛</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="lobby">
+  <div class="card" style="max-width:600px">
+    <div class="kicker">ONLINE VERSUS · UP TO 5</div>
+    <h1 style="font-size:42px">线上对战</h1>
+    <p class="sub" id="lobbySub">开一间房，把房号发给朋友，最多 5 人同场竞速</p>
+
+    <div id="lobbyEntry">
+      <button class="btn" id="btnCreateRoom">创 建 房 间</button>
+      <div class="joinrow">
+        <input id="joinCode" maxlength="5" placeholder="房号" autocomplete="off" spellcheck="false">
+        <button class="btn ghost" id="btnJoinRoom">加 入 房 间</button>
+      </div>
+      <div class="pubwrap">
+        <div class="pubhead">
+          <span class="lbl">公 共 房 间</span>
+          <b id="pubCount"></b>
+          <span class="sp"></span>
+          <button class="mini" id="btnPubRefresh">刷 新</button>
+        </div>
+        <ul class="publist" id="pubList"><li class="pubempty">正在获取房间…</li></ul>
+        <div class="pubnote" id="pubNote"></div>
+      </div>
+      <div class="roomhint" id="lobbyHint"></div>
+    </div>
+
+    <div id="lobbyRoom" style="display:none">
+      <div class="roomcode">
+        <span>房 号</span><b id="roomCode">-----</b><i id="roomRole">房主</i>
+        <button class="mini" id="btnCopyRoom">复制房号</button>
+      </div>
+      <div class="fieldlabel">对 战 赛 道</div>
+      <div class="tracks" id="roomTracks"></div>
+      <div class="fieldlabel">参 战 车 手 <span id="roomCount" style="color:rgba(255,255,255,.6)">1 / 5</span></div>
+      <ol class="slots" id="roomSlots"></ol>
+      <div class="rowline" style="gap:10px;margin:16px 0 0">
+        <button class="btn" id="btnRoomStart">开 始 对 战</button>
+        <button class="btn quit" id="btnRoomLeave">离 开 房 间</button>
+      </div>
+      <div class="roomhint" id="roomHint"></div>
+    </div>
+
+    <div class="social" id="social">
+      <div class="sochead">
+        <span class="lbl">我 的 好 友 码</span>
+        <b id="myFriendCode">------</b>
+        <span class="sp"></span>
+        <button class="mini" id="btnCopyFriend">复制</button>
+      </div>
+      <div class="socadd">
+        <input id="addCode" maxlength="6" placeholder="输入好友码" autocomplete="off" spellcheck="false">
+        <button class="mini" id="btnAddFriend">加好友</button>
+      </div>
+      <div class="soclist" id="friendList"></div>
+      <div class="socempty" id="friendEmpty">把好友码发给朋友，互加之后在房间里就能一键邀请开黑</div>
+    </div>
+
+    <button class="btn ghost" id="btnLobbyBack" style="margin-top:14px">返 回</button>
+  </div>
+</div>
+
+<div id="inviteBar"></div>
+
+<div class="screen" id="pause">
+  <div class="card" style="max-width:460px;text-align:center">
+    <div class="kicker">PAUSED</div>
+    <h1 style="font-size:44px">暂停</h1>
+    <p class="sub" style="margin-bottom:16px">按 ESC 继续</p>
+    <div class="pausemix">
+      <div class="volrow big">
+        <span>音 乐</span>
+        <input type="range" class="volrange" id="pvolMusic" min="0" max="100" step="1" value="100" aria-label="背景音乐音量">
+        <b class="volval" id="pvolMusicV">100</b>
+      </div>
+      <div class="volrow big">
+        <span>音 效</span>
+        <input type="range" class="volrange" id="pvolSfx" min="0" max="100" step="1" value="100" aria-label="游戏音效音量">
+        <b class="volval" id="pvolSfxV">100</b>
+      </div>
+      <div class="volrow big">
+        <span>帧 率</span>
+        <b class="volval" id="pausePerf" style="min-width:112px;text-align:left">— FPS</b>
+      </div>
+      <div class="volrow big">
+        <span>漂移喷射</span>
+        <span id="pburstGrp" style="display:flex;gap:6px">
+          <i class="hlbtn" id="pburstAuto" style="padding:4px 12px;font-size:10px;letter-spacing:.14em;font-style:normal">自动</i>
+          <i class="hlbtn" id="pburstManual" style="padding:4px 12px;font-size:10px;letter-spacing:.14em;font-style:normal">手动</i>
+        </span>
+      </div>
+    </div>
+    <button class="btn" id="btnResume">继 续</button>
+    <button class="btn ghost" id="btnRestart" style="margin-left:10px">重 开</button>
+    <div style="margin-top:12px">
+      <button class="btn quit" id="btnQuit">退 出 本 场</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="result">
+  <div class="card" style="max-width:560px">
+    <div class="kicker" id="resKicker">RACE COMPLETE</div>
+    <h1 style="font-size:46px" id="resTitle">完 赛</h1>
+    <div class="gradebox">
+      <div class="gbadge g2" id="resGrade"><span>A</span></div>
+      <div class="gside">
+        <div class="gk">本 场 评 级</div>
+        <div class="gtier" id="resTier"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="gcaps"><span>C</span><span>B</span><span>A</span><span>S</span><span>SS</span><span>SSS</span></div>
+        <div class="gcmp" id="resGradeCmp"></div>
+        <div class="gcmp gcaps2" id="resGradeBest" style="margin-top:3px;color:rgba(255,255,255,.44)"></div>
+      </div>
+    </div>
+    <div class="statgrid">
+      <div class="stat hi"><div class="k">总 耗 时</div><div class="v num" id="resTotal">--:--.---</div></div>
+      <div class="stat"><div class="k">最 佳 单 圈</div><div class="v num" id="resBest">--:--.---</div></div>
+      <div class="stat"><div class="k">漂 移 总 分</div><div class="v num" id="resDrift">0</div></div>
+      <div class="stat"><div class="k">最 高 连 击</div><div class="v num" id="resCombo">×1.0</div></div>
+    </div>
+    <div class="coinline" id="resCoinLine">
+      <span class="ck">本 场 奖 励</span>
+      <b id="resCoin">◆ +0</b>
+      <em id="resCoinNote"></em>
+    </div>
+    <div class="rankline" id="resRank"></div>
+    <div id="resPar"></div>
+    <ol class="board" id="resVersus" style="display:none"></ol>
+    <div class="rescap" id="resBoardCap">本 赛 道 排 行 · 总 耗 时 <span class="cloudchip sea" id="resSeasonChip" style="display:none"></span></div>
+    <ol class="board" id="resBoard"></ol>
+    <button class="btn" id="btnAgain" style="margin-top:18px">再 来 一 局</button>
+    <button class="btn ghost" id="btnAgainOnline" style="margin-top:18px;margin-left:10px;display:none">留 在 房 间</button>
+    <button class="btn ghost" id="btnBackMenu" style="margin-top:18px;margin-left:10px">返 回 菜 单</button>
+  </div>
+</div>
+
+<!-- build:scripts -->
+</body>
+</html>

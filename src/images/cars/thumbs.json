@@ -1,0 +1,13 @@
+{
+  "sports": "v5|p|sports|#e8233f|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "g": "v5|file:g63_hd.glb?v=1|g|#e9edf2|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "f": "v5|p|f|#ff8a1e|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "f488": "v5|file:f488_hd.glb?v=1|f488|#d8111d|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "r": "v5|p|r|#2f7dff|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "t": "v5|p|t|#5df3ff|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "l": "v5|p|l|#ff2f7a|none/none/none|0|1|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "f12": "v5|p|f12|#8a4bff|none/none/none|0|2|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
+  "lsv": "v5|file:lsv_hd.glb?v=1|lsv|#1f7a45|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "evo": "v5|file:evo_hd.glb?v=14|evo|#eef1f5|none/none/none|0|1|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "evor": "v5|file:apollo_evo.glb?v=2|evor|#f4f6f8|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50"
+}

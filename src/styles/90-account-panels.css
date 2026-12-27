@@ -1,0 +1,224 @@
+/* ===== 顶部「游玩模式」入口 + 账号/形象弹层 ===== */
+.accsheet{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:4vh 3vw;}
+.accsheet[hidden]{display:none;}
+.accsheet-mask{position:absolute;inset:0;background:rgba(6,7,16,.72);backdrop-filter:blur(6px);}
+.accsheet-box{position:relative;width:min(560px,94vw);max-height:92vh;overflow:auto;
+  background:linear-gradient(160deg,rgba(28,20,44,.98),rgba(16,14,30,.99));
+  border:1px solid rgba(255,120,170,.32);border-radius:20px;padding:18px 20px 20px;
+  box-shadow:0 26px 70px rgba(0,0,0,.62);}
+.accsheet-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.accsheet-head b{font-size:15px;letter-spacing:.18em;color:#fff;}
+.accsheet-head span{font-size:10.5px;color:rgba(214,226,255,.62);}
+.accx{margin-left:auto;width:26px;height:26px;border-radius:9px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:#fff;font-size:12px;cursor:pointer;}
+.accfig{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;cursor:pointer;
+  padding:12px 14px;margin-bottom:14px;border-radius:14px;color:#fff;
+  border:1px solid rgba(120,220,255,.34);
+  background:linear-gradient(120deg,rgba(70,200,255,.16),rgba(255,90,160,.16));}
+.accfig b{font-size:13px;letter-spacing:.14em;}
+.accfig span{font-size:10px;color:rgba(214,226,255,.66);}
+.accfig:hover{border-color:rgba(120,220,255,.6);}
+.lookmini{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none;}
+.lkmini{appearance:none;cursor:pointer;flex:none;padding:3px 9px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);
+  color:rgba(226,234,255,.82);font-size:9.5px;letter-spacing:.08em;white-space:nowrap;}
+.lkmini:hover{color:#fff;border-color:rgba(120,220,255,.5);}
+.lookmini+.lkdone,.lookmini .lkdone{margin-left:0;}
+
+  /* ================= 统一面板尺寸 + 隐藏档案「当前形象」 ================= */
+  /* 面板固定一块 330 高：卡片高度跟着内容走，切页不再忽大忽小；
+     内容超出就在面板里滚动（滑杆由通用 .sbx 自动生成），短页在面板里垂直居中 */
+  @media (min-width:881px) and (min-height:601px){
+    #menu .card.menushell{height:auto;}
+    #menu .card.menushell #mpanes{height:350px;flex:0 0 auto;padding-bottom:2px;}
+  }
+  @media (max-width:880px),(max-height:600px){
+    #menu .card.menushell{height:calc(100vh - 24px);}
+    #menu .card.menushell #mpanes{height:350px;flex:0 0 auto;max-height:calc(100vh - 190px);}
+  }
+  /* 短页在 330 的框里垂直居中，长页（改装/车库）照常在框里滚动 */
+  #menu .card.menushell #mpanes>.mpane.on{display:flex;flex-direction:column;justify-content:safe center;
+    height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:rgba(110,222,255,.55) rgba(255,255,255,.06);padding-right:2px;}
+  #menu .card.menushell #mpanes>.mpane.on::-webkit-scrollbar{width:5px;}
+  #menu .card.menushell #mpanes>.mpane.on::-webkit-scrollbar-thumb{background:rgba(110,222,255,.5);border-radius:3px;}
+  #menu .card.menushell #mpanes>.mpane.on::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:3px;}
+  /* 车手档案：展示台跟着面板高度走，不再按 16:10 顶破 330 的框（会把车裁掉） */
+  #menu .card.menushell #mpanes>.mpane.on[data-pane="driver"]{justify-content:stretch;}
+  #menu .card.menushell .driverbox{height:100%;}
+  #menu .card.menushell .mpane[data-pane="driver"]>.panehead{margin-bottom:7px;}
+  #menu .card.menushell .mpane[data-pane="garage"]>.panehead{margin-bottom:2px;}
+  /* 展示台保持 16:10 取景（否则矮框会把人物裁出画面），横向居中、两侧留窄边 */
+  #menu .card.menushell .showstage{height:100%;aspect-ratio:auto;width:100%;max-width:100%;margin:0 auto;min-height:0;}
+  #menu .card.menushell .showstage canvas{height:100%;}
+  /* 中间这块别再撑满卡片，卡片高度跟着 330 走，按钮紧贴面板下方 */
+  #menu .card.menushell .msbody{flex:0 0 auto;}
+  /* 左侧菜单比 330 高一点，面板在中间这块里垂直居中，上下留白均分，不再吊在顶上 */
+  #menu .card.menushell .mpanes{align-self:center;}
+  /* 右栏在 330 里塞得下：格子压矮、间距收紧，不再出现内部滑杆 */
+  #menu .card.menushell .drvside{gap:6px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+    scrollbar-color:rgba(110,222,255,.45) transparent;}
+  /* 右栏内容不许被 flex 压扁：空间不够时靠 drvside 滚动，而不是把数字切一半 */
+  #menu .card.menushell .drvside>*{flex:0 0 auto;}
+  #menu .card.menushell .drvside .pcell{flex:0 0 auto;}
+  #menu .card.menushell .drvview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+    justify-content:safe center;scrollbar-width:thin;
+    scrollbar-color:rgba(110,222,255,.5) rgba(255,255,255,.06);}
+  #menu .card.menushell .drvview::-webkit-scrollbar{width:5px;}
+  #menu .card.menushell .drvview::-webkit-scrollbar-thumb{background:rgba(110,222,255,.5);border-radius:3px;}
+  /* 形象定制态：参数面板自己滚，不被 350 的框裁掉下半截 */
+  #menu .card.menushell .driverbox.lookedit .drvside{overflow:hidden;}
+  #menu .card.menushell .driverbox.lookedit .drvedit{flex:1;min-height:0;overflow-y:auto;padding-right:3px;
+    scrollbar-width:thin;scrollbar-color:rgba(110,222,255,.55) rgba(255,255,255,.06);}
+  #menu .card.menushell .driverbox.lookedit .drvedit::-webkit-scrollbar{width:5px;}
+  #menu .card.menushell .driverbox.lookedit .drvedit::-webkit-scrollbar-thumb{background:rgba(110,222,255,.5);border-radius:3px;}
+  #menu .card.menushell .driverbox.lookedit{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);}
+  /* 定制态镜头拉近，左下角的名字条会压到腿上，直接收起来 */
+  #menu .driverbox.lookedit .showbar{display:none;}
+  #menu .card.menushell .drvside .pgrid{gap:6px;}
+  #menu .card.menushell .drvside .pinfo{padding:9px 11px 10px;}
+  #menu .card.menushell .drvside .pinfo .pgrid.two{margin-top:8px;gap:6px;}
+  #menu .card.menushell .drvside .pinfo .pgrid.two .pcell{min-height:44px;padding:5px 8px;}
+  #menu .card.menushell .drvside .pcell b{font-size:14px;}
+  #menu .card.menushell .drvside .pinfo .pdiv{margin:8px 0 0;}
+  #menu .card.menushell .drvside .pinfo .prank{margin:5px 0 0;padding:4px 10px;font-size:11px;}
+  #menu .card.menushell .drvside .pinfo .pbest{margin-top:7px;padding:7px 10px;font-size:11.5px;line-height:1.55;}
+  #menu .card.menushell .drvside .pinfo .psep{margin:3px 0 0;}
+  #menu .card.menushell .drvside .socrow{gap:6px;}
+  #menu .card.menushell .drvside .fieldlabel{margin-bottom:5px;}
+  /* 车库页：卡片/图/信息块一起收，350 的框里一屏看完，不出现半截行 */
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md{padding:6px 10px 7px;border-radius:12px;gap:1px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md img.carart,
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md .carart{height:62px;margin-bottom:1px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md span{font-size:12.5px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md small{font-size:9.5px;}
+  #menu .card.menushell .mpane[data-pane="garage"] > .panehint,
+  #menu .card.menushell .mpane[data-pane="garage"] .panehint{font-size:10.5px;margin:7px 0 0;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol{gap:6px;margin-top:3px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .garinfo{padding:8px 13px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .gartime{padding:6px 13px 5px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow{padding:1.5px 2px;font-size:11.5px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .carnote{font-size:11.5px;line-height:1.6;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .carstats{margin-top:6px;padding-top:7px;gap:12px;}
+  /* 目标时间列表改双列：9 条赛道从 9 行压到 5 行 */
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrows{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow{border-bottom:none;border-bottom:1px dashed rgba(255,255,255,.05);
+    padding:3px 2px;font-size:11px;line-height:1.25;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow .pp{font-size:10.5px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrows{gap:0 14px;}
+  #menu .card.menushell .mpane[data-pane="garage"] .garcol .carnote{font-size:11px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md img.carart,
+  #menu .card.menushell .mpane[data-pane="garage"] .models .md .carart{height:56px;}
+  /* 赛道页：卡片与统计块各收一档 */
+  #menu .card.menushell .mpane[data-pane="track"] .tracks .tk{padding:7px 10px;}
+  #menu .card.menushell .mpane[data-pane="track"] .tracks{gap:7px;margin-bottom:8px;}
+  #menu .card.menushell .mpane[data-pane="track"]>.sub{margin:1px 0 7px;font-size:11px;}
+  #menu .card.menushell .mpane[data-pane="track"] .tgrid{margin-top:0;}
+  #menu .card.menushell .mpane[data-pane="track"]>.panehint{margin-top:6px;}
+  #mpanes{flex:1 1 auto;}
+  /* 车手档案右栏「当前形象」整行隐藏（形象改由顶部「游玩模式」抽屉进入） */
+  #menu .drvside .lookcard{display:none !important;}
+  /* 开始比赛上方常驻圈数选择：选赛道时随手就能改 */
+  .ctafix .laprow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 9px;
+    pointer-events:auto;position:relative;z-index:2;}
+  .ctafix .laprow>span{font-size:9.5px;letter-spacing:.22em;color:rgba(255,255,255,.38);}
+  .ctafix .lapchip{appearance:none;cursor:pointer;font-family:inherit;padding:6px 17px;border-radius:999px;
+    font-size:11.5px;letter-spacing:.1em;color:rgba(255,255,255,.64);transition:.18s;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);}
+  .ctafix .lapchip:hover{color:#fff;border-color:rgba(93,243,255,.45);}
+  .ctafix .lapchip.on{color:#04121a;border-color:transparent;
+    background:linear-gradient(100deg,#5df3ff,#a9f8ff);box-shadow:0 0 20px rgba(93,243,255,.45);}
+
+  /* 磕碰：氮气条挨撞闪一下红，扣了多少一眼看得见 */
+  #boostWrap.hit{box-shadow:0 0 0 2px rgba(255,62,96,.92),0 0 26px rgba(255,62,96,.6) !important;
+    animation:boostHitPulse .42s ease;}
+  @keyframes boostHitPulse{0%{filter:brightness(2.1) saturate(1.8);}100%{filter:none;}}
+
+  /* 赛道卡：给最小宽度，9 张图自动换行，不再挤成一排被裁掉 */
+  #menu .tracks .md{flex:1 1 122px;min-width:118px;}
+  /* 改装页内容多：面板内滚动（滑杆由通用 .sbx 自动生成） */
+  #mpanes>.mpane.on{min-height:0;}
+
+  /* ================= 主页统一：展示台 330 / 数据格齐平 ================= */
+  /* 展示台固定 330 高，右栏卡片与它上下齐平；车库、改装、赛道等页面板同一高度 */
+  @media (min-width:881px) and (min-height:601px){
+    /* 面板高度不再写死：跟着左侧菜单拉伸，顶部对齐「车手」、底部对齐「设置」 */
+    /* 其他页面的内容也跟着撑满面板：首块贴顶、末块贴底 */
+    /* 内容平均分布到面板高度：首块贴顶、末块贴底，空隙均摊，跟左侧菜单上下齐平 */
+    #menu .card.menushell #mpanes>.mpane.on{justify-content:space-between;min-height:0;height:100%;}
+    #menu .card.menushell #mpanes>.mpane.on[data-pane="tune"]{height:auto;}
+    /* 内容少的页（对战 / 排行 / 设置）：内容紧凑顶对齐，空白全部留在底部 */
+    #menu .card.menushell #mpanes>.mpane.on[data-pane="versus"],
+    #menu .card.menushell #mpanes>.mpane.on[data-pane="rank"],
+    #menu .card.menushell #mpanes>.mpane.on[data-pane="setting"]{justify-content:flex-start;}
+    #menu .card.menushell .mpane.on[data-pane="driver"]{justify-content:stretch;}
+    #menu .card.menushell .gargrid{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+    #menu .card.menushell .garcol{flex:1 1 auto;min-height:0;}
+    #menu .card.menushell .models{flex:0 0 auto;}
+    /* 成就墙条目多：面板内滚动，别顶破底边 */
+    #menu .card.menushell .mpane.on[data-pane="ach"]{max-height:100%;overflow:hidden;}
+    #menu .card.menushell .mpane.on[data-pane="ach"] #achGrid{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px;}
+    #menu .card.menushell .msbody{flex:0 0 auto;align-items:stretch;}
+    #menu .card.menushell #mpanes{height:auto;max-height:none;align-self:stretch;padding-bottom:0;}
+    #menu .card.menushell .mpane.on[data-pane="driver"]>.panehead{display:flex;}
+    #menu .card.menushell .driverbox{grid-template-rows:minmax(0,1fr);align-items:stretch;margin-bottom:0;
+      flex:1 1 auto;min-height:0;height:auto;}
+    #menu .card.menushell .showstage{height:100%;aspect-ratio:auto;align-self:stretch;}
+    #menu .card.menushell .showstage canvas{height:100%;}
+    #menu .card.menushell .drvside{max-height:none;height:100%;}
+  }
+  @media (max-width:880px),(max-height:600px){
+    #menu .card.menushell #mpanes{height:calc(100vh - 190px);max-height:calc(100vh - 176px);}
+    #menu .card.menushell .mpane.on[data-pane="driver"]>.panehead{display:none;}
+    #menu .card.menushell .driverbox{gap:10px;grid-template-rows:minmax(0,1fr);}
+    #menu .card.menushell .showstage{height:100%;aspect-ratio:auto;align-self:stretch;}
+    #menu .card.menushell .showstage canvas{height:100%;}
+    /* 横屏矮框里的右栏：格子压矮，一屏看到全部 */
+    #menu .card.menushell .drvside .pinfo{padding:8px 9px;gap:5px;}
+    #menu .card.menushell .drvside .pinfo .prank{padding:4px 9px;font-size:10px;letter-spacing:.08em;}
+    #menu .card.menushell .drvside .pinfo .pgrid.two{row-gap:5px;column-gap:6px;}
+    #menu .card.menushell .drvside .pinfo .pcell{min-height:0;padding:4px 8px;}
+    #menu .card.menushell .drvside .pinfo .pcell .k{font-size:7.6px;margin-bottom:2px;}
+    #menu .card.menushell .drvside .pinfo .pcell .v{font-size:12.6px;line-height:1.15;}
+    #menu .card.menushell .drvside .pinfo .pbest{padding:4px 8px;font-size:8.6px;line-height:1.35;}
+  }
+  /* ---- 右栏：数据格两列等高，整卡与展示台顶底齐平 ---- */
+  @media (min-width:881px) and (min-height:601px){
+    #menu .card.menushell #mnav{gap:4px;padding-top:0;padding-bottom:0;}
+    #menu .card.menushell .mni{padding:7px 12px;}
+    #menu .card.menushell .mni b{font-size:16.5px;}
+    #menu .card.menushell .mni small{font-size:10px;}
+    #menu .card.menushell .drvside{gap:0;overflow-y:hidden;}
+    #menu .card.menushell .drvside .pinfo{padding:11px 12px 10px;gap:7px;height:100%;justify-content:flex-start;}
+    #menu .card.menushell .drvside .pinfo .prank{padding:7px 11px;font-size:11px;letter-spacing:.14em;}
+    #menu .card.menushell .drvside .pinfo .pgrid.two{row-gap:7px;column-gap:8px;
+      align-content:center;flex:1 1 auto;grid-auto-rows:auto;}
+    #menu .card.menushell .drvside .pinfo .pgrid.two .pcell{min-height:0;height:52px;padding:4px 10px;
+      display:flex;flex-direction:column;justify-content:center;}
+    #menu .card.menushell .drvside .pinfo .pcell .k{font-size:8.4px;letter-spacing:.16em;margin-bottom:4px;}
+    #menu .card.menushell .drvside .pinfo .pcell .v{font-size:14.6px;line-height:1.2;}
+    #menu .card.menushell .drvside .pinfo .psep{margin:0;padding-top:3px;font-size:8.2px;line-height:1.2;letter-spacing:.2em;}
+    #menu .card.menushell .drvside .pinfo .pbest{margin-top:auto;padding:8px 11px;font-size:9.6px;line-height:1.5;}
+  }
+  /* 车库页在 350 的框里一屏放下：车卡压矮、信息区收紧 */
+  @media (min-width:881px) and (min-height:601px){
+    #menu .card.menushell .models .md{padding:7px 9px 8px;gap:3px;}
+    #menu .card.menushell .carart{height:42px;}
+    #menu .card.menushell img.carart{height:46px;}
+    #menu .card.menushell .models .md span{font-size:12px;}
+    #menu .card.menushell .models .md small{font-size:9.5px;}
+    #menu .card.menushell .unlocktip{margin-top:5px;padding:5px 10px;font-size:11px;}
+    #menu .card.menushell .crsl{margin-top:5px;}
+    #menu .card.menushell .garcol .garinfo{padding:7px 13px 7px;}
+    #menu .card.menushell .garcol .gartime{padding:9px 13px 7px;}
+    #menu .card.menushell .garcol .parrow{padding:3px 2px;font-size:12px;}
+    #menu .card.menushell .carnote{font-size:11px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;
+      -webkit-box-orient:vertical;overflow:hidden;}
+    #menu .card.menushell .garcol{margin-top:6px;gap:9px;}
+  }
+  /* 数据格：两列等高、同一行格子顶底齐平，不再各自高低不一 */
+  #menu .drvside .pinfo .pgrid.two{grid-auto-rows:1fr;align-items:stretch;row-gap:8px;}
+  #menu .drvside .pinfo .pcell{min-height:0;justify-content:center;}
+  #menu .card.menushell .drvside .pinfo .pgrid.two .pcell{min-height:0;}
+

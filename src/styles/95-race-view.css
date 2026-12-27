@@ -1,0 +1,53 @@
+  /* ================= 赛道内：左下雷达 + 多视角按钮 ================= */
+  #camBtn{display:none;position:absolute;right:22px;top:20px;z-index:7;align-items:center;gap:8px;
+    height:38px;padding:0 12px 0 10px;border-radius:999px;color:#eafcff;
+    border:1px solid rgba(93,243,255,.34);background:linear-gradient(150deg,rgba(20,30,52,.78),rgba(8,10,22,.72));
+    box-shadow:0 10px 26px rgba(0,0,0,.38),0 0 22px rgba(93,243,255,.12),inset 0 1px 0 rgba(255,255,255,.10);
+    backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
+    font:inherit;font-size:12px;letter-spacing:.08em;cursor:pointer;pointer-events:none;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  body.racing #camBtn{display:inline-flex;pointer-events:auto;}
+  #camBtn:active{transform:scale(.96);}
+  #camBtn .camLens{position:relative;width:17px;height:13px;border-radius:4px;display:inline-block;
+    border:1.5px solid rgba(166,246,255,.92);box-shadow:0 0 10px rgba(93,243,255,.35);}
+  #camBtn .camLens::before{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
+    transform:translate(-50%,-50%);background:#5df3ff;box-shadow:0 0 8px #5df3ff;}
+  #camBtn .camLens::after{content:'';position:absolute;left:3px;top:-3px;width:6px;height:2px;border-radius:2px;
+    background:rgba(166,246,255,.92);}
+  #camBtn b{font-weight:700;white-space:nowrap;}
+  #camBtn em{font-style:normal;font-size:9px;line-height:1;padding:3px 5px;border-radius:5px;
+    color:rgba(220,248,255,.72);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);}
+
+  body.racing #mapWrap{left:22px;right:auto;top:auto;bottom:22px;width:158px;height:158px;
+    pointer-events:auto;cursor:zoom-in;touch-action:manipulation;overflow:hidden;
+    background:radial-gradient(circle at 50% 32%,rgba(38,20,66,.95),rgba(8,5,18,.86) 74%);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    transition:width .22s ease,height .22s ease,left .22s ease,bottom .22s ease,box-shadow .22s ease;}
+  body.racing #mapWrap:hover{border-color:rgba(93,243,255,.42);
+    box-shadow:0 12px 32px rgba(0,0,0,.52),0 0 34px rgba(93,243,255,.20),inset 0 1px 0 rgba(255,255,255,.12);}
+  body.racing #mapWrap.expanded{position:fixed;left:50%;top:50%;bottom:auto;
+    width:min(72vw,318px);height:min(72vw,318px);transform:translate(-50%,-50%);
+    cursor:zoom-out;z-index:9;
+    background:radial-gradient(circle at 50% 32%,rgba(38,20,66,.98),rgba(8,5,18,.94) 74%);
+    box-shadow:0 22px 70px rgba(0,0,0,.68),0 0 54px rgba(93,243,255,.28);}
+  #mapZoomGlyph{position:absolute;right:9px;top:9px;z-index:2;width:20px;height:20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;
+    color:rgba(230,252,255,.82);background:rgba(5,10,22,.58);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;}
+  body.racing #mapWrap.expanded #mapZoomGlyph{right:12px;top:12px;}
+  @media (hover:hover) and (pointer:fine) and (min-width:901px){
+    body.racing #driftHud{left:202px;bottom:28px;}
+  }
+  @media (pointer:coarse),(max-width:900px){
+    #camBtn{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));
+      height:34px;padding:0 10px;gap:6px;font-size:11px;}
+    #camBtn em{display:none;}
+    body.racing #mapWrap{width:84px;height:84px;left:calc(10px + env(safe-area-inset-left));
+      bottom:calc(178px + env(safe-area-inset-bottom));padding:5px;}
+    #mapZoomGlyph{width:16px;height:16px;font-size:9px;right:6px;top:6px;}
+    body.racing #mapWrap.expanded{bottom:auto;width:min(74vw,300px);height:min(74vw,300px);padding:7px;}
+  }
+  @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+    body.racing #mapWrap{width:72px;height:72px;bottom:calc(160px + env(safe-area-inset-bottom));}
+    #camBtn{height:30px;top:calc(6px + env(safe-area-inset-top));}
+  }

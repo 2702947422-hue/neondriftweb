@@ -1,0 +1,178 @@
+
+  /* =========================================================
+     6. 车辆模型
+     ========================================================= */
+  // 车型规格（轮子尺寸、轮距、轴距、特效尺寸、相机偏移）
+  const CAR_SPEC = {
+    sports: {
+      wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.86, axleF: 1.30, axleR: -1.30,
+      wheelRF: 0.318, tireWF: 0.196,
+      contactW: 3.4, contactL: 5.0, glowW: 4.6, glowL: 5.6, poolZ: 8.2,
+      flameX: 0.34, flameY: 0.34, flameZ: -2.15,
+      smokeX: 0.94, smokeBack: 1.30,
+      camBack: 0, camHeight: 0, lookY: 0.92, menuRad: 11.5
+    },
+    g: {
+      // 2026-12-25 起 g = 梅赛德斯 G63 AMG 高模：轮径 0.397 / 胎宽 0.317 / 轮心 x±0.80 /
+      // 轴距 2.902（前 1.544 后 -1.358，模型根节点已把轴心中点平移到原点），车底贴地。
+      wheelR: 0.397, tireW: 0.317, rimR: 0.255, track: 0.80, axleF: 1.451, axleR: -1.451, bodyY: 0.0,
+      contactW: 3.6, contactL: 5.2, glowW: 4.8, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.55, flameY: 0.62, flameZ: -2.40,
+      smokeX: 1.00, smokeBack: 1.50,
+      camBack: 1.25, camHeight: 0.95, lookY: 1.25, menuRad: 13.0
+    },
+    f: {
+      wheelR: 0.355, tireW: 0.28, rimR: 0.255, track: 0.90, axleF: 1.34, axleR: -1.36,
+      wheelRF: 0.328, tireWF: 0.218,
+      contactW: 3.5, contactL: 5.1, glowW: 4.8, glowL: 5.8, poolZ: 8.4,
+      flameX: 0.30, flameY: 0.40, flameZ: -2.30,
+      smokeX: 0.96, smokeBack: 1.36,
+      camBack: -0.15, camHeight: -0.1, lookY: 0.86, menuRad: 11.2
+    },
+    // 法拉利 488 Pista（2026-12-25 新增高模）：源包统一约 1.58 倍尺度，离线根节点
+    // ×0.631 并对轴/贴地；归一化后胎半径 .345、前轴 z≈+1.322 / 后轴≈-1.322、轮心 x≈±.84。
+    f488: {
+      wheelR: 0.345, wheelRF: 0.330, tireW: 0.285, tireWF: 0.245, rimR: 0.252,
+      track: 0.835, axleF: 1.322, axleR: -1.322, bodyY: 0.0,
+      contactW: 3.5, contactL: 5.0, glowW: 4.8, glowL: 5.7, poolZ: 8.3,
+      flameX: 0.30, flameY: 0.38, flameZ: -2.12,
+      smokeX: 0.96, smokeBack: 1.30,
+      camBack: -0.16, camHeight: -0.10, lookY: 0.85, menuRad: 11.2,
+      perf: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 }
+    },
+    r: {
+      wheelR: 0.52, tireW: 0.36, rimR: 0.30, track: 0.96, axleF: 1.66, axleR: -1.60,
+      contactW: 4.2, contactL: 6.4, glowW: 5.6, glowL: 7.0, poolZ: 9.2,
+      flameX: 0.52, flameY: 0.56, flameZ: -2.92,
+      smokeX: 1.06, smokeBack: 1.70,
+      camBack: 1.35, camHeight: 1.05, lookY: 1.36, menuRad: 14.0
+    },
+    t: {
+      wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
+      contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.34, flameY: 0.36, flameZ: -2.34,
+      smokeX: 0.94, smokeBack: 1.42,
+      camBack: 0.05, camHeight: 0.02, lookY: 0.90, menuRad: 11.6
+    },
+    // 限定车：兰博基尼 Aventador（宽体、大轮、极低车身）
+    l: {
+      wheelR: 0.365, tireW: 0.31, rimR: 0.272, track: 0.93, axleF: 1.38, axleR: -1.40,
+      wheelRF: 0.337, tireWF: 0.240,
+      contactW: 3.7, contactL: 5.3, glowW: 5.0, glowL: 6.0, poolZ: 8.6,
+      flameX: 0.30, flameY: 0.44, flameZ: -2.42,
+      smokeX: 1.02, smokeBack: 1.42,
+      camBack: -0.2, camHeight: -0.12, lookY: 0.84, menuRad: 11.0
+    },
+    // 限定车：法拉利 F12berlinetta（前置 V12 长车头、溜背短尾）
+    f12: {
+      wheelR: 0.355, tireW: 0.29, rimR: 0.262, track: 0.92, axleF: 1.40, axleR: -1.34,
+      wheelRF: 0.328, tireWF: 0.226,
+      contactW: 3.6, contactL: 5.2, glowW: 4.9, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.33, flameY: 0.445, flameZ: -2.30,
+      smokeX: 1.00, smokeBack: 1.40,
+      camBack: -0.18, camHeight: -0.10, lookY: 0.86, menuRad: 11.2
+    },
+    // 典藏：阿尔法 EVO（概念超跑，宽体低趴、轮距最大）
+    evo: {
+      wheelR: 0.390, tireW: 0.385, rimR: 0.288, track: 0.815, axleF: 1.310, axleR: -1.350,
+      contactW: 3.9, contactL: 5.2, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.32, flameY: 0.42, flameZ: -2.46,
+      smokeX: 1.06, smokeBack: 1.48,
+      camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 10.9,
+      perf: { acc: 1.08, top: 1.03, grip: 1.12, stab: 1.08, yaw: 1.02 }
+    },
+    // 典藏：阿尔法 EVO·战刃（2026-12-26 Apollo Project EVO 高模，车长约 5.13、胎半径 .387）
+    evor: {
+      wheelR: 0.387, tireW: 0.335, rimR: 0.305, track: 0.89,
+      trackF: 0.892, trackR: 0.887, axleF: 1.433, axleR: -1.499, uniformWidth: true,
+      contactW: 3.95, contactL: 5.28, glowW: 5.3, glowL: 5.9, poolZ: 8.4,
+      flameX: 0.32, flameY: 0.36, flameZ: -2.52,
+      smokeX: 1.00, smokeBack: 1.50,
+      camBack: -0.20, camHeight: -0.10, lookY: 0.90, menuRad: 11.1,
+      perf: { acc: 1.12, top: 1.06, grip: 1.16, stab: 1.10, yaw: 1.06 }
+    },
+    // 典藏版兰博 REVUELTO（2026-12-23 换新高模：车长 4.45、车宽 1.96、车高 1.11，
+    // 轴距 2.46、胎半径约 0.33，按 revuelto_hd 实测 ×0.90。
+    // 胎宽/轮距按反馈收窄内收，后轴向后平移 28mm；轮径收小到后 .326 / 前 .306 后，
+    // 车壳同步再降低 32mm（bodyY=-0.058），避免小轮与轮拱之间空隙过大、视觉离地偏高。
+    lcr: {
+      wheelR: 0.326, wheelRF: 0.306, tireW: 0.276, tireWF: 0.242, rimR: 0.260,
+      track: 0.742, axleF: 1.236, axleR: -1.250, bodyY: -0.058,
+      contactW: 3.5, contactL: 4.7, glowW: 4.7, glowL: 5.4, poolZ: 7.8,
+      flameX: 0.18, flameY: 0.260, flameZ: -2.08,
+      smokeX: 0.90, smokeBack: 1.22,
+      camBack: -0.10, camHeight: -0.05, lookY: 0.86, menuRad: 11.4,
+      perf: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 }
+    },
+    // 典藏兰博基尼 SV（2026-12-25 新增）：车长 4.45、前后轴 z=+1.236 / -1.250 与 lcr 同一套程序轮位，
+    // 车壳自带贴地（bodyY 只留 4mm 防闪烁余量），轮径/胎宽沿用兰博那套，性能再抬一档。
+    lsv: {
+      wheelR: 0.326, wheelRF: 0.306, tireW: 0.276, tireWF: 0.242, rimR: 0.260,
+      track: 0.742, axleF: 1.236, axleR: -1.250, bodyY: 0.004,
+      contactW: 3.5, contactL: 4.7, glowW: 4.7, glowL: 5.4, poolZ: 7.8,
+      flameX: 0.18, flameY: 0.260, flameZ: -2.08,
+      smokeX: 0.90, smokeBack: 1.22,
+      camBack: -0.10, camHeight: -0.05, lookY: 0.86, menuRad: 11.4,
+      perf: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
+    }
+  };
+
+  // 车辆性能：acc 加速度 / top 极速 / grip 抓地 / yaw 转向 / stab 车身稳定（回正力 + 角度保护）
+  const CAR_PERF = {
+    sports: { acc: 1.00, top: 1.00, grip: 1.00, yaw: 1.00, stab: 1.00 },
+    g: { acc: 0.92, top: 0.84, grip: 1.06, yaw: 0.94, stab: 1.18 },
+    f: { acc: 1.05, top: 1.05, grip: 1.03, yaw: 1.02, stab: 1.06 },
+    f488: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 },
+    r: { acc: 0.95, top: 0.88, grip: 1.02, yaw: 0.96, stab: 1.10 },
+    t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
+    l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
+    f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
+    evo: { acc: 1.19, top: 1.165, grip: 1.17, yaw: 1.07, stab: 1.40 },
+    evor: { acc: 1.21, top: 1.175, grip: 1.19, yaw: 1.08, stab: 1.38 },
+    lcr: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 },
+    lsv: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
+  };
+
+  // 车身横截面：上窄下宽、腰线外扩的跑车断面（归一化后按截面缩放）
+  const BODY_PROFILE = (() => {
+    const ctrl = [
+      [0.88, 0.00], [1.00, 0.16], [1.00, 0.52], [0.96, 0.78],
+      [0.74, 0.97], [0.00, 1.00], [-0.74, 0.97], [-0.96, 0.78],
+      [-1.00, 0.52], [-1.00, 0.16], [-0.88, 0.00], [0.00, -0.05]
+    ];
+    const curve = new THREE.CatmullRomCurve3(
+      ctrl.map((q) => new THREE.Vector3(q[0], q[1], 0)), true, 'catmullrom', 0.35
+    );
+    const pts = curve.getPoints(64);
+    return pts.slice(0, 64).map((v) => [v.x, v.y]);
+  })();
+
+  // 兰博用更"硬"的截面：侧壁接近垂直、肩线方折、顶面平，区别于圆润的通用截面
+  const SHARP_PROFILE = (() => {
+    const ctrl = [
+      [0.95, 0.00], [1.00, 0.06], [1.00, 0.64], [0.985, 0.79], [0.90, 0.925],
+      [0.66, 0.99], [0.00, 1.00], [-0.66, 0.99], [-0.90, 0.925], [-0.985, 0.79],
+      [-1.00, 0.64], [-1.00, 0.06], [-0.95, 0.00], [0.00, -0.04]
+    ];
+    const curve = new THREE.CatmullRomCurve3(
+      ctrl.map((q) => new THREE.Vector3(q[0], q[1], 0)), true, 'catmullrom', 0.16
+    );
+    const pts = curve.getPoints(64);
+    return pts.slice(0, 64).map((v) => [v.x, v.y]);
+  })();
+
+  // 特斯拉用更"顺"的截面：侧壁微曲、肩线柔和、上部收进（tumblehome），整体像一条拉长的水线
+  const TESLA_PROFILE = (() => {
+    const ctrl = [
+      [0.85, 0.00], [0.975, 0.12], [1.00, 0.42], [0.978, 0.68],
+      [0.905, 0.875], [0.66, 0.972], [0.00, 1.00], [-0.66, 0.972],
+      [-0.905, 0.875], [-0.978, 0.68], [-1.00, 0.42], [-0.975, 0.12],
+      [-0.85, 0.00], [0.00, -0.05]
+    ];
+    const curve = new THREE.CatmullRomCurve3(
+      ctrl.map((q) => new THREE.Vector3(q[0], q[1], 0)), true, 'catmullrom', 0.42
+    );
+    const pts = curve.getPoints(64);
+    return pts.slice(0, 64).map((v) => [v.x, v.y]);
+  })();
+
