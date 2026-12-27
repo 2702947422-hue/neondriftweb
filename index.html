@@ -18940,7 +18940,6 @@ THREE.GLTFLoader = GLTFLoader;
         }
       }
     });
-    try { document.body.dataset.headParts = headParts.mats.length + 'mat/' + headParts.sprites.length + 'spr'; } catch (e) {}
   }
 
   function applyHeadlights() {
@@ -18964,7 +18963,7 @@ THREE.GLTFLoader = GLTFLoader;
       // 不切 visible：灯光数量一变，three 会把场上所有材质重编译一遍，按一下 L 就顿一下。
       // 改成常驻只调强度，亮度和原来一致，但没有重编译。
       carHeadLight.visible = true;
-      carHeadLight.intensity = headOn ? 14 : 0;
+      carHeadLight.intensity = headOn ? 11 : 0;
     }
     const on = $('hlOn'), off = $('hlOff');
     if (on) on.classList.toggle('on', headOn);
@@ -18986,52 +18985,6 @@ THREE.GLTFLoader = GLTFLoader;
     if (typeof Sfx !== 'undefined' && Sfx.blip) Sfx.blip(headOn ? 760 : 420, 0.12, 0.07, 'sine', 0);
     const tip = headOn ? '前大灯 已打开' : '前大灯 已关闭';
     if (typeof toast === 'function') toast(tip);
-  }
-
-  /* GLB 高模（488 / G63 / 兰博 SV…）的车灯是烘焙进贴图的，L 键开关对它们完全无效，
-     车头看起来永远是灭的。这里按模型实际包围盒补一对发光灯片 + 光晕，
-     颜色落在 HEAD_TINTS / HEAD_GLOWS 里，collectHeadParts() 会自动收进车灯系统，
-     跟着 L 键一起亮灭，开关、亮度、灯型都和程序化车身一致。 */
-  function addGlbHeadlights(wrap) {
-    if (!wrap || wrap.userData.glbHeadlights) return;
-    const wbox = new THREE.Box3().setFromObject(wrap);
-    if (wbox.isEmpty()) return;
-    const minL = wrap.worldToLocal(wbox.min.clone());
-    const maxL = wrap.worldToLocal(wbox.max.clone());
-    const w = Math.abs(maxL.x - minL.x), h = Math.abs(maxL.y - minL.y);
-    if (!(w > 0.5) || !(h > 0.2)) return;
-    const zFront = Math.max(minL.z, maxL.z);
-    const yBase = Math.min(minL.y, maxL.y);
-    const y = yBase + h * 0.52;                       // 车头中线略偏下：跑车低鼻、SUV 高脸都落在灯腔高度上
-    const halfX = w * 0.30;
-    const lamW = Math.max(0.16, Math.min(0.44, w * 0.18));
-    const lamH = Math.max(0.045, Math.min(0.10, h * 0.06));
-    const mat = new THREE.MeshBasicMaterial({ color: 0xfff6e0, side: THREE.DoubleSide, toneMapped: false });
-    const geo = new THREE.PlaneGeometry(lamW, lamH);
-    const tex = glowTex || makeGlowTexture();
-    const grp = new THREE.Group();
-    grp.userData.glbHeadlights = true;
-    for (const sx of [-1, 1]) {
-      const lamp = new THREE.Mesh(geo, mat);
-      lamp.position.set(sx * halfX, y, zFront - 0.03); // 压进车头一点，避免侧看时灯片浮在漆面外
-      lamp.rotation.x = 0.16;                          // 跟随车头斜鼻：顶部往后收
-      lamp.renderOrder = 2;
-      grp.add(lamp);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: tex, color: 0xfff0cf, transparent: true, opacity: 0.32,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      halo.scale.set(lamW * 3.0, lamH * 4.2, 1);
-      halo.position.set(sx * halfX, y, zFront + 0.02);
-      grp.add(halo);
-    }
-    wrap.add(grp);
-    wrap.userData.glbHeadlights = true;
-    // 轻量自检：把算出来的灯位写进 body.dataset，方便在调试器里一眼看出有没有跑、位置对不对
-    try {
-      document.body.dataset.glbHead = 'x±' + halfX.toFixed(2) + ' y' + y.toFixed(2) + ' z' + zFront.toFixed(2) +
-        ' size' + w.toFixed(2) + '×' + h.toFixed(2);
-    } catch (e) {}
   }
 
   /* 座舱玻璃在车头/车尾两端向内收，避免玻璃比车身宽、侧面露出黑鳍（穿模） */
@@ -21268,7 +21221,6 @@ THREE.GLTFLoader = GLTFLoader;
     host.add(wrap);
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
     try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
-    addGlbHeadlights(wrap);
   }
 
   /* ===== 梅赛德斯 G63 AMG（key=g）：2026-12-25 替换原程序化 BIG G =====
@@ -21358,7 +21310,6 @@ THREE.GLTFLoader = GLTFLoader;
     host.add(wrap);
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
     try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (e) {}
-    addGlbHeadlights(wrap);
   }
 
   /* ===== 法拉利 488 Pista（key=f488）：2026-12-25 新增高模 =====
@@ -21444,7 +21395,6 @@ THREE.GLTFLoader = GLTFLoader;
     host.add(wrap);
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
     try { applyF488Paint(); } catch (e) {}
-    addGlbHeadlights(wrap);
   }
 
   function attachLcrGLB(g) {
