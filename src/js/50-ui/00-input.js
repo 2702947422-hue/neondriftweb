@@ -87,8 +87,6 @@
     const COARSE = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
     if (COARSE) {
       document.body.classList.add('mob');
-      const psub = document.querySelector('#pause .sub');
-      if (psub) psub.textContent = '点「继续」回到比赛';
     }
     const PAD = $('touch');
     const PAD_KEY = { tBrake: 'down', tDrift: 'hand', tBoost: 'boost' };

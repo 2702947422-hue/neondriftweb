@@ -42,9 +42,7 @@
   async function bootWaitCar(score, tick) {
     const holder = thumbModelOf(carState.model);
     if (!holder || holder.ready) return;
-    const load = { f1: loadF1GLB, hr: loadHuanrenGLB, evo: loadEvoGLB, lcr: loadLcrGLB, lsv: loadLsvGLB, g: loadG63GLB, f488: loadF488GLB }[carState.model];
-    if (!load) return;
-    load();
+    glbLoaderOf(carState.model)();
     const limit = 9000 * Math.min(1.6, Math.max(0.7, score));
     const t0 = performance.now();
     while (performance.now() - t0 < limit) {
@@ -571,8 +569,17 @@
     if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
     Fireworks.stop();
     // 单人开跑：若还挂在房间里，先退出房间
-    if (NET.mode === 'online') { leaveRoom(true); NET.mode = 'solo'; }
+    leaveRoom(true);
     race.totalLaps = LapsCfg.n;
+    $('lapTotal').textContent = '/ ' + race.totalLaps;
+    prepareRaceCar();
+    $('menu').classList.remove('on');
+    resetRace();
+    startCountdown();
+  }
+
+  // 上场前把车定下来：退掉预览、补建还没来得及换的车、锁定的限定车不许开（单人和对战共用）
+  function prepareRaceCar() {
     // 未解锁车的预览只用于看车模，开赛前一定退回真实选中车
     if (garagePreview) exitGaragePreview(true);
     // 选车合帧的 rAF 还没执行就直接开赛（极速连点）：先同步把最后选中的车建好
@@ -588,7 +595,4 @@
       Array.from($('models').children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
       buildCar(carState.color);
     }
-    $('menu').classList.remove('on');
-    resetRace();
-    startCountdown();
   }

@@ -70,7 +70,8 @@
     updateSparks(dt);
     updateParkAnim(dt);
     updateGhosts(dt);
-    netTick();
+    liveTick();
+    tickVBoard();
     onlineGate();
     socialTick();
     paintInviteBarIfNeeded();

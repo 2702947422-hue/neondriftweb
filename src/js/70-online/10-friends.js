@@ -208,31 +208,8 @@
   function friJoinRoom() {
     const f = friOf(FRI.cur);
     if (!f || !f.room) { toast('对方不在房间里'); return; }
-    const code = f.room;
     closeFriCard();
-    const go = () => {
-      $('result').classList.remove('on');
-      $('pause').classList.remove('on');
-      closeLobby();
-      netReq({
-        op: 'roomjoin', code, pid: NET.me, name: displayName(),
-        model: carState.model, color: carState.color
-      }).then((d) => {
-        applySnap(d);
-        openLobby();
-        toast('已加入 ' + code);
-        Sfx.blip(620, 0.1, 0.1, 'sine', 0);
-        socialTick(true);
-      }).catch((e) => toast('加入失败：' + e.message));
-    };
-    if (NET.room && NET.room.code !== code) {
-      netReq({ op: 'roomleave', code: NET.room.code, pid: NET.me }, 6000).catch(() => {});
-      NET.room = null; NET.players = []; NET.mode = 'solo'; NET.started = false;
-      clearGhosts(); paintVBoard();
-      setTimeout(go, 60);
-    } else if (NET.room && NET.room.code === code) {
-      closeLobby(); openLobby();
-    } else go();
+    joinRoom(f.room);
   }
 
   function friDel() {
@@ -445,30 +422,7 @@
     ackInvites([iv.id]);
     SOCIAL.invites = SOCIAL.invites.filter((x) => x.id !== iv.id);
     paintInviteBar();
-    const go = () => {
-      $('result').classList.remove('on');
-      $('pause').classList.remove('on');
-      closeLobby();
-      netReq({
-        op: 'roomjoin', code: iv.code, pid: NET.me, name: displayName(),
-        model: carState.model, color: carState.color
-      }).then((d) => {
-        applySnap(d);
-        openLobby();
-        toast('已加入 ' + iv.code);
-        Sfx.blip(620, 0.1, 0.1, 'sine', 0);
-        socialTick(true);
-      }).catch((e) => toast('加入失败：' + e.message));
-    };
-    if (NET.room && NET.room.code !== iv.code) {
-      const old = NET.room.code;
-      netReq({ op: 'roomleave', code: old, pid: NET.me }, 6000).catch(() => {});
-      NET.room = null; NET.players = []; NET.mode = 'solo'; NET.started = false;
-      clearGhosts(); paintVBoard();
-      setTimeout(go, 60);
-    } else if (NET.room && NET.room.code === iv.code) {
-      closeLobby(); openLobby();
-    } else go();
+    joinRoom(iv.code);
   }
 
   function bindSocialUI() {
@@ -485,10 +439,5 @@
     if (btnCopy) btnCopy.addEventListener('click', () => {
       if (!SOCIAL.code) { toast('好友码还在同步，稍等一下'); return; }
       copyText(SOCIAL.code, '好友码 ' + SOCIAL.code + ' 已复制');
-    });
-    const btnCopyRoom = $('btnCopyRoom');
-    if (btnCopyRoom) btnCopyRoom.addEventListener('click', () => {
-      if (!NET.room) return;
-      copyText('我在《霓虹漂移》开了房间 ' + NET.room.code + '（' + (TRACK_NAME(NET.room.track) || '随机赛道') + '），进来一起跑！', '房号已复制');
     });
   }

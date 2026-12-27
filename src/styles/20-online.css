@@ -4,6 +4,7 @@
   #vboard.on{display:block;}
   #vboard .vt{font-size:9.5px;letter-spacing:.3em;color:rgba(255,255,255,.45);margin-bottom:7px;
     display:flex;justify-content:space-between;}
+  #vboard .vt b{font-weight:400;}
   #vboard .vr{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:3px 5px;border-radius:7px;
     color:rgba(255,255,255,.72);transition:background .3s;}
   #vboard .vr.me{background:rgba(93,243,255,.16);color:#fff;}
@@ -13,11 +14,11 @@
   #vboard .vr .lp{font-variant-numeric:tabular-nums;font-size:10.5px;color:rgba(255,255,255,.55);}
   #vboard .vr.fin .lp{color:#8ffbe0;}
   #vboard .vr.off{opacity:.42;}
-  .roomcode{display:flex;align-items:center;gap:12px;margin:2px 0 16px;}
+  .roomcode{display:flex;align-items:center;gap:12px;margin:14px 0 16px;}
   .roomcode span{font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.42);}
   .roomcode b{font-size:32px;letter-spacing:.22em;color:#fff;text-shadow:0 0 24px rgba(93,243,255,.6);
     font-variant-numeric:tabular-nums;}
-  .roomcode i{font-style:normal;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.35);}
+  .roomcode i{font-style:normal;font-size:11.5px;letter-spacing:.08em;color:#ffd88a;}
   .joinrow{display:flex;gap:10px;margin-top:14px;align-items:center;}
   .joinrow input{pointer-events:auto;width:180px;padding:13px 16px;border-radius:11px;letter-spacing:.32em;
     font-size:16px;text-align:center;text-transform:uppercase;background:rgba(255,255,255,.06);
@@ -57,18 +58,55 @@
     .publist{max-height:150px;}
     .pubrow .code{font-size:13px;}
   }
-  .slots{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:6px;}
-  .slots li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;font-size:12.5px;
+  .slots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .slots li{display:flex;align-items:center;gap:12px;padding:6px 12px 6px 8px;border-radius:11px;
     background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-  .slots li.empty{justify-content:center;color:rgba(255,255,255,.26);font-size:11px;letter-spacing:.2em;
-    background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
   .slots li.me{box-shadow:inset 0 0 0 1px rgba(93,243,255,.42);background:rgba(93,243,255,.1);}
-  .slots .chip{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 0 10px currentColor;}
-  .slots .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;}
-  .slots .tag{font-size:9px;letter-spacing:.16em;padding:2px 7px;border-radius:999px;
-    color:#ffd88a;border:1px solid rgba(255,206,120,.45);background:rgba(255,206,120,.1);}
-  .slots .tag.wait{color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.18);background:transparent;}
-  .roomhint{margin-top:10px;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.45);min-height:16px;}
+  .slots .car{flex:none;width:74px;height:40px;border-radius:8px;overflow:hidden;position:relative;
+    background:rgba(0,0,0,.28);border-bottom:3px solid var(--c,#5df3ff);}
+  .slots .car img{width:100%;height:100%;object-fit:contain;display:block;}
+  .slots .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .slots .who>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .slots .nm{font-size:14px;font-weight:600;color:#fff;}
+  .slots .mdl{font-style:normal;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.5);}
+  .slots .tag{flex:none;font-size:11.5px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;
+    color:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.18);}
+  .slots .tag.host{color:#ffd88a;border-color:rgba(255,206,120,.45);background:rgba(255,206,120,.1);}
+  .slots .tag.ok{color:#8ffbe0;border-color:rgba(143,251,224,.45);background:rgba(143,251,224,.1);}
+  .slots .tag.bad{color:#ffb0b0;border-color:rgba(255,120,150,.45);background:rgba(255,90,120,.1);}
+  .seatmore{display:block;width:100%;margin-top:6px;padding:11px;border-radius:11px;cursor:pointer;pointer-events:auto;
+    font-family:inherit;font-size:12px;letter-spacing:.1em;color:rgba(255,255,255,.62);
+    background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.2);transition:color .18s,border-color .18s,background .18s;}
+  .seatmore:hover,.seatmore:focus-visible{color:#fff;border-color:rgba(93,243,255,.6);background:rgba(93,243,255,.08);}
+  #lobbyRoom .roomacts{gap:10px;margin:16px 0 0;flex-wrap:wrap;}
+  #lobbyRoom #btnRoomStart{min-width:168px;}
+  #lobbyRoom .fieldlabel{margin-top:16px;}
+  #lobbyRoom .roomcode+.fieldlabel{margin-top:0;}
+  .roomset .tracks{margin-bottom:8px;}
+  /* 房员看得到当前设置，但明显不是给他点的 */
+  #lobbyRoom.guest .roomset .tk{cursor:default;}
+  #lobbyRoom.guest .roomset .tk:not(.sel){opacity:.34;}
+  #netTip{position:fixed;left:50%;top:78px;transform:translate(-50%,-8px);z-index:7;padding:8px 16px;border-radius:999px;
+    font-size:12px;letter-spacing:.12em;color:#ffd0da;background:rgba(40,8,20,.8);border:1px solid rgba(255,120,150,.5);
+    pointer-events:none;opacity:0;transition:opacity .22s,transform .22s;}
+  #netTip.on{opacity:1;transform:translate(-50%,0);}
+  /* 手机放不下整张排名表，用一行小胶囊代替：名次 + 与前后车的差距 */
+  #vpill{position:absolute;left:10px;top:calc(125px + env(safe-area-inset-top));z-index:4;display:none;align-items:center;gap:7px;
+    padding:3px 10px;border-radius:999px;font-size:11.5px;line-height:17px;white-space:nowrap;color:rgba(255,255,255,.82);
+    background:rgba(8,8,24,.6);border:1px solid rgba(93,243,255,.32);pointer-events:none;font-variant-numeric:tabular-nums;}
+  #vpill b{color:var(--cyan);font-weight:700;}
+  @media (pointer:coarse),(max-width:620px),(max-height:600px){
+    #vpill.on{display:flex;}
+    #closeTip{white-space:nowrap;}
+  }
+  @media (max-height:600px) and (orientation:landscape){
+    #vpill{top:calc(94px + env(safe-area-inset-top));}
+  }
+  #resVersus{max-width:none;margin-bottom:16px;}
+  #resVersus li{font-size:13px;padding:8px 12px;}
+  #resVersus .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 7px currentColor;}
+  #resVersus .mdl{font-size:11px;color:rgba(255,255,255,.45);white-space:nowrap;}
+  .roomhint{margin-top:10px;font-size:12.5px;letter-spacing:.05em;color:rgba(255,255,255,.66);min-height:18px;}
   .roomhint.warn{color:#ffb0b0;}
 
   /* ---- 好友 / 邀请 ---- */

@@ -594,7 +594,7 @@
     carState.launchT = 0; carState.launchCd = 0; carState.upTapAt = -9;
     carState.slopeVis = 0; carState.roadSlope = 0;
     race.lap = 1; race.best = Infinity; race.totalStart = 0; race.lapStart = 0;
-    race.drift = 0; race.combo = 1; race.maxCombo = 1;
+    race.back = 0; race.drift = 0; race.combo = 1; race.maxCombo = 1;
     race.state = 'menu';
     input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
     carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
@@ -642,9 +642,10 @@
   let lastCountLabel = '';
   const cdLights = () => Array.from($('cdLights').children);
   function updateCountdown(dt) {
-    if (NET.mode === 'online' && NET.goAt) {
+    const online = NET.raceId && !NET.sit;
+    if (online) {
       // 线上对战：用服务器发车时刻驱动倒数，多端同时 GO
-      race.countdownT = (NET.goAt - Date.now()) / 1000 + 0.4;
+      race.countdownT = (NET.goAt - serverTime()) / 1000 + 0.4;
     } else {
       race.countdownT -= dt;
     }
@@ -681,8 +682,8 @@
     }
     if (race.countdownT <= 0) {
       race.state = 'race';
-      race.totalStart = performance.now();
-      race.lapStart = performance.now();
+      // 对战的计时从统一的发车时刻算起：谁的机器加载慢，也不会凭空多出时间
+      race.totalStart = race.lapStart = performance.now() + (online ? Math.min(0, race.countdownT * 1000) : 0);
       el.classList.remove('on');
     }
     if (race.countdownT <= -0.55 && lastCountLabel !== '') {
@@ -692,14 +693,20 @@
   }
 
   function togglePause() {
+    const online = !!NET.raceId && !NET.sit;
     if (race.state === 'race') {
+      setText($('pauseSub'), online ? '对战进行中，计时不会停' : (document.body.classList.contains('mob') ? '点「继续」回到比赛' : '按 ESC 继续'));
+      $('btnRestart').style.display = online ? 'none' : '';
+      $('btnForfeit').style.display = online ? '' : 'none';
+      setText($('btnQuit'), online ? '离 开 房 间' : '退 出 本 场');
       race.state = 'pause';
       race.pauseAt = performance.now();
       document.body.classList.remove('racing');
       $('pause').classList.add('on');
       input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
     } else if (race.state === 'pause') {
-      const delta = performance.now() - (race.pauseAt || performance.now());
+      // 对战里暂停不停表，否则暂停就成了作弊
+      const delta = online ? 0 : performance.now() - (race.pauseAt || performance.now());
       race.lapStart += delta;
       race.totalStart += delta;
       race.state = 'race';
@@ -709,14 +716,15 @@
   }
 
   function restartRace() {
+    if (NET.raceId && !NET.sit) return;      // 对战不能自己重开
     $('result').classList.remove('on');
     $('pause').classList.remove('on');
     resetRace();
     startCountdown();
   }
 
-  // 退出本场：丢掉本场进度，回到菜单（保留车型/涂装/焰色等选择）
-  function quitToMenu() {
+  // 退出本场：丢掉本场进度，回到菜单（保留车型/涂装/焰色等选择）；keepRoom 为 true 时不离开对战房间
+  function quitToMenu(keepRoom) {
     document.body.classList.remove('racing');
     $('pause').classList.remove('on');
     $('result').classList.remove('on');
@@ -725,7 +733,7 @@
     $('hud').classList.remove('on');
     try { closeTrackPick(); } catch (ePick) {}
     lastCountLabel = '';
-    if (NET.mode === 'online') leaveRoom(true);
+    if (keepRoom !== true) leaveRoom(true);
     resetRace();
     if (lookEditing) setLookEditing(false);
     $('menu').classList.add('on');
@@ -804,10 +812,11 @@
   function finishDNF() {
     if (race.state === 'finish') return;
     race.state = 'finish';
-    NET.dnf = true;
-    const elapsed = performance.now() - race.totalStart;
+    NET.dnf = NET.out = true;
+    $('pause').classList.remove('on');
     const tip = $('closeTip');
     if (tip) tip.classList.remove('on');
+    $('resTitle').textContent = '未 完 成';
     $('resTotal').textContent = '未 完 成';
     $('resBest').textContent = fmt(race.best);
     $('resDrift').textContent = Math.floor(race.drift).toLocaleString('en-US');
@@ -853,26 +862,11 @@
     input.up = input.down = input.hand = input.boost = false;
     $('btnAgain').style.display = 'none';
     $('btnAgainOnline').style.display = '';
-    $('btnAgainOnline').textContent = NET.room && NET.room.state === 'lobby' ? '回 到 房 间' : '留 在 房 间';
     Sfx.blip(240, 0.28, 0.12, 'sine', 0);
     paintVersusResult();
     $('result').classList.add('on');
     $('hintbar').classList.remove('on');
-    if (NET.room) {
-      netReq({
-        op: 'roompoll', code: NET.room.code, pid: NET.me,
-        name: displayName(), model: carState.model, color: carState.color,
-        lap: Math.min(race.lap, race.totalLaps),
-        prog: Math.min(race.totalLaps, (race.lap - 1) + carState.idx / N_SAMPLES),
-        t_ms: Math.round(elapsed), fin: false
-      }).then((d) => { applySnap(d); paintVersusResult(); }).catch(() => {});
-      let ticks = 0;
-      const vt = setInterval(() => {
-        ticks++;
-        paintVersusResult();
-        if (ticks > 16 || NET.mode !== 'online' || !NET.room) clearInterval(vt);
-      }, 900);
-    }
+    netTick(true);
   }
 
   function finishRace() {
@@ -882,10 +876,11 @@
     race.state = 'finish';
     const total = performance.now() - race.totalStart;
     NET.finishMs = Math.round(total);
-    const online = NET.mode === 'online' && !!NET.room;
+    const online = !!NET.raceId && !NET.sit;
     const tk = carState.track;
     const parNow = parOf(tk, race.totalLaps || 3);
     const wasFast = isTrackFast(tk);
+    $('resTitle').textContent = '完 赛';
     $('resTotal').textContent = fmt(total);
     $('resBest').textContent = fmt(race.best);
     $('resDrift').textContent = Math.floor(race.drift).toLocaleString('en-US');
@@ -915,7 +910,7 @@
     stOnRace({
       track: carState.track, total, grade: GRADES[gradeIdx(total, parNow)],
       drift: race.drift, maxCombo: race.maxCombo, topSpeed: raceTopKmh,
-      win: online && rank === 1
+      win: online && NET.players.length > 1 && !NET.players.some((p) => p.fin && p.pid !== NET.me)
     });
     refreshLamboCard();
 
@@ -936,7 +931,7 @@
       if (!d) return;
       renderBoard($('resBoard'), carState.track, entry.ts);
       renderBoard($('menuBoard'), carState.track, 0);
-      if (d.rank || d.count) setRankLine(d.rank || rank, d.count || count);
+      if (!online && (d.rank || d.count)) setRankLine(d.rank || rank, d.count || count);
       // 云端成绩也可能是"别的地图已通关"的证据
       refreshLamboCard();
     });
@@ -961,36 +956,8 @@
     // 线上对战：马上把完赛时间上报，并刷新对战排名
     $('btnAgain').style.display = online ? 'none' : '';
     $('btnAgainOnline').style.display = online ? '' : 'none';
-    $('btnAgainOnline').textContent = NET.room && NET.room.state === 'lobby' ? '回 到 房 间' : '留 在 房 间';
-    if (online) {
-      paintVersusResult();
-      netReq({
-        op: 'roompoll', code: NET.room.code, pid: NET.me,
-        name: displayName(), model: carState.model, color: carState.color,
-        lap: race.totalLaps, prog: race.totalLaps, t_ms: NET.finishMs, fin: true
-      }).then((d) => {
-        applySnap(d);
-        paintVersusResult();
-        const myRank = (NET.players.find((p) => p.pid === NET.me) || {}).rank || 1;
-        const rl = $('resRank');
-        if (rl) {
-          rl.innerHTML = '';
-          rl.appendChild(document.createTextNode('本场对战第 '));
-          const b = document.createElement('b');
-          b.textContent = String(myRank);
-          rl.appendChild(b);
-          rl.appendChild(document.createTextNode(' 名 / 共 ' + NET.players.length + ' 人 · ' +
-            (myRank === 1 ? '冠军！' : '再逼一把')) );
-        }
-      }).catch(() => {});
-      // 冲线后继续收别人的成绩，成绩单里的对战榜实时刷新
-      let versTicks = 0;
-      const vt = setInterval(() => {
-        versTicks++;
-        paintVersusResult();
-        if (versTicks > 24 || NET.mode !== 'online' || !NET.room) clearInterval(vt);
-      }, 900);
-    }
+    paintVersusResult();
+    if (online) netTick(true);
   }
 
   function setRankLine(rank, count) {
@@ -1009,8 +976,10 @@
     if (race.state !== 'race') { prevIdx = carState.idx; return; }
     const idx = carState.idx;
     const N = N_SAMPLES;
+    // 倒着开过起跑线：记一笔，之后要先补回来，不然原地倒车再前进就白赚一圈
+    if (prevIdx < N * 0.28 && idx > N * 0.72) race.back = (race.back || 0) + 1;
     // 正向穿过起跑线
-    if (prevIdx > N * 0.72 && idx < N * 0.28) {
+    if (prevIdx > N * 0.72 && idx < N * 0.28 && !(race.back > 0 && race.back--)) {
       const lapMs = performance.now() - race.lapStart;
       race.best = Math.min(race.best, lapMs);
       race.lapStart = performance.now();

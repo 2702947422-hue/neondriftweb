@@ -278,6 +278,7 @@
   function thumbModelOf(m) {
     return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB }[m] || null;
   }
+  const glbLoaderOf = (m) => ({ f1: loadF1GLB, hr: loadHuanrenGLB, evo: loadEvoGLB, lcr: loadLcrGLB, lsv: loadLsvGLB, g: loadG63GLB, f488: loadF488GLB }[m]);
   // 外观 + 模型版本的指纹：和 CAR_THUMBS 里记的一致，就说明预制图可以直接用
   function thumbSig(m) {
     const l = lookResolved(m), glb = thumbModelOf(m);
@@ -447,10 +448,9 @@
   // 按出厂外观重画全部预制图，交给本地预览服务写进 src/images/cars（见 README「车库预制图」）
   async function bakeCarThumbs() {
     const models = Array.from(document.querySelectorAll('#models .md[data-model]')).map((c) => c.dataset.model);
-    const load = { g: loadG63GLB, f488: loadF488GLB, lsv: loadLsvGLB, evo: loadEvoGLB, hr: loadHuanrenGLB, f1: loadF1GLB };
     for (const m of models) {
       const glb = thumbModelOf(m);
-      if (glb && !glb.ready) load[m]();
+      if (glb && !glb.ready) glbLoaderOf(m)();
       while (glb && !glb.ready) { if (glb.failed && !(glb.tries < 3)) throw new Error(m + ' 模型加载失败'); await bootSleep(200); }
     }
     await bootSleep(1500);                 // 模型内嵌贴图解码

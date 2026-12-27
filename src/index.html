@@ -15,6 +15,7 @@
 <div id="hud">
   <div id="nflash"></div>
   <div id="rush"></div>
+  <div id="netTip">连 接 不 稳 · 正 在 重 连</div>
   <div id="closeTip">第一名 <i></i> 已冲线 · 关门 <b>10.0</b>s</div>
   <div class="panel" id="lapPanel">
     <div class="row"><span class="k">圈数 LAP</span><span class="v"><b id="lapNow">1</b><i id="lapTotal">/ 3</i></span></div>
@@ -24,6 +25,7 @@
   </div>
 
   <div class="panel" id="vboard"></div>
+  <div id="vpill"><b></b><span></span></div>
 
   <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
   <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
@@ -793,18 +795,26 @@
 
     <div id="lobbyRoom" style="display:none">
       <div class="roomcode">
-        <span>房 号</span><b id="roomCode">-----</b><i id="roomRole">房主</i>
-        <button class="mini" id="btnCopyRoom">复制房号</button>
+        <span>房 号</span><b id="roomCode">-----</b><i id="roomRole"></i>
+        <button class="mini" id="btnCopyRoom">复制邀请</button>
       </div>
-      <div class="fieldlabel">对 战 赛 道</div>
-      <div class="tracks" id="roomTracks"></div>
       <div class="fieldlabel">参 战 车 手 <span id="roomCount" style="color:rgba(255,255,255,.6)">1 / 5</span></div>
       <ol class="slots" id="roomSlots"></ol>
-      <div class="rowline" style="gap:10px;margin:16px 0 0">
-        <button class="btn" id="btnRoomStart">开 始 对 战</button>
+      <button class="seatmore" id="btnRoomInvite"></button>
+      <div class="rowline roomacts">
+        <button class="btn" id="btnRoomStart">准 备</button>
+        <button class="btn ghost" id="btnRoomCar">换 车</button>
         <button class="btn quit" id="btnRoomLeave">离 开 房 间</button>
       </div>
-      <div class="roomhint" id="roomHint"></div>
+      <div class="roomhint" id="roomHint" role="status" aria-live="polite"></div>
+      <div class="fieldlabel">赛 道 与 圈 数 <span id="roomWho" style="color:rgba(255,255,255,.45)"></span></div>
+      <div class="roomset">
+        <div class="tracks" id="roomTracks"></div>
+        <div class="tracks" id="roomLaps">
+          <div class="md tk" data-laps="3"><span>3 圈</span></div>
+          <div class="md tk" data-laps="5"><span>5 圈</span></div>
+        </div>
+      </div>
     </div>
 
     <div class="social" id="social">
@@ -832,7 +842,7 @@
   <div class="card" style="max-width:460px;text-align:center">
     <div class="kicker">PAUSED</div>
     <h1 style="font-size:44px">暂停</h1>
-    <p class="sub" style="margin-bottom:16px">按 ESC 继续</p>
+    <p class="sub" id="pauseSub" style="margin-bottom:16px">按 ESC 继续</p>
     <div class="pausemix">
       <div class="volrow big">
         <span>音 乐</span>
@@ -858,6 +868,7 @@
     </div>
     <button class="btn" id="btnResume">继 续</button>
     <button class="btn ghost" id="btnRestart" style="margin-left:10px">重 开</button>
+    <button class="btn ghost" id="btnForfeit" style="margin-left:10px;display:none">放 弃 本 局</button>
     <div style="margin-top:12px">
       <button class="btn quit" id="btnQuit">退 出 本 场</button>
     </div>
@@ -868,6 +879,8 @@
   <div class="card" style="max-width:560px">
     <div class="kicker" id="resKicker">RACE COMPLETE</div>
     <h1 style="font-size:46px" id="resTitle">完 赛</h1>
+    <div class="rescap" id="resVersusCap" style="display:none">对 战 名 次</div>
+    <ol class="board" id="resVersus" style="display:none"></ol>
     <div class="gradebox">
       <div class="gbadge g2" id="resGrade"><span>A</span></div>
       <div class="gside">
@@ -891,7 +904,6 @@
     </div>
     <div class="rankline" id="resRank"></div>
     <div id="resPar"></div>
-    <ol class="board" id="resVersus" style="display:none"></ol>
     <div class="rescap" id="resBoardCap">本 赛 道 排 行 · 总 耗 时 <span class="cloudchip sea" id="resSeasonChip" style="display:none"></span></div>
     <ol class="board" id="resBoard"></ol>
     <button class="btn" id="btnAgain" style="margin-top:18px">再 来 一 局</button>

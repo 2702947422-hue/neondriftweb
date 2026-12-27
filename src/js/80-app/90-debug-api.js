@@ -58,14 +58,14 @@
     auth: AUTH,
     fw: Fireworks,
     NET,
-    netReq, applySnap, openLobby, createRoom, joinRoom, leaveRoom, beginOnlineRace,
+    netReq, roomReq, applySnap, openLobby, createRoom, joinRoom, leaveRoom, serverTime, myProg, finishDNF,
     SOCIAL, socialTick, paintSocial, paintInviteBar, inviteFriends, addFriend, acceptInvite,
     ghostCount: () => Object.keys(ghosts).length,
     updateGhosts,
     ghostInfo: () => Object.keys(ghosts).map((k) => ({
       pid: k, name: ghosts[k].name,
       x: +ghosts[k].g.position.x.toFixed(1), z: +ghosts[k].g.position.z.toFixed(1),
-      vis: ghosts[k].g.visible, prog: +ghosts[k].prog.toFixed(3)
+      vis: ghosts[k].g.visible, prog: +ghosts[k].prog.toFixed(3), key: ghosts[k].key, live: !!ghosts[k].s
     })),
     forceFinish: () => finishRace(),
     step(n) { for (let i = 0; i < n; i++) { stepCar(1 / 120); checkLap(); } },

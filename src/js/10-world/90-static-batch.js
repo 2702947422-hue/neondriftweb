@@ -55,11 +55,11 @@
     return sig;
   }
 
-  function batchKey(o, rel) {
+  function batchKey(o, rel, cell) {
     const g = o.geometry, e = rel.elements;
     const attrs = Object.keys(g.attributes).sort().map((k) => k + g.attributes[k].itemSize).join();
     return [materialSignature(o.material), o.castShadow, o.receiveShadow, o.renderOrder, o.frustumCulled, o.layers.mask, attrs,
-      Math.floor(e[12] / BATCH_CELL), Math.floor(e[14] / BATCH_CELL)].join('|');
+      cell ? Math.floor(e[12] / cell) : 0, cell ? Math.floor(e[14] / cell) : 0].join('|');
   }
 
   function mergeGeometries(items) {
@@ -111,7 +111,8 @@
     return geo;
   }
 
-  function batchStatic(root, moving) {
+  // cell = 分块边长，0 表示不分块（对手车这种会整体移动的小物体）
+  function batchStatic(root, moving, cell = BATCH_CELL) {
     const buckets = new Map();   // 所属动画节点 -> key -> 网格列表
     const emptied = new Set();
     (function collect(node, owner, rel) {
@@ -121,7 +122,7 @@
         const m = own ? new THREE.Matrix4() : new THREE.Matrix4().multiplyMatrices(rel, o.matrix);
         if (!own && isBatchable(o)) {
           if (!buckets.has(owner)) buckets.set(owner, new Map());
-          const map = buckets.get(owner), key = batchKey(o, m);
+          const map = buckets.get(owner), key = batchKey(o, m, cell);
           if (!map.has(key)) map.set(key, []);
           map.get(key).push({ mesh: o, rel: m });
         } else if (o.visible) collect(o, own ? o : owner, m);
