@@ -3054,7 +3054,7 @@
         </button>
         <button class="gcard" id="gateGuestBtn" type="button">
           <b>游 客 模 式</b>
-          <span>不用注册，直接进游戏<br>进度只存在本机</span>
+          <span>不用注册，填个名字就开跑<br>进度自动存在本机</span>
         </button>
       </div>
     </div>
@@ -3089,7 +3089,7 @@
     </div>
 
     <div class="gstep" id="gateChar" hidden>
-      <div class="gpreview" id="gateCharHint">账号已登录，最后一步：创建你的车手。</div>
+      <div class="gpreview" id="gateCharHint">最后一步：创建你的车手。</div>
       <div class="fieldlabel">选 择 性 别</div>
       <div class="chips" id="gateGender">
         <button class="chip sel" data-gg="m" type="button">帅 哥</button>
@@ -3099,7 +3099,7 @@
       <input class="nameinput" id="gateName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
       <div class="accmsg" id="gateMsg2"></div>
       <button class="btn" id="gateEnter" type="button">创 建 角 色 · 进 入 游 戏</button>
-      <button class="btn ghost" id="gateCharBack" type="button">换 个 账 号</button>
+      <button class="btn ghost" id="gateCharBack" type="button">返 回 上 一 步</button>
     </div>
   </div>
 </div>
@@ -32903,6 +32903,12 @@ THREE.GLTFLoader = GLTFLoader;
       if (stepPick) stepPick.hidden = k !== 'pick';
       if (stepLogin) stepLogin.hidden = k !== 'login';
       if (stepChar) stepChar.hidden = k !== 'char';
+      if (k === 'char') {
+        const h = $('gateCharHint');
+        if (h) h.textContent = (AUTH && AUTH.token)
+          ? '账号已登录，最后一步：创建你的车手。'
+          : '游客模式：填个名字、选个性别就能开跑。';
+      }
       paintBg();
     };
     const openGate = (k) => { gate.style.display = ''; gate.classList.add('on'); document.body.classList.add('gating'); GATING = true; showStep(k); };
@@ -32940,28 +32946,40 @@ THREE.GLTFLoader = GLTFLoader;
       try { if (AUTH && AUTH.saveNow && !offlineAcc) AUTH.saveNow(); } catch (e) {}
     };
 
-    // ---- 启动判断 ----
-    const ch = gateParse(CHAR_KEY);
-    const logged = !!(AUTH && AUTH.token);
-    if (ch && ch.done) { closeGate(); try { bootWarm(); } catch (e) {} return; }   // 已建过角色，直接进（顺带预热）
-    if (logged) {                                        // 账号登录过但还没建角色
-      gender = lookGender(); paintGender();
-      if (title) title.textContent = '创 建 车 手';
-      if (sub) sub.textContent = '选一个性别、取个名字，就能进山道了。';
-      const nm = $('gateName');
-      if (nm && savedName()) nm.value = savedName();
-      openGate('char');
-      return;
-    }
-    openGate('pick');
+    // ---- 启动判断（放到所有事件绑定之后调用，避免提前 return 让按钮失效） ----
+    const runStartStep = () => {
+      const ch = gateParse(CHAR_KEY);
+      const logged = !!(AUTH && AUTH.token);
+      const gk = gateParse(GATE_KEY);
+      if (ch && ch.done) { closeGate(); try { bootWarm(); } catch (e) {} return; }   // 已建过角色，直接进（顺带预热）
+      if (logged || (gk && gk.guest && gk.step === 'char')) {   // 已选游客/账号但还没建角色
+        gender = lookGender(); paintGender();
+        if (title) title.textContent = '创 建 车 手';
+        if (sub) sub.textContent = logged
+          ? '选一个性别、取个名字，就能进山道了。'
+          : '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+        const nm = $('gateName');
+        if (nm && savedName()) nm.value = savedName();
+        openGate('char');
+        return;
+      }
+      openGate('pick');
+    };
 
     // ---- 游客模式 ----
     const btnGuest = $('gateGuestBtn');
     if (btnGuest) btnGuest.addEventListener('click', () => {
-      try { localStorage.setItem(GATE_KEY, JSON.stringify({ guest: 1, ts: Date.now() })); } catch (e) {}
-      closeGate();
-      // 选完游玩模式就进入加载：把模型/贴图/着色器提前装好，进赛道不卡
-      try { bootWarm(); } catch (e) {}
+      try { localStorage.setItem(GATE_KEY, JSON.stringify({ guest: 1, step: 'char', ts: Date.now() })); } catch (e) {}
+      // 第一次进来也要先填名字：车手档案展示台、排行榜、聊天里的名字都取这里，
+      // 不再允许“没名字直接进游戏”导致展示台空着。
+      if (title) title.textContent = '创 建 车 手';
+      if (sub) sub.textContent = '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+      say(msg2, '');
+      showStep('char');
+      paintGender();
+      const nm = $('gateName');
+      if (nm && !nm.value && savedName()) nm.value = savedName();
+      setTimeout(() => { if (nm) { try { nm.focus(); } catch (e) {} } }, 120);
     });
 
     // ---- 账号登录：入口 ----
@@ -32976,7 +32994,7 @@ THREE.GLTFLoader = GLTFLoader;
     if (btnBack) btnBack.addEventListener('click', () => {
       say(msg, '');
       if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。';
+      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
       openGate('pick');
     });
 
@@ -33079,9 +33097,11 @@ THREE.GLTFLoader = GLTFLoader;
     const btnCB = $('gateCharBack');
     if (btnCB) btnCB.addEventListener('click', async () => {
       try { await AUTH.logout(); } catch (e) {}
+      // 返回上一步就取消“游客建档中”的标记，刷新后回到选择方式，而不是又被拉回建档页
+      try { localStorage.removeItem(GATE_KEY); } catch (e) {}
       say(msg2, '');
       if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：立刻开跑，进度只留在这台设备。';
+      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
       openGate('pick');
     });
 
@@ -33095,6 +33115,9 @@ THREE.GLTFLoader = GLTFLoader;
       saveChar(nm);
       setTimeout(() => { try { location.reload(); } catch (e) {} }, 420);
     });
+
+    // 所有按钮都绑好了，最后再决定停在“选方式”“登录”还是“建角色”
+    runStartStep();
   }
 
   function bindAccountUI() {
