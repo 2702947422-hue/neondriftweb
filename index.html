@@ -2981,6 +2981,43 @@
     color:rgba(230,252,255,.82);background:rgba(5,10,22,.58);border:1px solid rgba(255,255,255,.18);
     box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;}
   body.racing #mapWrap.expanded #mapZoomGlyph{right:12px;top:12px;}
+  /* 地图信息层：赛道名 / 圈数常驻，弯道提示常驻，放大后再补目标、本圈、氮气桶 */
+  #mapInfo{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;padding:0 0 17px;font-variant-numeric:tabular-nums;}
+  #mapTurn{display:flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;margin-bottom:0;
+    background:rgba(4,8,18,.80);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 3px 12px rgba(0,0,0,.55);
+    font-size:9px;letter-spacing:.08em;color:rgba(232,248,255,.92);white-space:nowrap;
+    transition:color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;opacity:0;}
+  #mapTurn.on{opacity:1;}
+  #mapTurn b{font-size:10.5px;line-height:1;color:#fff;}
+  #mapTurn.hair{color:#ffd88a;border-color:rgba(255,206,120,.5);box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 10px rgba(255,180,80,.22);}
+  #mapTurn.hair b{color:#ffd88a;}
+  #mapTurn.sharp{color:#ffb0cd;border-color:rgba(255,90,150,.55);box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 12px rgba(255,60,120,.3);}
+  #mapTurn.sharp b{color:#ff7cb0;}
+  /* 赛道名 / 圈数挂在圆的上沿之外，圆内底部只留弯道提示，两者不再互相挤压 */
+  #mapMeta{position:absolute;left:50%;top:-28px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;
+    background:rgba(4,8,18,.86);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 4px 14px rgba(0,0,0,.55);
+    font-size:9px;letter-spacing:.06em;color:rgba(232,248,255,.92);white-space:nowrap;}
+  #mapMeta i{font-style:normal;color:#9df3ff;font-weight:700;}
+  #mapExtra{display:none;gap:6px;margin-top:4px;padding:2px 8px;border-radius:12px;
+    background:rgba(6,10,20,.66);border:1px solid rgba(255,255,255,.10);
+    font-size:9px;letter-spacing:.04em;color:rgba(228,248,255,.9);white-space:nowrap;}
+  #mapExtra span{display:flex;align-items:center;gap:3px;}
+  #mapExtra em{font-style:normal;color:rgba(190,215,235,.55);font-size:8px;}
+  #mapExtra b{color:#9df3ff;font-weight:700;}
+  /* 菜单 / 车库 / 排行等非比赛界面：小地图保持纯净，信息层整体隐藏 */
+  body:not(.racing) #mapInfo{display:none;}
+  body.racing #mapWrap.expanded #mapExtra{display:flex;}
+  /* 放大态圆足够大：信息层整体收进圆内底部，一行行往上排 */
+  body.racing #mapWrap.expanded #mapInfo{padding-bottom:34px;}
+  body.racing #mapWrap.expanded #mapExtra{font-size:10px;padding:3px 11px;gap:8px;}
+  body.racing #mapWrap.expanded #mapTurn{font-size:11px;padding:3px 10px;margin-bottom:6px;}
+  body.racing #mapWrap.expanded #mapTurn b{font-size:13px;}
+  body.racing #mapWrap.expanded #mapMeta{position:static;transform:none;top:auto;
+    font-size:11px;padding:3px 11px;}
   @media (hover:hover) and (pointer:fine) and (min-width:901px){
     body.racing #driftHud{left:202px;bottom:28px;}
   }
@@ -2992,6 +3029,11 @@
       bottom:calc(178px + env(safe-area-inset-bottom));padding:5px;}
     #mapZoomGlyph{width:16px;height:16px;font-size:9px;right:6px;top:6px;}
     body.racing #mapWrap.expanded{bottom:auto;width:min(74vw,300px);height:min(74vw,300px);padding:7px;}
+    /* 小尺寸圆放不下常驻文字：只留弯道提示，赛道名/圈数隐藏 */
+    body.racing #mapWrap:not(.expanded) #mapInfo{padding-bottom:11px;}
+    body.racing #mapWrap:not(.expanded) #mapTurn{font-size:7.5px;padding:1px 5px;letter-spacing:.02em;}
+    body.racing #mapWrap:not(.expanded) #mapTurn b{font-size:8.5px;}
+    body.racing #mapWrap:not(.expanded) #mapMeta{display:none;}
   }
   @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
     body.racing #mapWrap{width:72px;height:72px;bottom:calc(160px + env(safe-area-inset-bottom));}
@@ -3019,6 +3061,11 @@
   <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
   <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
     <canvas id="minimap" width="300" height="300"></canvas><i id="mapZoomGlyph">⤢</i>
+    <div id="mapInfo">
+      <div id="mapTurn"><b>↑</b><span>直 线</span></div>
+      <div id="mapMeta"><span id="mapTrackName">霓 虹 湾</span><i id="mapLapTxt">1/3</i></div>
+      <div id="mapExtra"><span><em>目标</em><b id="mapPar">--</b></span><span><em>本圈</em><b id="mapCur">--</b></span><span><em>氮气桶</em><b id="mapCans">0</b></span></div>
+    </div>
   </div>
   <button id="chatHudBtn" type="button">频道聊天<i id="chatDot">0</i></button>
   <div id="chat">
@@ -25964,6 +26011,17 @@ THREE.GLTFLoader = GLTFLoader;
     mctx.clearRect(0, 0, size, size);
     mctx.drawImage(mapBase, 0, 0);
 
+    // 四等分节点：一眼看出自己跑到赛道的哪一段（静态，代价可忽略）
+    for (let k = 1; k < 4; k++) {
+      const s = samples[Math.floor(N_SAMPLES * k / 4)];
+      if (!s) continue;
+      const q = worldToMap(s.p.x, s.p.z);
+      mctx.beginPath();
+      mctx.arc(q.x, q.y, 2.3, 0, Math.PI * 2);
+      mctx.fillStyle = 'rgba(238,252,255,.62)';
+      mctx.fill();
+    }
+
     // 北向标记：地图保持北向上，玩家箭头自己旋转；放大后也能快速判断山道走向。
     mctx.save();
     mctx.textAlign = 'center';
@@ -26034,6 +26092,24 @@ THREE.GLTFLoader = GLTFLoader;
       mctx.stroke();
     }
 
+    // 对手（在线对战 / 幽灵）：小圆点带描边，颜色沿用对方车色，人多时也能分清谁在哪
+    for (const gp in ghosts) {
+      const go = ghosts[gp];
+      if (!go || !go.g || go.g.visible === false) continue;
+      const gp3 = go.g.position;
+      if (!isFinite(gp3.x) || !isFinite(gp3.z)) continue;
+      const q = worldToMap(gp3.x, gp3.z);
+      mctx.beginPath();
+      mctx.arc(q.x, q.y, 4.2, 0, Math.PI * 2);
+      mctx.fillStyle = go.color || '#5df3ff';
+      mctx.globalAlpha = 0.92;
+      mctx.fill();
+      mctx.globalAlpha = 1;
+      mctx.lineWidth = 1.6;
+      mctx.strokeStyle = 'rgba(10,8,20,.8)';
+      mctx.stroke();
+    }
+
     // 车辆：外圈光晕 + 描边箭头，白色实心，夜间地图上第一眼能找到自己
     const p = worldToMap(carState.pos.x, carState.pos.z);
     mctx.save();
@@ -26057,6 +26133,102 @@ THREE.GLTFLoader = GLTFLoader;
     mctx.lineJoin = 'round';
     mctx.stroke();
     mctx.restore();
+
+    paintMapInfo();
+  }
+
+  /* 地图信息层：前方弯道提示 + 赛道名 / 圈数（放大态再补目标、本圈、氮气桶）
+     弯道每 6 帧算一次：扫前方 ~120 个采样点的最大航向差，换算成左/右与急缓 */
+  let mapInfoTick = 0;
+  function paintMapInfo() {
+    // 每 6 帧刷一次（HUD 30Hz → 5Hz），文字与弯道判断都不需要逐帧
+    if ((mapInfoTick++ % 6) !== 0) return;
+    try {
+      const turnEl = $('mapTurn');
+      if (turnEl) {
+        const racing = race.state === 'race' || race.state === 'countdown';
+        let bestAbs = 0, bestD = 0, bestK = 0, bendK = 0, bendDeg = 0;
+        if (racing && samples && samples.length) {
+          const n = samples.length;
+          const i0 = ((carState.idx | 0) % n + n) % n;
+          const t0 = samples[i0].t;
+          const h0 = Math.atan2(t0.x, t0.z);
+          const p0 = samples[i0].p;
+          // 用"前方采样点相对当前车头的方位偏移"判断弯道：
+          // 比直接比切线夹角直观，弯道上 100~200m 就能看出偏转
+          for (let k = 10; k <= 120; k += 2) {
+            const p1 = samples[(i0 + k) % n].p;
+            const dx = p1.x - p0.x, dz = p1.z - p0.z;
+            if (Math.abs(dx) < 0.01 && Math.abs(dz) < 0.01) continue;
+            let d = Math.atan2(dx, dz) - h0;
+            while (d > Math.PI) d -= Math.PI * 2;
+            while (d < -Math.PI) d += Math.PI * 2;
+            if (Math.abs(d) > bestAbs) { bestAbs = Math.abs(d); bestD = d; bestK = k; }
+            // 直线段还有用：记下"第一个明显拐向"的距离，提示下个弯有多远
+            if (!bendK && Math.abs(d) > 14) { bendK = k; bendDeg = d; }
+          }
+        }
+        const deg = bestD, far = bestK;
+        const abs = bestAbs;
+        const spanEl = turnEl.querySelector('span');
+        const bEl = turnEl.querySelector('b');
+        if (!racing) {
+          turnEl.className = '';
+          bEl.textContent = '↑';
+          spanEl.textContent = '待 发 车';
+        } else if (abs < 9) {
+          // 直道：告诉玩家下个弯还有多远，空着不如给信息
+          turnEl.className = 'on';
+          bEl.textContent = '↑';
+          if (bendK) {
+            // bendK 是循环步长里的 k（步长 2 个采样点），换算成米要再除 2
+            const per = trackLength / (samples.length || 1);
+            const m = Math.round(bendK * 0.5 * per / 5) * 5;
+            spanEl.textContent = '直 线 · ' + m + 'm 后' + (bendDeg > 0 ? '左' : '右') + '弯';
+          } else {
+            spanEl.textContent = '直 线 · 全 油';
+          }
+        } else {
+          const left = deg > 0;
+          // 航向差越大弯越急：>60° 发卡，>32° 急弯，其余缓弯
+          const lvl = abs > 60 ? 'sharp' : (abs > 32 ? 'hair' : '');
+          const word = abs > 60 ? '发 卡 弯' : (abs > 32 ? '急 弯' : (abs > 18 ? '中 速 弯' : '缓 弯'));
+          turnEl.className = 'on ' + lvl;
+          bEl.textContent = left ? '↰' : '↱';
+          spanEl.textContent = word + ' ' + (left ? '左' : '右') +
+            (far >= 90 ? ' · 远' : (far >= 45 ? '' : ' · 近'));
+        }
+      }
+      const nameEl = $('mapTrackName');
+      if (nameEl) {
+        const def = TRACK_DEFS[carState.track] || {};
+        const nm = (def.name || def.kicker || carState.track || '').toUpperCase();
+        if (nameEl.textContent !== nm) nameEl.textContent = nm;
+      }
+      const lapEl = $('mapLapTxt');
+      if (lapEl) {
+        const txt = Math.min(race.lap || 1, race.totalLaps || 3) + '/' + (race.totalLaps || 3);
+        if (lapEl.textContent !== txt) lapEl.textContent = txt;
+      }
+      const parEl = $('mapPar');
+      if (parEl) {
+        const v = fmtPar(parMs(carState.track));
+        if (parEl.textContent !== v) parEl.textContent = v;
+      }
+      const curEl = $('mapCur');
+      if (curEl) {
+        const racing = race.state === 'race';
+        const v = racing ? fmt(performance.now() - race.lapStart) : (race.best && isFinite(race.best) ? fmt(race.best) : '--');
+        if (curEl.textContent !== v) curEl.textContent = v;
+      }
+      const canEl = $('mapCans');
+      if (canEl) {
+        const v = String(carState.cans || 0);
+        if (canEl.textContent !== v) canEl.textContent = v;
+      }
+    } catch (eMapInfo) {
+      // 地图信息层出错不能拖累主 HUD，静默降级即可
+    }
   }
 
   // 表盘（弧线 / 拖尾 / 指针光点 / 过热配色）单独逐帧刷新：
