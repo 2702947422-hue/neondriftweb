@@ -3357,7 +3357,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>10 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3369,8 +3369,7 @@
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
-            <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
-                <div class="md" data-model="evor"><span>ALFA EVO R</span><small>战 刃 · 概 念</small></div>
+                <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
                 <div class="md" data-model="hr"><span>幻 刃</span><small>概 念 · 新 车</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
@@ -9087,7 +9086,7 @@ THREE.GLTFLoader = GLTFLoader;
   };
   // 已下架车型：旧存档或云端战绩里仍可能带着 lcr / r，恢复时统一转到当前可用的车型。
   function normalizeRetiredCar(m) {
-    return m === 'lcr' ? 'evor' : (m === 'r' ? 'sports' : m);
+    return m === 'lcr' ? 'sports' : (m === 'r' ? 'sports' : (m === 'evor' ? 'evo' : m));
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;
@@ -30019,7 +30018,7 @@ THREE.GLTFLoader = GLTFLoader;
   // 轮播内容都用当前存档/网络的真值生成，不写死数字
   const NOTICE_ROLL = [
     () => ({ tag: '赛 季', text: '秋名山夜战开放：3 圈制，跑进目标时间即记达标。' }),
-    () => ({ tag: '新 车', text: 'ALFA EVO R「战刃」已入库，顶级性能、四轮独立滚动。' }),
+    () => ({ tag: '新 车', text: '概念车「幻刃」已入库，车头青蓝到车尾橙红的流光渐变涂装。' }),
     () => ({ tag: '榜 单', text: '云端排行每 3 天刷一次，登顶有游戏币奖励。' }),
     () => {
       const nf = (SOCIAL && SOCIAL.friends) ? SOCIAL.friends.length : 0;
