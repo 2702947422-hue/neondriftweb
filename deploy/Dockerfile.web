@@ -1,0 +1,16 @@
+# 霓虹漂移前端镜像：nginx 托管静态资源，并把 /lbapi 反代到 api 容器
+FROM nginx:1.27-alpine
+
+ENV TZ=Asia/Shanghai \
+    ND_API_BASE=/lbapi
+
+RUN rm -f /etc/nginx/conf.d/default.conf
+COPY deploy/nginx.conf /etc/nginx/conf.d/neondrift.conf
+COPY deploy/40-nd-config.sh /docker-entrypoint.d/40-nd-config.sh
+RUN chmod +x /docker-entrypoint.d/40-nd-config.sh
+
+COPY . /usr/share/nginx/html
+# 容器启动脚本会按环境变量重写这一份，先删掉仓库里的空壳
+RUN rm -f /usr/share/nginx/html/nd-config.js
+
+EXPOSE 80
