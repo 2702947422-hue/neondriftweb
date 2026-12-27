@@ -484,6 +484,22 @@
     font-size:11px;color:rgba(255,255,255,.66);letter-spacing:.02em;}
   .keysline span{display:flex;align-items:center;gap:5px;white-space:nowrap;}
   .keysline kbd{min-width:20px;height:19px;padding:0 5px;font-size:9.5px;}
+  /* 兑换码：设置页一行「输入 + 兑换」 */
+  .cdkrow{display:flex;align-items:center;gap:9px;max-width:360px;}
+  .cdkinput{flex:1;min-width:0;padding:9px 13px;border-radius:11px;font-family:inherit;font-size:12.5px;
+    letter-spacing:.12em;color:#eaf6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);
+    outline:none;transition:border-color .18s,box-shadow .18s;}
+  .cdkinput::placeholder{color:rgba(255,255,255,.28);letter-spacing:.08em;}
+  .cdkinput:focus{border-color:rgba(93,243,255,.6);box-shadow:0 0 0 3px rgba(93,243,255,.12);}
+  .cdkbtn{padding:9px 18px;border-radius:11px;border:1px solid rgba(93,243,255,.5);cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.16em;color:#0b1620;
+    background:linear-gradient(100deg,#5df3ff,#b6f7ff 60%,#ff9fd4);transition:transform .12s,box-shadow .15s;}
+  .cdkbtn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(93,243,255,.28);}
+  .cdkbtn:active{transform:translateY(0);}
+  .cdkmsg{display:block;margin-top:7px;font-style:normal;font-size:10.5px;letter-spacing:.04em;
+    color:rgba(255,255,255,.32);min-height:14px;}
+  .cdkmsg.ok{color:#7fe6b0;}
+  .cdkmsg.bad{color:#ff9a9a;}
   .keys div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:rgba(255,255,255,.72);}
   kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;
     font-family:inherit;font-size:11px;color:#fff;border-radius:6px;
@@ -3578,7 +3594,7 @@
         <section class="mpane" data-pane="setting">
 
 
-          <div class="panehead"><b>设 置</b><span>音量与按键</span></div>
+          <div class="panehead"><b>设 置</b><span>音量 · 按键 · 兑换码</span></div>
           <div class="volbox" style="max-width:360px">
             <div class="volrow">
               <span>音 乐</span>
@@ -3619,6 +3635,13 @@
             <span><kbd>L</kbd>车灯开关</span>
             <span><kbd>T</kbd>聊天呼出/关闭</span>
           </div>
+          <div class="fieldlabel" style="margin-top:20px">兑 换 码</div>
+          <div class="cdkrow">
+            <input id="cdkInput" class="cdkinput" type="text" maxlength="24" placeholder="输入兑换码"
+              autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="兑换码">
+            <button id="cdkBtn" class="cdkbtn" type="button">兑 换</button>
+          </div>
+          <em id="cdkMsg" class="cdkmsg">游戏币 / 改装件 / 限定车都能换，每个码只能用一次</em>
         </section>
 
 
@@ -19273,7 +19296,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-  const ND_VERSION = 'v1.29.0';
+const ND_VERSION = 'v1.30.0';
   const ND_BUILD = '2026-12-27';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -30930,6 +30953,118 @@ THREE.GLTFLoader = GLTFLoader;
   } catch (e) {}
   function saveCoins() { try { localStorage.setItem(LS_COIN, String(coins)); } catch (e) {} }
   function saveOwned() { try { localStorage.setItem(LS_OWN, JSON.stringify(owned)); } catch (e) {} }
+
+  /* =========================================================
+     12.6.1 兑换码：本地码表，一码一用
+     - 核销记录单存 neondrift.cdk.v1（不跟账号云存档合并，换设备各自记）
+     - 奖励：游戏币 / 全涂装 / 全轮毂 / 全轮毂色 / 全卡钳 / 限定车直解锁
+     ========================================================= */
+  const LS_CDK = 'neondrift.cdk.v1';
+  const CDK_DEFS = {
+    NEON2026:  { coins: 1500, note: '开服礼包' },
+    NEWDRIVER: { coins: 400,  note: '新手补贴' },
+    DRIFT888:  { coins: 888,  note: '漂移挑战' },
+    P1GTR:     { coins: 600, paint: 1, note: '迈凯伦联名 · 全涂装' },
+    CARL:      { cars: ['l'],   note: 'AVENTADOR 直取' },
+    CARF12:    { cars: ['f12'], note: 'F12 BERLINETTA 直取' },
+    CARLSV:    { cars: ['lsv'], note: 'REVUELTO SV 典藏直取' },
+    FULLTUNE:  { paint: 1, rims: 1, tones: 1, calipers: 1, note: '改装全家桶' }
+  };
+  let cdkState = { used: {}, cars: {}, paint: {}, rim: {}, rimtone: {}, caliper: {} };
+  try {
+    const c = JSON.parse(localStorage.getItem(LS_CDK) || '{}') || {};
+    cdkState = { used: c.used || {}, cars: c.cars || {}, paint: c.paint || {},
+      rim: c.rim || {}, rimtone: c.rimtone || {}, caliper: c.caliper || {} };
+  } catch (e) {}
+  function saveCdk() { try { localStorage.setItem(LS_CDK, JSON.stringify(cdkState)); } catch (e) {} }
+  const cdkNorm = (s) => String(s || '').toUpperCase().replace(/[\s\-_·]+/g, '');
+  const cdkOwn = (kind, k) => !!(cdkState[kind] && cdkState[kind][k]);
+  function cdkGrant(code) {
+    const def = CDK_DEFS[code];
+    const got = [];
+    if (def.coins) { earnCoins(def.coins); got.push('◆ ' + fmtCoin(def.coins)); }
+    (def.cars || []).forEach((m) => {
+      cdkState.cars[m] = 1;
+      got.push('车「' + (CAR_LABEL[m] || String(m).toUpperCase()) + '」');
+    });
+    if (def.paint) { Object.keys(PAINT_PRICE).forEach((c) => { cdkState.paint[c] = 1; }); got.push('全 部 涂 装'); }
+    if (def.rims) { Object.keys(RIM_PRICE).forEach((i) => { cdkState.rim[i] = 1; }); got.push('全 部 轮 毂'); }
+    if (def.tones) { Object.keys(RIMTONE_PRICE).forEach((i) => { cdkState.rimtone[i] = 1; }); got.push('全 部 轮 毂 色'); }
+    if (def.calipers) { Object.keys(CALIPER_PRICE).forEach((i) => { cdkState.caliper[i] = 1; }); got.push('全 部 卡 钳'); }
+    cdkState.used[code] = Date.now();
+    saveCdk();
+    return got;
+  }
+  function cdkSay(text, cls) {
+    const m = $('cdkMsg');
+    if (!m) return;
+    m.textContent = text;
+    m.className = 'cdkmsg' + (cls ? ' ' + cls : '');
+  }
+  // 兑换后刷新车库卡片：价格签 / 锁状态 / 已解锁副标题
+  function cdkRefreshCards() {
+    try { paintCarPrices(); } catch (e) {}
+    try { if (typeof refreshLamboCard === 'function') refreshLamboCard(); } catch (e) {}
+    // 改装面板的「◆价格」角标是构建时写死的，兑换后要重建这三块才掉标
+    try { if (typeof buildSwatches === 'function') buildSwatches(); } catch (e) {}
+    try { if (typeof buildRimUI === 'function') buildRimUI(); } catch (e) {}
+    try { if (typeof buildCaliperUI === 'function') buildCaliperUI(); } catch (e) {}
+    ['l', 'f12', 'lsv'].forEach((m) => {
+      const card = document.querySelector('#models [data-model="' + m + '"]');
+      if (!card) return;
+      const one = carUnlocked(m);
+      card.classList.toggle('lock', !one);
+      card.classList.toggle('legend', one);
+      const sm = card.querySelector('small');
+      if (sm && one) sm.textContent = '限 定 · 已 解 锁';
+    });
+  }
+  function cdkRedeem(raw) {
+    cdkBind();
+    const inp = $('cdkInput');
+    const shown = typeof raw === 'string' ? raw : (inp ? inp.value : '');
+    const code = cdkNorm(shown);
+    if (!code) {
+      cdkSay('先填一个兑换码', 'bad');
+      Sfx.blip(240, 0.14, 0.08, 'sine', 0);
+      return { ok: false, msg: '空码' };
+    }
+    if (!CDK_DEFS[code]) {
+      cdkSay('兑换码「' + String(shown).trim().toUpperCase() + '」不存在', 'bad');
+      Sfx.blip(240, 0.16, 0.09, 'sine', 0);
+      return { ok: false, msg: '无效码' };
+    }
+    if (cdkState.used[code]) {
+      const d = new Date(Number(cdkState.used[code]) || Date.now());
+      const p2 = (x) => String(x).padStart(2, '0');
+      cdkSay('这个码已经用过了 · ' + (d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()), 'bad');
+      Sfx.blip(300, 0.14, 0.08, 'sine', 0);
+      return { ok: false, msg: '已使用' };
+    }
+    const got = cdkGrant(code);
+    if (inp && typeof raw !== 'string') inp.value = '';
+    cdkSay('兑换成功 · ' + got.join(' · '), 'ok');
+    toast('兑换成功 · ' + CDK_DEFS[code].note + '：' + got.join(' · '));
+    Sfx.blip(880, 0.14, 0.1, 'triangle', 0);
+    Sfx.blip(1180, 0.22, 0.09, 'triangle', 0.08);
+    cdkRefreshCards();
+    return { ok: true, code, note: CDK_DEFS[code].note, got };
+  }
+  function cdkBind() {
+    const btn = $('cdkBtn');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => cdkRedeem());
+    }
+    const inp = $('cdkInput');
+    if (inp && !inp.dataset.bound) {
+      inp.dataset.bound = '1';
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); cdkRedeem(); }
+      });
+    }
+  }
+  try { cdkBind(); } catch (e) {}
   function fmtCoin(n) { return Math.floor(n || 0).toLocaleString('en-US'); }
   function paintCoinChip(pulse) {
     const el = $('coinChip');
@@ -30944,12 +31079,14 @@ THREE.GLTFLoader = GLTFLoader;
     if (coins < n) return false;
     coins -= n; saveCoins(); paintCoinChip(true); return true;
   }
-  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b];
-  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i];
-  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i];
-  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]);
+  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b] || cdkOwn('paint', b);
+  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i] || cdkOwn('rim', i);
+  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i] || cdkOwn('rimtone', i);
+  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]) || cdkOwn('caliper', i);
   // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁
-  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lsv') || (lamboUnlocked() && !!owned.cars[m]);
+  // 兑换码直取的车走 cdkState.cars 通道，不依赖「全图通关」这条技条件
+  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lsv') ||
+    !!cdkOwn('cars', m) || (lamboUnlocked() && !!owned.cars[m]);
 
   // 两段式确认：先报价格，3.5 秒内再点一次才扣币，避免误触
   let buyArm = { key: '', until: 0 };
@@ -31997,7 +32134,8 @@ THREE.GLTFLoader = GLTFLoader;
     'neondrift.chatpos.v1',
     'neondrift.cp.v1',
     'neondrift.cp.orders.v1',
-    'neondrift.cp.total.v1'
+    'neondrift.cp.total.v1',
+    'neondrift.cdk.v1'
   ]);
 
   function authTracked(k) {
@@ -36083,6 +36221,9 @@ THREE.GLTFLoader = GLTFLoader;
       ? { cur: FRI.cur, n: (SOCIAL.friends || []).length, cache: Object.keys(FRI.map).length }
       : openFriCard(pid)),
     friClose: () => closeFriCard(),
+    // 兑换码：cdk("CODE") 直接核销，cdkState() 看已用与已解锁
+    cdk: (c) => cdkRedeem(c),
+    cdkState: () => JSON.parse(JSON.stringify(cdkState)),
     friSeed: (list) => { SOCIAL.friends = list || []; friMemo(SOCIAL.friends); paintSocial(); return (SOCIAL.friends || []).length; },
     chatPos: () => { const el = $('chat'); if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), w: el.offsetWidth, h: el.offsetHeight, on: CHAT.open }; },
     chatResetPos: () => chatResetPos(true),
