@@ -17893,7 +17893,8 @@ THREE.GLTFLoader = GLTFLoader;
   // 车辆性能：acc 加速度 / top 极速 / grip 抓地 / yaw 转向 / stab 车身稳定（回正力 + 角度保护）
   const CAR_PERF = {
     sports: { acc: 1.00, top: 1.00, grip: 1.00, yaw: 1.00, stab: 1.00 },
-    g: { acc: 0.92, top: 0.84, grip: 1.06, yaw: 0.94, stab: 1.18 },
+    // 大 G：车身重、极速低是定位，但打舵不能钝 —— steer 单独给 1.30 的打舵跟手倍率
+    g: { acc: 0.96, top: 0.84, grip: 1.05, yaw: 1.02, stab: 1.16, steer: 1.30 },
     f: { acc: 1.05, top: 1.05, grip: 1.03, yaw: 1.02, stab: 1.06 },
     f488: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 },
     p1: { acc: 1.22, top: 1.18, grip: 1.20, yaw: 1.09, stab: 1.42 },
@@ -19296,7 +19297,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.0';
+const ND_VERSION = 'v1.30.1';
   const ND_BUILD = '2026-12-27';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -23926,6 +23927,8 @@ const ND_VERSION = 'v1.30.0';
     const racing = race.state === 'race';
     // 每辆车的性能差异：加速 / 极速 / 抓地 / 车身稳定
     const perf = (carSpec && carSpec.perf) || { acc: 1, top: 1, grip: 1, stab: 1 };
+    // 打舵跟手倍率：默认 1，大 G 这类重车单独调高，按下去方向盘就到位
+    const steerK = perf.steer || 1;
     const topMax = PHYS.maxSpeed * perf.top;
 
     // 方向键：D / → 向右转（屏幕右），A / ← 向左转
@@ -23936,13 +23939,13 @@ const ND_VERSION = 'v1.30.0';
       // 打舵方向（含反向打舵）跟得紧，回正稍缓：入弯不拖，松手不甩
       const sameDir = tgt * cur > 0;
       const wantMore = sameDir && Math.abs(tgt) > Math.abs(cur);
-      const rate = (wantMore || !sameDir) ? 24 : 15;
+      const rate = ((wantMore || !sameDir) ? 24 : 15) * steerK;
       input.steerAxis += (tgt - cur) * Math.min(1, dt * rate);
       if (Math.abs(input.steerAxis - tgt) < 0.004) input.steerAxis = tgt;
     }
     const axIn = input.steerAxis || 0;
     const steerIn = axIn ? -axIn : ((input.right ? -1 : 0) + (input.left ? 1 : 0));
-    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)));
+    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)) * steerK);
 
     const hb = input.hand && racing;
     const speed = Math.hypot(c.vel.x, c.vel.z);
