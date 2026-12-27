@@ -104,6 +104,16 @@
       padGain: 0.048, padCut: 1180, padAttack: 0.46, padWave: 'sawtooth',
       kickGain: 0.86, snareGain: 0.28, hatGain: 0.1, snareType: 'noise'
     },
+    // 秋名山 2：都节音阶的拨弦高音 + 四拍重鼓，夜里的祭典一路敲上山
+    akina2: {
+      bpm: 132, level: 0.32, root: 52,
+      chords: [[0, 5, 7], [1, 5, 8], [-4, 0, 5], [-2, 1, 5]],
+      kick: 'x...x...x...x.x.', snare: '....x..x....x...', hat: '..x...x...x...x.',
+      bass: 'x..x..x.x..x..x.', bassOct: -12, bassLen: 0.14, bassWave: 'sawtooth', bassCut: 460,
+      arp: 'x.xx..x.x.x..xx.', arpOct: 24, arpGain: 0.046, arpWave: 'triangle', arpDecay: 0.32,
+      padGain: 0.05, padCut: 1050, padAttack: 0.5, padWave: 'triangle',
+      kickGain: 0.88, snareGain: 0.24, hatGain: 0.07, snareType: 'wood'
+    },
     // 海底世界：慢速深潜，长 pad 像水压，高音点缀像气泡
     ocean: {
       bpm: 88, level: 0.32, root: 53,
@@ -377,7 +387,7 @@
     }
   };
 
-  /* ------- 山风 + 虫鸣：程序化生成，只在秋名山播放 ------- */
+  /* ------- 山风 + 虫鸣：程序化生成，只在两张秋名山播放 ------- */
   const Breeze = {
     node: null, gain: null, on: false,
     build(ctx) {
@@ -504,7 +514,7 @@
         this.applyGain(null, 0.35);
       }
       Surf.tick(!inMenu && carState.track === "coast");
-      Breeze.tick(!inMenu && carState.track === "akina");
+      Breeze.tick(!inMenu && (carState.track === "akina" || carState.track === "akina2"));
       if (bgmOwns) { this.setTrack(carState.track); return; }
       this.setTrack(inMenu ? 'menu' : carState.track);
       const ctx = this.ctx;

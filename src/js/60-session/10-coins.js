@@ -128,6 +128,7 @@
     coast:   { ms: 82000,  diff: '中',  note: '海岸公路 · 礁石隧道' },
     skycity: { ms: 94000, diff: '难',  note: '云海长环 · 高空大弯' },
     akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
+    akina2:  { ms: 165000, diff: '困难', note: '鸟居爬坡 · 四连发卡 · 樱花大道飞跃 · 环线桥绕千年樱' },
     ocean:   { ms: 160000, diff: '中',  note: '一路潜到海沟再爬回来 · 两处飞跃坡' },
     factory: { ms: 172000, diff: '困难', note: '高架交叉 · 穿厂房 · 矿堆顶上起飞' },
     volcano: { ms: 141000, diff: '难',  note: '爬上火山腰再俯冲 · 飞越熔岩河' },
@@ -136,7 +137,7 @@
   };
 
   /* 每张地图的难度星级（1-5 星） */
-  const TRACK_STARS = { neon: 3, circuit: 3, bridge: 4, park: 2, ice: 4, xiangyuan: 5, coast: 3, skycity: 4, akina: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
+  const TRACK_STARS = { neon: 3, circuit: 3, bridge: 4, park: 2, ice: 4, xiangyuan: 5, coast: 3, skycity: 4, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
   function paintTrackStars() {
     document.querySelectorAll('#tracks .md.tk').forEach((el) => {
       const k = el.dataset.track;
