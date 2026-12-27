@@ -112,6 +112,20 @@
     o.car = null;
   }
 
+  /* 大厅里的车图：对方刷过漆就照着他的车拍一张；出厂色直接用预制图 */
+  function rivalThumb(car, model, color) {
+    const looks = carLooks;
+    carLooks = {};
+    const stock = lookResolved(model).color;
+    carLooks = looks;
+    if (String(stock).toLowerCase() === color.toLowerCase() && CAR_THUMBS[model]) return null;
+    // 喷绘按车壳坐标对齐，拍照时车停在原点
+    car.body.updateMatrixWorld(true);
+    _rivalInv.copy(car.shell.matrixWorld).invert().multiply(car.body.matrixWorld);
+    for (const m of car.livery) m.copy(_rivalInv);
+    try { return shootThumb(car.body); } catch (e) { return null; }
+  }
+
   function setRivalTag(o, name, color) {
     if (o.tag) { o.g.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); }
     o.tag = makeNameSprite(name, color);
@@ -159,7 +173,10 @@
       disposeRivalBody(o);
       o.car = car;
       o.key = key;
+      o.thumb = waiting || racing ? null : rivalThumb(car, model, o.color);
+      o.thumbKey = model + o.color;
       o.g.add(car.body);
+      if ($('lobby').classList.contains('on')) paintLobby();
       return;
     }
   }

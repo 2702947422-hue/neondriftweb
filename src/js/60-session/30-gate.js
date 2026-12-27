@@ -563,13 +563,12 @@
     // 只在主菜单且未开跑时响应，任何隐藏界面/误触都不会把比赛顶起来
     if (!$('menu').classList.contains('on')) return;
     if (race.state !== 'menu') return;
+    if (NET.room) { openLobby(); return; }      // 在房间里只能由房主发车
     // 键盘 Enter / 外部调试调用可能绕过选图按钮；不能让选图遮罩留在倒计时画面上。
     try { closeTrackPick(); } catch (ePick) {}
     Sfx.init();
     if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
     Fireworks.stop();
-    // 单人开跑：若还挂在房间里，先退出房间
-    leaveRoom(true);
     race.totalLaps = LapsCfg.n;
     $('lapTotal').textContent = '/ ' + race.totalLaps;
     prepareRaceCar();

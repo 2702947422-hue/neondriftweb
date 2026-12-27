@@ -4,7 +4,8 @@
      ========================================================= */
   const SOCIAL = {
     code: '', friends: [], invites: [], last: 0, busy: false,
-    err: 0, invitedAt: {}, delAt: {}
+    err: 0, invitedAt: {}, delAt: {},
+    known: null, adding: {}      // known：上次见过的好友，用来发现「别人刚加了我」
   };
 
   const TRACK_NAME = (k) => {
@@ -30,14 +31,25 @@
       if (!d || !d.ok) return;
       SOCIAL.err = 0;
       if (d.code) SOCIAL.code = d.code;
-      SOCIAL.friends = Array.isArray(d.friends) ? d.friends : [];
+      setFriends(d.friends);
       SOCIAL.invites = Array.isArray(d.invites) ? d.invites : [];
       try { friMemo(SOCIAL.friends); } catch (e) {}
       paintSocial();
+      if (NET.room) paintLobby();
       if (menuPane === 'versus') paintVersus();
       paintInviteBarIfNeeded();
     }).catch(() => { SOCIAL.err++; })
       .finally(() => { SOCIAL.busy = false; });
+  }
+
+  // 好友列表更新；名单里多出来的人如果不是自己加的，就是对方加了我，提示一声
+  function setFriends(list, mine) {
+    SOCIAL.friends = Array.isArray(list) ? list : [];
+    const was = SOCIAL.known;
+    SOCIAL.known = new Set(SOCIAL.friends.map((f) => f.pid));
+    if (!was || mine) return;
+    const f = SOCIAL.friends.find((x) => !was.has(x.pid));
+    if (f) { toast((f.name || '车手') + ' 加你为好友了'); Sfx.blip(760, 0.12, 0.08, 'sine', 0); }
   }
 
   function copyText(txt, okMsg) {
@@ -382,7 +394,7 @@
     if (code.length < 5) { toast('好友码是 6 位字母数字'); return; }
     if (code === SOCIAL.code) { toast('不能加自己哦'); return; }
     netReq({ op: 'friendadd', pid: NET.me, target: code }, 8000).then((d) => {
-      if (d && Array.isArray(d.friends)) SOCIAL.friends = d.friends;
+      if (d && Array.isArray(d.friends)) setFriends(d.friends, true);
       input.value = '';
       paintSocial();
       toast('已添加 ' + ((d && d.friend && d.friend.name) || '好友'));
@@ -391,11 +403,27 @@
     }).catch((e) => toast('添加失败：' + e.message));
   }
 
+  // 同一间房里的车手直接加，不用好友码
+  function addRoommate(p) {
+    if (!NET.room || SOCIAL.adding[p.pid] || friOf(p.pid)) return;
+    SOCIAL.adding[p.pid] = true;
+    paintLobby();
+    netReq({ op: 'friendadd', pid: NET.me, player: p.pid, code: NET.room.code }, 8000).then((d) => {
+      setFriends(d.friends, true);
+      paintSocial();
+      toast('已添加 ' + p.name + ' 为好友');
+      Sfx.blip(760, 0.12, 0.1, 'sine', 0);
+      Sfx.blip(1040, 0.14, 0.08, 'sine', 0.07);
+    }).catch((e) => toast('添加失败：' + e.message))
+      .finally(() => { delete SOCIAL.adding[p.pid]; if (NET.room) paintLobby(); });
+  }
+
   function delFriend(pid) {
     delete SOCIAL.delAt[pid];
     netReq({ op: 'frienddel', pid: NET.me, target: pid }, 8000).then((d) => {
-      if (d && Array.isArray(d.friends)) SOCIAL.friends = d.friends;
+      if (d && Array.isArray(d.friends)) setFriends(d.friends, true);
       paintSocial();
+      if (NET.room) paintLobby();
       toast('已删除好友');
     }).catch((e) => { toast('删除失败：' + e.message); paintSocial(); });
   }

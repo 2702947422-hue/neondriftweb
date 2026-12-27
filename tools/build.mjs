@@ -33,7 +33,8 @@ async function bundleGame() {
   for (const file of await listSources('js', '.js')) parts.push((dev ? `  // ---- ${file} ----\n` : '') + await read(file));
   const code = parts.join('');
   const media = await listMedia(code);
-  const consts = `  const MEDIA_FILES = ${JSON.stringify(media)};\n  const CAR_THUMBS = ${JSON.stringify(await buildCarThumbs(media))};\n`;
+  const consts = `  const MEDIA_FILES = ${JSON.stringify(media)};\n  const CAR_THUMBS = ${JSON.stringify(await buildThumbs('cars', 'car', media))};\n`
+    + `  const FIG_THUMBS = ${JSON.stringify(await buildThumbs('figures', 'fig', media))};\n`;
   return `(function () {\n  'use strict';\n\n${consts}${code}})();\n${await read('car-slider.js')}`;
 }
 
@@ -52,18 +53,19 @@ async function listMedia(code) {
   return Object.fromEntries(files);
 }
 
-/** 车库缩略图预制图：thumbs.json 记着每张图对应的外观指纹，由 npm run bake 生成。 */
-async function buildCarThumbs(media) {
-  const sigs = JSON.parse(await readFile(path.join(src, 'images/cars/thumbs.json'), 'utf8').catch(() => '{}'));
+/** 车辆 / 人物预制图：thumbs.json 记着每张图对应的外观指纹，由 npm run bake 生成。 */
+async function buildThumbs(dir, prefix, media) {
+  const sigs = JSON.parse(await readFile(path.join(src, `images/${dir}/thumbs.json`), 'utf8').catch(() => '{}'));
   const out = {};
-  for (const [model, sig] of Object.entries(sigs)) {
-    const data = await readFile(path.join(src, `images/cars/${model}.webp`));
+  for (const [id, sig] of Object.entries(sigs)) {
+    const data = await readFile(path.join(src, `images/${dir}/${id}.webp`));
     const hash = createHash('sha256').update(data).digest('hex').slice(0, 10);
-    const file = dev ? `car-${model}.webp` : `car-${model}.${hash}.webp`;
+    const file = dev ? `${prefix}-${id}.webp` : `${prefix}-${id}.${hash}.webp`;
     await writeFile(path.join(dist, 'assets', file), data);
-    out[model] = { url: `./assets/${file}`, sig };
-    const [, glb, version] = /^[^|]*\|file:([^?|]+)\?v=([^|]*)/.exec(sig) || [];
-    if (glb && media[glb]?.md5.slice(0, 10) !== version) console.warn(`[build] ${glb} 换过了，车库预制图 ${model} 需要重画：npm run bake`);
+    out[id] = { url: `./assets/${file}`, sig };
+    for (const [, name, version] of sig.matchAll(/file:([^?|]+)\?v=([^|]*)/g)) {
+      if (media[name]?.md5.slice(0, 10) !== version) console.warn(`[build] ${name} 换过了，预制图 ${dir}/${id} 需要重画：npm run bake`);
+    }
   }
   return out;
 }

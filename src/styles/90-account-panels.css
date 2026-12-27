@@ -185,6 +185,16 @@
     #menu .card.menushell .drvside .pinfo .pcell .v{font-size:12.6px;line-height:1.15;}
     #menu .card.menushell .drvside .pinfo .pbest{padding:4px 8px;font-size:8.6px;line-height:1.35;}
   }
+  /* 竖屏和小窗口：标题会折成好几行，按 100vh 减固定值算面板高度会把底部按钮挤出卡片。
+     改成面板占剩余高度、在里面滚动，底部按钮始终露出 */
+  @media (max-width:880px) and (orientation:portrait),(max-width:880px) and (min-height:601px){
+    #menu .card.menushell{padding-bottom:0 !important;}   /* 盖掉 fitMenuCard() 给吸底按钮预留的 60px */
+    #menu .card.menushell .msbody{flex:1 1 0;min-height:0;}
+    #menu .card.menushell #mpanes{flex:1 1 0;height:auto;min-height:0;max-height:none;}
+    #menu .card.menushell .mhero,#menu .card.menushell .ctafix{flex:none;}
+    #menu .card.menushell .ctafix{bottom:0;}
+    #menu .card.menushell #mpanes>.mpane.on:not([data-pane="driver"])>*{flex-shrink:0;}   /* 整页滚动，榜单别被压扁 */
+  }
   /* ---- 右栏：数据格两列等高，整卡与展示台顶底齐平 ---- */
   @media (min-width:881px) and (min-height:601px){
     #menu .card.menushell #mnav{gap:4px;padding-top:0;padding-bottom:0;}

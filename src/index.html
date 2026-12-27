@@ -602,6 +602,10 @@
         <span class="s2" id="startSub">3 圈计时赛 · 3 · 2 · 1 倒数发车</span>
       </button>
       <button class="btn ghost" id="btnGoVersus">线 上 对 战 · 最 多 5 人</button>
+      <button class="btn start" id="btnRoomReturn">
+        <span class="s1">返 回 房 间</span>
+        <span class="s2" id="roomReturnSub"></span>
+      </button>
     </div>
   </div>
 </div>
@@ -776,7 +780,7 @@
 </div>
 
 <div class="screen" id="lobby">
-  <div class="card" style="max-width:600px">
+  <div class="card">
     <div class="kicker">ONLINE VERSUS · UP TO 5</div>
     <h1 style="font-size:42px">线上对战</h1>
     <p class="sub" id="lobbySub">开一间房，把房号发给朋友，最多 5 人同场竞速</p>
@@ -806,8 +810,10 @@
         <button class="mini" id="btnCopyRoom">复制邀请</button>
       </div>
       <div class="fieldlabel">参 战 车 手 <span id="roomCount" style="color:rgba(255,255,255,.6)">1 / 5</span></div>
-      <ol class="slots" id="roomSlots"></ol>
-      <button class="seatmore" id="btnRoomInvite"></button>
+      <div class="seats">
+        <ol class="slots" id="roomSlots"></ol>
+        <button class="seatmore" id="btnRoomInvite"><b>+</b><span></span></button>
+      </div>
       <div class="rowline roomacts">
         <button class="btn" id="btnRoomStart">准 备</button>
         <button class="btn ghost" id="btnRoomCar">换 车</button>
@@ -816,11 +822,14 @@
       <div class="roomhint" id="roomHint" role="status" aria-live="polite"></div>
       <div class="fieldlabel">赛 道 与 圈 数 <span id="roomWho" style="color:rgba(255,255,255,.45)"></span></div>
       <div class="roomset">
-        <div class="tracks" id="roomTracks"></div>
-        <div class="tracks" id="roomLaps">
-          <div class="md tk" data-laps="3"><span>3 圈</span></div>
-          <div class="md tk" data-laps="5"><span>5 圈</span></div>
+        <div class="roomnow">
+          <div class="roommap" id="roomMap"><div><b></b><i></i></div></div>
+          <div class="tracks" id="roomLaps">
+            <div class="md tk" data-laps="3"><span>3 圈</span></div>
+            <div class="md tk" data-laps="5"><span>5 圈</span></div>
+          </div>
         </div>
+        <div class="roomtracks" id="roomTracks"></div>
       </div>
     </div>
 

@@ -3,7 +3,7 @@
      14c. 线上对战 · 大厅：公共房间列表、房间内的座位 / 准备 / 房主设置
      ========================================================= */
   const ROOM_CAP = 5;
-  let lobbyFlashUntil = 0, lobbyFlashTimer = 0, startArmed = 0, kickArmed = '', roomTrackTimer = 0;
+  let lobbyFlashUntil = 0, lobbyFlashTimer = 0, kickArmed = '', roomTrackTimer = 0;
 
   function lobbyHint(text, warn) {
     // 在房间里提示走房内那行，在开房/加入界面提示走入口那行，别把话说到看不见的地方
@@ -20,13 +20,18 @@
   }
 
   function openLobby() {
+    // 从车库回来：收起没解锁的预览车，报给房间的是真正选中的那台
+    if (garagePreview) exitGaragePreview(true);
+    if (lookEditing) setLookEditing(false);
+    closeTrackPick();
     $('lobby').classList.add('on');
     $('menu').classList.remove('on');
     paintLobby();
     paintSocial();
     socialTick(true);
     prepareRoomTrack();
-    if (!NET.room) roomListTimer(true);
+    if (NET.room) netTick(true);
+    else roomListTimer(true);
   }
 
   function closeLobby() {
@@ -93,17 +98,56 @@
   }
 
   /* ---------------- 房间内 ---------------- */
-  function buildRoomSettings() {
+  /* 在房间里打开主菜单只为换车 / 换形象：其余入口收起，唯一的出口是「返回房间」 */
+  function paintRoomMenu() {
+    const r = NET.room;
+    document.body.classList.toggle('inroom', !!r);
+    if (!r) return;
+    const wait = NET.players.filter((p) => p.pid !== NET.me && p.pid !== r.host && !p.ready).length;
+    setText($('roomReturnSub'), '房号 ' + r.code + ' · ' + TRACK_NAME(r.track) + ' · ' + NET.players.length + ' 人' +
+      (NET.players.length > 1 && !wait ? ' · 其他人都准备好了' : ''));
+  }
+
+  function goRoomGarage() {
+    if (NET.room.state !== 'lobby') { lobbyFlash('这局跑完再换车', true); return; }
+    NET.ready = false;            // 换车期间不算准备好，免得还没选完就发车
+    lobbyToMenu('garage');
+    paintRoomMenu();
+    netTick(true);
+  }
+
+  // 缩略图等第一次进房间再画，不拖慢开机
+  function buildRoomTracks() {
     const wrap = $('roomTracks');
+    if (wrap.children.length) return;
     trackKeys().forEach((k) => {
-      const el = document.createElement('div');
-      el.className = 'md tk';
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'rtk';
       el.dataset.track = k;
-      el.innerHTML = '<span></span>';
-      el.firstChild.textContent = TRACK_NAME(k);
+      el.appendChild(trackThumb(k, 220));
+      const nm = document.createElement('span');
+      nm.textContent = TRACK_NAME(k);
+      el.appendChild(nm);
       el.addEventListener('click', () => changeRoom({ track: k }));
       wrap.appendChild(el);
     });
+  }
+
+  function paintRoomMap(r) {
+    const box = $('roomMap');
+    if (box.dataset.track !== r.track) {
+      box.dataset.track = r.track;
+      const old = box.querySelector('canvas');
+      if (old) old.remove();
+      if (TRACK_DEFS[r.track]) box.insertBefore(trackThumb(r.track, 440), box.firstChild);
+    }
+    const par = TRACK_PAR[r.track] || {};
+    setText(box.querySelector('b'), TRACK_NAME(r.track) || r.track);
+    setText(box.querySelector('i'), r.laps + ' 圈' + (par.diff ? ' · 难度 ' + par.diff : '') + (par.note ? ' · ' + par.note : ''));
+  }
+
+  function buildRoomSettings() {
     Array.from($('roomLaps').children).forEach((n) => n.addEventListener('click', () => changeRoom({ laps: +n.dataset.laps })));
   }
 
@@ -138,13 +182,79 @@
     if (p.wait) return ['等下一局', 'wait'];
     if (r.state === 'race') return p.fin ? ['已完赛', 'ok'] : (p.out ? ['未完成', 'wait'] : (p.online ? ['比赛中', 'ok'] : ['掉线', 'bad']));
     if (!p.online) return p.away ? ['切出去了', 'wait'] : ['掉线', 'bad'];
-    if (p.pid === r.host) return ['房主', 'host'];
+    if (p.pid === r.host) return p.busy ? ['换车中', 'wait'] : ['房主', 'host'];
     if (p.away) return ['切出去了', 'wait'];
+    if (p.busy) return ['换车中', 'wait'];
     return p.ready ? ['已准备', 'ok'] : ['未准备', 'wait'];
+  }
+
+  function makeSeat(p) {
+    const li = rowOf('li', '', ['stage', 'who', 'car', 'tag', 'acts']);
+    li.stage.innerHTML = '<i class="av"></i><img class="fig" alt=""><img class="ride" alt="">';
+    li.who.innerHTML = '<b class="nm"></b><i class="ttl"></i>';
+    li.car.innerHTML = '<b class="mdl"></b><i class="kind"></i>';
+    li.nm = li.querySelector('.nm');
+    const btn = (cls, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mini ' + cls;
+      b.addEventListener('click', fn);
+      li.acts.appendChild(b);
+      return b;
+    };
+    li.add = btn('addf', () => { const now = NET.players.find((x) => x.pid === p.pid); if (now) addRoommate(now); });
+    li.kick = btn('kick', () => kickPlayer(p.pid));
+    return li;
+  }
+
+  // 自己的车用车库里那张卡片图；对手刷过漆的话用按他的车拍的那张，没拍好前先摆出厂图
+  function seatCarArt(p, model) {
+    if (p.pid === NET.me) return thumbStateOf(model).url;
+    const o = ghosts[p.pid];
+    return (o && o.thumb && o.thumbKey === model + hexOf(p.color, '#5df3ff') && o.thumb) || (CAR_THUMBS[model] || {}).url;
+  }
+
+  const setSrc = (img, url) => {
+    if (img.__src === url) return;
+    img.__src = url;
+    img.style.display = url ? '' : 'none';
+    if (url) img.src = url;
+  };
+
+  function paintSeat(li, p, r, host) {
+    const me = p.pid === NET.me, model = rivalModel(p.model), blurb = CAR_BLURB[model] || ['', ''];
+    const cls = (me ? 'me' : '') + (p.online || me ? '' : ' off');
+    if (li.className !== cls) li.className = cls;
+    const col = hexOf(p.color, '#5df3ff');
+    if (li.__col !== col) { li.__col = col; li.style.setProperty('--c', col); }
+    const look = lookInfo(p.look);
+    setSrc(li.querySelector('.fig'), look ? look.url : '');
+    const av = li.querySelector('.av');
+    av.style.display = look ? 'none' : '';
+    if (!look && av.__nm !== p.name) { av.__nm = p.name; friPaintAvatar(av, p.name); }
+    setSrc(li.querySelector('.ride'), seatCarArt(p, model) || '');
+    setText(li.nm, p.name + (me ? '（我）' : ''));
+    setText(li.querySelector('.ttl'), [String(p.title || '').split(' · ')[0], look && look.name].filter(Boolean).join(' · '));
+    setText(li.querySelector('.mdl'), blurb[0]);
+    setText(li.querySelector('.kind'), blurb[1]);
+    const [text, kind] = seatTag(p, r);
+    setText(li.tag, text);
+    if (li.tag.className !== 'tag ' + kind) li.tag.className = 'tag ' + kind;
+
+    li.acts.style.display = me ? 'none' : '';
+    const friend = !!friOf(p.pid), adding = !!SOCIAL.adding[p.pid];
+    setText(li.add, friend ? '已是好友' : (adding ? '添加中…' : '+ 加好友'));
+    li.add.disabled = friend || adding;
+    li.add.setAttribute('aria-label', (friend ? '已是好友：' : '加好友：') + p.name);
+    li.kick.style.display = host && !me ? '' : 'none';
+    li.kick.setAttribute('aria-label', '请出 ' + p.name);
+    setText(li.kick, kickArmed === p.pid ? '确认' : '请出');
+    li.kick.classList.toggle('warn2', kickArmed === p.pid);
   }
 
   function paintLobby() {
     const r = NET.room;
+    $('lobby').classList.toggle('room', !!r);
     $('lobbyEntry').style.display = r ? 'none' : '';
     $('lobbyRoom').style.display = r ? '' : 'none';
     $('lobbySub').style.display = r ? 'none' : '';
@@ -153,57 +263,33 @@
     setText($('roomCode'), r.code);
     setText($('roomRole'), host ? '你是房主' : '');
     setText($('roomCount'), NET.players.length + ' / ' + ROOM_CAP);
-    setText($('roomWho'), host ? '' : '由房主选择');
+    setText($('roomWho'), host ? (racing ? '跑完这局再改' : '点图切换') : '由房主选择');
     $('lobbyRoom').classList.toggle('guest', !host || racing);
-    Array.from($('roomTracks').children).forEach((n) => n.classList.toggle('sel', n.dataset.track === r.track));
+    if (host) buildRoomTracks();
+    paintRoomMap(r);
+    Array.from($('roomTracks').children).forEach((n) => {
+      n.classList.toggle('sel', n.dataset.track === r.track);
+      n.setAttribute('aria-pressed', n.dataset.track === r.track);
+    });
     Array.from($('roomLaps').children).forEach((n) => n.classList.toggle('sel', +n.dataset.laps === r.laps));
 
-    keyedRows($('roomSlots'), NET.players, (p) => {
-      const li = rowOf('li', '', ['car', 'who', 'tag']);
-      li.car.innerHTML = '<img alt="">';
-      li.who.innerHTML = '<b class="nm"></b><i class="mdl"></i>';
-      const kick = document.createElement('button');
-      kick.className = 'mini kick';
-      kick.addEventListener('click', () => kickPlayer(p.pid));
-      li.appendChild(kick);
-      li.kick = kick;
-      return li;
-    }, (li, p) => {
-      const model = rivalModel(p.model), col = hexOf(p.color, '#5df3ff');
-      const cls = p.pid === NET.me ? 'me' : '';
-      if (li.className !== cls) li.className = cls;
-      if (li.__car !== model) {
-        li.__car = model;
-        const art = CAR_THUMBS[model];
-        li.car.firstChild.src = art ? art.url : 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
-        setText(li.querySelector('.mdl'), (CAR_BLURB[model] || [''])[0]);
-      }
-      if (li.__col !== col) { li.__col = col; li.car.style.setProperty('--c', col); }
-      setText(li.querySelector('.nm'), p.name + (p.pid === NET.me ? '（我）' : ''));
-      const [text, kind] = seatTag(p, r);
-      setText(li.tag, text);
-      if (li.tag.className !== 'tag ' + kind) li.tag.className = 'tag ' + kind;
-      li.kick.style.display = host && p.pid !== NET.me ? '' : 'none';
-      li.kick.setAttribute('aria-label', '请出 ' + p.name);
-      setText(li.kick, kickArmed === p.pid ? '确认请出' : '请出');
-      li.kick.classList.toggle('warn2', kickArmed === p.pid);
-    });
+    keyedRows($('roomSlots'), NET.players, makeSeat, (li, p) => paintSeat(li, p, r, host));
     const free = ROOM_CAP - NET.players.length, more = $('btnRoomInvite');
     more.style.display = free > 0 ? '' : 'none';
-    setText(more, '+ 还 有 ' + free + ' 个 空 位 · 复 制 邀 请');
+    more.style.setProperty('--n', free);
+    setText(more.lastElementChild, '还有 ' + free + ' 个空位 · 复制邀请');
 
-    const btn = $('btnRoomStart'), notReady = NET.players.filter((p) => p.pid !== r.host && !p.ready).length;
+    const btn = $('btnRoomStart'), late = NET.players.filter((p) => p.pid !== r.host && !p.ready), notReady = late.length;
     let label, hint, disabled = false, soft = false;
     if (racing) {
       label = host ? '结 束 本 局' : '本 局 进 行 中';
       disabled = !host;
       hint = host ? '大家跑完会自动回到这里，也可以现在就结束' : '跑完自动回到这里，下一局算你一个';
     } else if (host) {
-      const armed = performance.now() < startArmed;
-      soft = notReady > 0 && !armed;
-      label = armed ? '再 点 一 次 直 接 开 始' : '开 始 对 战';
+      disabled = notReady > 0;
+      label = '开 始 对 战';
       hint = NET.players.length < 2 ? '把邀请发给朋友，或者自己先跑一局'
-        : (notReady ? '还有 ' + notReady + ' 人没准备' : '全员就位，随时可以发车');
+        : (notReady ? '等 ' + late.map((p) => p.name).join('、') + ' 准备好就能开始' : '全员就位，可以发车了');
     } else {
       soft = NET.ready;
       label = NET.ready ? '取 消 准 备' : '准 备';
@@ -212,6 +298,7 @@
     setText(btn, label);
     btn.disabled = disabled;
     btn.classList.toggle('ghost', soft);
+    $('btnRoomCar').disabled = racing;
     if (NET.errors >= 2) lobbyHint('连接不稳，正在重连，座位会替你留着', true);
     else if (performance.now() > lobbyFlashUntil) lobbyHint(hint);
   }
@@ -229,13 +316,6 @@
       Sfx.blip(NET.ready ? 720 : 420, 0.1, 0.09, 'sine', 0);
       return;
     }
-    if (NET.players.some((p) => p.pid !== NET.me && !p.ready) && performance.now() > startArmed) {
-      startArmed = performance.now() + 3000;
-      paintLobby();
-      setTimeout(paintLobby, 3050);
-      return;
-    }
-    startArmed = 0;
     $('btnRoomStart').disabled = true;
     roomAction({ op: 'roomstart' }).then(paintLobby);
   }
@@ -256,7 +336,8 @@
     const on = (id, fn) => $(id).addEventListener('click', fn);
     on('btnOnline', () => { openLobby(); Sfx.blip(560, 0.1, 0.08, 'sine', 0); });
     on('btnLobbyBack', () => lobbyToMenu());
-    on('btnRoomCar', () => lobbyToMenu('garage'));
+    on('btnRoomCar', goRoomGarage);
+    on('btnRoomReturn', openLobby);
     on('btnCreateRoom', createRoom);
     on('btnJoinRoom', () => joinRoom());
     on('btnPubRefresh', () => { NET.lobbyListErr = ''; NET.lobbyListLoaded = false; paintPubList(); roomListTick(); });

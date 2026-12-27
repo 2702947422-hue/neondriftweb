@@ -30,19 +30,19 @@ function proxy(req, res) {
   req.pipe(upstream);
 }
 
-// npm run bake：接收页面画好的车库预制图，写进 src/images/cars（只收本机请求）
+// npm run bake：接收页面画好的预制图，写进 src/images/cars 或 figures（只收本机请求）
 async function saveThumbs(req, res) {
   if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) { res.writeHead(403); res.end(); return; }
   const parts = [];
   for await (const p of req) parts.push(p);
-  const cars = JSON.parse(Buffer.concat(parts).toString('utf8'));
-  const dir = path.join(project, 'src/images/cars');
+  const pics = JSON.parse(Buffer.concat(parts).toString('utf8'));
+  const dir = path.join(project, 'src/images', req.url.endsWith('?to=figures') ? 'figures' : 'cars');
   await mkdir(dir, { recursive: true });
   const sigs = {};
-  for (const [model, { sig, url }] of Object.entries(cars)) {
-    if (!/^[a-z0-9]+$/.test(model) || !url.startsWith('data:image/webp;base64,')) continue;
-    await writeFile(path.join(dir, `${model}.webp`), Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
-    sigs[model] = sig;
+  for (const [id, { sig, url }] of Object.entries(pics)) {
+    if (!/^[a-z0-9-]+$/.test(id) || !url.startsWith('data:image/webp;base64,')) continue;
+    await writeFile(path.join(dir, `${id}.webp`), Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+    sigs[id] = sig;
   }
   await writeFile(path.join(dir, 'thumbs.json'), JSON.stringify(sigs, null, 2) + '\n');
   res.end(`saved ${Object.keys(sigs).length}`);
@@ -76,6 +76,6 @@ async function serve(req, res) {
 
 http.createServer((req, res) => {
   if (req.url.startsWith('/lbapi')) proxy(req, res);
-  else if (bake && req.method === 'POST' && req.url === '/__bake') saveThumbs(req, res).catch((e) => { res.writeHead(500); res.end(e.message); });
+  else if (bake && req.method === 'POST' && req.url.startsWith('/__bake')) saveThumbs(req, res).catch((e) => { res.writeHead(500); res.end(e.message); });
   else serve(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
 }).listen(port, () => console.log(`http://localhost:${port}  <- ${path.relative(project, root) || root}   /lbapi -> ${api.origin}`));

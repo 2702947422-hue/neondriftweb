@@ -290,25 +290,11 @@
       + '|' + Math.round(l.hoodGloss * 100);
   }
 
-  function renderThumbFor(m, mime) {
+  // 给一台车拍一张缩略图：在它的副本上取景，不动原车
+  function shootThumb(car, mime) {
     if (!initThumbRnd()) return null;
     if (scene && scene.environment) thumbScene.environment = scene.environment;
-    const save = {
-      model: carState.model, color: carState.color,
-      decal: carState.decal, decs: decalsOf(), n: carState.nitroIdx, w: carState.wingIdx, hd: carState.hoodIdx,
-      wg: Math.round(wingGlossVal() * 100) / 100, ds: carState.decalSpot || 0,
-      rim: carState.rimIdx || 0, rmt: carState.rimTone || 0, adj: decalAdjOf(),
-      bg: carState.bodyGloss, hg: carState.hoodGloss
-    };
-    // 和实车同一份解析：出厂色（EVO 白 / 越野灰白 / 兰博白）、出厂轮毂样式与涂装
-    carState.model = m;
-    Object.assign(carState, lookResolved(m));
-    buildCar(carState.color);
-    // 各车型的专属涂装管线（实车 rebuildLookCar 用的同一套），不跑这一步高模车会是一块未着色的黑件
-    try { applyEvoPaint(); } catch (e) {}
-    try { applyEvoBake(); } catch (e) {}
-    applyModelPaints();
-    const clone = carGroup.clone(true);
+    const clone = car.clone(true);
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
     thumbScene.add(clone);
@@ -351,6 +337,27 @@
     thumbRnd.render(thumbScene, thumbCam);
     const url = thumbRnd.domElement.toDataURL(mime || 'image/png', 0.92);
     thumbScene.remove(clone);
+    return url;
+  }
+
+  function renderThumbFor(m, mime) {
+    if (!initThumbRnd()) return null;
+    const save = {
+      model: carState.model, color: carState.color,
+      decal: carState.decal, decs: decalsOf(), n: carState.nitroIdx, w: carState.wingIdx, hd: carState.hoodIdx,
+      wg: Math.round(wingGlossVal() * 100) / 100, ds: carState.decalSpot || 0,
+      rim: carState.rimIdx || 0, rmt: carState.rimTone || 0, adj: decalAdjOf(),
+      bg: carState.bodyGloss, hg: carState.hoodGloss
+    };
+    // 和实车同一份解析：出厂色（EVO 白 / 越野灰白 / 兰博白）、出厂轮毂样式与涂装
+    carState.model = m;
+    Object.assign(carState, lookResolved(m));
+    buildCar(carState.color);
+    // 各车型的专属涂装管线（实车 rebuildLookCar 用的同一套），不跑这一步高模车会是一块未着色的黑件
+    try { applyEvoPaint(); } catch (e) {}
+    try { applyEvoBake(); } catch (e) {}
+    applyModelPaints();
+    const url = shootThumb(carGroup, mime);
     // 还原当前车的车模
     carState.model = save.model;
     carState.color = save.color;

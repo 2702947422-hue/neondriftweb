@@ -4,8 +4,9 @@
     get akinaPts() { return (THEME.points || []).length; },
     get ach() { return { open: ACH_OPEN.size, defs: ACH_DEFS.length, pts: achTotalPts() }; },
     get chat() { return { open: CHAT.open, ch: CHAT.ch, counts: ['world','track','team'].map((k) => CHAT.msgs[k].length) }; },
-    // 重画车库预制图：npm run bake 后打开本地预览，在控制台执行 await __ND.bakeThumbs()
+    // 重画预制图：npm run bake 后打开本地预览，在控制台执行 await __ND.bakeThumbs()（车）/ bakeFigures()（人物）
     bakeThumbs: () => bakeCarThumbs(),
+    bakeFigures: () => bakeFigureThumbs(),
     achTick: (f) => achTick(f), chatOpen: (o, c) => chatOpen(o, c), chatSend: () => chatSend(),
     // 好友资料卡 / 聊天拖动：给自动化脚本一个可控入口
     fri: (pid) => (pid === undefined

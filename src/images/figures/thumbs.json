@@ -1,0 +1,10 @@
+{
+  "f-orig": "v1|file:girl2.glb?v=2c61714010|",
+  "f-race": "v1|file:girl2.glb?v=2c61714010|file:girl_race.jpg?v=c20b7460e0",
+  "f-leather": "v1|file:girl2.glb?v=2c61714010|file:girl_leather.jpg?v=b1cc547cfa",
+  "m-tux": "v1|file:boy.glb?v=d26dc62300|file:boy_tux.jpg?v=94347b8d3e",
+  "m-race": "v1|file:boy.glb?v=d26dc62300|file:boy_race.jpg?v=d262802ea6",
+  "m-leather": "v1|file:boy.glb?v=d26dc62300|file:boy_leather.jpg?v=5748ca39e6",
+  "m-tactical": "v1|file:boy.glb?v=d26dc62300|file:boy_tactical.jpg?v=c95bf4677a",
+  "m-neon": "v1|file:boy.glb?v=d26dc62300|file:boy_neon.jpg?v=129e5722b0"
+}

@@ -567,6 +567,23 @@
     ctx.fillRect(0, 0, W, H);
   }
 
+  // 每张图只画一次，之后各处的缩略图都从这份拷
+  const trackArtCache = {};
+  function trackThumb(key, w) {
+    let art = trackArtCache[key];
+    if (!art) {
+      art = trackArtCache[key] = document.createElement('canvas');
+      art.width = 440; art.height = 176;
+      drawTrackPreview(art, key);
+    }
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = Math.round(w * 0.4);
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art, 0, 0, cv.width, cv.height);
+    return cv;
+  }
+
   function paintTrackPick() {
     const wrap = $('tpick');
     if (!wrap) return;
@@ -631,6 +648,7 @@
   function openTrackPick() {
     const menu = $('menu');
     if (!menu || !menu.classList.contains('on')) return;
+    if (NET.room) { openLobby(); return; }      // 在房间里只能回房间，不能单独开跑
     // 从比赛/暂停/结算退回来时 race.state 有时还停在旧值，这里强制回菜单态，
     // 否则点「开始比赛」会被静默吞掉（用户看到的就是没反应）
     if (race.state !== 'menu') {

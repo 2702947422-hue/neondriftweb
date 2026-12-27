@@ -68,6 +68,7 @@
           if (pick && pick.classList.contains('on')) { e.preventDefault(); tpGo(); break; }
           if (race.state === 'menu' && $('menu').classList.contains('on')) {
             e.preventDefault();
+            if (NET.room) { openLobby(); break; }
             // 与点击「开始比赛」完全同一路径：先选赛道，避免键盘 Enter 绕过选图层直接发车。
             const sb = $('btnStart');
             if (sb) sb.click(); else startRaceFlow();

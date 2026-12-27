@@ -92,7 +92,13 @@
     });
   }
 
-  const carInfo = () => ({ name: displayName(), model: carState.model, color: carState.color });
+  // 自己的名片：车、人物、头衔。车库里预览未解锁的车时，报的仍是真正选中的那台
+  const inRoomGarage = () => !!NET.room && race.state === 'menu' && $('menu').classList.contains('on');
+  function carInfo() {
+    const model = garagePreview ? (garagePrevModel || 'sports') : carState.model;
+    return { name: displayName(), model, color: garagePreview ? lookResolved(model).color : carState.color,
+      look: lookCode(), title: driverTitle(), busy: inRoomGarage() };
+  }
 
   // 本局进度（圈）：倒车越过起跑线时会变小，不会被当成快跑完一圈
   function myProg() {
@@ -182,6 +188,7 @@
     } else if (NET.raceId) backToLobby();
     if (before) noteRosterChange(before);
     paintLobby();
+    paintRoomMenu();
     paintVBoard();
     paintVersusResult();
     prepareRoomTrack();
@@ -253,6 +260,7 @@
     try { sessionStorage.removeItem(LS_ROOM); } catch (e) {}
     clearRivals();
     paintNetState();
+    paintRoomMenu();
     paintVBoard();
     paintSocial();
   }
