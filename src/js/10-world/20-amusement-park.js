@@ -768,23 +768,6 @@
         const flap = cyc < 1.6 ? Math.sin(cyc * 6.2) : Math.sin(cyc * 1.5) * 0.16;
         a.wingL.rotation.z = 0.18 + flap * 0.46;
         a.wingR.rotation.z = -0.18 - flap * 0.46;
-      } else if (a.type === 'akinaWind') {
-        // 山风：时间 + 阵风强度，树梢跟着摆
-        AKINA.windU.value = t;
-        AKINA.windA.value = 0.72 + 0.30 * Math.sin(t * 0.31) + 0.16 * Math.sin(t * 0.83 + 1.7) + 0.08 * Math.sin(t * 2.1);
-      } else if (a.type === 'mist') {
-        a.m.position.x = a.baseX + Math.sin(t * 0.035 + a.phase) * a.amp;
-        a.m.position.z = a.baseZ + Math.cos(t * 0.028 + a.phase * 1.3) * a.amp * 0.7;
-        a.m.material.opacity = 0.055 + 0.045 * (0.5 + 0.5 * Math.sin(t * 0.22 + a.phase));
-      } else if (a.type === 'flies') {
-        const arr = a.arr, bs = a.base;
-        for (let k = 0; k < bs.length; k++) {
-          const b = bs[k], i3 = k * 3;
-          arr[i3] = b.x + Math.sin(t * 0.7 * b.sp + b.ph) * 1.6;
-          arr[i3 + 1] = b.y + Math.sin(t * 1.3 * b.sp + b.ph * 1.7) * 0.8;
-          arr[i3 + 2] = b.z + Math.cos(t * 0.6 * b.sp + b.ph * 0.8) * 1.6;
-        }
-        a.pts.geometry.attributes.position.needsUpdate = true;
       }
     }
   }

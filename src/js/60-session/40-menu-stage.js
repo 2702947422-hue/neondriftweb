@@ -433,6 +433,7 @@
   function parkInStage() {
     if (!stageGroup) buildMenuStage();
     carState.pos.x = STAGE_X;
+    carState.pos.y = 0;               // 从山路中途退回菜单时别把海拔带上展台
     carState.pos.z = STAGE_Z;
     carState.yaw = 0.88;
     carState.vel.x = 0; carState.vel.z = 0;

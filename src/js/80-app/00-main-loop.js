@@ -81,14 +81,15 @@
     if (evoBandMats.length) { const _bt = nowSec(); for (let _i = 0; _i < evoBandMats.length; _i++) evoBandMats[_i].uniforms.uTime.value = _bt; }
 
     // 阳光跟随（保证阴影贴图覆盖车辆）
+    const roadY = carState.pos.y || 0;   // 山路有几十米高差，灯光和天空都跟着车的高度走
     if (sunLight) {
-      sunLight.position.set(carState.pos.x - 70, 72, carState.pos.z - 90);
-      sunLight.target.position.set(carState.pos.x, 0, carState.pos.z);
+      sunLight.position.set(carState.pos.x - 70, roadY + 72, carState.pos.z - 90);
+      sunLight.target.position.set(carState.pos.x, roadY, carState.pos.z);
       sunLight.target.updateMatrixWorld();
     }
     if (fillLight) {
       fillLight.position.set(camera.position.x, camera.position.y + 4, camera.position.z);
-      fillLight.target.position.set(carState.pos.x, 0.6, carState.pos.z);
+      fillLight.target.position.set(carState.pos.x, roadY + 0.6, carState.pos.z);
       fillLight.target.updateMatrixWorld();
     }
     // 接地补光跟着车身朝向：阴影永远甩在车尾那一侧
@@ -96,19 +97,19 @@
       const fwd = forwardOf(carState.yaw);
       const rgt = rightOf(carState.yaw);
       carShadowLight.position.set(
-        carState.pos.x + fwd.x * 9 + rgt.x * 7, 9,
+        carState.pos.x + fwd.x * 9 + rgt.x * 7, roadY + 9,
         carState.pos.z + fwd.z * 9 + rgt.z * 7);
-      carShadowLight.target.position.set(carState.pos.x, 0.25, carState.pos.z);
+      carShadowLight.target.position.set(carState.pos.x, roadY + 0.25, carState.pos.z);
       carShadowLight.target.updateMatrixWorld();
     }
     // 前大灯照射跟着车头走（开关关掉时 intensity 为 0）
     if (carHeadLight) {
       const fwd = forwardOf(carState.yaw);
-      carHeadLight.position.set(carState.pos.x + fwd.x * 2.1, 0.72, carState.pos.z + fwd.z * 2.1);
-      carHeadLight.target.position.set(carState.pos.x + fwd.x * 19, 0.12, carState.pos.z + fwd.z * 19);
+      carHeadLight.position.set(carState.pos.x + fwd.x * 2.1, roadY + 0.72, carState.pos.z + fwd.z * 2.1);
+      carHeadLight.target.position.set(carState.pos.x + fwd.x * 19, roadY + 0.12, carState.pos.z + fwd.z * 19);
       carHeadLight.target.updateMatrixWorld();
     }
-    if (window.__skyMesh) window.__skyMesh.position.set(camera.position.x, 0, camera.position.z);
+    if (window.__skyMesh) window.__skyMesh.position.set(camera.position.x, roadY, camera.position.z);
     if (stageGroup && stageGroup.userData.dust) stageGroup.userData.dust.rotation.y += dt * 0.018;
 
     achPopTick(dt);

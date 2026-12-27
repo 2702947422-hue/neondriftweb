@@ -127,7 +127,7 @@
     xiangyuan: { ms: 84000,  diff: '困难', note: '古城长街 · 城墙夹道 · 窄弯多' },
     coast:   { ms: 82000,  diff: '中',  note: '海岸公路 · 礁石隧道' },
     skycity: { ms: 94000, diff: '难',  note: '云海长环 · 高空大弯' },
-    akina:   { ms: 244000, diff: '极限', note: '傍晚山道 · 上山下山环绕山 · 双发卡急弯' },
+    akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
     ocean:   { ms: 94000, diff: '中',  note: '海床长弯 · 玻璃隧道' },
     factory: { ms: 79000, diff: '困难', note: '直角弯多 · 贯穿厂房' },
     volcano: { ms: 97000, diff: '难',  note: '环火山口 · 快慢弯交替' },
@@ -447,47 +447,6 @@
         ctx.fillStyle = 'rgba(255,150,70,.55)';
         ctx.beginPath(); ctx.arc(x, y, 1.8 + rnd() * 1.6, 0, Math.PI * 2); ctx.fill();
       }
-    } else if (key === 'akina') {
-      // 落日 + 层叠山脊 + 松林剪影
-      const sx = W * 0.74, sy = H * 0.44;
-      const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, W * 0.42);
-      sg.addColorStop(0, 'rgba(255,206,140,.85)');
-      sg.addColorStop(0.35, 'rgba(255,158,92,.30)');
-      sg.addColorStop(1, 'rgba(255,140,80,0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, 0, W, H);
-      const ridge = (yBase, amp, col, seed) => {
-        ctx.beginPath();
-        ctx.moveTo(0, H);
-        for (let x = 0; x <= W; x += 8) {
-          const u = x / W;
-          const h = Math.abs(Math.sin(u * 6.1 + seed)) * 0.55 + Math.abs(Math.sin(u * 13.3 + seed * 2.1)) * 0.3 + 0.15;
-          ctx.lineTo(x, yBase - h * amp);
-        }
-        ctx.lineTo(W, H);
-        ctx.closePath();
-        ctx.fillStyle = col;
-        ctx.fill();
-      };
-      ridge(H * 0.62, H * 0.24, 'rgba(72,58,86,.62)', 1.3);
-      ridge(H * 0.72, H * 0.20, 'rgba(48,42,64,.78)', 3.6);
-      ridge(H * 0.84, H * 0.15, 'rgba(26,24,38,.92)', 5.2);
-      // 近处松林
-      for (let i = 0; i < 26; i++) {
-        const x = rnd() * W;
-        const bh = 16 + rnd() * 26;
-        const y = H * 0.86 + rnd() * H * 0.12;
-        ctx.fillStyle = 'rgba(14,14,22,.92)';
-        ctx.beginPath();
-        ctx.moveTo(x, y - bh);
-        ctx.lineTo(x + bh * 0.34, y);
-        ctx.lineTo(x - bh * 0.34, y);
-        ctx.closePath();
-        ctx.fill();
-      }
-      // 山雾
-      ctx.fillStyle = 'rgba(255,214,180,.10)';
-      ctx.fillRect(0, H * 0.60, W, H * 0.14);
     } else if (key === 'coast') {
       // 海平线 + 浪花 + 椰树剪影
       ctx.fillStyle = 'rgba(28,92,126,.55)';

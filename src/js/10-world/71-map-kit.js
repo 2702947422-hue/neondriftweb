@@ -3,7 +3,7 @@
      ---------------------------------------------------------
      新增一张图：在 TRACK_DEFS 里登记走线与光照，再写一份 MAP_KIT.<id>：
        road()     路面材质            curb()   路肩材质（curbW 为宽度）
-       rail       护栏参数（同 buildTrackProps 里的 cfg）
+       rail       护栏参数（同 buildTrackProps 里的 cfg），自己做护栏的图填 null
        gate(g)    起点门              build()  地形与全部布景
        preview()  选图卡片上的剪影
      布景用固定种子生成，每次进图长得一样。
@@ -150,7 +150,7 @@
       let run = 0;
       profile.forEach((p, j) => {
         if (j) run += Math.hypot(p[0] - profile[j - 1][0], p[1] - profile[j - 1][1]);
-        pos.push(s.p.x + s.left.x * p[0], p[1], s.p.z + s.left.z * p[0]);
+        pos.push(s.p.x + s.left.x * p[0], s.p.y + p[1], s.p.z + s.left.z * p[0]);
         uv.push(run / (vLen || 6), v / (vLen || 6));
       });
       if (k < count) for (let j = 0; j < n - 1; j++) {
@@ -197,7 +197,7 @@
         const off = (HALF_W + gap + r) * sd;
         const x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off;
         if (!kitFree(x, z, HALF_W + gap + r - 1.5, r)) continue;
-        const site = { x, z, r, i, ry: Math.atan2(s.p.x - x, s.p.z - z) };
+        const site = { x, z, r, i, y: s.p.y, ry: Math.atan2(s.p.x - x, s.p.z - z) };
         KIT.keep.push(site);
         return site;
       }
@@ -227,7 +227,7 @@
   // 横跨赛道的物件：原点落在路中心，局部 Z 沿行车方向
   function kitOnRoad(o, i) {
     const s = samples[((i % N_SAMPLES) + N_SAMPLES) % N_SAMPLES];
-    o.position.set(s.p.x, 0, s.p.z);
+    o.position.set(s.p.x, s.p.y, s.p.z);
     o.rotation.y = kitYaw(s);
     scene.add(o);
     return o;
@@ -245,7 +245,7 @@
     for (let d = stepM * 0.5; d < trackLength - stepM * 0.4; d += stepM, n++) {
       const s = sampleOfDist(d);
       for (const side of alternate ? [n % 2 ? 1 : -1] : [-1, 1]) {
-        out.push({ x: s.p.x + s.left.x * off * side, y: 0, z: s.p.z + s.left.z * off * side, ry: Math.atan2(-s.left.x * side, -s.left.z * side) });
+        out.push({ x: s.p.x + s.left.x * off * side, y: s.p.y, z: s.p.z + s.left.z * off * side, ry: Math.atan2(-s.left.x * side, -s.left.z * side) });
       }
     }
     return out;
@@ -256,9 +256,9 @@
   function kitInst(geo, mat, list, o) {
     const opt = o || {}, tris = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
     if (!opt.parent && list.length > 8 && tris * list.length > 9000) {
-      const cells = new Map();
+      const cells = new Map(), size = opt.cell || 220;
       for (const it of list) {
-        const k = Math.floor(it.x / 220) + ',' + Math.floor(it.z / 220);
+        const k = Math.floor(it.x / size) + ',' + Math.floor(it.z / size);
         if (!cells.has(k)) cells.set(k, []);
         cells.get(k).push(it);
       }
@@ -330,7 +330,7 @@
       const a = (i / seg) * Math.PI * 2;
       const w = 0.1 + 0.6 * Math.pow(Math.abs(Math.sin(a * 2 + seed)), 1.7) + 0.28 * Math.pow(Math.abs(Math.sin(a * 5 + seed * 1.7)), 2.2) + 0.12 * Math.abs(Math.sin(a * 13 + seed));
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      pos.push(x, -30, z, x, base + amp * w, z);
+      pos.push(x, Math.min(-30, base - 10), z, x, base + amp * w, z);
       cols.push(a0.r, a0.g, a0.b, a1.r, a1.g, a1.b);
       if (i) { const p = i * 2 - 2; idx.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); }
     }
@@ -473,7 +473,8 @@
      o: n, y:[低, 高], speed（正上升 / 负下落）, sway, size, color | colors, opacity, add, tex, spread, at:{x,z,r}
         grow 到顶时放大几倍、wind:[x, z] 到顶时飘出多远 —— 烟柱用 */
   function kitParticles(rnd, o) {
-    const pos = new Float32Array(o.n * 3), sd = new Float32Array(o.n), col = o.colors ? new Float32Array(o.n * 3) : null;
+    // rel：高度相对就近的路面，给有高差的图用
+    const pos = new Float32Array(o.n * 3), lift = new Float32Array(o.n), sd = new Float32Array(o.n), col = o.colors ? new Float32Array(o.n * 3) : null;
     const c = new THREE.Color();
     for (let i = 0; i < o.n; i++) {
       if (o.at) {
@@ -482,6 +483,7 @@
       } else {
         const s = samples[(rnd() * N_SAMPLES) | 0], off = (rnd() - 0.5) * 2 * (o.spread || 70);
         pos[i * 3] = s.p.x + s.left.x * off; pos[i * 3 + 2] = s.p.z + s.left.z * off;
+        if (o.rel) lift[i] = s.p.y;
       }
       pos[i * 3 + 1] = o.y[0] + rnd() * (o.y[1] - o.y[0]);
       sd[i] = rnd();
@@ -490,6 +492,7 @@
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('aSd', new THREE.BufferAttribute(sd, 1));
+    g.setAttribute('aLift', new THREE.BufferAttribute(lift, 1));
     if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const mat = new THREE.PointsMaterial({
       size: o.size, map: o.tex || makeGlowTexture(), color: o.color == null ? 0xffffff : o.color, vertexColors: !!col,
@@ -503,11 +506,12 @@
       sh.uniforms.uMv = { value: u };
       sh.uniforms.uMw = { value: u2 };
       sh.fragmentShader = 'varying float vFd;\n' + sh.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= vFd;');
-      sh.vertexShader = 'uniform float uT;\nuniform vec4 uMv;\nuniform vec3 uMw;\nattribute float aSd;\nvarying float vFd;\n' + sh.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * ( 1.0 + uMw.x * kf );').replace('#include <begin_vertex>', [
+      sh.vertexShader = 'uniform float uT;\nuniform vec4 uMv;\nuniform vec3 uMw;\nattribute float aSd;\nattribute float aLift;\nvarying float vFd;\n' + sh.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * ( 1.0 + uMw.x * kf );').replace('#include <begin_vertex>', [
         '#include <begin_vertex>',
         'transformed.y = uMv.x + mod( position.y - uMv.x + uT * uMv.z * ( 0.6 + 0.8 * aSd ), uMv.y );',
         'float kf = ( transformed.y - uMv.x ) / uMv.y;',
         'vFd = smoothstep( 0.0, 0.08, kf ) * ( 1.0 - smoothstep( 0.62, 1.0, kf ) );',
+        'transformed.y += aLift;',
         'transformed.xz += uMw.yz * kf;',
         'transformed.x += sin( uT * ( 0.4 + aSd ) + aSd * 40.0 ) * uMv.w;',
         'transformed.z += cos( uT * ( 0.3 + aSd ) + aSd * 63.0 ) * uMv.w;'

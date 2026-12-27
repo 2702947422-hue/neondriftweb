@@ -8,9 +8,9 @@
     u.uMid.value.setHex(def.sky.mid);
     u.uHorizon.value.setHex(def.sky.horizon);
     u.uSun.value.setHex(def.sky.sun);
-    u.uMoon.value = def.id === 'akina' ? 0.22 : 1;
+    u.uMoon.value = 1;
     // 白天的图（赛车场 / 游乐园 / 冰雪）把星月压到几乎看不见，夜景保留满星
-    u.uStar.value = (def.id === 'neon' || def.id === 'bridge') ? 1.0 : (def.id === 'xiangyuan' ? 0.45 : (def.id === 'park' ? 0.10 : (def.id === 'skycity' ? 0.07 : (def.id === 'akina' ? 0.62 : 0.22))));
+    u.uStar.value = (def.id === 'neon' || def.id === 'bridge') ? 1.0 : (def.id === 'xiangyuan' ? 0.45 : (def.id === 'park' ? 0.10 : (def.id === 'skycity' ? 0.07 : 0.22)));
     scene.fog.color.setHex(def.fog);
     scene.fog.density = def.fogDensity;
     sunLight.color.setHex(def.sun.color);
@@ -18,9 +18,9 @@
     hemiLight.color.setHex(def.hemi.sky);
     hemiLight.groundColor.setHex(def.hemi.ground);
     hemiLight.intensity = def.hemi.intensity;
-    rimLight.color.setHex(def.id === 'circuit' ? 0x9ad0ff : (def.id === 'park' ? 0xd8ffd0 : (def.id === 'xiangyuan' ? 0xffc07a : (def.id === 'coast' ? 0xffe6b8 : (def.id === 'skycity' ? 0xfff0c8 : (def.id === 'akina' ? 0xffb27a : 0x64ddff))))));
-    rimLight.intensity = def.id === 'bridge' ? 1.1 : (def.id === 'park' ? 1.3 : (def.id === 'xiangyuan' ? 1.25 : (def.id === 'skycity' ? 1.35 : (def.id === 'akina' ? 1.15 : 1.5))));
-    fillLight.intensity = def.id === 'bridge' ? 0.55 : (def.id === 'park' ? 0.9 : (def.id === 'xiangyuan' ? 0.95 : (def.id === 'skycity' ? 0.92 : (def.id === 'akina' ? 0.62 : 0.85))));
+    rimLight.color.setHex(def.id === 'circuit' ? 0x9ad0ff : (def.id === 'park' ? 0xd8ffd0 : (def.id === 'xiangyuan' ? 0xffc07a : (def.id === 'coast' ? 0xffe6b8 : (def.id === 'skycity' ? 0xfff0c8 : 0x64ddff)))));
+    rimLight.intensity = def.id === 'bridge' ? 1.1 : (def.id === 'park' ? 1.3 : (def.id === 'xiangyuan' ? 1.25 : (def.id === 'skycity' ? 1.35 : 1.5)));
+    fillLight.intensity = def.id === 'bridge' ? 0.55 : (def.id === 'park' ? 0.9 : (def.id === 'xiangyuan' ? 0.95 : (def.id === 'skycity' ? 0.92 : 0.85)));
     // 地图数据里带 look 的（71-map-kit 之后的新图）直接按数据来
     const look = def.look || {};
     u.uGlow.value = look.glow == null ? 1 : look.glow;
@@ -93,6 +93,23 @@
     worldGroup.traverse((o) => { if (o.isLight) worldGroup.userData.hasLights = true; });
   }
 
+  // 高程：控制点之间线性插值，再沿赛道抹平三遍，坡道的起止都是缓的
+  function applyElevation(keys) {
+    let y = samples.map((_, i) => {
+      let k = 0;
+      while (k < keys.length - 2 && keys[k + 1][0] <= i) k++;
+      const a = keys[k], b = keys[k + 1];
+      return a[1] + (b[1] - a[1]) * (i - a[0]) / (b[0] - a[0]);
+    });
+    const R = 7;
+    for (let pass = 0; pass < 3; pass++) y = y.map((_, i) => {
+      let s = 0;
+      for (let k = -R; k <= R; k++) s += y[(i + k + N_SAMPLES) % N_SAMPLES];
+      return s / (R * 2 + 1);
+    });
+    samples.forEach((s, i) => { s.p.y = y[i] - y[0]; });
+  }
+
   function buildTrack() {
     const pts = THEME.points.map((p) => new THREE.Vector3(p[0], 0, p[1]));
     trackCurve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
@@ -105,26 +122,25 @@
       const p = trackCurve.getPointAt(u);
       const t = trackCurve.getTangentAt(u).normalize();
       const left = new THREE.Vector3(-t.z, 0, t.x).normalize();
-      if (THEME.id === 'akina') p.y = akinaElev(u);   // 山路起伏：上坡 / 山顶 / 长下坡
       samples.push({ p, t, left, dist: u * trackLength });
     }
+    if (THEME.elev) applyElevation(THEME.elev);
 
     // --- 路面纹理 ---
     const kit = MAP_KIT[THEME.id];
     const roadTex = kit ? null : THEME.id === 'ice' ? makeSnowRoadTexture()
       : (THEME.id === 'xiangyuan' ? makeAncientRoadTexture()
         : (THEME.id === 'coast' ? makeCoastRoadTexture()
-          : (THEME.id === 'skycity' ? makeCloudRoadTexture()
-            : (THEME.id === 'akina' ? makeMountainRoadTexture() : makeRoadTexture()))));
+          : (THEME.id === 'skycity' ? makeCloudRoadTexture() : makeRoadTexture())));
     if (roadTex) {
       roadTex.wrapT = THREE.RepeatWrapping;
       roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     }
     const roadMat = kit ? kit.road() : new THREE.MeshStandardMaterial({
       map: roadTex, color: THEME.id === 'skycity' ? 0xdae7f8 : 0xffffff,
-      roughness: THEME.id === 'ice' ? 0.38 : (THEME.id === 'xiangyuan' ? 0.9 : (THEME.id === 'skycity' ? 0.68 : (THEME.id === 'akina' ? 0.84 : 0.54))),
-      metalness: THEME.id === 'ice' ? 0.14 : (THEME.id === 'xiangyuan' ? 0.04 : (THEME.id === 'skycity' ? 0.03 : (THEME.id === 'akina' ? 0.05 : 0.26))),
-      envMapIntensity: THEME.id === 'ice' ? 1.05 : (THEME.id === 'xiangyuan' ? 0.55 : (THEME.id === 'skycity' ? 0.7 : (THEME.id === 'akina' ? 0.34 : 1.22)))
+      roughness: THEME.id === 'ice' ? 0.38 : (THEME.id === 'xiangyuan' ? 0.9 : (THEME.id === 'skycity' ? 0.68 : 0.54)),
+      metalness: THEME.id === 'ice' ? 0.14 : (THEME.id === 'xiangyuan' ? 0.04 : (THEME.id === 'skycity' ? 0.03 : 0.26)),
+      envMapIntensity: THEME.id === 'ice' ? 1.05 : (THEME.id === 'xiangyuan' ? 0.55 : (THEME.id === 'skycity' ? 0.7 : 1.22))
     });
     XY_PLAZA = null;
     RIB_CLIP = null;
@@ -139,8 +155,7 @@
     const isSnow = THEME.id === 'ice';
     const isAncient = THEME.id === 'xiangyuan';
     const isCloud = THEME.id === 'skycity';
-    const isMountain = THEME.id === 'akina';
-    const curbW = kit ? kit.curbW : isSnow ? 1.12 : (isAncient ? 1.26 : (isCloud ? 1.0 : (isMountain ? 1.32 : 1.5)));
+    const curbW = kit ? kit.curbW : isSnow ? 1.12 : (isAncient ? 1.26 : (isCloud ? 1.0 : 1.5));
     let curbMat;
     if (kit) {
       curbMat = kit.curb();
@@ -155,12 +170,6 @@
     } else if (isCloud) {
       // 云路：路肩也做成云的一层薄边，去掉红白减速条
       curbMat = new THREE.MeshStandardMaterial({ color: 0xf6fbff, roughness: 0.9, metalness: 0.02 });
-    } else if (isMountain) {
-      // 山道：水泥排水沟 + 一点油污，弯里压上去就是减速带
-      const gtx = makeGutterTexture();
-      gtx.wrapT = THREE.RepeatWrapping;
-      gtx.repeat.set(1, Math.max(2, Math.round(trackLength / 4)));
-      curbMat = new THREE.MeshStandardMaterial({ map: gtx, roughness: 0.88, metalness: 0.05, color: 0xffffff });
     } else {
       curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.55, metalness: 0.1, emissive: 0x220011, emissiveIntensity: 0.4 });
     }
@@ -177,7 +186,7 @@
     RIB_CLIP = null;
 
     // --- 外圈缓冲带 ---
-    if (THEME.ground !== 'water' && THEME.id !== 'akina' && !kit) {   // 套件地图的地形自己贴到路边
+    if (THEME.ground !== 'water' && !kit) {   // 套件地图的地形自己贴到路边
       const apronMat = new THREE.MeshStandardMaterial({
         color: THEME.id === 'circuit' ? 0x463d34
           : (THEME.id === 'park' ? 0x2f6b47 : (THEME.id === 'ice' ? 0x93aec6
@@ -246,10 +255,6 @@
       // 古城不立钢架龙门，换成中式牌楼（木柱 + 琉璃瓦 + 红灯笼）
       while (gate.children.length) gate.remove(gate.children[0]);
       buildPaifangGate(gate);
-    } else if (THEME.id === 'akina') {
-      // 山道不立钢架龙门，换成木制山门 + 「秋名山」匾额
-      while (gate.children.length) gate.remove(gate.children[0]);
-      buildAkinaGate(gate);
     } else if (kit) {
       while (gate.children.length) gate.remove(gate.children[0]);
       kit.gate(gate);
@@ -455,8 +460,6 @@
       buildCoastGround();
     } else if (THEME.ground === 'cloud') {
       buildCloudGround();
-    } else if (THEME.ground === 'mountain') {
-      buildMountainGround();
     }
 
     buildTrackProps();
@@ -493,7 +496,7 @@
     const place = (list, s, lat, y) => {
       list.push({
         x: s.p.x + s.left.x * lat,
-        y,
+        y: y + (s.p.y || 0),
         z: s.p.z + s.left.z * lat,
         ry: Math.atan2(s.t.x, s.t.z)
       });
@@ -505,8 +508,7 @@
       park: { rail: 0x8b6337, metal: 0.05, rough: 0.88, post: 0x63431f, postH: 0.98, bars: [[0.78, 0.09], [0.46, 0.09]], glow: 0xffe0a8 },
       ice: { rail: 0xdbe7f2, metal: 0.42, rough: 0.5, post: 0x9db4cc, postH: 1.02, bars: [[0.72, 0.13], [0.44, 0.08]], glow: 0xbdf0ff },
       xiangyuan: { rail: 0x6a4a2e, metal: 0.06, rough: 0.86, post: 0x4a3220, postH: 1.02, bars: [[0.62, 0.13], [0.34, 0.09]], glow: 0xffc46a },
-      coast: { rail: 0xe9eef2, metal: 0.5, rough: 0.42, post: 0xd7dde2, postH: 0.98, bars: [[0.66, 0.14], [0.42, 0.1]], glow: 0xfff0c8 },
-      akina: { rail: 0x3f444a, metal: 0.18, rough: 0.86, post: 0x343a40, postH: 0.96, bars: [[0.58, 0.15], [0.34, 0.09]], glow: 0x4c3f2a }
+      coast: { rail: 0xe9eef2, metal: 0.5, rough: 0.42, post: 0xd7dde2, postH: 0.98, bars: [[0.66, 0.14], [0.42, 0.1]], glow: 0xfff0c8 }
     }[id];
 
     if (id === 'skycity') buildRainbowRail();
