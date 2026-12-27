@@ -255,6 +255,11 @@
     .btn{padding:12px 30px;font-size:14px;}
   }
   .kicker{font-size:10px;letter-spacing:.44em;font-weight:500;color:var(--cyan);opacity:.9;}
+  /* 版本号：菜单左上角小字，样式必须低调，别抢标题 */
+  .ndver{margin-top:6px;font-size:10px;letter-spacing:.14em;font-weight:500;color:rgba(190,222,255,.52);
+    font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text;}
+  #menu .mhero .ndver{color:rgba(190,222,255,.46);}
+  @media (max-width:760px){ .ndver{margin-top:2px;font-size:9px;letter-spacing:.06em;} }
   h1{margin:10px 0 6px;font-size:clamp(38px,6vw,62px);line-height:1;letter-spacing:.02em;font-weight:800;
     background:linear-gradient(100deg,#fff 10%,#ffd0ec 32%,#ff3fa4 55%,#7c5cff 78%,#5df3ff 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -3276,6 +3281,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
+        <div class="ndver" id="ndVer">v1.27.0 · 2026-12-27</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -19250,6 +19256,19 @@ THREE.GLTFLoader = GLTFLoader;
   // evo.glb 已在离线阶段做过姿态烘焙：车头朝 +Z、车轮贴地 y=0、车长 4.24、车宽 1.92、车高 1.06，运行时不需再旋转/缩放
   // v2：用户新导出的 EVO（Tripo 高模，贴图颜色已烘到顶点色，6.7MB / 12.7 万顶点）
   // 装配：车长 4.24 不变，横向拉宽到 1.92、纵向压到 1.155，贴近实车比例
+  // ===== 版本号 =====
+  // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
+  // 用户报问题时报版本号就能确认他跑的是哪一版。
+  const ND_VERSION = 'v1.27.0';
+  const ND_BUILD = '2026-12-27';
+  (function initVersionTag() {
+    const el = document.getElementById('ndVer');
+    if (el) el.textContent = ND_VERSION + ' · ' + ND_BUILD;
+    try { console.log('[NEON DRIFT] ' + ND_VERSION + ' build ' + ND_BUILD); } catch (e) {}
+    window.ND_VERSION = ND_VERSION;
+    window.ND_BUILD = ND_BUILD;
+  })();
+
   // ===== 大模型外置：阿里云 OSS（自定义域名）+ 完整 URL 加载 =====
   // 页面托管单应用上限 50MB，四个大模型挪到对象存储用绝对地址取；
   // 对象存储没配 CORS 或暂时不通时，自动回退到同源文件（pub 里还留着就照旧能玩）。
