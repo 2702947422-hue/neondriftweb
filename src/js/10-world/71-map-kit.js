@@ -5,7 +5,7 @@
        road()     路面材质            curb()   路肩材质（curbW 为宽度）
        rail       护栏参数（同 buildTrackProps 里的 cfg），自己做护栏的图填 null
        gate(g)    起点门              build()  地形与全部布景
-       build() 末尾调 TrackFun.build({...}) 摆加速带、飞跃坡、桥和收集物
+       build() 末尾调 TrackFun.build({...}) 摆加速带、飞跃坡和桥
        preview()  选图卡片上的剪影
      布景用固定种子生成，每次进图长得一样。
      ========================================================= */

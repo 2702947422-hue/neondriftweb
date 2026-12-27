@@ -241,10 +241,7 @@
       balloon(0, 0, 150, 0.03, 60, 0xff6aa8, 0xffffff, 0.4); balloon(60, -40, 100, -0.035, 72, 0x5ac8f0, 0xfff0a0, 2.2); balloon(-80, 60, 90, 0.028, 54, 0xa87af0, 0xffd0ea, 4);
 
       kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.7, sway: 1.1, size: 0.3, colors: SPR, opacity: 0.95, spread: 46, tex: kitCanvas(32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.translate(16, 16); x.rotate(0.7); x.beginPath(); x.ellipse(0, 0, 13, 4.5, 0, 0, 6.3); x.fill(); }) });
-      // 收集物：两头拧起来的水果糖
-      const sweet = [kp(kSph(0.42, 12, 8), (x) => (Math.floor(x * 7 + 20) % 2 ? 0xffffff : 0xff4f8a))];
-      for (const s of [-1, 1]) sweet.push(kp(kCone(0.36, 0.5, 7), 0xffe07a, s * 0.62, 0, 0, 0, 0, s * Math.PI / 2, 1, 1, 0.45));
-      TrackFun.build({ pad: 0xff5aa8, ramp: 0xffffff, side: 0xf2a6c8, pier: 0xfff0e0, geo: kitMerge(sweet), geoMat: kitGlowMat() });
+      TrackFun.build({ pad: 0xff5aa8, ramp: 0xffffff, side: 0xf2a6c8, pier: 0xfff0e0 });
     }
 
     function preview(x, W, H, rnd) {

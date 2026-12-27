@@ -459,11 +459,7 @@
       kitInst(kCyl(2.2, 3.6, 1, 10), farMat, stk, { receive: false });
 
       kitParticles(rnd, { n: 900, y: [0.2, 18], speed: 0.35, sway: 1.8, size: 0.17, color: 0xffdca8, opacity: 0.6, spread: 34 });
-      // 收集物：金齿轮
-      const gear = [kp(kTor(0.42, 0.13, 6, 20), 0xffb52e, 0, 0, 0), kp(kTor(0.16, 0.06, 5, 12), 0xfff0b0, 0, 0, 0)];
-      for (let k = 0; k < 8; k++) { const a = k * 0.7854; gear.push(kp(kBox(0.2, 0.24, 0.2), 0xffc94a, Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0, 0, 0, a)); }
-      for (let k = 0; k < 3; k++) gear.push(kp(kBox(0.8, 0.08, 0.1), 0xff9a1e, 0, 0, 0, 0, 0, k * 1.047));
-      TrackFun.build({ pad: 0xffc02e, ramp: 0xffb02e, side: 0x7a746a, pier: 0x8d877e, geo: kitMerge(gear), geoMat: kitGlowMat() });
+      TrackFun.build({ pad: 0xffc02e, ramp: 0xffb02e, side: 0x7a746a, pier: 0x8d877e });
     }
 
     function preview(x, W, H, rnd) {

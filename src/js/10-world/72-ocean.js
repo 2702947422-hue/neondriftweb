@@ -363,9 +363,7 @@
       kitInst(kitMerge(jelly), kitMove(kitGlowMat({ transparent: true, opacity: 0.62, depthWrite: false }), 'jelly',
         'float jp = sin( uT * 1.6 + ph ); transformed.xz *= 1.0 + jp * 0.14 * step( -0.2, position.y ); if ( position.y < -0.1 ) { transformed.x += sin( uT * 1.4 + ph + position.y * 1.4 ) * 0.16 * -position.y; } transformed.y += sin( uT * 0.45 + ph ) * 1.6 - jp * 0.16;'),
         kitSpots(rnd, 54, HALF_W + 5, 48).map((p) => ({ ...p, y: p.y + 7 + rnd() * 13, s: 0.8 + rnd() * 1.3, tint: kitPick(rnd, [0xff9ae0, 0x9adcff, 0xc7a0ff, 0x9affd8]) })), { receive: false, order: 3 });
-      // 收集物：套着光环的珍珠
-      const pearl = [kp(kSph(0.42, 14, 10), (x, y) => (y > 0.12 ? 0xffffff : 0xffd6ea), 0, 0, 0), kp(kTor(0.72, 0.055, 6, 26), 0x7dfff0, 0, 0, 0, 1.1), kp(kTor(0.72, 0.055, 6, 26), 0xffa8d4, 0, 0, 0, -1.1)];
-      TrackFun.build({ pad: 0x5dffe6, ramp: 0xffd76a, side: 0x3d6572, pier: 0x9aa892, geo: kitMerge(pearl), geoMat: kitGlowMat() });
+      TrackFun.build({ pad: 0x5dffe6, ramp: 0xffd76a, side: 0x3d6572, pier: 0x9aa892 });
     }
 
     function preview(x, W, H, rnd) {

@@ -1,15 +1,14 @@
   /* =========================================================
-     赛道机关：加速带 / 飞跃坡 / 收集物 / 跨线桥
+     赛道机关：加速带 / 飞跃坡 / 跨线桥
      ---------------------------------------------------------
-     位置全写在 TRACK_DEFS 的 spans / jumps / pads / picks 里（采样序号 0~900），
+     位置全写在 TRACK_DEFS 的 spans / jumps / pads 里（采样序号 0~900），
      样子由各图的 build() 末尾调 TrackFun.build({...}) 决定：
        pad 加速带颜色  ramp 坡面箭头颜色  side 坡侧与桥身颜色  pier 桥墩颜色
      跑起来由 stepCar 每个物理步调 tick()；落地由 stepAir 调 land()。
      ========================================================= */
   const TrackFun = (function () {
-    const PAD_W = 4.6, PAD_LEN = 3, GAIN = 5;
-    let pads = [], picks = [], byIdx = new Map(), mesh = null, halo = null, streak = 0, streakT = 0;
-    const O = new THREE.Object3D();
+    const PAD_W = 4.6, PAD_LEN = 3;
+    let pads = [];
 
     // 贴着路面的一块：i0 起、长 n 格，横向 a ~ b 米
     function patch(out, i0, n, a, b, y) {
@@ -102,51 +101,14 @@
       kitInst(kBox(HALF_W * 2 + 1, 0.9, 2.2), kitMat({ vertexColors: false, color: o.pier, roughness: 0.85 }), caps);
     }
 
-    function show(p, on) {
-      p.on = on;
-      O.position.set(p.x, p.y, p.z); O.rotation.set(0, 0, 0); O.scale.setScalar(on ? 1 : 0); O.updateMatrix();
-      mesh.setMatrixAt(p.k, O.matrix); mesh.instanceMatrix.needsUpdate = true;
-      const h = halo.geometry.attributes.position;
-      h.setY(p.k, on ? p.y : -999); h.needsUpdate = true;
-    }
-    function buildPicks(o) {
-      picks = []; byIdx = new Map();
-      for (const [i0, n, l0, l1, gap, high] of THEME.picks || []) for (let k = 0; k < n; k++) {
-        const u = n > 1 ? k / (n - 1) : 0, i = (i0 + k * gap) % N_SAMPLES, s = samples[i];
-        const lat = (l0 + (l1 - l0) * (0.5 - 0.5 * Math.cos(u * Math.PI))) * HALF_W;
-        // 坡顶后面的那一串悬在飞行弧线上，得飞起来才够得着
-        const y = s.by + (high ? 1.1 + (high - 0.7) * Math.sin((0.22 + u * 0.7) * Math.PI) : 1.15);
-        const p = { k: picks.length, i, lat, x: s.p.x + s.left.x * lat, y, z: s.p.z + s.left.z * lat, on: true, back: 0 };
-        picks.push(p);
-        if (!byIdx.has(i)) byIdx.set(i, []);
-        byIdx.get(i).push(p);
-      }
-      if (!picks.length) return;
-      mesh = new THREE.InstancedMesh(o.geo, kitMove(o.geoMat, 'pick_' + THEME.id, [
-        'float pa = uT * 2.4 + ph, pc = cos( pa ), pn = sin( pa );',
-        'transformed.xz = mat2( pc, -pn, pn, pc ) * transformed.xz;',
-        'transformed.y += sin( uT * 2.0 + ph ) * 0.12;'
-      ].join('\n')), picks.length);
-      mesh.frustumCulled = false;
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(picks.flatMap((p) => [p.x, p.y, p.z]), 3));
-      halo = new THREE.Points(g, new THREE.PointsMaterial({ map: makeGlowTexture(), color: o.pad, size: 3.2, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
-      halo.frustumCulled = false;
-      scene.add(mesh); scene.add(halo);
-      picks.forEach((p) => show(p, true));
-    }
-
     return {
       // 物理和机关只认数据，画面由各图传颜色进来
       build(o) {
-        pads = []; picks = []; mesh = halo = null; byIdx = new Map();
-        buildSpans(o); buildJumps(o); buildPads(o); buildPicks(o);
+        pads = [];
+        buildSpans(o); buildJumps(o); buildPads(o);
       },
-      reset() { streak = 0; streakT = 0; for (const p of pads) p.cd = 0; if (mesh && THEME.picks) for (const p of picks) if (!p.on) show(p, true); },
-      get left() { return picks.filter((p) => p.on).length; },
+      reset() { for (const p of pads) p.cd = 0; },
       tick(dt, c, lat) {
-        streakT -= dt;
-        if (streakT <= 0) streak = 0;
         for (const p of pads) {
           if (p.cd > 0) { p.cd -= dt; continue; }
           const k = (c.idx - p.i + N_SAMPLES) % N_SAMPLES;
@@ -159,18 +121,6 @@
           Sfx.whoosh(0.9);
           Sfx.blip(280, 0.2, 0.1, 'sawtooth', 0);
           Sfx.blip(560, 0.16, 0.08, 'square', 0.05);
-        }
-        for (const p of picks) if (!p.on && (p.back -= dt) <= 0) show(p, true);
-        for (let k = -1; k <= 1; k++) {
-          const list = byIdx.get((c.idx + k + N_SAMPLES) % N_SAMPLES);
-          if (list) for (const p of list) {
-            if (!p.on || Math.abs(p.lat - lat) > 1.9 || Math.abs(c.pos.y + 0.8 - p.y) > 1.7) continue;
-            show(p, false);
-            p.back = 14;                       // 一圈怎么也不止 14 秒，下一圈又有了
-            streak = Math.min(streak + 1, 12); streakT = 1.6;
-            c.boost = clamp(c.boost + GAIN, 0, 100);
-            Sfx.blip(620 + streak * 70, 0.12, 0.07, 'sine', 0);
-          }
         }
       },
       land(c, t, drop) {

@@ -238,10 +238,7 @@
       kitRidge(820, 20, 210, 0x7a2a16, 0x2a1518, 2.2);
       kitParticles(rnd, { n: 1100, rel: true, y: [0, 30], speed: 2.6, sway: 1.5, size: 0.3, color: 0xff8a30, opacity: 0.95, add: true, spread: 52 });
       kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.1, sway: 1.8, size: 0.24, color: 0x9a8c88, opacity: 0.6, spread: 46 });
-      // 收集物：裹着火的熔岩晶
-      const gem = [kp(new THREE.OctahedronGeometry(0.52), 0xffc04a, 0, 0, 0, 0, 0, 0, 0.8, 1.25, 0.8)];
-      for (let k = 0; k < 4; k++) gem.push(kp(kCone(0.13, 0.7, 4), k % 2 ? 0xff5a14 : 0xff8a2a, Math.cos(k * 1.571) * 0.5, -0.1, Math.sin(k * 1.571) * 0.5, Math.sin(k * 1.571) * 0.5, 0, -Math.cos(k * 1.571) * 0.5));
-      TrackFun.build({ pad: 0xffa02a, ramp: 0xff6a1e, side: 0x3c3134, pier: 0x4a3e40, geo: kitMerge(gem), geoMat: kitGlowMat() });
+      TrackFun.build({ pad: 0xffa02a, ramp: 0xff6a1e, side: 0x3c3134, pier: 0x4a3e40 });
     }
 
     function preview(x, W, H, rnd) {

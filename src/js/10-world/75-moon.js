@@ -298,9 +298,7 @@
         met.lookAt(0, met.position.y, 0);
         met.rotateZ(-0.5); met.translateX(u * 260 - 130);
       } });
-      // 收集物：能量电池
-      const cellG = kitMerge([kp(kCyl(0.3, 0.3, 0.86, 10), 0x7df4ff), kp(kCyl(0.38, 0.38, 0.16, 10), 0xffffff, 0, 0.5, 0), kp(kCyl(0.38, 0.38, 0.16, 10), 0xffffff, 0, -0.5, 0), kp(kTor(0.62, 0.05, 5, 20), 0xffa050, 0, 0, 0, 1.2)]);
-      TrackFun.build({ pad: 0x5df3ff, ramp: 0xffa040, side: 0x767d89, pier: 0x9aa1ad, geo: cellG, geoMat: kitGlowMat() });
+      TrackFun.build({ pad: 0x5df3ff, ramp: 0xffa040, side: 0x767d89, pier: 0x9aa1ad });
     }
     // 朝向最近一段路，宇航员都在看比赛
     function nearestDir(x, z) {
