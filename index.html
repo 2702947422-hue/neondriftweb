@@ -17794,9 +17794,10 @@ THREE.GLTFLoader = GLTFLoader;
       perf: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 }
     },
     // 迈凯伦 P1（2026-12-27 新增）：车长 4.589 / 宽 2.145 / 高 1.162（含后视镜），由 FBX 源包实测。
-    // 轮位实测：前 z=+1.327 / 后 z=-1.342、轮心 x≈±0.788、胎半径 .3225；车底已贴地。
+    // 轮位实测（包围盒居中后）：前 z=+1.202 / 后 z=-1.466、轮心 x≈±0.788、胎半径 .3225 / 胎宽 .325 / 轮毂半径 .262。
+    // 前后胎同规格；挂载时车壳只抬 0.011（模型轮拱中心与程序轮心对齐），不再用通用的 0.16 间隙。
     p1: {
-      wheelR: 0.325, wheelRF: 0.320, tireW: 0.325, tireWF: 0.280, rimR: 0.242,
+      wheelR: 0.3225, wheelRF: 0.3225, tireW: 0.325, tireWF: 0.325, rimR: 0.262,
       track: 0.788, axleF: 1.327, axleR: -1.342, bodyY: 0.0,
       contactW: 3.6, contactL: 5.2, glowW: 4.9, glowL: 5.9, poolZ: 8.5,
       flameX: 0.30, flameY: 0.34, flameZ: -2.24,
@@ -17805,10 +17806,12 @@ THREE.GLTFLoader = GLTFLoader;
       perf: { acc: 1.22, top: 1.18, grip: 1.20, yaw: 1.09, stab: 1.42 }
     },
     // 迈凯伦 P1 GTR（2026-12-27 新增）：车长 4.694 / 宽 1.973 / 高 1.086（含尾翼），源包按 rotX(-90)+0.01 烘焙姿态。
-    // 轮位实测（包围盒居中后）：前 z=+1.218 / 后 z=-1.429、轮心 x≈±0.808、胎半径 .333/.340、轮毂半径 .250。
+    // 轮位实测（包围盒居中后）：前 z=+1.218 / 后 z=-1.429、轮胎 bbox 中心 x≈±0.8102(前)/±0.8069(后)。
     p1gtr: {
+      // 胎半径 .333/.340、胎宽 .330/.336、轮毂半径 .255。上面的 axleF/axleR 是「兜底 EVO 壳」用的轮拱位置，
+      // 真模型的实际轴位 1.218/-1.429 与轮距在 attachP1GTRGLB 里由 alignWheelsTo 精确指定，不靠这里。
       wheelR: 0.340, wheelRF: 0.333, tireW: 0.335, tireWF: 0.330, rimR: 0.250,
-      track: 0.808, axleF: 1.218, axleR: -1.429, bodyY: 0.0,
+      track: 0.808, axleF: 1.300, axleR: -1.360, bodyY: 0.0,
       contactW: 3.7, contactL: 5.3, glowW: 5.0, glowL: 6.0, poolZ: 8.6,
       flameX: 0.30, flameY: 0.34, flameZ: -2.30,
       smokeX: 0.99, smokeBack: 1.42,
@@ -19297,7 +19300,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.1';
+const ND_VERSION = 'v1.30.2';
   const ND_BUILD = '2026-12-27';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -20829,6 +20832,29 @@ const ND_VERSION = 'v1.30.1';
       if (P1_GLB.tries < 3) setTimeout(loadP1GLB, 1600);
     });
   }
+  // 真模型挂载后，把程序轮与接触阴影对齐到模型轮拱的实测中心。
+  // 不动 CAR_SPEC：glb 拉不到时走的程序车壳仍按 spec 生成轮拱，二者互不影响。
+  function alignWheelsTo(xF, xR, zF, zR) {
+    let rf = 0.33, rr = 0.34;
+    for (const w of wheels) {
+      if (!w) continue;
+      if (w.front) rf = w.r; else rr = w.r;
+    }
+    for (const w of wheels) {
+      if (!w || !w.pivot) continue;
+      const sgn = Math.sign(w.pivot.position.x) || 1;
+      w.pivot.position.set(sgn * (w.front ? xF : xR), w.r - w.r * 0.035, w.front ? zF : zR);
+    }
+    if (carShadow && carShadow.children.length === 4) {
+      const seq = [[xF, zF, rf], [-xF, zF, rf], [xR, zR, rr], [-xR, zR, rr]];
+      carShadow.children.forEach((pp, i) => {
+        const q = seq[i] || seq[0];
+        pp.position.set(q[0] * 1.02, 0.019, q[1]);
+        pp.scale.set(q[2] * 1.85, q[2] * 2.15, 1);
+      });
+    }
+  }
+
   function applyP1Paint() {
     if (!P1_MAT.paint) return;
     const gv = glossVal(carState.bodyGloss == null ? 1 : carState.bodyGloss);
@@ -20860,8 +20886,12 @@ const ND_VERSION = 'v1.30.1';
         inner.position.set(0, 0, 0);
         inner.updateMatrixWorld(true);
         const bb = new THREE.Box3().setFromObject(inner);
-        // 源模型轮胎已剔除：按程序轮半径留出离地间隙，避免车壳贴地把轮子吞掉
-        if (!bb.isEmpty()) inner.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y + 0.16, -(bb.min.z + bb.max.z) / 2);
+        // 源模型轮胎已剔除。三条实测约束（%TEMP%\p1wheels 量于源包）：
+        // ① 轮心 x 左右不对称（右 +0.709 / 左 -0.867），按 x 包围盒居中后正好 ±0.788；
+        // ② 轮拱中心 y=0.3227、程序轮心 y=0.3112（0.3225×0.965），车壳只抬 0.0465 就对齐（通用 0.16 会高出 11cm）；
+        // ③ z 不能居中：模型前后悬不等，居中会把整套轮子推前 12.45cm，直接以模型原始轴位为准（= spec 的 1.327/-1.342）。
+        if (!bb.isEmpty()) inner.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y + 0.0465, 0);
+        alignWheelsTo(0.788, 0.788, 1.327, -1.342);
       }
     } catch (e) {}
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
@@ -20979,6 +21009,10 @@ const ND_VERSION = 'v1.30.1';
         inner.updateMatrixWorld(true);
         const bb = new THREE.Box3().setFromObject(inner);
         if (!bb.isEmpty()) inner.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y + 0.069, -(bb.min.z + bb.max.z) / 2);
+        // spec.track 0.808 走的是默认 +0.035 外扩（±0.843），而轮胎 bbox 中心在 ±0.8102(前)/±0.8069(后)：
+        // 外扩 3.3cm 会让胎侧探出翼子板、轮拱看着空。按 bbox 中心对齐后胎外缘 0.975 = 模型胎侧，正好嵌进轮拱。
+        // 不要用顶点平均 cx（0.8634），那比真实轮心偏外 5cm。
+        alignWheelsTo(0.8102, 0.8069, 1.218, -1.429);
       }
     } catch (e) {}
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
