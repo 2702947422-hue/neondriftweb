@@ -1773,6 +1773,80 @@
   #menu .coinchip b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffe9bd;}
   #menu .coinchip.pulse{animation:coinPulse .62s cubic-bezier(.3,1.4,.4,1);}
   @keyframes coinPulse{0%{transform:scale(1)}34%{transform:scale(1.13)}100%{transform:scale(1)}}
+  /* 点券胶囊：充值货币，紫粉配色与金色游戏币区分；点 + 直接打开充值 */
+  #menu .cppill{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 10px;border-radius:999px;
+    border:1px solid rgba(190,140,255,.5);cursor:pointer;white-space:nowrap;
+    background:linear-gradient(120deg,rgba(155,107,255,.24),rgba(255,63,164,.12));
+    color:#efe2ff;font-size:11px;letter-spacing:.05em;transition:box-shadow .16s,border-color .16s,transform .12s;}
+  #menu .cppill:hover{border-color:rgba(255,150,220,.85);box-shadow:0 0 14px rgba(214,90,255,.4);transform:translateY(-1px);}
+  #menu .cppill i{font-style:normal;font-size:12px;color:#e3b8ff;text-shadow:0 0 8px rgba(190,120,255,.9);}
+  #menu .cppill b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#f6ecff;min-width:24px;text-align:right;}
+  #menu .cppill em{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;
+    font-size:13px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff5fb8,#9b6bff);
+    box-shadow:0 0 8px rgba(255,95,184,.7);}
+  #menu .cppill.pulse{animation:coinPulse .62s cubic-bezier(.3,1.4,.4,1);}
+  @media (max-width:900px){ #menu .cppill{padding:2px 5px 2px 7px;gap:3px;} #menu .cppill b{font-size:10.5px;} #menu .cppill em{width:14px;height:14px;font-size:11px;} }
+
+  /* ---------- 充值面板 ---------- */
+  .paybox{width:min(640px,95vw);}
+  .pay-head-sub{font-size:11px;letter-spacing:.12em;color:rgba(190,210,240,.75);margin-top:3px;}
+  .pay-balance{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 12px;
+    padding:14px 18px;border-radius:14px;border:1px solid rgba(190,140,255,.35);
+    background:linear-gradient(115deg,rgba(120,70,220,.32),rgba(255,63,164,.14) 70%,rgba(255,63,164,.05));}
+  .pay-balance .lb{font-size:11px;letter-spacing:.2em;color:rgba(225,210,255,.8);}
+  .pay-balance .num{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
+  .pay-balance .num i{font-style:normal;color:#e3b8ff;text-shadow:0 0 10px rgba(190,120,255,.9);}
+  .pay-balance .num b{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,#fff,#e7c6ff 55%,#ffb3e2);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .pay-balance .num small{font-size:11px;color:rgba(225,210,255,.7);}
+  .pay-balance .right{text-align:right;font-size:11px;line-height:1.8;color:rgba(210,220,240,.78);}
+  .pay-balance .right b{color:#ffd9a8;font-variant-numeric:tabular-nums;}
+  .pay-seclabel{font-size:11px;letter-spacing:.2em;color:rgba(180,205,235,.7);margin:14px 2px 8px;}
+  .pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .pay-pkg{position:relative;text-align:left;padding:12px 13px;border-radius:13px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#eaf2ff;
+    transition:border-color .15s,background .15s,transform .1s,box-shadow .15s;}
+  .pay-pkg:hover{border-color:rgba(190,140,255,.55);transform:translateY(-1px);}
+  .pay-pkg.sel{border-color:rgba(255,120,210,.9);background:linear-gradient(150deg,rgba(155,107,255,.26),rgba(255,63,164,.16));
+    box-shadow:0 0 0 1px rgba(255,120,210,.35),0 8px 22px rgba(180,70,220,.22);}
+  .pay-pkg .cny{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pay-pkg .cp{margin-top:3px;font-size:11.5px;color:#d9c4ff;letter-spacing:.04em;}
+  .pay-pkg .cp b{color:#ffd6f0;font-weight:800;}
+  .pay-custom{display:flex;align-items:center;gap:8px;margin-top:9px;}
+  .pay-custom input{flex:1;min-width:0;}
+  .pay-custom .unit{font-size:12px;color:rgba(210,225,245,.75);white-space:nowrap;}
+  .pay-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .pay-ch{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;color:#dce8ff;
+    transition:border-color .15s,background .15s;}
+  .pay-ch.sel{border-color:rgba(120,235,255,.8);background:rgba(93,243,255,.1);}
+  .pay-ch.disabled{opacity:.55;}
+  .pay-ch .tag{font-size:9px;padding:1px 6px;border-radius:999px;background:rgba(255,200,90,.18);
+    border:1px solid rgba(255,200,90,.4);color:#ffd98a;}
+  .pay-submit{width:100%;margin-top:15px;padding:14px;border:none;border-radius:13px;cursor:pointer;
+    font-size:15px;font-weight:800;letter-spacing:.18em;color:#fff;
+    background:linear-gradient(90deg,#8a5bff,#ff3fa4);box-shadow:0 10px 26px rgba(214,64,190,.32);
+    transition:filter .15s,transform .1s;}
+  .pay-submit:hover{filter:brightness(1.08);}
+  .pay-submit:active{transform:scale(.99);}
+  .pay-submit[disabled]{opacity:.6;cursor:not-allowed;}
+  .pay-msg{min-height:18px;margin-top:9px;font-size:12px;text-align:center;color:#ffb0c8;}
+  .pay-msg.ok{color:#8ff0c8;}
+  .pay-orders{margin-top:6px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;}
+  .pay-order{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;
+    border-bottom:1px dashed rgba(255,255,255,.07);font-size:11.5px;}
+  .pay-order .l{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .pay-order .no{color:rgba(170,190,220,.6);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pay-order .t{color:rgba(210,225,245,.85);}
+  .pay-order .r{text-align:right;flex:none;}
+  .pay-order .cp{color:#ffd6f0;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pay-order .st{font-size:10px;margin-top:2px;}
+  .pay-order .st.paid{color:#7fe6bd;} .pay-order .st.pending{color:#ffd98a;}
+  .pay-empty{text-align:center;color:rgba(170,190,220,.55);font-size:11.5px;padding:14px 0 6px;}
+  .pay-login-tip{margin-top:10px;font-size:11px;line-height:1.7;color:rgba(190,205,230,.62);text-align:center;}
+  #paySheet .paybox{animation:payIn .18s ease;}
+  @keyframes payIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
+
   #menu .md{position:relative;}
   #menu .md .cprice{font-style:normal;font-size:9.5px;letter-spacing:.04em;margin-top:2px;
     color:#ffd88a;background:rgba(24,12,2,.62);border:1px solid rgba(255,198,90,.4);border-radius:6px;padding:1px 6px;
@@ -3147,6 +3221,9 @@
       <div class="mherometa">
         <span class="cloudchip" id="cloudChip" style="display:none"></span>
         <span class="coinchip" id="coinChip" title="游戏币：跑图按评级获得，可解锁改装件与限定车"><i>◆</i><b>0</b></span>
+        <button class="cppill" id="cpChip" type="button" title="点券充值：1 元 = 100 点券">
+          <i>✦</i><b id="cpNum">0</b><em>＋</em>
+        </button>
         <button class="cloudchip hl" id="accChip" type="button" title="游玩模式 · 点此登录账号 / 换形象">游玩模式 · 游客</button>
         <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
@@ -3573,6 +3650,7 @@
                 <span id="accState">自动存档：已开启</span>
               </div>
               <div class="accbtns">
+                <button class="btn ghost" id="accRecharge" type="button">点 券 充 值 · 1 元 = 100</button>
                 <button class="btn ghost" id="accPull" type="button">立即同步云端存档</button>
                 <button class="btn quit" id="accLogout" type="button">退 出 登 录</button>
               </div>
@@ -3589,6 +3667,52 @@
           
   </div>
 </div>
+</div>
+
+<div class="accsheet" id="paySheet" hidden>
+  <div class="accsheet-mask" id="payMask"></div>
+  <div class="accsheet-box paybox" role="dialog" aria-label="点券充值">
+    <div class="accsheet-head">
+      <b>点 券 充 值</b>
+      <span class="pay-head-sub">汇率 1 元 = 100 点券 · 点券可用于购车、改装与外观（即将开放）</span>
+      <button class="accx" id="payClose" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="pay-balance">
+      <div>
+        <div class="lb">当 前 点 券</div>
+        <div class="num"><i>✦</i><b id="payBalance">0</b><small>CP</small></div>
+      </div>
+      <div class="right">
+        <div>累计充值 <b id="payTotal">¥0.00</b></div>
+        <div id="payModeTip">本机演示钱包</div>
+      </div>
+    </div>
+
+    <div class="pay-seclabel">选 择 充 值 金 额</div>
+    <div class="pay-grid" id="payPkgs"></div>
+    <div class="pay-custom">
+      <input class="nameinput" id="payCustom" inputmode="decimal" maxlength="7" placeholder="自定义金额（元，1 ~ 5000）">
+      <span class="unit">元 = <b id="payCustomCp" style="color:#ffd6f0">0</b> 点券</span>
+    </div>
+
+    <div class="pay-seclabel">支 付 方 式</div>
+    <div class="pay-channels" id="payChannels">
+      <button class="pay-ch sel" type="button" data-ch="mock">演示支付<span class="tag">即时到账</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="wechat">微信支付<span class="tag">未开通</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="alipay">支付宝<span class="tag">未开通</span></button>
+    </div>
+
+    <button class="pay-submit" id="paySubmit" type="button">立 即 充 值</button>
+    <div class="pay-msg" id="payMsg"></div>
+
+    <div class="pay-orders">
+      <div class="pay-seclabel" style="margin-top:2px">最 近 订 单</div>
+      <div id="payOrderList"><div class="pay-empty">还没有充值记录</div></div>
+    </div>
+
+    <p class="pay-login-tip" id="payLoginTip">游客模式下为<b>本机演示充值</b>，点券与订单只保存在当前浏览器；登录 / 注册账号后由服务器记账，换设备不丢失。</p>
+  </div>
 </div>
 
 <div class="screen" id="trackPick">
@@ -32565,7 +32689,10 @@ THREE.GLTFLoader = GLTFLoader;
     'nd_api_base',
     'nd_gate_v1',
     'nd_offline_v1',
-    'neondrift.chatpos.v1'
+    'neondrift.chatpos.v1',
+    'neondrift.cp.v1',
+    'neondrift.cp.orders.v1',
+    'neondrift.cp.total.v1'
   ]);
 
   function authTracked(k) {
@@ -33483,6 +33610,7 @@ THREE.GLTFLoader = GLTFLoader;
     bindOnlineUI();
     bindMenuUI();
     try { bindNDCursor(); } catch (eCur) {}
+    try { CP.init(); bindPaySheet(); } catch (ePay) {}
   }
 
   // 霓虹指针：只在有真实鼠标的设备启用；形状由 CSS 里的系统光标图决定，
@@ -33492,6 +33620,296 @@ THREE.GLTFLoader = GLTFLoader;
     if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     document.documentElement.classList.add('nd-cursor');
   }
+
+  /* =========================================================
+     充值 / 点券：1 元 = 100 点券
+     - 登录账号：余额、下单、支付确认全部走后端 recharge_* 接口，服务端记账。
+     - 游客：仅本机演示充值（明确标注），不与真实付款 / 云端互通。
+     ========================================================= */
+  const CP_RATE = 100;
+  const CP_KEY = 'neondrift.cp.v1';
+  const CP_ORDERS_KEY = 'neondrift.cp.orders.v1';
+  const CP_TOTAL_KEY = 'neondrift.cp.total.v1';
+  const CP_PKGS = [6, 30, 68, 128, 328, 648];
+
+  const CP = {
+    balance: 0,
+    totalFen: 0,
+    orders: [],
+    cloud: false,
+    busy: false,
+
+    init() {
+      this.readLocal();
+      this.paint();
+      // 登录合并存档后刷新一次云端钱包（点券不走普通存档键，独立接口）
+      window.addEventListener('nd:save-applied', () => { try { this.refresh(); } catch (e) {} });
+    },
+    readLocal() {
+      try { this.balance = Math.max(0, Math.floor(Number(localStorage.getItem(CP_KEY)) || 0)); }
+      catch (e) { this.balance = 0; }
+      try {
+        const a = JSON.parse(localStorage.getItem(CP_ORDERS_KEY) || '[]');
+        this.orders = Array.isArray(a) ? a : [];
+      } catch (e) { this.orders = []; }
+      try {
+        const raw = localStorage.getItem(CP_TOTAL_KEY);
+        if (raw == null) {
+          // 老数据没有累计字段：按已支付订单回填
+          this.totalFen = this.orders.filter((o) => o.status === 'paid')
+            .reduce((s, o) => s + (Number(o.amountFen) || Math.round(this.yuanOf(o) * 100) || 0), 0);
+        } else this.totalFen = Math.max(0, Math.floor(Number(raw) || 0));
+      } catch (e) { this.totalFen = 0; }
+    },
+    saveLocal() {
+      try {
+        localStorage.setItem(CP_KEY, String(this.balance));
+        localStorage.setItem(CP_ORDERS_KEY, JSON.stringify(this.orders.slice(0, 50)));
+        localStorage.setItem(CP_TOTAL_KEY, String(this.totalFen));
+      } catch (e) {}
+    },
+    fmt(n) { return (Math.floor(Number(n) || 0)).toLocaleString('zh-CN'); },
+    yuanOf(o) {
+      if (o.amountYuan != null) return Number(o.amountYuan);
+      return (Number(o.amountFen) || 0) / 100;
+    },
+    paint(pulse) {
+      const n = $('cpNum');
+      if (n) n.textContent = this.fmt(this.balance);
+      const b = $('payBalance');
+      if (b) b.textContent = this.fmt(this.balance);
+      const t = $('payTotal');
+      if (t) t.textContent = '¥' + (this.totalFen / 100).toFixed(2);
+      const chip = $('cpChip');
+      if (chip && pulse) {
+        chip.classList.remove('pulse');
+        void chip.offsetWidth;
+        chip.classList.add('pulse');
+      }
+    },
+    setMsg(text, ok) {
+      const m = $('payMsg');
+      if (!m) return;
+      m.textContent = text || '';
+      m.className = 'pay-msg' + (ok ? ' ok' : '');
+    },
+    fmtTime(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const p2 = (x) => String(x).padStart(2, '0');
+      return (d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    },
+    renderOrders() {
+      const box = $('payOrderList');
+      if (!box) return;
+      if (!this.orders.length) {
+        box.innerHTML = '<div class="pay-empty">还没有充值记录</div>';
+        return;
+      }
+      box.innerHTML = this.orders.slice(0, 20).map((o) => {
+        const paid = o.status === 'paid';
+        const st = paid ? (o.local ? '已到账 · 本机演示' : '已到账') : '待支付';
+        const no = String(o.orderNo || '').slice(0, 28);
+        return '<div class="pay-order">' +
+          '<div class="l">' +
+            '<span class="t">¥' + this.yuanOf(o).toFixed(2) +
+              ' · <b style="color:#ffd6f0">+' + this.fmt(o.cp) + '</b> 点券</span>' +
+            '<span class="no">' + no + ' · ' + this.fmtTime(o.createdAt) + '</span>' +
+          '</div>' +
+          '<div class="r"><div class="cp">' + (paid ? '✓' : '') + '</div>' +
+          '<div class="st ' + (paid ? 'paid' : 'pending') + '">' + st + '</div></div>' +
+        '</div>';
+      }).join('');
+    },
+    async refresh() {
+      const tip = $('payModeTip');
+      const loginTip = $('payLoginTip');
+      if (AUTH.token) {
+        this.cloud = true;
+        const r = await AUTH.req({ op: 'recharge_balance', token: AUTH.token }, 10000);
+        if (r && r.ok) {
+          this.balance = Number(r.cp) || 0;
+          this.totalFen = Number(r.totalFen) || 0;
+          this.orders = Array.isArray(r.orders) ? r.orders : [];
+          this.saveLocal();
+          this.paint();
+          this.renderOrders();
+          if (tip) tip.textContent = '账号云端钱包';
+          if (loginTip) loginTip.innerHTML = '已登录：订单与点券由服务器保存，换设备登录同一账号即可同步。';
+          return r;
+        }
+        // 云端暂时不可用：展示本机最近一次缓存，不伪造云端余额
+        this.readLocal();
+        this.paint();
+        this.renderOrders();
+        if (tip) tip.textContent = '云端暂不可用 · 显示本机缓存';
+        if (loginTip) loginTip.innerHTML = '已登录，但云端钱包暂时连不上：这里只是本机缓存，重新打开面板或稍后再试，不会在本地加钱。';
+        return r || { ok: false };
+      }
+      this.cloud = false;
+      this.readLocal();
+      this.paint();
+      this.renderOrders();
+      if (tip) tip.textContent = '本机演示钱包';
+      if (loginTip) loginTip.innerHTML = '游客模式下为<b>本机演示充值</b>，点券与订单只保存在当前浏览器；登录 / 注册账号后由服务器记账，换设备不丢失。';
+      return { ok: true, local: true };
+    },
+    localRecharge(yuan) {
+      const now = Date.now();
+      const o = {
+        orderNo: 'LOCAL' + now + Math.floor(Math.random() * 10000),
+        amountYuan: yuan,
+        amountFen: Math.round(yuan * 100),
+        cp: Math.round(yuan * CP_RATE),
+        channel: 'mock',
+        status: 'paid',
+        local: true,
+        createdAt: now,
+        paidAt: now,
+      };
+      this.balance += o.cp;
+      this.totalFen += o.amountFen;
+      this.orders.unshift(o);
+      this.saveLocal();
+      this.paint(true);
+      this.renderOrders();
+      return o;
+    },
+    async submit(yuan, channel) {
+      if (this.busy) return;
+      yuan = Number(yuan);
+      if (!isFinite(yuan) || yuan < 1 || yuan > 5000) {
+        this.setMsg('请输入 1 ~ 5000 元之间的金额');
+        return;
+      }
+      if (channel !== 'mock') {
+        this.setMsg('微信 / 支付宝支付尚未开通，当前请使用演示支付');
+        return;
+      }
+      this.busy = true;
+      const btn = $('paySubmit');
+      if (btn) btn.disabled = true;
+      this.setMsg('正在生成订单…');
+      try {
+        if (!AUTH.token) {
+          await new Promise((r) => setTimeout(r, 450));
+          const o = this.localRecharge(yuan);
+          this.setMsg('演示充值成功：点券 +' + this.fmt(o.cp) + '，已存入本机', true);
+          toast('充值成功 +' + this.fmt(o.cp) + ' 点券');
+          return;
+        }
+        const c = await AUTH.req(
+          { op: 'recharge_create', token: AUTH.token, amountYuan: yuan, channel: 'mock' }, 12000);
+        if (!c || !c.ok) {
+          const em = (c && c.err) || '';
+          this.setMsg(/网络|超时|重试|失败/.test(em) && !/订单/.test(em)
+            ? '云端钱包连不上：没有生成订单，也没有扣款，请稍后重试'
+            : (em || '下单失败，请稍后再试'));
+          return;
+        }
+        this.setMsg('正在确认支付…');
+        const p = await AUTH.req(
+          { op: 'recharge_pay_mock', token: AUTH.token, orderNo: c.orderNo }, 12000);
+        if (!p || !p.ok) {
+          this.setMsg((p && p.err) || '支付确认失败，请稍后重试');
+          return;
+        }
+        await this.refresh();
+        this.paint(true);
+        this.setMsg((p.idempotent ? '该订单已支付：点券 +' : '充值成功：点券 +') +
+          this.fmt(p.gained || c.cp), true);
+        toast('充值成功 +' + this.fmt(p.gained || c.cp) + ' 点券');
+      } catch (e) {
+        this.setMsg('网络异常，请稍后重试');
+      } finally {
+        this.busy = false;
+        if (btn) btn.disabled = false;
+      }
+    },
+  };
+
+  function bindPaySheet() {
+    const sheet = $('paySheet');
+    if (!sheet || sheet.__bound) return;
+    sheet.__bound = 1;
+
+    let selYuan = 30;
+    let channel = 'mock';
+
+    const updateSubmit = () => {
+      const custom = parseFloat($('payCustom').value);
+      const y = (isFinite(custom) && custom > 0) ? custom : selYuan;
+      const btn = $('paySubmit');
+      if (btn) btn.textContent = '立 即 充 值 · ¥' + y.toFixed(2);
+      const cpv = $('payCustomCp');
+      if (cpv) cpv.textContent = CP.fmt(Math.round(y * CP_RATE));
+    };
+
+    const open = async () => {
+      sheet.hidden = false;
+      requestAnimationFrame(() => sheet.classList.add('on'));
+      CP.setMsg('');
+      updateSubmit();
+      await CP.refresh();
+    };
+    const close = () => {
+      sheet.classList.remove('on');
+      setTimeout(() => { sheet.hidden = true; }, 180);
+    };
+
+    const chip = $('cpChip');
+    if (chip) chip.addEventListener('click', open);
+    const accBtn = $('accRecharge');
+    if (accBtn) accBtn.addEventListener('click', () => {
+      try { closeAccSheet(); } catch (e) {}
+      open();
+    });
+    $('payClose').addEventListener('click', close);
+    $('payMask').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) close();
+    });
+
+    const grid = $('payPkgs');
+    grid.innerHTML = CP_PKGS.map((y) =>
+      '<button class="pay-pkg' + (y === selYuan ? ' sel' : '') + '" data-y="' + y + '" type="button">' +
+        '<div class="cny">¥' + y + '</div>' +
+        '<div class="cp"><b>' + CP.fmt(y * CP_RATE) + '</b> 点券</div>' +
+      '</button>').join('');
+    grid.addEventListener('click', (e) => {
+      const b = e.target.closest('.pay-pkg');
+      if (!b) return;
+      selYuan = Number(b.dataset.y);
+      $('payCustom').value = '';
+      grid.querySelectorAll('.pay-pkg').forEach((x) => x.classList.toggle('sel', x === b));
+      updateSubmit();
+    });
+    $('payCustom').addEventListener('input', () => {
+      grid.querySelectorAll('.pay-pkg').forEach((x) => x.classList.remove('sel'));
+      updateSubmit();
+    });
+
+    $('payChannels').addEventListener('click', (e) => {
+      const b = e.target.closest('.pay-ch');
+      if (!b) return;
+      const ch = b.dataset.ch;
+      if (ch !== 'mock') {
+        CP.setMsg('微信 / 支付宝支付尚未开通，当前仅演示支付可用');
+        return;
+      }
+      channel = ch;
+      document.querySelectorAll('#payChannels .pay-ch').forEach((x) => x.classList.toggle('sel', x === b));
+      CP.setMsg('');
+    });
+
+    $('paySubmit').addEventListener('click', () => {
+      const custom = parseFloat($('payCustom').value);
+      const y = (isFinite(custom) && custom > 0) ? custom : selYuan;
+      CP.submit(y, channel);
+    });
+
+    updateSubmit();
+  }
+
   function startRaceFlow() {
     // 只在主菜单且未开跑时响应，任何隐藏界面/误触都不会把比赛顶起来
     if (!$('menu').classList.contains('on')) return;
