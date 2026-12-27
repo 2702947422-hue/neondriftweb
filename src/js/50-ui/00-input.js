@@ -2,6 +2,19 @@
   /* =========================================================
      13. 输入
      ========================================================= */
+  /* 浏览器快捷键避让
+     - 游戏按键一律不用 Ctrl / Alt / Cmd：Ctrl+W（关标签页）、Ctrl+T、Ctrl+N 网页拦不住，
+       而比赛里 W 几乎一直按着，Ctrl 一碰就把游戏关了
+     - 比赛中误碰修饰键时，能拦的组合（收藏、保存、全选、后退……）拦下来，方向和油门照常生效
+     - 菜单里不拦任何组合键，也不把它们当成游戏按键；刷新、开发者工具始终放行 */
+  const DRIVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+  const GUARD_KEYS = new Set(DRIVE_KEYS.concat('KeyE', 'KeyC', 'KeyL', 'KeyK', 'KeyM'));
+  const onTrack = () => race.state === 'race' || race.state === 'countdown';
+  let ctrlTipped = false;
+  function releaseDriveKeys() {
+    input.up = input.down = input.left = input.right = input.hand = input.boost = false;
+  }
+
   function bindInput() {
     window.addEventListener('keydown', (e) => {
       const tag = e.target && e.target.tagName;
@@ -10,6 +23,18 @@
       if (typing) return;
       const interactive = tag === 'BUTTON' || tag === 'A' || tag === 'SELECT' ||
         !!(e.target && e.target.isContentEditable);
+      const combo = e.ctrlKey || e.metaKey || e.altKey;
+      if (onTrack()) {
+        // 单按 Alt 会把焦点交给浏览器菜单，Tab 会跳到页面按钮上，之后的按键就全丢了
+        if (e.key === 'Alt' || (e.code === 'Tab' && !combo)) { e.preventDefault(); return; }
+        if (e.key === 'Control' && !e.repeat && !ctrlTipped && carState.cans > 0) {
+          ctrlTipped = true;
+          toast('氮气桶改用 E 键');
+        }
+        if (combo && !e.shiftKey && GUARD_KEYS.has(e.code)) e.preventDefault();
+        // Cmd 按住期间系统不发松键事件，会卡住油门，所以 Cmd 组合不当驾驶键
+        if (combo && (e.metaKey || !DRIVE_KEYS.includes(e.code))) return;
+      } else if (combo) return;
       switch (e.code) {
         case 'KeyW': case 'ArrowUp': input.up = true; break;
         case 'KeyS': case 'ArrowDown': input.down = true; break;
@@ -17,10 +42,7 @@
         case 'KeyD': case 'ArrowRight': input.right = true; break;
         case 'Space': input.hand = true; e.preventDefault(); break;
         case 'ShiftLeft': case 'ShiftRight': input.boost = true; break;
-        case 'ControlLeft': case 'ControlRight':
-          e.preventDefault();
-          if (!e.repeat) useNitroCan();
-          break;
+        case 'KeyE': if (!e.repeat) useNitroCan(); break;
         case 'Escape': {
           const fc = $('friCard');
           if (fc && fc.classList.contains('on')) closeFriCard();
@@ -61,6 +83,8 @@
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
+      if (e.key === 'Meta') releaseDriveKeys();
+      if (e.key === 'Alt' && onTrack()) e.preventDefault();
       switch (e.code) {
         case 'KeyW': case 'ArrowUp': input.up = false; break;
         case 'KeyS': case 'ArrowDown': input.down = false; break;
@@ -71,7 +95,15 @@
       }
     });
     window.addEventListener('blur', () => {
-      input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
+      releaseDriveKeys();
+      input.steerAxis = 0; input.steerAxisT = 0;
+    });
+    // Ctrl+W 这类拦不住的，比赛中至少先问一句再离开（暂停后离开不问）
+    window.addEventListener('beforeunload', (e) => {
+      if (!onTrack() || document.body.classList.contains('mob')) return;
+      releaseDriveKeys();
+      e.preventDefault();
+      e.returnValue = '';
     });
 
     const camBtn = $('camBtn');

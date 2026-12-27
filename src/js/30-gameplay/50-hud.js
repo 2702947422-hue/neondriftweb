@@ -45,7 +45,7 @@
   const canPipsEl = $('canPips');
   const canPipEls = canPipsEl ? Array.from(canPipsEl.children) : [];
   if (canPipsEl) {
-    // 手机端没有 CTRL：直接点进度条右端的两个小罐就是"放一桶"
+    // 手机端没有 E 键：直接点进度条右端的两个小罐就是"放一桶"
     const fire = (e) => { e.preventDefault(); e.stopPropagation(); useNitroCan(); };
     canPipsEl.addEventListener('pointerdown', fire);
   }
@@ -482,9 +482,9 @@
     const narrowTip = window.innerWidth <= 420 && window.innerHeight > window.innerWidth;
     // 手动模式下，如果玩家正按着前进不放（按不出喷射），提示改成"松开再按"
     const holdNotPress = !BurstCfg.auto && c.burstReady > 0 && input.up && (c.burstHold || 0) > 0.3;
-    const tipTxt = c.canFlash > 0 ? (mobTip ? '氮气桶 +1 · 点小罐释放' : '氮气桶 +1 · CTRL 释放')
+    const tipTxt = c.canFlash > 0 ? (mobTip ? '氮气桶 +1 · 点小罐释放' : '氮气桶 +1 · 按 E 释放')
       : firing ? 'BURST!'
-      : (c.cans > 0 && c.burstReady <= 0) ? (mobTip ? '氮气桶 ×' + c.cans + ' · 点小罐释放' : '氮气桶 ×' + c.cans + ' · CTRL 释放')
+      : (c.cans > 0 && c.burstReady <= 0) ? (mobTip ? '氮气桶 ×' + c.cans + ' · 点小罐释放' : '氮气桶 ×' + c.cans + ' · 按 E 释放')
       : (holdNotPress ? '松开再按前进 · 喷射'
         : (BurstCfg.auto ? (mobTip ? '漂移喷射 · 自动' : '漂移喷射 · 自动触发')
           : (mobTip ? '漂移喷射 · 手动' : '漂移喷射 · 手动，再按一次前进')));

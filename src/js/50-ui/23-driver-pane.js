@@ -198,7 +198,7 @@
       const cn = cloud.state === 'ok' ? '云端在线' : (cloud.state === 'sync' ? '同步中' : '离线本机');
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
-    () => ({ tag: '操 控', text: 'Shift 放氮气槽，Ctrl 放氮气桶，漂移后按 W 可追喷。' })
+    () => ({ tag: '操 控', text: 'Shift 放氮气槽，E 放氮气桶，漂移后按 W 可追喷。' })
   ];
   let noticeRollTimer = 0, noticeRollIdx = 0;
   const noticeItemHtml = (it) =>

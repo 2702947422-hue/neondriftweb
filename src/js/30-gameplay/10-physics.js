@@ -304,7 +304,7 @@
     toast('弹 射 起 步');
   }
 
-  // CTRL 放一桶：只有赛道上、并且有库存时才动
+  // E 键放一桶：只有赛道上、并且有库存时才动
   function useNitroCan() {
     if (race.state !== 'race') return;
     const c = carState;
@@ -379,7 +379,7 @@
 
     // 槽攒满的那一下 → 自动打包成氮气桶并清空槽（最多 2 桶）
     // 用"刚满"的上升沿判定：已经有 2 桶时槽就停在满格，等玩家放掉一桶后
-    // 这一槽不会立刻又被存成新桶（否则按 CTRL 放桶时库存看起来没减）
+    // 这一槽不会立刻又被存成新桶（否则按 E 放桶时库存看起来没减）
     if (race.state === 'race' && c.boost >= 99.9 && !c.boostWasFull) NitroCan.store(c);
     c.boostWasFull = c.boost >= 99.9;
 
