@@ -19300,7 +19300,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.2';
+const ND_VERSION = 'v1.30.3';
   const ND_BUILD = '2026-12-27';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -20772,7 +20772,7 @@ const ND_VERSION = 'v1.30.2';
      加载后即是 Y 向上、车头 +Z、长 4.589 / 宽 2.145 / 高 1.162；挂载时按包围盒自动居中，并留 0.16 离地间隙。
      轮位实测：前 z=+1.327 / 后 z=-1.342、轮心 x≈±0.788、胎半径 .3225。
      车漆槽：Carbon1（3 块）+ WhitePaintjob（可见外皮），玻璃槽 Glass，前后灯组各自独立成件。 */
-  const P1_GLB = { url: mediaURL("p1_v2.glb?v=1"), timeout: 60000, ready: null, failed: false, loading: false, tries: 0 };
+  const P1_GLB = { url: mediaURL("p1_v2.glb?v=2"), timeout: 60000, ready: null, failed: false, loading: false, tries: 0 };
   const P1_MAT = {};
   function p1Mats() {
     if (P1_MAT.paint) return P1_MAT;
@@ -20907,7 +20907,7 @@ const ND_VERSION = 'v1.30.2';
      轮位实测（居中后）：前 z=+1.218 / 后 z=-1.429、轮心 x≈±0.808、胎半径 .333/.340、轮毂半径 .250。
      车漆槽：car_paint（1 块底漆，纯色可染）+ car_paint_c（11 块原厂涂装贴花，保留原贴图、不吃染色）；
      玻璃槽 windshield（前风挡 + 两侧车门玻璃），前灯 light_glass，尾灯 red_glass / light / light_body。 */
-  const P1GTR_GLB = { url: mediaURL("p1gtr.glb?v=1"), timeout: 60000, ready: null, failed: false, loading: false, tries: 0 };
+  const P1GTR_GLB = { url: mediaURL("p1gtr.glb?v=2"), timeout: 60000, ready: null, failed: false, loading: false, tries: 0 };
   const P1GTR_MAT = {};
   function p1gtrMats() {
     if (P1GTR_MAT.paint) return P1GTR_MAT;
