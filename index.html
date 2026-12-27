@@ -17808,10 +17808,10 @@ THREE.GLTFLoader = GLTFLoader;
     // 迈凯伦 P1 GTR（2026-12-27 新增）：车长 4.694 / 宽 1.973 / 高 1.086（含尾翼），源包按 rotX(-90)+0.01 烘焙姿态。
     // 轮位实测（包围盒居中后）：前 z=+1.218 / 后 z=-1.429、轮胎 bbox 中心 x≈±0.8102(前)/±0.8069(后)。
     p1gtr: {
-      // 胎半径 .333/.340、胎宽 .330/.336、轮毂半径 .255。上面的 axleF/axleR 是「兜底 EVO 壳」用的轮拱位置，
+      // 胎半径 .333/.340、胎宽 .330/.336、轮毂半径 .255。上面的 track/axleF/axleR 是「兜底 EVO 壳」用的轮拱位置（与 P1 一致，
       // 真模型的实际轴位 1.218/-1.429 与轮距在 attachP1GTRGLB 里由 alignWheelsTo 精确指定，不靠这里。
       wheelR: 0.340, wheelRF: 0.333, tireW: 0.335, tireWF: 0.330, rimR: 0.250,
-      track: 0.808, axleF: 1.300, axleR: -1.360, bodyY: 0.0,
+      track: 0.788, axleF: 1.327, axleR: -1.342, bodyY: 0.0,
       contactW: 3.7, contactL: 5.3, glowW: 5.0, glowL: 6.0, poolZ: 8.6,
       flameX: 0.30, flameY: 0.34, flameZ: -2.30,
       smokeX: 0.99, smokeBack: 1.42,
