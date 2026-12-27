@@ -5,11 +5,12 @@
        road()     路面材质            curb()   路肩材质（curbW 为宽度）
        rail       护栏参数（同 buildTrackProps 里的 cfg），自己做护栏的图填 null
        gate(g)    起点门              build()  地形与全部布景
+       build() 末尾调 TrackFun.build({...}) 摆加速带、飞跃坡、桥和收集物
        preview()  选图卡片上的剪影
      布景用固定种子生成，每次进图长得一样。
      ========================================================= */
   const MAP_KIT = {};
-  const KIT = { t: { value: 0 }, keep: [], h: () => 0, glow: null };
+  const KIT = { t: { value: 0 }, keep: [], h: () => 0, base: () => 0, near: [], span: [], grid: null, glow: null };
 
   function kitRng(seed) {
     let a = seed >>> 0;
@@ -23,7 +24,16 @@
 
   function kitBegin(seed) {
     KIT.keep = [];
-    KIT.h = () => 0;
+    KIT.h = KIT.base = () => 0;
+    KIT.grid = null;
+    KIT.near = []; KIT.span = [];
+    for (const s of samples) s.span = false;
+    for (const [a, b] of THEME.spans || []) for (let i = a; i <= b; i++) samples[i].span = true;
+    for (let i = 0; i < N_SAMPLES; i++) {
+      const s = samples[i];
+      if (s.span) KIT.span.push(i);
+      else if (i % 5 === 0) KIT.near.push({ x: s.p.x, z: s.p.z, y: s.by, i });
+    }
     parkAnim.push({ tick: (t) => { KIT.t.value = t % 7200; } });
     return kitRng(seed);
   }
@@ -169,6 +179,47 @@
   }
 
   /* ---------------- 选址与摆放 ---------------- */
+  // 点到路的投影：d 平面距离、y 该处路面高、i 采样序号、b 周围路面高度的加权平均（离路越远越平滑）。
+  // 桥段不算「路」，地形从桥下穿过去；sd / sy 是到桥面的距离和桥面高
+  const KG = { d: 0, y: 0, i: 0, b: 0, sd: 1e9, sy: 0 };
+  function kitLocate(x, z) {
+    let best = 1e18, bi = 0, sw = 0, sy = 0;
+    for (const n of KIT.near) {
+      const dx = n.x - x, dz = n.z - z, d2 = dx * dx + dz * dz, w = 1 / (d2 * d2 + 900);
+      sw += w; sy += w * n.y;
+      if (d2 < best) { best = d2; bi = n.i; }
+    }
+    KG.b = sy / sw;
+    best = 1e18;
+    for (let k = bi - 6; k <= bi + 5; k++) {
+      const a = samples[(k + N_SAMPLES) % N_SAMPLES], b = samples[(k + 1 + N_SAMPLES) % N_SAMPLES];
+      if (a.span || b.span) continue;
+      const ex = b.p.x - a.p.x, ez = b.p.z - a.p.z;
+      let t = ((x - a.p.x) * ex + (z - a.p.z) * ez) / (ex * ex + ez * ez || 1);
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = a.p.x + ex * t - x, dz = a.p.z + ez * t - z, d2 = dx * dx + dz * dz;
+      if (d2 < best) { best = d2; KG.y = a.by + (b.by - a.by) * t; KG.i = (k + (t > 0.5 ? 1 : 0) + N_SAMPLES) % N_SAMPLES; }
+    }
+    KG.d = Math.sqrt(best);
+    KG.sd = 1e18;
+    for (const i of KIT.span) {
+      const p = samples[i].p, dx = p.x - x, dz = p.z - z, d2 = dx * dx + dz * dz;
+      if (d2 < KG.sd) { KG.sd = d2; KG.sy = p.y; }
+    }
+    KG.sd = Math.sqrt(KG.sd);
+    return KG;
+  }
+  // 桥上、桥下、飞跃坡上不摆路边件
+  function kitClear(i, off) {
+    const s = samples[i];
+    if (s.span) return false;
+    for (const [top, , run] of THEME.jumps || []) if (i > top - run - 2 && i < top + 3) return false;
+    const x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off;
+    for (const k of KIT.span) if (Math.hypot(samples[k].p.x - x, samples[k].p.z - z) < HALF_W + 5) return false;
+    return true;
+  }
+  const kitWin = (i0, i1) => ({ i0, seg: i1 - i0 });
+
   // 离赛道够远，也不压在地标上
   function kitFree(x, z, minD, pad) {
     for (const k of KIT.keep) if (Math.hypot(k.x - x, k.z - z) < k.r + (pad || 0)) return false;
@@ -182,7 +233,7 @@
       const s = samples[(rnd() * N_SAMPLES) | 0];
       const off = (off0 + rnd() * (off1 - off0)) * (rnd() < 0.5 ? 1 : -1);
       const x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off;
-      if (kitFree(x, z, off0 - 0.5, pad || 0)) out.push({ x, z, y: KIT.h(x, z), ry: rnd() * 6.283 });
+      if (kitFree(x, z, off0 - 0.5, pad || 0)) { const y = KIT.h(x, z); out.push({ x, z, y, e: y - KIT.base(x, z), ry: rnd() * 6.283 }); }   // e：比周围路面高多少
     }
     return out;
   }
@@ -193,11 +244,12 @@
     for (let k = 0; k < N_SAMPLES; k += 4) {
       const i = (want + (k % 8 ? 1 : -1) * k / 2 + N_SAMPLES * 2) % N_SAMPLES | 0;
       const s = samples[i];
+      if (s.span) continue;
       for (const sd of side ? [side, -side] : [1, -1]) {
         const off = (HALF_W + gap + r) * sd;
         const x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off;
         if (!kitFree(x, z, HALF_W + gap + r - 1.5, r)) continue;
-        const site = { x, z, r, i, y: s.p.y, ry: Math.atan2(s.p.x - x, s.p.z - z) };
+        const site = { x, z, r, i, y: s.by, ry: Math.atan2(s.p.x - x, s.p.z - z) };
         KIT.keep.push(site);
         return site;
       }
@@ -233,7 +285,7 @@
     return o;
   }
   function kitAt(o, site, y) {
-    o.position.set(site.x, y || 0, site.z);
+    o.position.set(site.x, site.y + (y || 0), site.z);
     o.rotation.y = site.ry;
     scene.add(o);
     return o;
@@ -243,8 +295,9 @@
     const out = [];
     let n = 0;
     for (let d = stepM * 0.5; d < trackLength - stepM * 0.4; d += stepM, n++) {
-      const s = sampleOfDist(d);
+      const s = sampleOfDist(d), i = samples.indexOf(s);
       for (const side of alternate ? [n % 2 ? 1 : -1] : [-1, 1]) {
+        if (!kitClear(i, off * side)) continue;
         out.push({ x: s.p.x + s.left.x * off * side, y: s.p.y, z: s.p.z + s.left.z * off * side, ry: Math.atan2(-s.left.x * side, -s.left.z * side) });
       }
     }
@@ -284,32 +337,58 @@
   }
 
   /* ---------------- 地形 ----------------
-     赛道两侧 flat 米（默认 26）内保持平整，往外才隆起；地标脚下同样压平。
-     中间用 7 米等距网格，外圈逐格放大，一张网格就能铺到天边。 */
+     贴着最近一段路的高度走：路边 flat 米内齐平，往外过渡到 o.h(x, z, d, b)；
+     b 是周围路面的平滑高度，o.h 返回绝对高度，写成 b + 起伏 就行。地标脚下压平，桥下挖出沟壑。
+     中间用 6 米等距网格，外圈逐格放大，一张网格就能铺到天边。 */
+  const GAP = 0.2;          // 地面比路面低这么多，免得和路肩打架
   function kitTerrain(o) {
-    const raw = o.h, flat = o.flat || 26;
+    const raw = o.h, flat = o.flat || 21, ramp = o.ramp || 70;
+    const digs = (THEME.spans || []).filter((s) => s[2]).map(([a, b, deep]) => {
+      const m = samples[(a + b) >> 1], w = (b - a) * trackLength / N_SAMPLES * 0.5;
+      return { x: m.p.x, z: m.p.z, tx: m.t.x, tz: m.t.z, w, deep };
+    });
     const height = (x, z) => {
-      const d = trackDist2D(x, z);
-      if (d < flat) return -0.12;
-      let k = kitStep(flat, o.ramp || 74, d);
-      for (const s of KIT.keep) k *= kitStep(s.r, s.r + 20, Math.hypot(s.x - x, s.z - z));
-      return -0.12 + (raw(x, z, d) + 0.12) * k;
+      const g = kitLocate(x, z), d = g.d, lo = g.y - GAP, sd = g.sd, sy = g.sy, b = g.b;
+      let h = lo;
+      if (d >= flat) h += (raw(x, z, d, b) - lo) * kitStep(flat, ramp, d);
+      const edge = kitStep(HALF_W + 2.5, HALF_W + 7, d);
+      if (edge) for (const s of KIT.keep) {
+        const q = Math.hypot(s.x - x, s.z - z);
+        if (q < s.r + 20) h += (s.y - GAP - h) * (1 - kitStep(s.r, s.r + 20, q)) * edge;
+      }
+      for (const k of digs) {
+        const al = Math.abs((x - k.x) * k.tx + (z - k.z) * k.tz), ac = Math.abs((x - k.x) * k.tz - (z - k.z) * k.tx);
+        h -= k.deep * (1 - kitStep(k.w * 0.45, k.w * 0.95, al)) * (1 - kitStep(45, 125, ac)) * kitStep(HALF_W + 3, HALF_W + 24, d);
+      }
+      if (sd < HALF_W + 10) h = Math.min(h, sy - 1.7 + 6 * kitStep(HALF_W + 5, HALF_W + 10, sd));
+      return h;
     };
     KIT.h = height;
+    KIT.base = (x, z) => kitLocate(x, z).b;
     let ext = 0;
     for (const s of samples) ext = Math.max(ext, Math.abs(s.p.x), Math.abs(s.p.z));
-    const half = Math.ceil((ext + 70) / 7), axis = [];
-    for (let i = -half; i <= half; i++) axis.push(i * 7);
-    for (let e = half * 7, w = 10; e < 1500; w *= 1.36) { e += w; axis.push(e); axis.unshift(-e); }
-    const n = axis.length, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), col = new Float32Array(n * n * 3);
-    const c = new THREE.Color(), idx = [];
+    const half = Math.ceil((ext + 70) / 6), axis = [];
+    for (let i = -half; i <= half; i++) axis.push(i * 6);
+    for (let e = half * 6, w = 9; e < 1500; w *= 1.36) { e += w; axis.push(e); axis.unshift(-e); }
+    const n = axis.length, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), col = new Float32Array(n * n * 3), base = new Float32Array(n * n);
+    const c = new THREE.Color(), idx = [], tile = o.tile || 14;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const k = j * n + i, x = axis[i], z = axis[j], y = height(x, z);
+      const k = j * n + i, x = axis[i], z = axis[j], y = height(x, z), b = base[k] = KG.b;
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
-      uv[k * 2] = x / (o.tile || 14); uv[k * 2 + 1] = z / (o.tile || 14);
-      c.setHex(o.color(x, z, y));
+      uv[k * 2] = (x + y * 0.6) / tile; uv[k * 2 + 1] = (z + y * 0.6) / tile;     // 掺一点高度，陡坡贴图不拉丝
+      c.setHex(o.color(x, z, y, b));
       col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
       if (i < n - 1 && j < n - 1) idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1);
+    }
+    KIT.grid = { axis, base, pos };
+    // 6 米的格子在陡坡急弯内侧会拱出路面，沿路查一遍，拱起来的格子按下去
+    const cell = (v) => Math.floor(v / 6) + (n >> 1);
+    for (const s of samples) if (!s.span) for (let k = -4; k <= 4; k++) {
+      const o = k / 4 * (HALF_W + 1.7), x = s.p.x + s.left.x * o, z = s.p.z + s.left.z * o, q = cell(z) * n + cell(x);
+      const u = (x - pos[q * 3]) / 6, v = (z - pos[q * 3 + 2]) / 6, Y = (m) => pos[(q + m) * 3 + 1];
+      const h = u + v <= 1 ? Y(0) + (Y(1) - Y(0)) * u + (Y(n) - Y(0)) * v : Y(n + 1) + (Y(n) - Y(n + 1)) * (1 - u) + (Y(1) - Y(n + 1)) * (1 - v);
+      const over = h - s.by + 0.08;
+      if (over > 0) for (const m of [0, 1, n, n + 1]) pos[(q + m) * 3 + 1] -= over;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -321,6 +400,25 @@
     mesh.receiveShadow = true;
     scene.add(mesh);
     return mesh;
+  }
+
+  // 顺着地势铺的液面（熔岩 / 巧克力）：比周围路面低 dy 米，只留露出地表的格子
+  function kitSheet(dy, mat) {
+    const { axis, base, pos } = KIT.grid, n = axis.length, P = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), idx = [];
+    const seen = (k) => base[k] - dy > pos[k * 3 + 1] - 0.4;
+    for (let k = 0; k < n * n; k++) { P[k * 3] = pos[k * 3]; P[k * 3 + 1] = base[k] - dy; P[k * 3 + 2] = pos[k * 3 + 2]; nor[k * 3 + 1] = 1; }
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const k = j * n + i;
+      if (seen(k) || seen(k + 1) || seen(k + n) || seen(k + n + 1)) idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * n * 2), 2));
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, mat);
+    scene.add(m);
+    return m;
   }
 
   // 天边的连绵山脊：一圈起伏剪影，吃雾
@@ -473,17 +571,18 @@
      o: n, y:[低, 高], speed（正上升 / 负下落）, sway, size, color | colors, opacity, add, tex, spread, at:{x,z,r}
         grow 到顶时放大几倍、wind:[x, z] 到顶时飘出多远 —— 烟柱用 */
   function kitParticles(rnd, o) {
-    // rel：高度相对就近的路面，给有高差的图用
+    // rel：高度相对就近的路面，给有高差的图用；at 类粒子用 base 指定起点高度
     const pos = new Float32Array(o.n * 3), lift = new Float32Array(o.n), sd = new Float32Array(o.n), col = o.colors ? new Float32Array(o.n * 3) : null;
     const c = new THREE.Color();
     for (let i = 0; i < o.n; i++) {
       if (o.at) {
         const a = rnd() * 6.283, r = Math.sqrt(rnd()) * o.at.r;
         pos[i * 3] = o.at.x + Math.cos(a) * r; pos[i * 3 + 2] = o.at.z + Math.sin(a) * r;
+        lift[i] = o.base || 0;
       } else {
         const s = samples[(rnd() * N_SAMPLES) | 0], off = (rnd() - 0.5) * 2 * (o.spread || 70);
         pos[i * 3] = s.p.x + s.left.x * off; pos[i * 3 + 2] = s.p.z + s.left.z * off;
-        if (o.rel) lift[i] = s.p.y;
+        if (o.rel) lift[i] = s.by;
       }
       pos[i * 3 + 1] = o.y[0] + rnd() * (o.y[1] - o.y[0]);
       sd[i] = rnd();

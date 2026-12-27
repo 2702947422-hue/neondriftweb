@@ -48,6 +48,7 @@
   const LEGEND_SPARK = { l: 1.16, f12: 1.16 };
   function spawnDriftFX(dt) {
     const c = carState;
+    if (c.airH > 0.15) return;
     const gy = c.pos.y || 0;          // 路面高度：山道/高架都在几十米高程，特效必须跟着车走
     fxAcc += dt;
     const f = forwardOf(c.yaw), r = rightOf(c.yaw);

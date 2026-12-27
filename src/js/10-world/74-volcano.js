@@ -2,7 +2,7 @@
      熔岩火山：喷发的火山锥 / 熔岩湖 / 巨龙遗骨 / 玄武岩柱
      ========================================================= */
   MAP_KIT.volcano = (function () {
-    const CX = 8, CZ = 22, CR = 138, CH = 92;     // 火山锥：圆心、底半径、高
+    const CX = 8, CZ = 22, CR = 196, CH = 128;     // 火山锥：圆心、底半径、高
     let cell = null;
 
     // 流动熔岩：两层细胞网错速叠加，暗壳之间透出亮缝
@@ -87,7 +87,7 @@
       const list = [], step = Math.max(3, Math.round(5.2 / (trackLength / N_SAMPLES)));
       for (let k = step * 2; k <= win.seg; k += step) {
         const s = samples[win.i0 + k], u = k / win.seg, sc = 1 - 0.3 * Math.pow(Math.max(0, u - 0.6) / 0.4, 2);
-        list.push({ x: s.p.x, y: 0, z: s.p.z, ry: kitYaw(s), sx: 1, sy: sc, sz: 1 });
+        list.push({ x: s.p.x, y: s.p.y, z: s.p.z, ry: kitYaw(s), sx: 1, sy: sc, sz: 1 });
       }
       kitInst(kitMerge(rib), mat, list, { shadow: true });
       // 头骨
@@ -128,23 +128,23 @@
         return w;
       });
       g.scale.setScalar(1.5);
-      kitOrbit(g, { x: 0, z: 0, y: 62, r: 175, rate: -0.09, bob: 8, bank: 0.25, nodes: wings, tick: (t) => { const f = Math.sin(t * 3.2) * 0.55 + 0.12; wings[0].rotation.z = -f; wings[1].rotation.z = f; } });
+      kitOrbit(g, { x: 0, z: 0, y: 92, r: 215, rate: -0.09, bob: 8, bank: 0.25, nodes: wings, tick: (t) => { const f = Math.sin(t * 3.2) * 0.55 + 0.12; wings[0].rotation.z = -f; wings[1].rotation.z = f; } });
     }
 
     function build() {
-      const rnd = kitBegin(20263), used = [], bones = kitStraight(74, used), ar1 = kitStraight(24, used), ar2 = kitStraight(24, used);
+      const rnd = kitBegin(20263), bones = kitWin(18, 44);
       const lake = (x, z) => kitNoise(x * 1.15 + 30, z * 1.15 - 14);
       kitTerrain({
-        flat: 15, ramp: 38, tile: 13,
-        h: (x, z, d) => {
+        flat: 17, ramp: 42, tile: 13,
+        h: (x, z, d, b) => {
           const c = coneH(x, z), n = lake(x, z);
           const base = n < 0.02 ? -5.5 : -5.5 + kitStep(0.02, 0.22, n) * (8.5 + 6 * Math.max(0, kitNoise(x * 2.4, z * 2.4)));
-          return Math.max(c, base) + kitStep(130, 380, d) * (Math.hypot(x, z) > 260 ? 34 * Math.abs(kitNoise(x * 0.6, z * 0.6)) : 0);
+          return Math.max(c, b + base) + kitStep(130, 380, d) * (Math.hypot(x, z) > 260 ? 34 * Math.abs(kitNoise(x * 0.6, z * 0.6)) : 0);
         },
-        color: (x, z, y) => {
-          if (y < -0.9) return 0x6a1c0a;
+        color: (x, z, y, b) => {
+          if (y - b < -1.4) return 0x6a1c0a;
           if (Math.hypot(x - CX, z - CZ) < 24) return 0x7a2a12;
-          return y > 30 ? 0x3a3033 : kitNoise(x * 3, z * 3) > 0.2 ? 0x564a4a : 0x40373a;
+          return y > 52 ? 0x3a3033 : kitNoise(x * 3, z * 3) > 0.2 ? 0x564a4a : 0x40373a;
         },
         mat: kitMat({
           roughness: 0.95, flatShading: true, map: kitCanvas(256, 256, (x) => {
@@ -154,21 +154,18 @@
           })
         })
       });
-      const sea = new THREE.PlaneGeometry(2600, 2600); sea.rotateX(-Math.PI / 2);
-      const lm = new THREE.Mesh(sea, lava('sea', 0.017, 0.012));
-      lm.position.y = -1.9;
-      scene.add(lm);
+      kitSheet(2.3, lava('sea', 0.017, 0.012));      // 熔岩顺着地势铺：山上是熔岩沟，山下是熔岩湖
 
       /* ---- 火山口 ---- */
       const top = CH * Math.pow(1 - 22 / CR, 1.55), flow = lava('flow', 0.05, 0.05, { side: THREE.DoubleSide });
       const cr = new THREE.CircleGeometry(19, 28); cr.rotateX(-Math.PI / 2);
       const cm = new THREE.Mesh(cr, flow); cm.position.set(CX, top - 8, CZ); scene.add(cm);
       for (let k = 0; k < 7; k++) {                         // 沿山体淌下的熔岩流
-        const a0 = k * 0.9 + 0.3, pos = [], idx = [], N = 34, len = 88 + (k * 37 % 40);
+        const a0 = k * 0.9 + 0.3, pos = [], idx = [], N = 44, len = 112 + (k * 37 % 40);
         for (let i = 0; i <= N; i++) {
           const u = i / N, r = 17 + u * len, a = a0 + Math.sin(u * 5 + k) * 0.12, w = (1.4 + 3.4 * u) * (i === N ? 0.2 : 1) * (1 + 0.25 * Math.sin(i * 1.3 + k));
           const x = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r, nx = -Math.sin(a) * w, nz = Math.cos(a) * w;
-          const y = Math.max(KIT.h(x, z), KIT.h(x + nx, z + nz), KIT.h(x - nx, z - nz), r < 24 ? top : -9) + 0.5;
+          const y = Math.max(KIT.h(x, z), KIT.h(x + nx, z + nz), KIT.h(x - nx, z - nz), r < 24 ? top : -99) + 0.5;
           pos.push(x + nx, y, z + nz, x - nx, y, z - nz);
           if (i) { const q = i * 2 - 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
         }
@@ -200,10 +197,10 @@
         arch.push(kp(kIco(s, 1), (x, y) => (y > 12 ? 0x544748 : 0x3d3436), Math.cos(a) * W, Math.sin(a) * 14.2 - 0.6, Math.sin(k * 2.1) * 0.7, k, k * 0.7, 0));
       }
       const ag = kitMerge(arch), rockMat = kitMat({ roughness: 0.92, flatShading: true });
-      kitInst(ag, rockMat, [ar1, ar2].map((w) => { const s = samples[w.i0 + (w.seg >> 1)]; return { x: s.p.x, y: 0, z: s.p.z, ry: kitYaw(s), sx: 1, sy: 1, sz: 1.5 }; }), { shadow: true });
+      kitInst(ag, rockMat, [100, 224, 402, 640, 776].map((i) => { const s = samples[i]; return { x: s.p.x, y: s.p.y - 0.4, z: s.p.z, ry: kitYaw(s), sx: 1, sy: 1, sz: 1.5 }; }), { shadow: true });
 
       /* ---- 玄武岩柱、黑曜石尖、焦树 ---- */
-      const dry = (list, m) => list.filter((p) => p.y > (m == null ? -1 : m));
+      const dry = (list, m) => list.filter((p) => p.e > (m == null ? -1 : m));
       const col = [];
       for (let k = 0; k < 19; k++) {
         const ring = k ? (k < 7 ? 1 : 2) : 0, a = ring === 1 ? k * 1.0472 : k * 0.5236, r = ring * 1.72, h = (7.5 - ring * 1.9) * (0.65 + ((k * 13) % 7) * 0.09);
@@ -211,8 +208,8 @@
       }
       kitInst(kitMerge(col), rockMat, dry(kitSpots(rnd, 150, HALF_W + 9, 92, 4), -2.6).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 8).map((p) => ({ ...p, s: 0.7 + rnd() * 1.1, tint: kitPick(rnd, [0x4a4144, 0x564b4c, 0x3c3438]) })), { shadow: true });
       const spike = kitMerge([kp(kCone(1.0, 6, 5), 0xffffff, 0, 2.6, 0, 0.1), kp(kCone(0.7, 4, 5), 0xd0c8cc, 1.0, 1.6, 0.4, 0.1, 0, -0.35), kp(kCone(0.6, 3.2, 5), 0xd0c8cc, -0.8, 1.2, 0.5, 0.3, 0, 0.4)]);
-      kitInst(spike, kitMat({ roughness: 0.28, metalness: 0.4, flatShading: true }), kitSpots(rnd, 230, HALF_W + 5, 80, 2).filter((p) => p.y > -3.4).map((p) => ({ ...p, s: 0.5 + rnd() * 1.1, tint: kitPick(rnd, [0x2a2028, 0x3a2a30, 0x241c26]) })), { shadow: true });
-      kitInst(kIco(1, 1), kitMat({ vertexColors: false, roughness: 0.95, flatShading: true }), kitSpots(rnd, 210, HALF_W + 4.6, 70, 1).map((p) => { const s = 0.4 + rnd() * rnd() * 2.2; return { ...p, y: Math.max(p.y, -2.2), sx: s, sy: s * 0.7, sz: s * 1.1, tint: kitPick(rnd, [0x4c4244, 0x3a3236, 0x5a4c4a]) }; }).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 3.4 + p.sx), { shadow: true });
+      kitInst(spike, kitMat({ roughness: 0.28, metalness: 0.4, flatShading: true }), kitSpots(rnd, 230, HALF_W + 5, 80, 2).filter((p) => p.e > -3.4).map((p) => ({ ...p, s: 0.5 + rnd() * 1.1, tint: kitPick(rnd, [0x2a2028, 0x3a2a30, 0x241c26]) })), { shadow: true });
+      kitInst(kIco(1, 1), kitMat({ vertexColors: false, roughness: 0.95, flatShading: true }), kitSpots(rnd, 210, HALF_W + 4.6, 70, 1).map((p) => { const s = 0.4 + rnd() * rnd() * 2.2; return { ...p, y: Math.max(p.y, p.y - p.e - 2.6), sx: s, sy: s * 0.7, sz: s * 1.1, tint: kitPick(rnd, [0x4c4244, 0x3a3236, 0x5a4c4a]) }; }).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 3.4 + p.sx), { shadow: true });
       const dead = [kp(kCyl(0.18, 0.44, 5.4, 6), 0x1c1413, 0, 2.6, 0)], ember = [];
       for (let k = 0; k < 10; k++) {
         const a = k * 2.4, t = 0.7 + (k % 3) * 0.2, x = Math.sin(a), z = Math.cos(a), y = 2.8 + k * 0.32;
@@ -224,23 +221,27 @@
       kitInst(kitMerge(ember), kitGlowMat(), trees, { receive: false });
 
       /* ---- 路边火盆 ---- */
-      const tor = kitRoadside(30, HALF_W + 3.7, false), bowl = kitMerge([kp(kCyl(0.34, 0.5, 2.6, 6), 0x40373a, 0, 1.3, 0), kp(kCyl(0.95, 0.4, 0.8, 8), 0x2b2325, 0, 2.9, 0), kp(kCyl(0.9, 1.0, 0.3, 6), 0x4e4446, 0, 0.12, 0)]);
+      const tor = kitRoadside(34, HALF_W + 3.7, false), bowl = kitMerge([kp(kCyl(0.34, 0.5, 2.6, 6), 0x40373a, 0, 1.3, 0), kp(kCyl(0.95, 0.4, 0.8, 8), 0x2b2325, 0, 2.9, 0), kp(kCyl(0.9, 1.0, 0.3, 6), 0x4e4446, 0, 0.12, 0)]);
       kitInst(bowl, rockMat, tor);
       const flame = kitMerge([...[[0, 0, 1, 0], [0.34, 0.2, 0.62, 1], [-0.3, -0.26, 0.7, 2], [0.02, -0.36, 0.5, 4]].map(([x, z, k, r]) => kp(new THREE.LatheGeometry([[0, 0], [0.42, 0.25], [0.5, 0.6], [0.34, 1.2], [0.12, 1.9], [0, 2.4]].map((q) => new THREE.Vector2(q[0], q[1])), 8), (X, y) => (y > 1.25 ? 0xff4a10 : y > 0.5 ? 0xff9a28 : 0xffe48a), x, -0.05, z, 0, r, 0, k, k, k))]);
-      kitInst(flame, kitMove(kitGlowMat(), 'flame', 'transformed.x += sin( uT * 9.0 + ph + position.y * 3.0 ) * 0.16 * position.y; transformed.z += cos( uT * 7.0 + ph * 2.0 + position.y * 2.0 ) * 0.14 * position.y; transformed.y *= 1.0 + 0.2 * sin( uT * 11.0 + ph * 3.0 );'), tor.map((p) => ({ ...p, y: 3.15 })), { receive: false });
-      tor.forEach((p) => kitGlow(0xff6a1c, 7, 0.45, p.x, 4.0, p.z));
+      kitInst(flame, kitMove(kitGlowMat(), 'flame', 'transformed.x += sin( uT * 9.0 + ph + position.y * 3.0 ) * 0.16 * position.y; transformed.z += cos( uT * 7.0 + ph * 2.0 + position.y * 2.0 ) * 0.14 * position.y; transformed.y *= 1.0 + 0.2 * sin( uT * 11.0 + ph * 3.0 );'), tor.map((p) => ({ ...p, y: p.y + 3.15 })), { receive: false });
+      tor.forEach((p, k) => k % 2 || kitGlow(0xff6a1c, 7, 0.6, p.x, p.y + 4.0, p.z));
 
       /* ---- 熔岩喷泉 ---- */
       let jets = 0;
       kitSpots(rnd, 60, HALF_W + 12, 62, 6).forEach((p) => {
-        if (jets >= 9 || p.y > -2.3) return;
+        if (jets >= 12 || p.e > -3) return;
         jets++;
-        kitParticles(rnd, { n: 46, y: [-1.8, 11], speed: 9, sway: 0.7, size: 1.9, color: 0xff7a20, opacity: 0.95, add: true, at: { x: p.x, z: p.z, r: 1.1 } });
-        kitGlow(0xff5a14, 22, 0.4, p.x, 2, p.z);
+        kitParticles(rnd, { n: 46, base: p.y - p.e, y: [-1.8, 11], speed: 9, sway: 0.7, size: 1.9, color: 0xff7a20, opacity: 0.95, add: true, at: { x: p.x, z: p.z, r: 1.1 } });
+        kitGlow(0xff5a14, 22, 0.4, p.x, p.y - p.e + 2, p.z);
       });
       kitRidge(820, 20, 210, 0x7a2a16, 0x2a1518, 2.2);
-      kitParticles(rnd, { n: 1100, y: [0, 30], speed: 2.6, sway: 1.5, size: 0.3, color: 0xff8a30, opacity: 0.95, add: true, spread: 52 });
-      kitParticles(rnd, { n: 700, y: [0, 34], speed: -1.1, sway: 1.8, size: 0.24, color: 0x9a8c88, opacity: 0.6, spread: 46 });
+      kitParticles(rnd, { n: 1100, rel: true, y: [0, 30], speed: 2.6, sway: 1.5, size: 0.3, color: 0xff8a30, opacity: 0.95, add: true, spread: 52 });
+      kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.1, sway: 1.8, size: 0.24, color: 0x9a8c88, opacity: 0.6, spread: 46 });
+      // 收集物：裹着火的熔岩晶
+      const gem = [kp(new THREE.OctahedronGeometry(0.52), 0xffc04a, 0, 0, 0, 0, 0, 0, 0.8, 1.25, 0.8)];
+      for (let k = 0; k < 4; k++) gem.push(kp(kCone(0.13, 0.7, 4), k % 2 ? 0xff5a14 : 0xff8a2a, Math.cos(k * 1.571) * 0.5, -0.1, Math.sin(k * 1.571) * 0.5, Math.sin(k * 1.571) * 0.5, 0, -Math.cos(k * 1.571) * 0.5));
+      TrackFun.build({ pad: 0xffa02a, ramp: 0xff6a1e, side: 0x3c3134, pier: 0x4a3e40, geo: kitMerge(gem), geoMat: kitGlowMat() });
     }
 
     function preview(x, W, H, rnd) {

@@ -123,13 +123,13 @@
       parkAnim.push({ tick: (t) => { l.material.opacity = 0.1 + 0.9 * Math.pow(Math.max(0, Math.sin(t * 2.6)), 3); } });
       kitAt(g, site);
       g.updateMatrixWorld(true);
-      kitParticles(Math.random, { n: 60, y: [1.4, 13], speed: 1.6, sway: 0.9, size: 5, grow: 1.6, color: 0xdfe6f0, opacity: 0.16, at: { x: site.x, z: site.z, r: 7 } });
+      kitParticles(Math.random, { n: 60, base: site.y, y: [1.4, 13], speed: 1.6, sway: 0.9, size: 5, grow: 1.6, color: 0xdfe6f0, opacity: 0.16, at: { x: site.x, z: site.z, r: 7 } });
     }
     function solar(site) {
       const tex = kitCanvas(128, 128, (x) => { x.fillStyle = '#16306e'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#2350a8'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); x.strokeStyle = 'rgba(200,220,255,.5)'; for (let i = 0; i < 16; i++) { x.beginPath(); x.moveTo(i * 8, 0); x.lineTo(i * 8, 128); x.stroke(); } });
       tex.repeat.set(3, 1.6);
       const list = [], cs = Math.cos(site.ry), sn = Math.sin(site.ry);
-      for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) { const x = c * 12, z = r * 8.5; list.push({ x: site.x + x * cs + z * sn, z: site.z - x * sn + z * cs, y: 0, ry: site.ry }); }
+      for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) { const x = c * 12, z = r * 8.5; list.push({ x: site.x + x * cs + z * sn, z: site.z - x * sn + z * cs, y: site.y, ry: site.ry }); }
       const pan = kBox(10.4, 0.2, 5.4); pan.rotateX(0.62); pan.translate(0, 3.4, 0);
       kitInst(pan, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.18, metalness: 0.6 }), list, { shadow: true });
       kitInst(kitMerge([kp(kCyl(0.22, 0.3, 3.4, 7), 0xb8bec8, 0, 1.6, 0), kp(kBox(10.7, 0.16, 5.7), 0xd4d8e0, 0, 3.26, -0.06, 0.62)]), mWhite(), list, { shadow: true });
@@ -200,7 +200,7 @@
       scene.add(g);
       parkAnim.push({ nodes: [g, lamp], tick: (t) => {
         const f = ((t * 9) / trackLength * N_SAMPLES) % N_SAMPLES, i = Math.floor(f), a = samples[i], b = samples[(i + 1) % N_SAMPLES], k = f - i, o = 26 + 9 * Math.sin(t * 0.21);
-        g.position.set(a.p.x + (b.p.x - a.p.x) * k + a.left.x * o, 23 + Math.sin(t * 1.1) * 1.6, a.p.z + (b.p.z - a.p.z) * k + a.left.z * o);
+        g.position.set(a.p.x + (b.p.x - a.p.x) * k + a.left.x * o, a.p.y + (b.p.y - a.p.y) * k + 23 + Math.sin(t * 1.1) * 1.6, a.p.z + (b.p.z - a.p.z) * k + a.left.z * o);
         g.rotation.set(Math.sin(t * 0.9) * 0.1, 0, Math.cos(t * 0.7) * 0.12);
         lamp.rotation.y = t * 1.6;
       } });
@@ -219,8 +219,8 @@
     }
 
     function build() {
-      const rnd = kitBegin(20264), used = [], ringWin = kitStraight(130, used);
-      const S = [[domes, 27, 6, 0.05, -1], [rocket, 15, 8, 0.20, 1], [solar, 19, 5, 0.31, -1], [dish, 11, 7, 0.40, 1], [monolith, 10, 8, 0.50, -1], [domes, 27, 8, 0.60, 1], [lander, 11, 5, 0.70, -1], [rocket, 15, 10, 0.77, 1], [solar, 19, 5, 0.88, -1], [dish, 11, 6, 0.94, 1]]
+      const rnd = kitBegin(20264), ringWin = kitWin(846, 878);      // 光圈串在飞跃坡后面，正好从中间飞过去
+      const S = [[domes, 27, 6, 0.035, 1], [rocket, 15, 8, 0.145, 1], [solar, 19, 5, 0.265, 1], [dish, 11, 7, 0.36, 1], [monolith, 10, 8, 0.55, 1], [domes, 27, 8, 0.655, -1], [lander, 11, 5, 0.47, -1], [rocket, 15, 10, 0.80, 1], [solar, 19, 5, 0.965, -1], [dish, 11, 6, 0.90, 1]]
         .map(([fn, r, gap, at, sd]) => ({ fn, site: kitSite(r, gap, at, sd) }));
 
       // 环形山：碗底 + 外翻的坑沿
@@ -240,9 +240,9 @@
         return h;
       };
       kitTerrain({
-        flat: 22, ramp: 46, tile: 16,
-        h: (x, z, d) => 0.4 + kitNoise(x * 1.1, z * 1.1) * 1.8 + crater(x, z) + kitStep(150, 460, d) * (22 + 74 * Math.pow(Math.abs(kitNoise(x * 0.42 + 11, z * 0.42)), 1.3)),
-        color: (x, z, y) => { const n = kitNoise(x * 2.2 + 7, z * 2.2); return y < -2 ? 0x74767c : n > 0.3 ? 0x9a9a9c : n < -0.35 ? 0x7e8086 : 0x8c8d91; },
+        flat: 20, ramp: 46, tile: 16,
+        h: (x, z, d, b) => b + 0.4 + kitNoise(x * 1.1, z * 1.1) * 1.8 + crater(x, z) + kitStep(150, 460, d) * (22 + 74 * Math.pow(Math.abs(kitNoise(x * 0.42 + 11, z * 0.42)), 1.3)),
+        color: (x, z, y, b) => { const n = kitNoise(x * 2.2 + 7, z * 2.2); return y - b < -2 ? 0x74767c : n > 0.3 ? 0x9a9a9c : n < -0.35 ? 0x7e8086 : 0x8c8d91; },
         mat: kitMat({
           roughness: 1, metalness: 0, envMapIntensity: 0.25, map: kitCanvas(512, 512, (x) => {
             x.fillStyle = '#d0d0d2'; x.fillRect(0, 0, 512, 512);
@@ -262,15 +262,15 @@
 
       // 加速环：最长的直道上一串霓虹圈
       const rings = [], n = 7;
-      for (let k = 0; k <= n; k++) { const s = samples[ringWin.i0 + Math.round(ringWin.seg * k / n)]; rings.push({ x: s.p.x, z: s.p.z, y: 0, ry: kitYaw(s), tint: k % 2 ? 0xffa050 : 0x5df3ff }); }
+      for (let k = 0; k <= n; k++) { const s = samples[ringWin.i0 + Math.round(ringWin.seg * k / n)]; rings.push({ x: s.p.x, z: s.p.z, y: s.by + 1.5, ry: kitYaw(s), tint: k % 2 ? 0xffa050 : 0x5df3ff }); }
       kitInst(kTor(HALF_W + 3.8, 0.24, 7, 60), new THREE.MeshBasicMaterial({ color: 0xffffff }), rings, { receive: false });
       kitInst(kTor(HALF_W + 4.4, 0.5, 7, 48), kitMat({ vertexColors: false, color: 0x5a616e, metalness: 0.6, roughness: 0.35 }), rings.map((r) => ({ ...r, tint: null })));
 
       // 路灯柱
       const lamps = kitRoadside(36, HALF_W + 3.6, false);
       kitInst(kitMerge([kp(kCyl(0.5, 0.7, 0.5, 8), 0x8b929e, 0, 0.25, 0), kp(kCyl(0.14, 0.2, 5, 7), 0xd4d8e0, 0, 2.7, 0), kp(kBox(0.5, 0.3, 1.8), 0xe4e8ee, 0, 5.3, 0.6)]), mWhite(), lamps);
-      kitInst(kBox(0.36, 0.1, 1.5), new THREE.MeshBasicMaterial({ color: 0xc8f8ff }), lamps.map((p) => ({ ...p, y: 5.1, x: p.x + Math.sin(p.ry) * 0.6, z: p.z + Math.cos(p.ry) * 0.6 })), { receive: false });
-      lamps.forEach((p, k) => k % 2 || kitGlow(0x7de8ff, 5, 0.4, p.x + Math.sin(p.ry) * 0.6, 4.9, p.z + Math.cos(p.ry) * 0.6));
+      kitInst(kBox(0.36, 0.1, 1.5), new THREE.MeshBasicMaterial({ color: 0xc8f8ff }), lamps.map((p) => ({ ...p, y: p.y + 5.1, x: p.x + Math.sin(p.ry) * 0.6, z: p.z + Math.cos(p.ry) * 0.6 })), { receive: false });
+      lamps.forEach((p, k) => k % 2 || kitGlow(0x7de8ff, 5, 0.4, p.x + Math.sin(p.ry) * 0.6, p.y + 4.9, p.z + Math.cos(p.ry) * 0.6));
 
       const rockMat = kitMat({ vertexColors: false, roughness: 1, metalness: 0, flatShading: true, envMapIntensity: 0.25 });
       kitInst(kIco(1, 1), rockMat, kitSpots(rnd, 420, HALF_W + 4, 110, 1).map((p) => { const s = 0.25 + Math.pow(rnd(), 3) * 3.6; return { ...p, sx: s, sy: s * 0.72, sz: s * 1.15, tint: kitPick(rnd, [0x8c8d91, 0x77797f, 0x9d9da0]) }; }).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 3 + p.sx), { shadow: true });
@@ -284,8 +284,8 @@
       // 低重力蹦跳的宇航员
       const as = kitSpots(rnd, 34, HALF_W + 4.4, 30, 1).map((p) => { const s = nearestDir(p.x, p.z); return { ...p, ry: s + (rnd() - 0.5) * 0.9, s: 1.15 }; });
       kitInst(astronautGeo(), kitMove(kitMat({ roughness: 0.6 }), 'astro', 'float aj = abs( sin( uT * 0.95 + ph ) ); transformed.y += aj * ( 1.4 + 1.1 * fract( ph * 0.37 ) );'), as);
-      S.filter((q) => q.site && q.fn === domes).forEach(({ site }) => kitOrbit(rover(), { x: site.x, z: site.z, y: -0.05, r: site.r - 0.6, rate: 0.12 }));
-      kitParticles(rnd, { n: 500, y: [0.1, 9], speed: 0.12, sway: 0.7, size: 0.13, color: 0xe8ecf4, opacity: 0.6, spread: 34 });
+      S.filter((q) => q.site && q.fn === domes).forEach(({ site }) => kitOrbit(rover(), { x: site.x, z: site.z, y: site.y - 0.12, r: site.r - 0.6, rate: 0.12 }));
+      kitParticles(rnd, { n: 500, rel: true, y: [0.1, 9], speed: 0.12, sway: 0.7, size: 0.13, color: 0xe8ecf4, opacity: 0.6, spread: 34 });
 
       // 流星
       const mt = kitCanvas(256, 16, (x) => { const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 8); x.lineTo(250, 3); x.lineTo(256, 8); x.lineTo(250, 13); x.fill(); });
@@ -298,6 +298,9 @@
         met.lookAt(0, met.position.y, 0);
         met.rotateZ(-0.5); met.translateX(u * 260 - 130);
       } });
+      // 收集物：能量电池
+      const cellG = kitMerge([kp(kCyl(0.3, 0.3, 0.86, 10), 0x7df4ff), kp(kCyl(0.38, 0.38, 0.16, 10), 0xffffff, 0, 0.5, 0), kp(kCyl(0.38, 0.38, 0.16, 10), 0xffffff, 0, -0.5, 0), kp(kTor(0.62, 0.05, 5, 20), 0xffa050, 0, 0, 0, 1.2)]);
+      TrackFun.build({ pad: 0x5df3ff, ramp: 0xffa040, side: 0x767d89, pier: 0x9aa1ad, geo: cellG, geoMat: kitGlowMat() });
     }
     // 朝向最近一段路，宇航员都在看比赛
     function nearestDir(x, z) {

@@ -154,15 +154,15 @@
     }
 
     function build() {
-      const rnd = kitBegin(20265), used = [], d1 = kitStraight(20, used), d2 = kitStraight(20, used), d3 = kitStraight(20, used), cw = kitStraight(56, used);
-      const S = [[castle, 24, 7, 0.07, -1], [cakes, 13, 5, 0.17, 1], [village, 17, 5, 0.27, -1], [layerCake, 12, 6, 0.37, 1], [cakes, 13, 6, 0.48, -1], [village, 17, 6, 0.58, 1], [layerCake, 12, 6, 0.68, -1], [cakes, 13, 5, 0.78, 1], [village, 17, 5, 0.88, -1], [castle, 24, 12, 0.74, -1]]
+      const rnd = kitBegin(20265), cw = kitWin(612, 640);
+      const S = [[castle, 24, 7, 0.03, 1], [cakes, 13, 5, 0.125, -1], [village, 17, 5, 0.18, 1], [layerCake, 12, 6, 0.245, 1], [cakes, 13, 6, 0.32, -1], [village, 17, 6, 0.55, -1], [layerCake, 12, 6, 0.645, -1], [cakes, 13, 5, 0.745, -1], [village, 17, 5, 0.92, 1], [castle, 24, 12, 0.72, 1]]
         .map(([fn, r, gap, at, sd]) => ({ fn, site: kitSite(r, gap, at, sd) }));
 
       const HILL = [0xffa8cc, 0xa8e8c8, 0xffe4a0, 0xc4b8ff];
       kitTerrain({
-        flat: 22, ramp: 48, tile: 12,
-        h: (x, z, d) => { const n = kitNoise(x * 1.25 - 20, z * 1.25 + 8); return n < -0.42 ? -4.2 : -4.2 + kitStep(-0.42, -0.22, n) * (5.4 + 5.5 * kitStep(0, 0.8, n)) + kitStep(90, 260, d) * (8 + 24 * Math.abs(kitNoise(x * 0.8, z * 0.8 + 30))); },
-        color: (x, z, y) => { if (y < -0.9) return 0x6a3c26; const n = kitNoise(x * 0.9 + 50, z * 0.9); return y > 13 ? 0xffffff : n > 0.36 ? HILL[1] : n > 0 ? HILL[0] : n > -0.36 ? HILL[2] : HILL[3]; },
+        flat: 19, ramp: 48, tile: 12,
+        h: (x, z, d, b) => { const n = kitNoise(x * 1.25 - 20, z * 1.25 + 8); return n < -0.42 ? b - 4.2 : b - 4.2 + kitStep(-0.42, -0.22, n) * (5.4 + 5.5 * kitStep(0, 0.8, n)) + kitStep(90, 260, d) * (8 + 24 * Math.abs(kitNoise(x * 0.8, z * 0.8 + 30))); },
+        color: (x, z, y, b) => { if (y - b < -1.2) return 0x6a3c26; const n = kitNoise(x * 0.9 + 50, z * 0.9); return y - b > 13 ? 0xffffff : n > 0.36 ? HILL[1] : n > 0 ? HILL[0] : n > -0.36 ? HILL[2] : HILL[3]; },
         mat: kitMat({
           roughness: 0.85, envMapIntensity: 0.4, map: kitCanvas(256, 256, (x) => {
             x.fillStyle = '#fbf6f6'; x.fillRect(0, 0, 256, 256);
@@ -172,19 +172,17 @@
         })
       });
       // 巧克力池塘
-      const choc = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x5a2f1c, roughness: 0.12, metalness: 0.1, envMapIntensity: 0.7 }));
-      choc.rotation.x = -Math.PI / 2; choc.position.y = -1.5; choc.receiveShadow = true;
-      scene.add(choc);
+      kitSheet(1.9, new THREE.MeshStandardMaterial({ color: 0x5a2f1c, roughness: 0.12, metalness: 0.1, envMapIntensity: 0.7 })).receiveShadow = true;
 
       S.forEach(({ fn, site }) => site && fn(site));
 
       // 甜甜圈拱门：车从圈里钻过去
       const dn = kitMat({ roughness: 0.4 });
-      [[d1, 0xff86bd], [d2, 0x7a4630], [d3, 0x8fdcf6]].forEach(([w, c]) => {
+      [[890, 0xff86bd], [264, 0x7a4630], [596, 0x8fdcf6]].forEach(([i, c]) => {
         const g = new THREE.Group(), m = kitMesh(donutGeo(HALF_W + 7.6, 4.2, c, 0xe0a45e), dn, true);
         m.position.y = 3.2;
         g.add(m);
-        kitOnRoad(g, w.i0 + (w.seg >> 1));
+        kitOnRoad(g, i);
       });
       // 拐杖糖长廊
       const path = [], W = HALF_W + 3.4;
@@ -192,13 +190,13 @@
       for (let k = 1; k < 16; k++) { const a = Math.PI * (1 - k / 16); path.push([Math.cos(a) * W, 7.2 + Math.sin(a) * 5.4]); }
       for (let k = 6; k >= 0; k--) path.push([W, k * 1.2]);
       const arcs = [];
-      for (let k = 0; k <= 5; k++) { const s = samples[cw.i0 + Math.round(cw.seg * k / 5)]; arcs.push({ x: s.p.x, z: s.p.z, ry: kitYaw(s), tint: [0xffffff, 0xd8f4ff, 0xfff4c8][k % 3] }); }
+      for (let k = 0; k <= 5; k++) { const s = samples[cw.i0 + Math.round(cw.seg * k / 5)]; arcs.push({ x: s.p.x, y: s.p.y - 0.2, z: s.p.z, ry: kitYaw(s), tint: [0xffffff, 0xd8f4ff, 0xfff4c8][k % 3] }); }
       kitInst(kitMerge(cane(path, 0.62, 0xf0305a, 0xffffff)), dn, arcs, { shadow: true });
 
       /* ---- 棒棒糖 ---- */
       const disc = new THREE.CylinderGeometry(1.7, 1.7, 0.6, 22); disc.rotateX(Math.PI / 2);
       const stick = kitMerge([kp(kCyl(0.13, 0.13, 5.2, 7), 0xffffff, 0, 2.6, 0), kp(kTor(0.5, 0.14, 5, 10), 0xffffff, 0.4, 3.6, 0.1), kp(kTor(0.5, 0.14, 5, 10), 0xffffff, -0.4, 3.6, 0.1)]);
-      const pops = kitSpots(rnd, 170, HALF_W + 4.6, 62, 1.5).map((p) => ({ ...p, y: p.y - 0.1, s: 0.8 + rnd() * 1.5 })).filter((p) => p.y > -1);
+      const pops = kitSpots(rnd, 170, HALF_W + 4.6, 62, 1.5).map((p) => ({ ...p, y: p.y - 0.1, s: 0.8 + rnd() * 1.5 })).filter((p) => p.e > -1);
       kitInst(stick, dn, pops);
       [['#ff4f8a', '#ffffff'], ['#36b6ee', '#fff6c8'], ['#8a5ae0', '#ffc4ea'], ['#ff9a2a', '#fff2a8']].forEach(([a, b], k) => {
         kitInst(disc, new THREE.MeshStandardMaterial({ map: swirl(a, b), roughness: 0.25, metalness: 0.02 }), pops.filter((p, i) => i % 4 === k).map((p) => ({ ...p, y: p.y + 6.2 * p.s })), { shadow: true });
@@ -206,27 +204,27 @@
 
       // 软糖丘、棉花糖树、马卡龙、小熊软糖
       const gum = kitMerge([kp(new THREE.LatheGeometry([[1.25, 0], [1.3, 0.3], [1.05, 1.3], [0.7, 1.85], [0.3, 2.08], [0, 2.12]].map((q) => new THREE.Vector2(q[0], q[1])), 14), 0xffffff)]);
-      kitInst(gum, kitMat({ roughness: 0.35, transparent: false, emissive: 0x201018 }), kitSpots(rnd, 260, HALF_W + 4, 70, 1).filter((p) => p.y > -1).map((p) => ({ ...p, y: p.y - 0.1, s: 0.4 + rnd() * rnd() * 1.9, tint: kitPick(rnd, PASTEL) })).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 2.6 + p.s * 1.3), { shadow: true });
+      kitInst(gum, kitMat({ roughness: 0.35, transparent: false, emissive: 0x201018 }), kitSpots(rnd, 260, HALF_W + 4, 70, 1).filter((p) => p.e > -1).map((p) => ({ ...p, y: p.y - 0.1, s: 0.4 + rnd() * rnd() * 1.9, tint: kitPick(rnd, PASTEL) })).filter((p) => trackDist2D(p.x, p.z) > HALF_W + 2.6 + p.s * 1.3), { shadow: true });
       const fluff = [kp(kCyl(0.22, 0.32, 3.4, 7), (x, y) => ((y * 1.7 | 0) % 2 ? 0xffffff : 0xffd0e0), 0, 1.7, 0)];
       for (let k = 0; k < 7; k++) { const a = k * 2.4, r = k ? 1.1 : 0; fluff.push(kp(kSph(1.35 - (k % 3) * 0.2, 8, 5), 0xffffff, Math.cos(a) * r, 4.2 + (k % 4) * 0.7, Math.sin(a) * r)); }
-      kitInst(kitMerge(fluff), kitMat({ roughness: 1, emissive: 0x281a22 }), kitSpots(rnd, 130, HALF_W + 6.5, 80, 2).filter((p) => p.y > -1).map((p) => ({ ...p, y: p.y - 0.1, s: 0.9 + rnd() * 1.3, tint: kitPick(rnd, [0xffb8dc, 0xb8e4ff, 0xe4ccff, 0xffd8ec]) })), { shadow: true });
+      kitInst(kitMerge(fluff), kitMat({ roughness: 1, emissive: 0x281a22 }), kitSpots(rnd, 130, HALF_W + 6.5, 80, 2).filter((p) => p.e > -1).map((p) => ({ ...p, y: p.y - 0.1, s: 0.9 + rnd() * 1.3, tint: kitPick(rnd, [0xffb8dc, 0xb8e4ff, 0xe4ccff, 0xffd8ec]) })), { shadow: true });
       const mac = kitMerge([kp(kSph(1.3, 14, 5), 0xffffff, 0, 0.42, 0, 0, 0, 0, 1, 0.42, 1), kp(kCyl(1.32, 1.32, 0.18, 14, true), 0xe8dcdc, 0, 0.46, 0), kp(kCyl(1.2, 1.2, 0.34, 14, true), 0xfff4e4, 0, 0.7, 0), kp(kCyl(1.32, 1.32, 0.18, 14, true), 0xe8dcdc, 0, 0.95, 0), kp(kSph(1.3, 14, 5), 0xffffff, 0, 1.0, 0, 0, 0, 0, 1, 0.42, 1)]), ms = [];
-      kitSpots(rnd, 44, HALF_W + 5, 46, 2).forEach((p) => { if (p.y < -1) return; const s = 0.9 + rnd() * 0.7; for (let k = 0, n = 2 + (rnd() * 5 | 0); k < n; k++) ms.push({ x: p.x + (rnd() - 0.5) * 0.4, z: p.z + (rnd() - 0.5) * 0.4, y: p.y + k * 1.46 * s, ry: rnd() * 6, s, tint: kitPick(rnd, PASTEL) }); });
+      kitSpots(rnd, 44, HALF_W + 5, 46, 2).forEach((p) => { if (p.e < -1) return; const s = 0.9 + rnd() * 0.7; for (let k = 0, n = 2 + (rnd() * 5 | 0); k < n; k++) ms.push({ x: p.x + (rnd() - 0.5) * 0.4, z: p.z + (rnd() - 0.5) * 0.4, y: p.y + k * 1.46 * s, ry: rnd() * 6, s, tint: kitPick(rnd, PASTEL) }); });
       kitInst(mac, kitMat({ roughness: 0.7 }), ms, { shadow: true });
       kitInst(bearGeo(), kitMove(kitMat({ roughness: 0.12, transparent: true, opacity: 0.86, emissive: 0x301020 }), 'bear', 'float bj = abs( sin( uT * 2.6 + ph ) ); transformed.y = transformed.y * ( 0.86 + 0.2 * bj ) + bj * bj * 1.3; transformed.xz *= 1.08 - 0.12 * bj;'),
-        kitSpots(rnd, 60, HALF_W + 4.6, 24, 1).filter((p) => p.y > -1).map((p) => ({ ...p, s: 0.75 + rnd() * 0.6, tint: kitPick(rnd, [0xff4a5a, 0xffa02a, 0xffe02a, 0x5ad84a, 0x3ab0ff, 0xff6ac0]) })), { shadow: true });
+        kitSpots(rnd, 60, HALF_W + 4.6, 24, 1).filter((p) => p.e > -1).map((p) => ({ ...p, s: 0.75 + rnd() * 0.6, tint: kitPick(rnd, [0xff4a5a, 0xffa02a, 0xffe02a, 0x5ad84a, 0x3ab0ff, 0xff6ac0]) })), { shadow: true });
 
       // 路灯：糖球灯柱
       const lamps = kitRoadside(28, HALF_W + 3.5, true);
       kitInst(kitMerge([...cane([[0, 0], [0, 0.8], [0, 1.6], [0, 2.4], [0, 3.2], [0, 4.0], [0, 4.8]], 0.2, 0xff5a8a, 0xffffff), kp(kCyl(0.6, 0.7, 0.4, 10), 0xffc8e0, 0, 0.2, 0)]), dn, lamps);
-      kitInst(kSph(0.62, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), lamps.map((p, k) => ({ ...p, y: 5.3, tint: [0xffe6f2, 0xe2f6ff, 0xfff6d8][k % 3] })), { receive: false });
+      kitInst(kSph(0.62, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), lamps.map((p, k) => ({ ...p, y: p.y + 5.3, tint: [0xffe6f2, 0xe2f6ff, 0xfff6d8][k % 3] })), { receive: false });
 
       // 冰淇淋山
       const cone = kitMerge([
         kp(kSph(20, 20, 10), 0xffffff, 0, 6, 0, 0, 0, 0, 1.25, 1, 1.25), kp(kSph(15.5, 18, 9), 0xf4e4ec, 4, 25, 2), kp(kSph(10.5, 16, 7), 0xffffff, 0, 39, 0), kp(kSph(3, 14, 10), 0xe82848, 0, 51, 0),
         ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => kp(kCyl(2.6, 1.6, 10 + (k * 5 % 7), 9), 0x6a3c26, Math.cos(k * 0.698) * 9.4, 38 - (k * 5 % 7) * 0.5, Math.sin(k * 0.698) * 9.4)), kp(kDome(11.2, 20, 8), 0x6a3c26, 0, 39.5, 0)
       ]), mt = [];
-      for (let k = 0; k < 15; k++) { const a = k / 15 * 6.283 + rnd() * 0.2, r = 330 + rnd() * 150, x = Math.cos(a) * r, z = Math.sin(a) * r; mt.push({ x, z, y: KIT.h(x, z) - 8, ry: rnd() * 6, s: 1.1 + rnd() * 1.3, tint: kitPick(rnd, [0xffc0dc, 0xc8ecff, 0xfff2cc, 0xd4f6d4, 0xe6d4ff]) }); }
+      for (let k = 0; k < 15; k++) { const a = k / 15 * 6.283 + rnd() * 0.2, r0 = 330 + rnd() * 150, s = 1.1 + rnd() * 1.3; let r = r0, x, z; do { x = Math.cos(a) * r; z = Math.sin(a) * r; r += 15; } while (kitLocate(x, z).d < 80 + s * 32); mt.push({ x, z, y: KIT.h(x, z) - 8, ry: rnd() * 6, s, tint: kitPick(rnd, [0xffc0dc, 0xc8ecff, 0xfff2cc, 0xd4f6d4, 0xe6d4ff]) }); }
       kitInst(cone, kitMat({ roughness: 0.6 }), mt, { receive: false });
 
       // 彩虹、棉花糖云、热气球
@@ -240,9 +238,13 @@
       kitInst(kitMerge(cl), kitMat({ roughness: 1, emissive: 0x6a5060, fog: false }), Array.from({ length: 26 }, () => { const a = rnd() * 6.283, r = 150 + rnd() * 430; return { x: Math.cos(a) * r, z: Math.sin(a) * r, y: 78 + rnd() * 70, ry: rnd() * 6, s: 8 + rnd() * 13, tint: kitPick(rnd, [0xffffff, 0xffe0f0, 0xe4f2ff]) }; }), { parent: cloudG, receive: false });
       scene.add(cloudG);
       parkAnim.push({ nodes: [cloudG], tick: (t) => { cloudG.rotation.y = t * 0.004; } });
-      balloon(0, 0, 130, 0.03, 48, 0xff6aa8, 0xffffff, 0.4); balloon(60, -40, 100, -0.035, 60, 0x5ac8f0, 0xfff0a0, 2.2); balloon(-80, 60, 90, 0.028, 42, 0xa87af0, 0xffd0ea, 4);
+      balloon(0, 0, 150, 0.03, 60, 0xff6aa8, 0xffffff, 0.4); balloon(60, -40, 100, -0.035, 72, 0x5ac8f0, 0xfff0a0, 2.2); balloon(-80, 60, 90, 0.028, 54, 0xa87af0, 0xffd0ea, 4);
 
-      kitParticles(rnd, { n: 700, y: [0, 34], speed: -1.7, sway: 1.1, size: 0.3, colors: SPR, opacity: 0.95, spread: 46, tex: kitCanvas(32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.translate(16, 16); x.rotate(0.7); x.beginPath(); x.ellipse(0, 0, 13, 4.5, 0, 0, 6.3); x.fill(); }) });
+      kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.7, sway: 1.1, size: 0.3, colors: SPR, opacity: 0.95, spread: 46, tex: kitCanvas(32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.translate(16, 16); x.rotate(0.7); x.beginPath(); x.ellipse(0, 0, 13, 4.5, 0, 0, 6.3); x.fill(); }) });
+      // 收集物：两头拧起来的水果糖
+      const sweet = [kp(kSph(0.42, 12, 8), (x) => (Math.floor(x * 7 + 20) % 2 ? 0xffffff : 0xff4f8a))];
+      for (const s of [-1, 1]) sweet.push(kp(kCone(0.36, 0.5, 7), 0xffe07a, s * 0.62, 0, 0, 0, 0, s * Math.PI / 2, 1, 1, 0.45));
+      TrackFun.build({ pad: 0xff5aa8, ramp: 0xffffff, side: 0xf2a6c8, pier: 0xfff0e0, geo: kitMerge(sweet), geoMat: kitGlowMat() });
     }
 
     function preview(x, W, H, rnd) {

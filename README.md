@@ -24,8 +24,9 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 ### 新增地图
 
 1. `00-core/10-track-data.js` 登记走线、光照（`ground: 'kit'`；要有起伏就加 `elev: [[采样序号, 高度], …]`，地形由该图自己铺）。
-2. 在 `10-world/` 新建一份 `MAP_KIT.<id>`，写路面、起点门、布景和选图剪影；共用工具与字段说明见 `71-map-kit.js`，平地图可参考 72 ~ 76，带高差的参考 `77-akina.js`。
-3. `60-session/10-coins.js` 补目标时间与星级，`40-audio/20-bgm.js` 补曲子，`src/index.html` 的 `#tracks` 加一张卡。
+2. 在 `10-world/` 新建一份 `MAP_KIT.<id>`，写路面、起点门、布景和选图剪影；共用工具与字段说明见 `71-map-kit.js`，完整例子看 72 ~ 77。
+   想加机关，在走线数据里写：`spans` 桥、`jumps` 飞跃坡、`pads` 加速带、`picks` 收集物，再写 `air`（腾空时的重力，写了车才会飞起来）；样子由 `build()` 末尾的 `TrackFun.build({...})` 决定，见 `78-track-fun.js`。
+3. `60-session/10-coins.js` 补目标时间与星级，`40-audio/20-bgm.js` 补曲子，`src/index.html` 的 `#tracks` 加一张卡。已上线的图改了走线，就在 `TRACK_REV` 里把版本加一，旧成绩不会混进来。
 
 地图数变化后，通关类成就和限定车条件会自动按新的总数计算。
 

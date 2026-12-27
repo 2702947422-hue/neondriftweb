@@ -94,20 +94,27 @@
   }
 
   // 高程：控制点之间线性插值，再沿赛道抹平三遍，坡道的起止都是缓的
-  function applyElevation(keys) {
+  function applyElevation(keys, soft) {
     let y = samples.map((_, i) => {
       let k = 0;
       while (k < keys.length - 2 && keys[k + 1][0] <= i) k++;
       const a = keys[k], b = keys[k + 1];
       return a[1] + (b[1] - a[1]) * (i - a[0]) / (b[0] - a[0]);
     });
-    const R = 7;
+    const R = soft || 7;
     for (let pass = 0; pass < 3; pass++) y = y.map((_, i) => {
       let s = 0;
       for (let k = -R; k <= R; k++) s += y[(i + k + N_SAMPLES) % N_SAMPLES];
       return s / (R * 2 + 1);
     });
     samples.forEach((s, i) => { s.p.y = y[i] - y[0]; });
+  }
+
+  // 飞跃坡：路面在坡顶前越翘越高，过了坡顶一格就落回原来的高度。地形按没有坡的 s.by 走
+  function applyJumps(list) {
+    for (const [top, h, run] of list || []) for (let k = 0; k < run; k++) {
+      samples[(top - k + N_SAMPLES) % N_SAMPLES].p.y += h * Math.pow(1 - k / run, 1.7);
+    }
   }
 
   function buildTrack() {
@@ -124,7 +131,9 @@
       const left = new THREE.Vector3(-t.z, 0, t.x).normalize();
       samples.push({ p, t, left, dist: u * trackLength });
     }
-    if (THEME.elev) applyElevation(THEME.elev);
+    if (THEME.elev) applyElevation(THEME.elev, THEME.elevR);
+    for (const s of samples) s.by = s.p.y;
+    applyJumps(THEME.jumps);
 
     // --- 路面纹理 ---
     const kit = MAP_KIT[THEME.id];
@@ -483,7 +492,7 @@
       inst.receiveShadow = true;
       for (let i = 0; i < list.length; i++) {
         const it = list[i];
-        eul.set(0, it.ry, 0);
+        eul.set(it.rx || 0, it.ry, 0, 'YXZ');
         quat.setFromEuler(eul);
         vp.set(it.x, it.y, it.z);
         mat4.compose(vp, quat, vs);
@@ -493,8 +502,12 @@
       scene.add(inst);
     };
     const sampleAt = (d) => samples[((Math.round((d / trackLength) * n) % n) + n) % n];
+    const segLen = trackLength / n;
     const place = (list, s, lat, y) => {
+      const q = samples[(Math.round(s.dist / segLen) + 1) % n];
       list.push({
+        rx: -Math.atan(((q.p.y || 0) - (s.p.y || 0)) / segLen),      // 坡道上护栏跟着倾斜，不成台阶
+
         x: s.p.x + s.left.x * lat,
         y: y + (s.p.y || 0),
         z: s.p.z + s.left.z * lat,

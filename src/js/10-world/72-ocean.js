@@ -81,7 +81,7 @@
         g.position.set(s.p.x + s.left.x * off, 0, s.p.z + s.left.z * off);
         kitInst(kinds[k % 4], swim, list, { parent: g, receive: false });
         scene.add(g);
-        const y0 = 6.5 + rnd() * 9, rate = dir * (0.16 + rnd() * 0.14), ph = rnd() * 6;
+        const y0 = s.p.y + 6.5 + rnd() * 9, rate = dir * (0.16 + rnd() * 0.14), ph = rnd() * 6;
         parkAnim.push({ nodes: [g], tick: (t) => { g.rotation.y = ph + t * rate; g.position.y = y0 + Math.sin(t * 0.5 + ph) * 1.2; } });
       }
     }
@@ -210,7 +210,7 @@
       const prop = kitMesh([0, 1, 2].map((k) => kp(kBox(0.3, 3, 0.12), 0x8c97a0, 0, 0, 0, 0, 0.4, k * 2.094)), kitMat({ metalness: 0.6, roughness: 0.4 }));
       prop.position.z = -5.8;
       g.add(prop);
-      kitOrbit(g, { x: site.x, z: site.z, y: 15, r: 20, rate: 0.13, bob: 1.4, bank: 0.06, nodes: [prop], tick: (t) => { prop.rotation.z = t * 6; } });
+      kitOrbit(g, { x: site.x, z: site.z, y: site.y + 15, r: 20, rate: 0.13, bob: 1.4, bank: 0.06, nodes: [prop], tick: (t) => { prop.rotation.z = t * 6; } });
     }
 
     // 玻璃隧道：半圆玻璃罩 + 发光环肋
@@ -224,7 +224,7 @@
       const ribs = [], step = Math.max(4, Math.round(9 / (trackLength / N_SAMPLES)));
       for (let k = 0; k <= win.seg; k += step) {
         const s = samples[(win.i0 + k) % N_SAMPLES];
-        ribs.push({ x: s.p.x, y: 0, z: s.p.z, ry: kitYaw(s), sy: 0.92, sx: 1, sz: 1 });
+        ribs.push({ x: s.p.x, y: s.p.y, z: s.p.z, ry: kitYaw(s), sy: 0.92, sx: 1, sz: 1 });
       }
       kitInst(kTor(R + 0.12, 0.34, 6, 26, Math.PI), new THREE.MeshStandardMaterial({ color: 0x3c5a68, metalness: 0.7, roughness: 0.35 }), ribs);
       kitInst(kTor(R - 0.24, 0.09, 5, 26, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7dfff0 }), ribs);
@@ -232,12 +232,13 @@
 
     function build() {
       const rnd = kitBegin(20261);
-      const used = [], tun = kitStraight(150, used), ruin = kitStraight(90, used);
-      const sShip = kitSite(25, 6, 0.09, 1), sTemple = kitSite(21, 6, 0.43, 1), sSub = kitSite(26, 4, 0.72, -1);
+      const tun = kitWin(66, 122), ruin = kitWin(470, 500);      // 隧道顺着弯潜下海沟，遗迹长廊在沟底往上爬
+      const sShip = kitSite(25, 6, 0.225, 1), sTemple = kitSite(21, 6, 0.51, -1), sSub = kitSite(26, 4, 0.78, 1);
 
       kitTerrain({
-        h: (x, z, d) => 3.2 + kitNoise(x * 1.2, z * 1.2) * 6.5 + kitStep(110, 330, d) * (16 + 20 * kitNoise(x * 0.45, z * 0.45 + 40)),
-        color: (x, z, y) => (y > 11 ? 0x5f8a8a : (kitNoise(x * 2.3, z * 2.3) > 0.25 ? 0xb8b78c : 0xd6c898)),
+        flat: 19, ramp: 52,
+        h: (x, z, d, b) => b + 2.6 + kitNoise(x * 1.2, z * 1.2) * 10 + kitStep(110, 330, d) * (16 + 20 * kitNoise(x * 0.45, z * 0.45 + 40)),
+        color: (x, z, y, b) => (y - b > 11 ? 0x5f8a8a : y - b < -9 ? 0x6f8f92 : y < -14 ? (kitNoise(x * 2.3, z * 2.3) > 0.1 ? 0x9fae98 : 0xb4b594) : (y - b > 11 ? 0x5f8a8a : (kitNoise(x * 2.3, z * 2.3) > 0.25 ? 0xb8b78c : 0xd6c898))),
         tile: 11,
         mat: lit(kitMat({
           roughness: 0.96, map: kitCanvas(256, 256, (x) => {
@@ -267,7 +268,7 @@
       const archGeo = kitMerge(arch), archMat = kitMat({ roughness: 0.94, flatShading: true });
       kitInst(archGeo, archMat, [0, 0.5, 1].map((u) => {
         const s = samples[(ruin.i0 + Math.round(ruin.seg * u)) % N_SAMPLES];
-        return { x: s.p.x, z: s.p.z, y: -0.1, ry: kitYaw(s) };
+        return { x: s.p.x, z: s.p.z, y: s.p.y - 0.4, ry: kitYaw(s) };
       }), { shadow: true });
 
       /* ---- 植被与海床 ---- */
@@ -323,7 +324,7 @@
         clam.push(kp(kCone(0.36, 2, 5), c, Math.sin(a) * 0.95, 0.35 + Math.cos(a) * 0.95, -0.35, Math.PI + 0.35, 0, a, 1, 1, 0.45));
       }
       kitInst(kitMerge(clam), kitMat({ roughness: 0.5 }), lamps.map((p) => ({ ...p, s: 1.25 })));
-      kitInst(kSph(0.52, 12, 9), new THREE.MeshBasicMaterial({ color: 0xf2fffb }), lamps.map((p) => ({ ...p, y: 0.95 })), { receive: false });
+      kitInst(kSph(0.52, 12, 9), new THREE.MeshBasicMaterial({ color: 0xf2fffb }), lamps.map((p) => ({ ...p, y: p.y + 0.95 })), { receive: false });
 
       /* ---- 水体 ---- */
       const surf = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), kitShade(new THREE.MeshBasicMaterial({ color: 0x7fd8ea, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), 'surf', caustic, {
@@ -331,37 +332,40 @@
         body: 'float a = texture2D( uKt, vKw * 0.010 + vec2( uT * 0.012, 0.0 ) ).r; float b = texture2D( uKt, vKw * 0.013 - vec2( 0.0, uT * 0.010 ) ).r; diffuseColor.rgb += vec3( 0.9, 1.0, 1.0 ) * ( a * b * 3.0 + min( a, b ) );'
       }));
       surf.rotation.x = Math.PI / 2;
-      surf.position.y = 62;
+      surf.position.y = 84;
       scene.add(surf);
       // 光柱：两片交叉的软边光幕，上亮下隐
       const rayMat = new THREE.MeshBasicMaterial({ map: kitRayTex(), color: 0xaef4ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
       const rays = [];
-      for (let i = 0; i < 42; i++) { const s = samples[(rnd() * N_SAMPLES) | 0], o = (rnd() - 0.5) * 130; const r = { x: s.p.x + s.left.x * o, z: s.p.z + s.left.z * o, y: 30, rx: 0, rz: 0.2 + rnd() * 0.12, ry: rnd() * 3, sx: 0.5 + rnd() }; rays.push(r, { ...r, ry: r.ry + 1.57, rz: 0, rx: 0.2 }); }
+      for (let i = 0; i < 42; i++) { const s = samples[(rnd() * N_SAMPLES) | 0], o = (rnd() - 0.5) * 130; const r = { x: s.p.x + s.left.x * o, z: s.p.z + s.left.z * o, y: s.p.y + 30, rx: 0, rz: 0.2 + rnd() * 0.12, ry: rnd() * 3, sx: 0.5 + rnd() }; rays.push(r, { ...r, ry: r.ry + 1.57, rz: 0, rx: 0.2 }); }
       kitInst(new THREE.PlaneGeometry(13, 66), rayMat, rays, { receive: false, order: 5 });
       parkAnim.push({ tick: (t) => { rayMat.opacity = 0.15 + 0.05 * Math.sin(t * 0.5) + 0.02 * Math.sin(t * 1.7); } });
-      kitParticles(rnd, { n: 620, y: [0.2, 34], speed: 2.3, sway: 0.35, size: 0.42, color: 0xd8fbff, opacity: 0.75, spread: 60, tex: kitCanvas(64, 64, (x) => {
+      kitParticles(rnd, { n: 620, rel: true, y: [0.2, 34], speed: 2.3, sway: 0.35, size: 0.42, color: 0xd8fbff, opacity: 0.75, spread: 60, tex: kitCanvas(64, 64, (x) => {
         x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; x.beginPath(); x.arc(32, 32, 25, 0, 6.3); x.stroke();
         x.fillStyle = 'rgba(255,255,255,.14)'; x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(23, 22, 5, 0, 6.3); x.fill();
       }) });
-      kitParticles(rnd, { n: 700, y: [0, 30], speed: -0.25, sway: 1.4, size: 0.2, color: 0xbfeee8, opacity: 0.5, spread: 50 });
+      kitParticles(rnd, { n: 700, rel: true, y: [0, 30], speed: -0.25, sway: 1.4, size: 0.2, color: 0xbfeee8, opacity: 0.5, spread: 50 });
 
       /* ---- 生物 ---- */
       schools(rnd);
       const w1 = whale(), w2 = whale();
-      kitOrbit(w1.g, { x: 0, z: 0, y: 30, r: 165, rate: 0.032, bob: 4, bank: -0.12, nodes: [w1.tail], tick: (t) => { w1.tail.rotation.x = Math.sin(t * 1.1) * 0.35; } });
+      kitOrbit(w1.g, { x: 0, z: 0, y: 46, r: 190, rate: 0.032, bob: 4, bank: -0.12, nodes: [w1.tail], tick: (t) => { w1.tail.rotation.x = Math.sin(t * 1.1) * 0.35; } });
       w2.g.scale.setScalar(0.5);
-      kitOrbit(w2.g, { x: 0, z: 0, y: 26, r: 146, rate: 0.032, phase: -0.14, bob: 4, bank: -0.12, nodes: [w2.tail], tick: (t) => { w2.tail.rotation.x = Math.sin(t * 1.9) * 0.4; } });
+      kitOrbit(w2.g, { x: 0, z: 0, y: 42, r: 170, rate: 0.032, phase: -0.14, bob: 4, bank: -0.12, nodes: [w2.tail], tick: (t) => { w2.tail.rotation.x = Math.sin(t * 1.9) * 0.4; } });
       const mMat = kitMove(kitMat({ roughness: 0.6, side: THREE.DoubleSide }), 'manta', 'transformed.y += sin( uT * 1.8 - abs( position.x ) * 0.35 ) * position.x * position.x * 0.09;');
       const mg = mantaGeo(), tg = turtle(), tMat = kitMat({ roughness: 0.7 });
-      [[90, 110, 40, 0.09], [-120, -120, 46, -0.08], [-160, 40, 34, 0.1]].forEach(([x, z, r, rate], i) => kitOrbit(kitMesh(mg, mMat), { x, z, y: 17 + i * 2, r, rate, bob: 2, bank: -0.2, phase: i * 2 }));
-      [[130, 60, 22, 0.1], [30, -190, 26, -0.09], [-190, 60, 24, 0.08], [-40, 200, 20, 0.11]].forEach(([x, z, r, rate], i) => kitOrbit(kitMesh(tg, tMat), { x, z, y: 9.5 + i, r, rate, bob: 1.2, bank: -0.15, phase: i }));
+      [[230, 160, 44, 0.09], [-230, -190, 46, -0.08], [-190, 180, 40, 0.1]].forEach(([x, z, r, rate], i) => kitOrbit(kitMesh(mg, mMat), { x, z, y: Math.max(KIT.h(x, z), KIT.base(x, z)) + 17 + i * 2, r, rate, bob: 2, bank: -0.2, phase: i * 2 }));
+      [[215, 10, 24, 0.1], [60, -215, 26, -0.09], [-190, -60, 24, 0.08], [40, 285, 24, 0.11]].forEach(([x, z, r, rate], i) => kitOrbit(kitMesh(tg, tMat), { x, z, y: Math.max(KIT.h(x, z), KIT.base(x, z)) + 9.5 + i, r, rate, bob: 1.2, bank: -0.15, phase: i }));
 
       // 水母：半透明伞盖一缩一放
       const jelly = [kp(kDome(1.5, 12, 4), (x, y) => (y < 0.35 ? 0xffffff : 0xc8c8e8), 0, 0, 0, 0, 0, 0, 1, 0.85, 1), kp(kDome(0.7, 8, 4), 0xffffff, 0, 0.1, 0)];
       for (let k = 0; k < 10; k++) jelly.push(kp(kCone(0.06, 3.6, 3), 0xdfe4ff, Math.cos(k * 0.628) * (k % 2 ? 1.15 : 0.5), -1.75, Math.sin(k * 0.628) * (k % 2 ? 1.15 : 0.5), Math.PI));
       kitInst(kitMerge(jelly), kitMove(kitGlowMat({ transparent: true, opacity: 0.62, depthWrite: false }), 'jelly',
         'float jp = sin( uT * 1.6 + ph ); transformed.xz *= 1.0 + jp * 0.14 * step( -0.2, position.y ); if ( position.y < -0.1 ) { transformed.x += sin( uT * 1.4 + ph + position.y * 1.4 ) * 0.16 * -position.y; } transformed.y += sin( uT * 0.45 + ph ) * 1.6 - jp * 0.16;'),
-        kitSpots(rnd, 54, HALF_W + 5, 48).map((p) => ({ ...p, y: 7 + rnd() * 13, s: 0.8 + rnd() * 1.3, tint: kitPick(rnd, [0xff9ae0, 0x9adcff, 0xc7a0ff, 0x9affd8]) })), { receive: false, order: 3 });
+        kitSpots(rnd, 54, HALF_W + 5, 48).map((p) => ({ ...p, y: p.y + 7 + rnd() * 13, s: 0.8 + rnd() * 1.3, tint: kitPick(rnd, [0xff9ae0, 0x9adcff, 0xc7a0ff, 0x9affd8]) })), { receive: false, order: 3 });
+      // 收集物：套着光环的珍珠
+      const pearl = [kp(kSph(0.42, 14, 10), (x, y) => (y > 0.12 ? 0xffffff : 0xffd6ea), 0, 0, 0), kp(kTor(0.72, 0.055, 6, 26), 0x7dfff0, 0, 0, 0, 1.1), kp(kTor(0.72, 0.055, 6, 26), 0xffa8d4, 0, 0, 0, -1.1)];
+      TrackFun.build({ pad: 0x5dffe6, ramp: 0xffd76a, side: 0x3d6572, pier: 0x9aa892, geo: kitMerge(pearl), geoMat: kitGlowMat() });
     }
 
     function preview(x, W, H, rnd) {

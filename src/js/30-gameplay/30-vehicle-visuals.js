@@ -34,9 +34,11 @@
     const roadTZ = Number.isFinite(c.roadTZ) ? c.roadTZ : carF.z;
     const roadSlope = Number.isFinite(c.roadSlope) ? c.roadSlope : 0;
     const gradeAlongCar = roadSlope * clamp(carF.x * roadTX + carF.z * roadTZ, -1, 1);
-    const pitchTarget = Number.isFinite(gradeAlongCar) ? Math.atan(clamp(gradeAlongCar, -0.42, 0.42)) : 0;
+    const inAir = c.airH > 0.15;
+    const pitchTarget = inAir ? Math.atan(clamp(c.vy / Math.max(14, Math.abs(c.vLong)), -0.3, 0.3)) * 0.75
+      : Number.isFinite(gradeAlongCar) ? Math.atan(clamp(gradeAlongCar, -0.42, 0.42)) : 0;
     const prevSlope = Number.isFinite(c.slopeVis) ? c.slopeVis : pitchTarget;
-    const pitchLerp = Math.min(1, dts2() * 14);
+    const pitchLerp = Math.min(1, dts2() * (inAir ? 4 : 14));
     c.slopeVis = prevSlope + (pitchTarget - prevSlope) * pitchLerp;
     if (!Number.isFinite(c.slopeVis)) c.slopeVis = pitchTarget;
     // 上限略放宽到 ±0.24rad，覆盖秋名连续陡坡；坡度本身经过折线长基线平滑，不会因单点毛刺掀车。
@@ -80,12 +82,15 @@
     // 接地阴影随速度轻微变淡、拉长，强化高速掠地感
     if (carShadow) {
       const sp = Math.min(1, Math.abs(c.vLong) / 60);
+      const airH = c.airH || 0, lift = 1 / (1 + airH * 0.55);   // 腾空时影子留在路面上，越高越淡
+      carShadow.position.y = -airH;
       for (const m of carShadow.children) {
-        m.material.opacity = 0.5 - sp * 0.14;
+        m.material.opacity = (0.5 - sp * 0.14) * lift;
         m.scale.y = (carSpec ? carSpec.wheelR : 0.345) * (2.15 + sp * 0.55);
       }
       if (bellyShadow) {
-        bellyShadow.material.opacity = 0.34 - sp * 0.1;
+        bellyShadow.position.y = 0.014 - airH;
+        bellyShadow.material.opacity = (0.34 - sp * 0.1) * lift;
         bellyShadow.scale.set(bellyShadowBaseW * (1 + sp * 0.05), bellyShadowBaseL * (1 + sp * 0.09), 1);
       }
     }

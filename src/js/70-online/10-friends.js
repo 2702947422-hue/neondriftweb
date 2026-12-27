@@ -129,11 +129,9 @@
   // 本机榜单（3 天一刷）里找这位好友的最好名次：云端榜不可用时，这是唯一真实可查的战绩来源
   function friBoardBest(name) {
     if (!name || typeof board === 'undefined' || !board) return null;
-    const sn = seasonNow();
     let best = null;
     Object.keys(board).forEach((k) => {
-      const arr = (board[k] || []).filter((e) => e && e.season === sn).slice().sort((a, b) => a.total - b.total);
-      arr.forEach((e, i) => {
+      boardList(k).forEach((e, i) => {
         if (e.name !== name) return;
         if (!best || e.total < best.total) best = { track: k, total: e.total, rank: i + 1 };
       });

@@ -228,7 +228,7 @@
     markAllTracksDone() {
       trackKeys().forEach((t) => {
         tracksDone.add(t);
-        if (!parBest[t] || parBest[t] > parMs(t)) parBest[t] = parMs(t) - 800;
+        const k = recKey(t); if (!parBest[k] || parBest[k] > parMs(t)) parBest[k] = parMs(t) - 800;
       });
       saveTracksDone(); saveParBest(); refreshLamboCard(); return lamboUnlocked();
     },

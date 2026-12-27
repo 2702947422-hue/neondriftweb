@@ -81,6 +81,7 @@
     let yawRate = c.steer * PHYS.maxYawRate * perf.yaw * spdFactor;
     if (hb) yawRate *= 1.35;
     if (!racing) yawRate *= 0.2;
+    if (c.airH > 0.15) yawRate *= 0.7;       // 腾空时方向盘没那么管用
     if (c.vLong < -0.5) yawRate *= -1;
     c.yaw += yawRate * dt;
 
@@ -131,6 +132,10 @@
     }
     if (bursting) accel += PHYS.burstAccel * (0.5 + 0.5 * (c.burstT / Math.max(0.01, c.burstDur)));
     if (launching) accel += PHYS.launchAccel * (0.35 + 0.65 * (c.launchT / Math.max(0.01, c.launchDur)));
+    if (THEME.air) {                          // 有高差的新图：空中轮胎不吃力，下坡推、上坡拖
+      if (c.airH > 0.15) accel *= 0.35;
+      else if (racing && Math.abs(vLong) > 2) accel -= 12 * (c.roadSlope || 0) * (f.x * (c.roadTX || 0) + f.z * (c.roadTZ || 0));
+    }
     vLong += accel * dt;
     vLong -= vLong * Math.abs(vLong) * PHYS.drag * dt;
     if (!input.up && !input.down && !bursting && !launching) vLong -= vLong * 0.55 * dt;
@@ -145,7 +150,7 @@
     const gripK = perf.grip * (0.94 + 0.06 * perf.stab);
     // 高速时抓地略微下降，漂移更顺滑
     const grip = gripBase * gripK * (1 - 0.22 * clamp(Math.abs(vLong) / topMax, 0, 1));
-    vLat *= Math.exp(-grip * dt);
+    vLat *= Math.exp(-(c.airH > 0.15 ? grip * 0.5 : grip) * dt);
     vLat = clamp(vLat, -32, 32);
 
     // --- 甩尾冲量：按下漂移键起手的那一下，给车尾一点横向初速 ---
@@ -185,7 +190,8 @@
     const yBase = s.p.y || 0;
     let yTarget = Math.max(yBase - 1.2, Math.min(yBase + 1.2, yTargetRaw));
     const yStep = 0.45;
-    c.pos.y = yPrev + Math.max(-yStep, Math.min(yStep, yTarget - yPrev));
+    if (THEME.air) stepAir(c, dt, yPrev, yTargetRaw, roadHit);
+    else { c.pos.y = yPrev + Math.max(-yStep, Math.min(yStep, yTarget - yPrev)); c.airH = 0; }
     // 坡度沿 ±4 个采样的实际折线累计，不能用首尾直线距离：发卡弯处首尾可能在弯心两侧
     // 空间上很近，旧算法会把连续坡道误判成平路，车身俯仰突然回正，看起来像悬空/跳一下。
     {
@@ -197,6 +203,7 @@
         pathDy += (b.p.y || 0) - (a.p.y || 0);
       }
       c.roadSlope = pathLen > 0.5 ? pathDy / pathLen : 0;
+      if (THEME.air) c.roadSlope = ((sNx.p.y || 0) - yBase) / roadHit.len;   // 飞跃坡的坡顶是断开的，不能跨过去取平均
       c.roadTX = roadHit.tx;
       c.roadTZ = roadHit.tz;
     }
@@ -224,7 +231,7 @@
         }
       }
     }
-    if (latAbs > curbIn) {
+    if (latAbs > curbIn && (c.airH < 0.5 || latAbs > wallOut)) {
       const sign = Math.sign(lat) || 1;
       // 减速带：越靠外阻力越大，速度平滑衰减，保留转向与前进分量
       const over = clamp((latAbs - curbIn) / Math.max(0.2, wallOut - curbIn), 0, 1);
@@ -270,6 +277,23 @@
 
     // --- 漂移计分 ---
     updateDrift(dt, speed, boosting);
+    if (racing && THEME.pads) TrackFun.tick(dt, c, lat);
+  }
+
+  // 有高差的新图：车带着竖直速度走，坡顶一断就飞出去，落回路面才重新贴地
+  function stepAir(c, dt, yPrev, road, hit) {
+    const a = samples[hit.i], b = samples[(hit.i + 1) % N_SAMPLES];
+    const v = c.vel.x * hit.tx + c.vel.z * hit.tz, climb = clamp((b.p.y - a.p.y) / hit.len, -0.3, 0.3) * v;
+    if (Math.abs(yPrev - road) > 14) { c.pos.y = road; c.vy = c.airT = c.airH = 0; return; }   // 重置 / 换图
+    const vy = (c.vy || 0) - THEME.air * dt, y = yPrev + vy * dt;
+    if (y > road + 0.004) {
+      c.pos.y = y; c.vy = vy; c.airH = y - road;
+      c.airT = (c.airT || 0) + dt;
+      return;
+    }
+    const drop = climb - vy, t = c.airT || 0;
+    c.pos.y = road; c.vy = climb; c.airH = 0; c.airT = 0;
+    if (t > 0.34 && race.state === 'race') TrackFun.land(c, t, drop);
   }
 
   // 起步弹射：一记瞬时推背 + 短促高扭推进
@@ -400,7 +424,8 @@
     for (const sx of [-tX, tX]) {
       const x = c.pos.x - f.x * tB + r.x * sx;
       const z = c.pos.z - f.z * tB + r.z * sx;
-      emitSmoke(x, 0.32, z, 1.1);
+      if (c.airH > 0.15) continue;
+      emitSmoke(x, (c.pos.y || 0) + 0.32, z, 1.1);
       laySkid(sx < 0 ? 0 : 1, x, z, sAng, 0.215, 0.84);
     }
   }

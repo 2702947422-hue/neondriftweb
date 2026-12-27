@@ -128,11 +128,11 @@
     coast:   { ms: 82000,  diff: '中',  note: '海岸公路 · 礁石隧道' },
     skycity: { ms: 94000, diff: '难',  note: '云海长环 · 高空大弯' },
     akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
-    ocean:   { ms: 94000, diff: '中',  note: '海床长弯 · 玻璃隧道' },
-    factory: { ms: 79000, diff: '困难', note: '直角弯多 · 贯穿厂房' },
-    volcano: { ms: 97000, diff: '难',  note: '环火山口 · 快慢弯交替' },
-    moon:    { ms: 110000, diff: '中',  note: '超长高速弯 · 拼极速' },
-    candy:   { ms: 79000, diff: '中',  note: '弯多弯密 · 节奏图' }
+    ocean:   { ms: 160000, diff: '中',  note: '一路潜到海沟再爬回来 · 两处飞跃坡' },
+    factory: { ms: 172000, diff: '困难', note: '高架交叉 · 穿厂房 · 矿堆顶上起飞' },
+    volcano: { ms: 141000, diff: '难',  note: '爬上火山腰再俯冲 · 飞越熔岩河' },
+    moon:    { ms: 160000, diff: '中',  note: '低重力 · 三处大跳 · 环形山大桥' },
+    candy:   { ms: 134000, diff: '中',  note: '过山车式连坡 · 立交 · 甜甜圈飞跃' }
   };
 
   /* 每张地图的难度星级（1-5 星） */
@@ -178,6 +178,13 @@
     try { localStorage.setItem(LS_PARBEST, JSON.stringify(parBest)); } catch (e) {}
   }
   function parMs(t) { const p = TRACK_PAR[t]; return p ? p.ms : 0; }
+  // 走线改过版的图：最好成绩和评级换个键另存，旧图跑出来的不算数，老数据原样留着
+  const TRACK_REV = { ocean: 2, factory: 2, volcano: 2, moon: 2, candy: 2 };
+  const recKey = (t) => (TRACK_REV[t] ? t + '@' + TRACK_REV[t] : t);
+  // 榜单上没有版本号：新图比旧图长一半，快到离谱的只可能是旧图成绩
+  const oldLayout = (t, total) => !!TRACK_REV[t] && total < parMs(t) * 0.75;
+  // 榜单只留 20 条，旧图成绩排到最后，别把新成绩挤掉
+  const boardSort = (t, arr) => arr.sort((a, b) => oldLayout(t, a.total) - oldLayout(t, b.total) || a.total - b.total);
   // 目标时间按实际圈数换算（线上房可能是 1~5 圈）
   function parOf(t, laps) {
     const p = TRACK_PAR[t];
@@ -185,17 +192,17 @@
     return Math.round(p.ms * (laps || 3) / 3);
   }
   function bestTotalOf(t) {
-    let b = parBest[t] || Infinity;
+    let b = parBest[recKey(t)] || Infinity;
     const nm = (playerName || '').trim();
-    if (nm) (board[t] || []).forEach((e) => { if (e.name === nm && e.total < b) b = e.total; });
+    if (nm) (board[t] || []).forEach((e) => { if (e.name === nm && e.total < b && !oldLayout(t, e.total)) b = e.total; });
     return b;
   }
   function isTrackFast(t) { return bestTotalOf(t) <= parMs(t); }
   function fastCount() { return trackKeys().filter(isTrackFast).length; }
   function noteParBest(t, total) {
     const v = Math.round(total);
-    if (!(v < (parBest[t] || Infinity))) return;
-    parBest[t] = v;
+    if (!(v < (parBest[recKey(t)] || Infinity))) return;
+    parBest[recKey(t)] = v;
     saveParBest();
   }
   // 目标时间显示：统一成 m:ss.s，如 0:38.7 / 1:40.0
@@ -695,7 +702,7 @@
   function boardList(track) {
     const sn = seasonNow();
     return (board[track] || [])
-      .filter((e) => e.season === sn)   // 只显示当前这一期（3 天一期）
+      .filter((e) => e.season === sn && !oldLayout(track, e.total))   // 只显示当前这一期（3 天一期）
       .slice()
       .sort((a, b) => a.total - b.total);
   }
@@ -743,7 +750,7 @@
     };
     const arr = board[track] || (board[track] = []);
     arr.push(entry);
-    arr.sort((a, b) => a.total - b.total);
+    boardSort(track, arr);
     if (arr.length > 20) arr.length = 20;
     saveBoard();
     return { rank: arr.indexOf(entry) + 1, entry, count: arr.length };
@@ -813,7 +820,7 @@
       added++;
     });
     if (added) {
-      arr.sort((a, b) => a.total - b.total);
+      boardSort(track, arr);
       if (arr.length > 20) arr.length = 20;
       saveBoard();
     }

@@ -71,7 +71,10 @@
     /* ---------- 路面 / 起点 ---------- */
     function road() {
       const wet = [];
-      for (let i = 0; i < 9; i++) wet.push([30 + Math.random() * 196, Math.random() * 1024, 14 + Math.random() * 26, 26 + Math.random() * 60]);
+      for (let i = 0; i < 6; i++) {                 // 一摊积水由几个大小不一的椭圆叠成，边缘才不规则
+        const a = 40 + Math.random() * 176, b = Math.random() * 1024, r = 7 + Math.random() * 9;
+        for (let k = 0; k < 6; k++) wet.push([a + (Math.random() - 0.5) * r * 3, b + (Math.random() - 0.5) * r * 7, r * (0.5 + Math.random() * 0.7), r * (0.8 + Math.random() * 1.4)]);
+      }
       const pud = (x, col) => wet.forEach(([a, b, rx, ry]) => { for (const o of [-1024, 0, 1024]) { x.fillStyle = col; x.beginPath(); x.ellipse(a, b + o, rx, ry, 0.2, 0, 6.3); x.fill(); } });
       const tex = kitRoadTex(kitCanvas(256, 1024, (x) => {
         x.fillStyle = '#4b4743'; x.fillRect(0, 0, 256, 1024);
@@ -88,9 +91,9 @@
         x.fillStyle = 'rgba(232,176,52,.62)'; x.fillRect(10, 0, 6, 1024); x.fillRect(240, 0, 6, 1024);
         for (let i = 0; i < 1024; i += 128) x.fillRect(125, i + 20, 6, 64);
         kitSpeckle(x, 256, 1024, 1500, ['#4b4743'], 1, 5);          // 掉漆
-        pud(x, 'rgba(24,25,28,.55)');
+        pud(x, 'rgba(30,29,30,.34)');
       }), 52);
-      const rgh = kitRoadTex(kitCanvas(256, 1024, (x) => { x.fillStyle = 'rgb(0,226,0)'; x.fillRect(0, 0, 256, 1024); pud(x, 'rgb(0,70,0)'); }, true), 52);
+      const rgh = kitRoadTex(kitCanvas(256, 1024, (x) => { x.fillStyle = 'rgb(0,226,0)'; x.fillRect(0, 0, 256, 1024); pud(x, 'rgb(0,168,0)'); }, true), 52);
       return new THREE.MeshStandardMaterial({ map: tex, roughnessMap: rgh, roughness: 1, metalness: 0.05, envMapIntensity: 0.35 });
     }
     function gate(g) {
@@ -138,7 +141,7 @@
       }
       f.push(kp(kBox(W * 2 - 1, 0.4, 0.4), c, 0, H - 0.5, 0), kp(kBox(24, 0.4, 0.4), c, 0, H + 2.2, 0), kp(kBox(24, 0.35, 0.4), c, 0, H + 5.6, 0));
       const at = [], n = Math.round(win.seg * trackLength / N_SAMPLES / 9);
-      for (let k = 0; k <= n; k++) { const s = samples[(i0 + Math.round(seg * k / n)) % N_SAMPLES]; at.push({ x: s.p.x, y: 0, z: s.p.z, ry: kitYaw(s) }); }
+      for (let k = 0; k <= n; k++) { const s = samples[(i0 + Math.round(seg * k / n)) % N_SAMPLES]; at.push({ x: s.p.x, y: s.p.y, z: s.p.z, ry: kitYaw(s) }); }
       kitInst(kitMerge(f), M.paint, at, { shadow: true });
 
       // 两端山墙，中间开大门
@@ -163,12 +166,12 @@
 
       // 屋顶漏下来的光柱
       const ray = new THREE.MeshBasicMaterial({ map: kitRayTex(), color: 0xffd9a0, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), rays = [];
-      at.slice(1, -1).forEach((p, k) => { const s = samples[(i0 + Math.round(seg * (k + 1.5) / n)) % N_SAMPLES]; for (const o of [-9, 4]) rays.push({ x: s.p.x + s.left.x * (o + k % 3), z: s.p.z + s.left.z * (o + k % 3), y: 8, ry: p.ry, rz: 0.32 }); });
+      at.slice(1, -1).forEach((p, k) => { const s = samples[(i0 + Math.round(seg * (k + 1.5) / n)) % N_SAMPLES]; for (const o of [-9, 4]) rays.push({ x: s.p.x + s.left.x * (o + k % 3), z: s.p.z + s.left.z * (o + k % 3), y: s.p.y + 8, ry: p.ry, rz: 0.32 }); });
       kitInst(new THREE.PlaneGeometry(5, 17), ray, rays, { receive: false, order: 4 });
 
       // 吊灯
       const lamp = [kp(kCyl(0.03, 0.03, 3, 4), 0x1c1a18, 0, 1.9, 0), kp(kCyl(0.2, 0.85, 0.55, 12, true), 0x35554a, 0, 0.3, 0)], lat = [], bulbs = [];
-      at.forEach((p, k) => { if (k % 2) for (const o of [-5, 5]) { const s = samples[(i0 + Math.round(seg * k / n)) % N_SAMPLES], q = { x: s.p.x + s.left.x * o, z: s.p.z + s.left.z * o, y: 7.4 }; lat.push(q); bulbs.push(q); } });
+      at.forEach((p, k) => { if (k % 2) for (const o of [-5, 5]) { const s = samples[(i0 + Math.round(seg * k / n)) % N_SAMPLES], q = { x: s.p.x + s.left.x * o, z: s.p.z + s.left.z * o, y: s.p.y + 7.4 }; lat.push(q); bulbs.push(q); } });
       kitInst(kitMerge(lamp), kitMat({ side: THREE.DoubleSide, roughness: 0.6 }), lat);
       kitInst(kSph(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }), bulbs, { receive: false });
       bulbs.forEach((b) => kitGlow(0xffb860, 5.5, 0.5, b.x, b.y, b.z));
@@ -204,7 +207,7 @@
         }
       } });
       const sm = samples[mid], sx = sm.p.x + sm.left.x * 17, sz = sm.p.z + sm.left.z * 17;
-      kitParticles(Math.random, { n: 70, y: [0.4, 3.4], speed: -5, sway: 0.7, size: 0.28, color: 0xffc860, opacity: 1, add: true, at: { x: sx, z: sz, r: 0.6 } });
+      kitParticles(Math.random, { n: 70, base: sm.p.y, y: [0.4, 3.4], speed: -5, sway: 0.7, size: 0.28, color: 0xffc860, opacity: 1, add: true, at: { x: sx, z: sz, r: 0.6 } });
       return [s0, s1];
     }
 
@@ -242,7 +245,7 @@
       g.updateMatrixWorld(true);
       [[-7, 47, -9, 62, 0x5c5250], [7, 39, -10, 40, 0x75695f]].forEach(([x, y, z, n, col]) => {
         const v = g.localToWorld(new THREE.Vector3(x, y, z));
-        kitParticles(Math.random, { n, y: [y, y + 52], speed: 5, sway: 0.8, size: 8, grow: 3, wind: [34, 12], color: col, opacity: 0.34, tex: M.smoke, at: { x: v.x, z: v.z, r: 1 } });
+        kitParticles(Math.random, { n, base: site.y, y: [y, y + 52], speed: 5, sway: 0.8, size: 8, grow: 3, wind: [34, 12], color: col, opacity: 0.34, tex: M.smoke, at: { x: v.x, z: v.z, r: 1 } });
       });
     }
     function cooling(site) {        // 双曲线冷却塔
@@ -256,7 +259,7 @@
       g.add(kitMesh(p, M.dark, true));
       kitAt(g, site);
       beacon(g, 0, 42, 10.4, 0xff2a1a, 1.4);
-      kitParticles(Math.random, { n: 46, y: [38, 88], speed: 3.4, sway: 1.6, size: 17, grow: 2, wind: [26, 9], color: 0xcabfb2, opacity: 0.2, tex: M.smoke, at: { x: site.x, z: site.z, r: 7 } });
+      kitParticles(Math.random, { n: 46, base: site.y, y: [38, 88], speed: 3.4, sway: 1.6, size: 17, grow: 2, wind: [26, 9], color: 0xcabfb2, opacity: 0.2, tex: M.smoke, at: { x: site.x, z: site.z, r: 7 } });
     }
     function tanks(site) {          // 储罐区
       const p = [];
@@ -350,18 +353,18 @@
       M.stack = wrap(M.brick, 4, 12, {}); M.tower = wrap(M.conc, 1 / 6, 1 / 6, { side: THREE.DoubleSide });
       M.smoke = kitCanvas(64, 64, (x) => { x.clearRect(0, 0, 64, 64); for (let i = 0; i < 9; i++) { const a = i * 0.7, X = 32 + Math.cos(a) * 9, Y = 32 + Math.sin(a) * 9, g = x.createRadialGradient(X, Y, 0, X, Y, 20); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); } });
 
-      const used = [], hw = kitStraight(82, used);
-      for (let k = 0; k <= 4; k++) { const s = samples[hw.i0 + Math.round(hw.seg * k / 4)]; KIT.keep.push({ x: s.p.x, z: s.p.z, r: 24 }); }
-      const rk1 = kitStraight(16, used), cv = kitStraight(16, used), rk2 = kitStraight(16, used);
+      const hw = kitWin(466, 491);
+      for (let k = 0; k <= 4; k++) { const s = samples[hw.i0 + Math.round(hw.seg * k / 4)]; KIT.keep.push({ x: s.p.x, z: s.p.z, y: s.by, r: 24 }); }
       const S = [
-        [sawShed, 27, 4, 0.03, -1], [boiler, 20, 6, 0.30, -1], [cooling, 18, 7, 0.44, 1], [cooling, 16, 8, 0.54, -1], [tanks, 15, 5, 0.62, 1],
-        [crane, 20, 4, 0.72, -1], [waterTower, 8, 5, 0.83, 1], [sawShed, 27, 5, 0.90, -1], [waterTower, 8, 6, 0.22, 1], [tanks, 15, 8, 0.36, 1], [boiler, 20, 9, 0.80, -1]
+        [sawShed, 27, 4, 0.035, 1], [boiler, 20, 6, 0.10, -1], [cooling, 18, 7, 0.245, 1], [waterTower, 8, 6, 0.29, 1], [tanks, 15, 5, 0.425, 1],
+        [crane, 20, 4, 0.46, 1], [sawShed, 27, 5, 0.955, -1], [cooling, 16, 8, 0.73, 1], [waterTower, 8, 5, 0.80, 1], [boiler, 20, 7, 0.755, -1], [tanks, 15, 8, 0.90, 1]
       ].map(([fn, r, gap, at, side]) => ({ fn, site: kitSite(r, gap, at, side) }));
-      const yard = kitSite(15, 5, 0.5, -1), scrap = kitSite(12, 4, 0.66, -1);
+      const yard = kitSite(15, 5, 0.86, -1), scrap = kitSite(12, 4, 0.775, 1);
 
       kitTerrain({
-        h: (x, z, d) => 0.4 + kitNoise(x * 1.5, z * 1.5) * 1.6 + kitStep(90, 280, d) * (10 + 16 * Math.max(0, kitNoise(x * 0.7 + 60, z * 0.7))),
-        color: (x, z, y) => (y > 7 ? 0x6d5f50 : kitNoise(x * 2.1, z * 2.1 + 9) > 0.2 ? 0x8a8068 : kitNoise(x * 3.1 + 40, z * 2.7) > 0.35 ? 0x7d6a55 : 0x988f82),
+        flat: 19, ramp: 60,
+        h: (x, z, d, b) => b + 0.4 + kitNoise(x * 1.5, z * 1.5) * 2.2 + kitStep(90, 280, d) * (10 + 16 * Math.max(0, kitNoise(x * 0.7 + 60, z * 0.7))),
+        color: (x, z, y, b) => (y - b > 7 || y > 8 ? 0x6d5f50 : kitNoise(x * 2.1, z * 2.1 + 9) > 0.2 ? 0x8a8068 : kitNoise(x * 3.1 + 40, z * 2.7) > 0.35 ? 0x7d6a55 : 0x988f82),
         tile: 12,
         mat: kitMat({
           roughness: 0.96, map: kitCanvas(256, 256, (x) => {
@@ -377,7 +380,7 @@
 
       hall(hw);
       S.forEach(({ fn, site }) => site && fn(site));
-      pipeRack(rk1.i0 + (rk1.seg >> 1)); pipeRack(rk2.i0 + (rk2.seg >> 1)); conveyor(cv.i0 + (cv.seg >> 1));
+      pipeRack(34); pipeRack(228); pipeRack(438); conveyor(668); conveyor(886);
 
       /* ---- 散件 ---- */
       const contTint = [0xab6d57, 0x2f6b78, 0xc08a2a, 0x5f7a4a, 0x8a8478, 0x705044], cont = [];
@@ -404,7 +407,7 @@
       kitInst(barrel, kitMat({ roughness: 0.6, metalness: 0.35 }), bl, { shadow: true });
       const pool = new THREE.CircleGeometry(1.3, 18); pool.rotateX(-Math.PI / 2);
       kitInst(pool, new THREE.MeshBasicMaterial({ color: 0x8dff3a }), toxic, { receive: false });
-      toxic.forEach((p) => kitGlow(0x7dff2a, 9, 0.34, p.x, 0.8, p.z));
+      toxic.forEach((p) => kitGlow(0x7dff2a, 9, 0.34, p.x, p.y + 0.75, p.z));
 
       // 轮胎墙、水泥墩
       const tyre = kitMerge([0, 1, 2].map((k) => kp(kTor(0.48, 0.24, 7, 14), k === 1 ? 0xb8b0a4 : 0x1d1b1a, 0, 0.24 + k * 0.44, 0, Math.PI / 2)));
@@ -415,8 +418,9 @@
         if (Math.abs(cr) < 0.42) return;
         const side = cr > 0 ? 1 : -1, o = (HALF_W + 3.6) * side, x = s.p.x + s.left.x * o, z = s.p.z + s.left.z * o, x2 = s.p.x - s.left.x * o, z2 = s.p.z - s.left.z * o;
         // 贴着弯道外侧摆
+        if (!kitClear(i, o) || !kitClear(i, -o)) return;
         const out = Math.hypot(x - a.p.x, z - a.p.z) > Math.hypot(x2 - a.p.x, z2 - a.p.z);
-        wall.push({ x: out ? x : x2, z: out ? z : z2, y: -0.1, ry: rnd() * 3 });
+        wall.push({ x: out ? x : x2, z: out ? z : z2, y: s.p.y - 0.1, ry: rnd() * 3 });
       });
       kitInst(tyre, kitMat({ roughness: 0.95 }), wall, { shadow: true });
 
@@ -424,13 +428,13 @@
       const tr = [kp(kBox(6, 0.14, 0.2), 0x8d7056, 0, 0.1, 0)];
       for (let k = 0; k < 10; k++) tr.push(kp(kBox(0.2 + (k % 3) * 0.5, 0.16 + (k % 2) * 0.4, 2.6 - (k % 4) * 0.5), [0x7c5c44, 0x5f5a54, 0x9f7854, 0x46504f][k % 4], Math.sin(k * 2.3) * 1.7, 0.3 + k * 0.12, Math.cos(k * 1.7) * 1.4, k * 0.4, k * 0.9, k * 0.3));
       const sc = kitSpots(rnd, 34, HALF_W + 6, 56, 2).map((p) => ({ ...p, s: 0.8 + rnd() }));
-      if (scrap) for (let k = 0; k < 26; k++) { const a = rnd() * 6.3, r = rnd() * 9; sc.push({ x: scrap.x + Math.cos(a) * r, z: scrap.z + Math.sin(a) * r, y: Math.max(0, 4.4 - r * 0.5) * rnd(), ry: rnd() * 6, rx: rnd() - 0.5, s: 1.2 + rnd() * 1.2 }); }
+      if (scrap) for (let k = 0; k < 26; k++) { const a = rnd() * 6.3, r = rnd() * 9; sc.push({ x: scrap.x + Math.cos(a) * r, z: scrap.z + Math.sin(a) * r, y: scrap.y + Math.max(0, 4.4 - r * 0.5) * rnd(), ry: rnd() * 6, rx: rnd() - 0.5, s: 1.2 + rnd() * 1.2 }); }
       kitInst(kitMerge(tr), M.paint, sc, { shadow: true });
 
       // 钠灯路灯，三盏里坏一盏
       const lamps = kitRoadside(32, HALF_W + 3.4, true).filter((p) => !KIT.keep.slice(0, 5).some((k) => Math.hypot(k.x - p.x, k.z - p.z) < 26));
       kitInst(kitMerge([kp(kCyl(0.13, 0.2, 9, 7), 0x5c4a3c, 0, 4.5, 0), kp(kBox(0.14, 0.14, 2.6), 0x5c4a3c, 0, 8.9, 1.2), kp(kBox(0.6, 0.24, 1.1), 0x3c342e, 0, 8.85, 2.5)]), M.paint, lamps);
-      const lit = lamps.filter((p, k) => k % 3).map((p) => ({ x: p.x + Math.sin(p.ry) * 2.5, z: p.z + Math.cos(p.ry) * 2.5, y: 8.68, ry: p.ry }));
+      const lit = lamps.filter((p, k) => k % 3).map((p) => ({ x: p.x + Math.sin(p.ry) * 2.5, z: p.z + Math.cos(p.ry) * 2.5, y: p.y + 8.68, ry: p.ry }));
       kitInst(kBox(0.5, 0.1, 0.95), new THREE.MeshBasicMaterial({ color: 0xffd28a }), lit, { receive: false });
       lit.forEach((p) => kitGlow(0xffa040, 5, 0.55, p.x, p.y - 0.2, p.z));
 
@@ -446,6 +450,7 @@
       const far = [], stk = [];
       for (let k = 0; k < 70; k++) {
         const a = rnd() * 6.283, r = 370 + rnd() * 240, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 14 + rnd() * 34;
+        if (kitLocate(x, z).d < 120) continue;                    // 别贴着赛道，剪影只适合远看
         far.push({ x, y: h / 2, z, ry: rnd() * 3, sx: 22 + rnd() * 50, sy: h + 20, sz: 20 + rnd() * 30 });
         if (k % 2) stk.push({ x: x + 14, y: 30, z, sx: 1, sz: 1, sy: 60 + rnd() * 60 });
       }
@@ -454,6 +459,11 @@
       kitInst(kCyl(2.2, 3.6, 1, 10), farMat, stk, { receive: false });
 
       kitParticles(rnd, { n: 900, y: [0.2, 18], speed: 0.35, sway: 1.8, size: 0.17, color: 0xffdca8, opacity: 0.6, spread: 34 });
+      // 收集物：金齿轮
+      const gear = [kp(kTor(0.42, 0.13, 6, 20), 0xffb52e, 0, 0, 0), kp(kTor(0.16, 0.06, 5, 12), 0xfff0b0, 0, 0, 0)];
+      for (let k = 0; k < 8; k++) { const a = k * 0.7854; gear.push(kp(kBox(0.2, 0.24, 0.2), 0xffc94a, Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0, 0, 0, a)); }
+      for (let k = 0; k < 3; k++) gear.push(kp(kBox(0.8, 0.08, 0.1), 0xff9a1e, 0, 0, 0, 0, 0, k * 1.047));
+      TrackFun.build({ pad: 0xffc02e, ramp: 0xffb02e, side: 0x7a746a, pier: 0x8d877e, geo: kitMerge(gear), geoMat: kitGlowMat() });
     }
 
     function preview(x, W, H, rnd) {

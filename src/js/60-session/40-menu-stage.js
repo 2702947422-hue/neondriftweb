@@ -596,6 +596,8 @@
     carState.burstWindow = 0; carState.burstDur = 1; carState.burstPower = 0; carState.prevUp = false;
     carState.launchT = 0; carState.launchCd = 0; carState.upTapAt = -9;
     carState.slopeVis = 0; carState.roadSlope = 0;
+    carState.vy = 0; carState.airH = 0; carState.airT = 0;
+    TrackFun.reset();
     race.lap = 1; race.best = Infinity; race.totalStart = 0; race.lapStart = 0;
     race.back = 0; race.drift = 0; race.combo = 1; race.maxCombo = 1;
     race.state = 'menu';
@@ -762,6 +764,7 @@
     return Math.min(i, GRADES.length - 1);
   }
   function noteGradeBest(t, i) {
+    t = recKey(t);
     if (i <= (gradeBest[t] == null ? -1 : gradeBest[t])) return false;
     gradeBest[t] = i;
     try { localStorage.setItem(LS_GRADE, JSON.stringify(gradeBest)); } catch (e) {}
@@ -791,7 +794,7 @@
     const isNew = noteGradeBest(carState.track, i);
     const bestEl = $('resGradeBest');
     if (bestEl) {
-      const best = gradeBest[carState.track];
+      const best = gradeBest[recKey(carState.track)];
       bestEl.innerHTML = '本 赛 道 最 高 ' + GRADES[best] + (isNew ? ' · 新 纪 录' : '');
       bestEl.style.color = isNew ? GRADE_COLOR[i] : 'rgba(255,255,255,.44)';
     }
@@ -900,7 +903,7 @@
     // 通关记录：集齐全部地图 + 每图冲进目标时间，才解锁限定车
     const hadLambo = lamboUnlocked();
     const firstClear = !tracksDone.has(carState.track);
-    const prevTotalBest = parBest[carState.track] || 0;
+    const prevTotalBest = parBest[recKey(carState.track)] || 0;
     tracksDone.add(carState.track);
     saveTracksDone();
     noteParBest(carState.track, total);
