@@ -8754,7 +8754,6 @@ THREE.GLTFLoader = GLTFLoader;
     t: '#5df3ff',        // MODEL 3 · 冰青
     l: '#ff2f7a',        // AVENTADOR · 霓虹粉
     f12: '#8a4bff',      // F12 BERLINETTA · 紫电
-    lcr: '#ffffff',      // AVENTADOR SV 典藏 · 纯白
     lsv: '#1f7a45',      // REVUELTO SV 典藏 · 曼蒂斯绿
     evo: '#eef1f5',      // ALFA EVO · 银白
     hr: '#ffffff',       // 幻刃 · 原厂彩色涂装（白＝不改色，选色后整车染色）
@@ -8804,9 +8803,9 @@ THREE.GLTFLoader = GLTFLoader;
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488') ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488') ? 3 : 0);
     // EVO / 战刃 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;
@@ -17829,19 +17828,6 @@ THREE.GLTFLoader = GLTFLoader;
       camBack: -0.24, camHeight: -0.14, lookY: 0.72, menuRad: 11.9,
       perf: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 }
     },
-    // 典藏版兰博 REVUELTO（2026-12-23 换新高模：车长 4.45、车宽 1.96、车高 1.11，
-    // 轴距 2.46、胎半径约 0.33，按 revuelto_hd 实测 ×0.90。
-    // 胎宽/轮距按反馈收窄内收，后轴向后平移 28mm；轮径收小到后 .326 / 前 .306 后，
-    // 车壳同步再降低 32mm（bodyY=-0.058），避免小轮与轮拱之间空隙过大、视觉离地偏高。
-    lcr: {
-      wheelR: 0.326, wheelRF: 0.306, tireW: 0.276, tireWF: 0.242, rimR: 0.260,
-      track: 0.742, axleF: 1.236, axleR: -1.250, bodyY: -0.058,
-      contactW: 3.5, contactL: 4.7, glowW: 4.7, glowL: 5.4, poolZ: 7.8,
-      flameX: 0.18, flameY: 0.260, flameZ: -2.08,
-      smokeX: 0.90, smokeBack: 1.22,
-      camBack: -0.10, camHeight: -0.05, lookY: 0.86, menuRad: 11.4,
-      perf: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 }
-    },
     // 典藏兰博基尼 SV（2026-12-25 新增）：车长 4.45、前后轴 z=+1.236 / -1.250 与 lcr 同一套程序轮位，
     // 车壳自带贴地（bodyY 只留 4mm 防闪烁余量），轮径/胎宽沿用兰博那套，性能再抬一档。
     lsv: {
@@ -17867,7 +17853,6 @@ THREE.GLTFLoader = GLTFLoader;
     evo: { acc: 1.19, top: 1.165, grip: 1.17, yaw: 1.07, stab: 1.40 },
     hr: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 },
     f1: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 },
-    lcr: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 },
     lsv: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
   };
 
@@ -19131,7 +19116,6 @@ THREE.GLTFLoader = GLTFLoader;
     evo: { w: 0.30, noFront: true, noRear: true, rearK: 0.58 },
     hr: { w: 0.30, noFront: true, noRear: true },      // 幻刃：同壳型，前后牌照都不挂
     f1: { w: 0.30, noFront: true, noRear: true },      // SF-26：F1 本来不挂牌照
-    lcr: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博：前后牌照都不挂
     lsv: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博 SV：同样不挂牌照
     g: { w: 0.32, noFront: true, noRear: true },     // G63 高模：前后牌照不挂
     f488: { w: 0.30, noFront: true, noRear: true },  // 488 Pista 高模：前后牌照不挂
@@ -20460,105 +20444,6 @@ THREE.GLTFLoader = GLTFLoader;
     if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
   }
 
-  /* ===== 兰博基尼 REVUELTO 典藏版：2026-12-23 替换的 HD 烘焙车身（约 29 万面 / 4K 底色 + 2K 法线） =====
-     离线处理：丢弃四个独立轮节点（统一走游戏程序轮与改装件），车长归一到 4.45、贴地、车头 +Z，
-     gltfpack 减面 35% + 量化，法线转 q92 JPEG，包体约 11MB。同源 pub/lcr_rev.glb。 */
-  const LCR_GLB = { url: mediaURL('lcr_rev.glb?v=2'), timeout: 30000, ready: null, failed: false, loading: false, tries: 0 };
-  let lcrWheels = [];   // 兼容旧逻辑：新车包无自带轮节点，始终为空
-  const LCR_MAT = {};
-  function lcrMat(src) {
-    if (LCR_MAT.body) return LCR_MAT;
-    let map = null, nmap = null;
-    if (src) src.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      if (!map && o.material.map) map = o.material.map;
-      if (!nmap && o.material.normalMap) nmap = o.material.normalMap;
-    });
-    if (map) {
-      try {
-        map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = 8;
-        map.wrapS = THREE.ClampToEdgeWrapping; map.wrapT = THREE.ClampToEdgeWrapping;
-        map.minFilter = THREE.LinearMipmapLinearFilter;
-        map.magFilter = THREE.LinearFilter;
-        map.generateMipmaps = true;
-        // 4K 烘焙底色里有压缩颗粒/细砂感。只做不到 1px 的极轻高斯柔化，
-        // 压掉漆面噪点，同时保留灯腔、接缝和拉花边缘；不处理 normalMap，避免把结构起伏抹平。
-        const srcImg = map.image;
-        if (srcImg && srcImg.width >= 2048) {
-          const cv = document.createElement('canvas');
-          cv.width = srcImg.width; cv.height = srcImg.height;
-          const ctx = cv.getContext('2d');
-          ctx.filter = 'blur(0.55px)';
-          ctx.drawImage(srcImg, 0, 0, cv.width, cv.height);
-          map.image = cv;
-        }
-        map.needsUpdate = true;
-      } catch (e) {}
-    }
-    if (nmap) {
-      try {
-        nmap.anisotropy = 8;
-        nmap.wrapS = THREE.ClampToEdgeWrapping; nmap.wrapT = THREE.ClampToEdgeWrapping;
-        nmap.minFilter = THREE.LinearMipmapLinearFilter;
-        nmap.magFilter = THREE.LinearFilter;
-        nmap.generateMipmaps = true;
-        nmap.needsUpdate = true;
-      } catch (e) {}
-    }
-    // 整壳烘焙图集：漆面、玻璃、碳件、内饰全在图里，单材质 + 清漆层拉出镜面；
-    // 法线贴图保留接缝/进气槽/灯腔的细微起伏。源模型是双面导出，用 DoubleSide 避免内腔漏面。
-    LCR_MAT.body = new THREE.MeshPhysicalMaterial({
-      map: map || null, normalMap: nmap || null,
-      normalScale: new THREE.Vector2(0.16, 0.16),
-      color: 0xffffff, metalness: 0.46, roughness: 0.14,
-      clearcoat: 1.0, clearcoatRoughness: 0.020, envMapIntensity: 1.86, side: THREE.DoubleSide
-    });
-    return LCR_MAT;
-  }
-  function loadLcrGLB() {
-    if (LCR_GLB.ready || LCR_GLB.loading) return;
-    // 早期触发时 GLTFLoader 偶尔还没挂到 THREE 上（脚本解析顺序 / 缓存），等一下再试
-    if (!THREE.GLTFLoader) { setTimeout(loadLcrGLB, 700); return; }
-    if (LCR_GLB.failed) { if (LCR_GLB.tries >= 3) return; LCR_GLB.failed = false; }
-    LCR_GLB.tries++;
-    LCR_GLB.loading = true;
-    glbLoad(LCR_GLB, (gltf) => {
-      const src = gltf.scene;
-      const M = lcrMat(src);
-      src.traverse((o) => {
-        if (!o.isMesh) return;
-        o.material = M.body;
-        o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
-      });
-      LCR_GLB.ready = src; LCR_GLB.loading = false;
-      try { scheduleThumbs(); } catch (e) {}
-      if (carState.model === 'lcr') {
-        buildCar(carState.color);
-        if (carGroup) {
-          carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
-          carGroup.rotation.set(0, carState.yaw, 0);
-        }
-        try { showSig = ''; syncShowCar(); } catch (e) {}
-      }
-    }, () => {
-      LCR_GLB.failed = true; LCR_GLB.loading = false;
-      // 慢链路 / 首次拉取失败：1.5 秒后再试，最多 3 次
-      if (LCR_GLB.tries < 3) setTimeout(loadLcrGLB, 1500);
-    });
-  }
-  // 车漆色 = 乘在图集上的颜色：原图是灰漆，白色即原厂；换色只压暗、不会盖掉玻璃与碳件
-  function applyLcrPaint() {
-    if (carState.model !== 'lcr' || !LCR_MAT.body) return;
-    const g = glossVal(carState.bodyGloss == null ? 1 : carState.bodyGloss);
-    LCR_MAT.body.color.set(carState.color || '#ffffff');
-    // 高光泽档压到接近镜面清漆：法线只保留接缝/灯腔起伏，避免烘焙压缩颗粒被清漆反射放大成噪点。
-    LCR_MAT.body.normalScale.set(0.10 + 0.08 * (1 - g), 0.10 + 0.08 * (1 - g));
-    LCR_MAT.body.roughness = 0.27 - 0.15 * g;
-    LCR_MAT.body.clearcoatRoughness = 0.070 - 0.054 * g;
-    LCR_MAT.body.envMapIntensity = 1.12 + 0.76 * g;
-    LCR_MAT.body.needsUpdate = true;
-  }
   /* ===== 典藏兰博基尼 SV：2026-12-25 新增的第二台兰博高模 =====
      源模型是 Z 向上、车头朝 -X 的 FBX 导出：离线已在根节点把坐标转成 Y 向上 / 车头 +Z，
      按前后轴对齐到 z=+1.236 / -1.250、车底贴地（车长约 4.45），内嵌贴图后减面到 45% 量化打包。
@@ -20822,81 +20707,6 @@ THREE.GLTFLoader = GLTFLoader;
     try { applyF488Paint(); } catch (e) {}
   }
 
-  function attachLcrGLB(g) {
-    if (!LCR_GLB.ready) { loadLcrGLB(); return; }
-    const olds = [];
-    g.traverse((o) => { if (o.userData && o.userData.lcrGLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.lcrGLB) olds.push(o); });
-    for (const o of olds) { if (o.parent) o.parent.remove(o); }
-    // 注意：只能隐藏程序化「网格」，不能把整组子节点（carShell 等）关掉——
-    // GLB 就挂在 carShell 里面，关掉整组会把模型一起藏了（第一次就踩了这个坑）
-    const wrap = new THREE.Group();
-    const clone = LCR_GLB.ready.clone(true);
-    wrap.add(clone);
-    // 车身壳体按 bodyY 降低，程序轮/阴影/物理轴不动；默认保留 4mm 离地防闪烁余量。
-    wrap.position.set(0, Number.isFinite(CAR_SPEC.lcr.bodyY) ? CAR_SPEC.lcr.bodyY : 0.004, 0);
-    wrap.userData.lcrGLB = true;
-    let host = g;
-    if (carShell) { let p = carShell; while (p) { if (p === g) { host = carShell; break; } p = p.parent; } }
-    host.add(wrap);
-    // 自带轮节点一律不转：旧包 w00..w11 是硬切出来的（胎肩撕裂/卡钳连带），Revuelto 包
-    // 虽有干净的 wheel_FL..RR，但为了和 EVO 共用轮毂样式/色调/卡钳改装，同样隐藏，
-    // 车轮统一走游戏程序化轮毂。车身网格内烘焙的刹车盘/卡钳由程序轮深色鼓遮挡。
-    lcrWheels = [];
-    clone.traverse((o) => {
-      if (o.name && /^(w[01][01]|wheel_(FL|FR|RL|RR)(_mesh)?)$/.test(o.name)) o.visible = false;
-    });
-    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
-
-    // Revuelto 车包在轮腔内侧烘了一圈车漆色的“内壁片”，程序轮比原厂薄，
-    // 从车后就能看到这些偏黄/铜色的碎面，左右形状还不一样。给两个后轮各加一段
-    // 哑黑轮腔护圈盖住它：半径比胎大 10%，角度只取轮后下方→后上方，
-    // 不横穿胎底、不下探到地面，左右同一套参数只镜像 x。
-    try {
-      if (!g.userData.lcrRearArch) {
-        g.userData.lcrRearArch = true;
-        const archDark = new THREE.MeshStandardMaterial({ color: 0x070809, roughness: 0.95, metalness: 0.02, envMapIntensity: 0.06, side: THREE.DoubleSide });
-        const makeArc = (rIn, width, t0, t1, segs) => {
-          const pos = []; const idx = [];
-          for (let i = 0; i <= segs; i++) {
-            const t = t0 + (t1 - t0) * (i / segs);
-            const y = Math.cos(t) * rIn, z = Math.sin(t) * rIn;
-            pos.push(-width / 2, y, z, width / 2, y, z);
-          }
-          for (let i = 0; i < segs; i++) {
-            const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-            idx.push(a, b, c, b, d, c);
-          }
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          geo.setIndex(idx); geo.computeVertexNormals();
-          return geo;
-        };
-        for (const w of wheels) {
-          if (w.front) continue;
-          const c = new THREE.Vector3();
-          w.pivot.getWorldPosition(c);
-          g.worldToLocal(c);
-          const arc = new THREE.Mesh(makeArc(w.r * 1.10, w.r * 0.92, Math.PI * 1.18, Math.PI * 1.62, 20), archDark);
-          arc.name = 'lcr_rear_arch';
-          arc.position.copy(c);
-          arc.castShadow = false; arc.receiveShadow = false;
-          g.add(arc);
-        }
-      }
-    } catch (eArch) { console.warn('LCR rear arch skipped', eArch); }
-    const inWrap = (o) => { let p = o; while (p) { if (p === wrap) return true; p = p.parent; } return false; };
-    const inWheel = (o) => { let p = o; while (p) { if (p.userData && p.userData.wheel) return true; p = p.parent; } return false; };
-    g.traverse((o) => {
-      if (!o.isMesh || inWrap(o) || inWheel(o)) return;
-      if (o === carShadow || o === bellyShadow) return;
-      o.visible = false;
-    });
-    g.userData.lcrGLB = true;
-    applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
-    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
-  }
-  // lcr（典藏兰博）已下架、不进车库，不再开机预载 6.9MB 的 lcr_rev.glb；选中时才按需加载。
   // 按需加载：只有选到阿尔法EVO 时才会去拉 evo.glb（7MB），其他车型不下载
   function buildCar(colorHex) {
     // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
@@ -20905,14 +20715,13 @@ THREE.GLTFLoader = GLTFLoader;
     if (carGroup) {
       scene.remove(carGroup);
       // 重要：高模 EVO 的几何是所有副本共享的，重建车时不能 dispose，否则车身直接消失（只剩轮子）
-      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lcrGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB)) return true; p = p.parent; } return false; };
+      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB)) return true; p = p.parent; } return false; };
       carGroup.traverse((o) => {
         if (o.geometry && !sharedGeo(o)) o.geometry.dispose();
       });
     }
     wheels = [];
     evoWheels = [];
-    lcrWheels = [];
     boostFlames = [];
     liveryUniforms.length = 0;
     carArchDeck = null;
@@ -21014,9 +20823,6 @@ THREE.GLTFLoader = GLTFLoader;
         buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
         evoProcCount = g.children.length;
       }
-    } else if (carState.model === 'lcr') {
-      // 典藏兰博：高模就绪就只用 GLB；没就绪先拿限定兰博车身顶着，下载完自动重建
-      if (!LCR_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'lsv') {
       // 典藏兰博 SV：同一套逻辑，模型没到先用限定兰博车身顶着
       if (!LSV_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -21608,7 +21414,6 @@ THREE.GLTFLoader = GLTFLoader;
     }
     carGroup = g;
     if (carState.model === 'evo') attachEvoGLB(g);
-    if (carState.model === 'lcr') attachLcrGLB(g);
     if (carState.model === 'lsv') attachLsvGLB(g);
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
@@ -24486,14 +24291,6 @@ THREE.GLTFLoader = GLTFLoader;
         if (w.userData.front) w.rotation.y = lerp(w.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
       }
     }
-    // 典藏兰博：四个轮子是模型自带节点（胎半径 0.312，与地面同速）
-    if (lcrWheels.length) {
-      const rr = 0.312;
-      for (const w of lcrWheels) {
-        w.rotation.x += (c.vLong * dt) / rr;
-        if (w.userData.front) w.rotation.y = lerp(w.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
-      }
-    }
     // 车轮
     for (const w of wheels) {
       w.spin.rotation.x += (c.vLong * dt) / (w.r || (carSpec ? carSpec.wheelR : 0.345));
@@ -26920,7 +26717,6 @@ THREE.GLTFLoader = GLTFLoader;
     l: ['AVENTADOR', '限定 · 兰博基尼', '全图通关且每图达标才解锁：加速、极速、抓地、稳定全面抬升。'],
     f12: ['F12 BERLINETTA', '限定 · 法拉利 V12', '前置 V12 长车头 GT：全图通关且每图达标解锁，极速再上一档、车身更稳。'],
     evo: ['ALFA EVO', '顶级 · 意大利概念', '中置概念超跑，全车最高等级：低趴姿态、门后大侧面进气槽、双刀尾翼；加速、极速、抓地、稳定四项全满。'],
-    lcr: ['REVUELTO', '典藏 · 兰博基尼', '2026 全新旗舰高模 + 4K 原厂烘焙贴图：全图达标后再用游戏币解锁；加速、极速、抓地全面抬升，车身最稳。'],
     lsv: ['REVUELTO SV', '典藏 · 兰博基尼 SV', '2026-12-25 新增的第二台兰博高模：独立车漆、独立改装存档，曼蒂斯绿出厂色；动力与抓地再抬一档，是全车库最快的一台。'],
     hr: ['幻 刃', '概念 · APOLLO EVO', '2026-12-27 新增：Apollo Project EVO「2022 updated」低模版，全车 5.5 万面、原厂彩色涂装（熔岩橙 + 青蓝渐变）原样保留；低趴宽体加贯穿尾灯，加速、极速、抓地三项为全车库最高。'],
     f1: ['SF-26', 'F1 · 方程式赛车', '2026-12-27 新增：Ferrari 2026 赛季 F1 赛车（开轮式单座），27.2 万面高模、原厂赞助涂装与细长尾翼；零百最快、下压力最强，靠抓地和转向吃弯，直线极速也压得住全场。']
@@ -29135,7 +28931,7 @@ THREE.GLTFLoader = GLTFLoader;
     const glbOk = m === 'f1' ? !!F1_GLB.ready
       : (m === 'hr' ? !!HR_GLB.ready
       : (m === 'evo' ? !!EVO_GLB.ready
-        : (m === 'lcr' ? !!LCR_GLB.ready : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : true))))));
+        : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : true)))));
     return 'v4|' + (glbOk ? 'h' : 'p') + '|' + m + '|' + l.color + '|' + (l.decals.side + '/' + l.decals.hood + '/' + l.decals.wing)
       + '|' + l.nitroIdx + '|' + (l.wingIdx || 0) + '|' + (l.hoodIdx || 0)
       + '|' + Math.round(l.wingGloss * 100) + '|' + (l.decalSpot || 0)
@@ -29156,7 +28952,6 @@ THREE.GLTFLoader = GLTFLoader;
       return false;
     }
     if (m === 'evo') { if (!EVO_GLB.ready) { loadEvoGLB(); return true; } return false; }
-    if (m === 'lcr') { if (!LCR_GLB.ready) { loadLcrGLB(); return true; } return false; }
     if (m === 'lsv') { if (!LSV_GLB.ready) { loadLsvGLB(); return true; } return false; }
     if (m === 'g') { if (!G63_GLB.ready) { loadG63GLB(); return true; } return false; }
     if (m === 'f488') { if (!F488_GLB.ready) { loadF488GLB(); return true; } return false; }
@@ -29181,7 +28976,7 @@ THREE.GLTFLoader = GLTFLoader;
     // 各车型的专属涂装管线（实车 rebuildLookCar 用的同一套），不跑这一步高模车会是一块未着色的黑件
     try { applyEvoPaint(); } catch (e) {}
     try { applyEvoBake(); } catch (e) {}
-    try { applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} } catch (e) {}
+    try { try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} } catch (e) {}
     const clone = carGroup.clone(true);
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
@@ -29646,8 +29441,8 @@ THREE.GLTFLoader = GLTFLoader;
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488';
-    const baked = evo || lcr;
+    const bakedCar = carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488';
+    const baked = evo || bakedCar;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
       const el = $(id);
@@ -29670,9 +29465,7 @@ THREE.GLTFLoader = GLTFLoader;
       ? 'G63 AMG 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'lsv')
       ? '典藏兰博 SV 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (lcr
-      ? '典藏兰博是整壳高模 + 原厂图集：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : 'EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。');
+      : 'EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。';
     if (!baked) return;
     const wrap = $('evoSwatches');
     if (wrap && !wrap.__built) {
@@ -29694,7 +29487,7 @@ THREE.GLTFLoader = GLTFLoader;
             carGroup.rotation.y = carState.yaw;
           }
           applyEvoBake();
-          applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
+          try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
           paintTune();
           if (typeof syncShowCar === 'function') syncShowCar();
           Sfx.blip(560, 0.06, 0.05, 'sine', 0);
@@ -29712,7 +29505,7 @@ THREE.GLTFLoader = GLTFLoader;
           if (gv) gv.textContent = gs.value;
           applyGloss();
           applyEvoBake();
-          applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
+          try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
         });
       }
     }
@@ -29730,7 +29523,7 @@ THREE.GLTFLoader = GLTFLoader;
   // 取消本车全部改装：所有档位回到出厂值，并把这台车的改装存档清掉
   function resetAllLook() {
     const m = carState.model;
-    const top = (m === 'evo' || m === 'lcr' || m === 'lsv' || m === 'g');
+    const top = (m === 'evo' || m === 'lsv' || m === 'g');
     carState.color = factoryColor(m);
     carState.solid = 0;
     carState.decal = 'none';
@@ -29779,7 +29572,7 @@ THREE.GLTFLoader = GLTFLoader;
     paintTune();
     applyEvoPaint();
     applyEvoBake();
-    applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
+    try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {}
     paintEvoTune();
     if (typeof syncShowCar === 'function') syncShowCar();
   }
@@ -29836,7 +29629,7 @@ THREE.GLTFLoader = GLTFLoader;
   }
 
   // 典藏车（EVO 等）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','hr','lcr','lsv','g','f488'].includes(carState.model);
+  const rimFree = () => ['evo','hr','lsv','g','f488'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();
@@ -29963,7 +29756,7 @@ THREE.GLTFLoader = GLTFLoader;
 
   /* ---------------- 改装页实时预览台 ----------------
      一块常驻的小 3D 画面：改车漆 / 轮毂样式 / 轮毂涂装 / 喷绘 / 光泽，画面上立刻就是那台车的新样子，
-     并且缓慢自转；和车库缩略图走同一条上色管线（applyEvoPaint / applyLcrPaint），
+     并且缓慢自转；和车库缩略图走同一条上色管线（applyEvoPaint / applyLsvPaint），
      所以"预览 = 实车"，不会再出现预览和车库/比赛里不一样的情况。 */
   let pvRnd = null, pvScene = null, pvCam = null, pvClone = null, pvBox = null;
   let pvAz = -0.95, pvOn = false, pvT = 0, pvTimer = 0, pvSig = '', pvStruct = '', pvLate = 0, pvSoft = 0, pvW = 0, pvH = 0;
@@ -30037,7 +29830,7 @@ THREE.GLTFLoader = GLTFLoader;
     // 高模车的专属涂装管线，实车就是靠这几步上色的
     try { applyEvoPaint(); } catch (e) {}
     try { applyEvoBake(); } catch (e) {}
-    try { applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} } catch (e) {}
+    try { try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} } catch (e) {}
     const clone = carGroup.clone(true);
     clone.position.set(0, 0, 0);
     clone.rotation.set(0, 0, 0);
@@ -30790,7 +30583,7 @@ THREE.GLTFLoader = GLTFLoader;
           return;
         }
         // 限定车：未通关全部地图时锁定
-        if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lcr' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
+        if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
           const all = trackKeys().length;
           const mk = n.dataset.model;
           // 第一次点：先让它上车模预览；已经在预览这台时再点，才走解锁/购车引导
@@ -30849,8 +30642,8 @@ THREE.GLTFLoader = GLTFLoader;
   const LS_COIN = 'neondrift.coins.v1';
   const LS_OWN = 'neondrift.owned.v1';
   // 经济：一局干净跑法约 120~340；限定车定价 1,500（跑几局就能买）
-  const CAR_PRICE = { l: 1500, f12: 1500, lcr: 2000, lsv: 2400 };
-  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lcr: 'REVUELTO 典藏', lsv: 'REVUELTO SV 典藏' };
+  const CAR_PRICE = { l: 1500, f12: 1500, lsv: 2400 };
+  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lsv: 'REVUELTO SV 典藏' };
   const PAINT_PRICE = { '#f2f5ff': 120, '#15161c': 120, '#8a4bff': 120 };
   const RIM_PRICE = { 1: 160, 2: 200 };
   const RIMTONE_PRICE = { 1: 100, 2: 100 };
@@ -30890,7 +30683,7 @@ THREE.GLTFLoader = GLTFLoader;
   const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i];
   const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]);
   // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁
-  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lcr' && m !== 'lsv') || (lamboUnlocked() && !!owned.cars[m]);
+  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lsv') || (lamboUnlocked() && !!owned.cars[m]);
 
   // 两段式确认：先报价格，3.5 秒内再点一次才扣币，避免误触
   let buyArm = { key: '', until: 0 };
@@ -32328,7 +32121,6 @@ THREE.GLTFLoader = GLTFLoader;
       f1: () => (window.F1_GLB),
       hr: () => (window.HR_GLB),
       evo: () => (window.EVO_GLB),
-      lcr: () => (window.LCR_GLB),
       lsv: () => (window.LSV_GLB),
       g: () => (window.G63_GLB),
       f488: () => (window.F488_GLB)
@@ -32338,7 +32130,6 @@ THREE.GLTFLoader = GLTFLoader;
       if (carState.model === 'f1' && typeof F1_GLB !== 'undefined') holder = F1_GLB;
       else if (carState.model === 'hr' && typeof HR_GLB !== 'undefined') holder = HR_GLB;
       else if (carState.model === 'evo' && typeof EVO_GLB !== 'undefined') holder = EVO_GLB;
-      else if (carState.model === 'lcr' && typeof LCR_GLB !== 'undefined') holder = LCR_GLB;
       else if (carState.model === 'lsv' && typeof LSV_GLB !== 'undefined') holder = LSV_GLB;
       else if (carState.model === 'g' && typeof G63_GLB !== 'undefined') holder = G63_GLB;
       else if (carState.model === 'f488' && typeof F488_GLB !== 'undefined') holder = F488_GLB;
@@ -32349,7 +32140,6 @@ THREE.GLTFLoader = GLTFLoader;
       if (carState.model === 'f1') { if (F1_GLB.failed) retryF1GLB(); else loadF1GLB(); }
       else if (carState.model === 'hr') { if (HR_GLB.failed) retryHuanrenGLB(); else loadHuanrenGLB(); }
       else if (carState.model === 'evo') loadEvoGLB();
-      else if (carState.model === 'lcr') loadLcrGLB();
       else if (carState.model === 'lsv') loadLsvGLB();
       else if (carState.model === 'g') loadG63GLB();
       else if (carState.model === 'f488') loadF488GLB();
@@ -33683,7 +33473,7 @@ THREE.GLTFLoader = GLTFLoader;
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const m0 = carState.model;
-    const key = m0 === 'f1' ? 'f1GLB' : (m0 === 'lsv' ? 'lsvGLB' : (m0 === 'g' ? 'g63GLB' : (m0 === 'f488' ? 'f488GLB' : (m0 === 'lcr' ? 'lcrGLB' : (m0 === 'hr' ? 'hrGLB' : (m0 === 'evo' ? 'evoGLB' : ''))))));
+    const key = m0 === 'f1' ? 'f1GLB' : (m0 === 'lsv' ? 'lsvGLB' : (m0 === 'g' ? 'g63GLB' : (m0 === 'f488' ? 'f488GLB' : (m0 === 'hr' ? 'hrGLB' : (m0 === 'evo' ? 'evoGLB' : '')))));
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {
@@ -33714,9 +33504,8 @@ THREE.GLTFLoader = GLTFLoader;
         : (m1 === 'lsv' ? !!LSV_GLB.ready
         : (m1 === 'g' ? !!G63_GLB.ready
         : (m1 === 'f488' ? !!F488_GLB.ready
-        : (m1 === 'lcr' ? !!LCR_GLB.ready
-          : (m1 === 'hr' ? !!HR_GLB.ready
-            : !!EVO_GLB.ready)))))
+        : (m1 === 'hr' ? !!HR_GLB.ready
+          : !!EVO_GLB.ready))))
       // 高模已就绪却没有挂载根/可见网格：挂载被切图销毁或移除，需要重建。
       // 高模仍在加载时保留程序 fallback，不用少量网格数误触发重建。
       bodyMissing = glbReady && (high.roots === 0 || high.visible === 0);
@@ -36039,7 +35828,7 @@ THREE.GLTFLoader = GLTFLoader;
       used: !!(showFig && showFig.userData && showFig.userData.girl) }),
     get renderer() { return renderer; }, get camera() { return camera; },
     carState, race, input, music: Music,
-    buildCar, applyLcrPaint, applyLsvPaint, startRaceFlow, loadLcrGLB, loadLsvGLB, get carGroup() { return carGroup; },
+    buildCar, applyLsvPaint, startRaceFlow, loadLsvGLB, get carGroup() { return carGroup; },
     lsv: () => ({ ready: !!LSV_GLB.ready, failed: !!LSV_GLB.failed, loading: !!LSV_GLB.loading, tries: LSV_GLB.tries,
       attached: !!(carGroup && (() => { let f = false; carGroup.traverse((o) => { if (o.userData && o.userData.lsvGLB) f = true; }); return f; })()),
       meshes: (() => { let n = 0; if (carGroup) carGroup.traverse((o) => { if (o.isMesh && o.visible && o.userData && (o.userData.lsvPaint || o.userData.lsvGlass || o.parent && o.parent.userData.lsvGLB)) n++; }); return n; })() }),
@@ -36052,9 +35841,6 @@ THREE.GLTFLoader = GLTFLoader;
     f488Mat: () => ({ paint: F488_MAT.paint ? '#' + F488_MAT.paint.color.getHexString() : '' }),
     applyF488Paint, loadF488GLB,
     evoHd: () => ({ ready: !!EVO_GLB.ready, failed: !!EVO_GLB.failed, url: EVO_GLB.url }),
-    lcr: () => ({ ready: !!LCR_GLB.ready, failed: !!LCR_GLB.failed, loading: !!LCR_GLB.loading,
-      wheels: lcrWheels.length, fronts: lcrWheels.filter((w) => w.userData.front).length,
-      mats: (() => { const s = new Set(); if (carGroup) carGroup.traverse((o) => { if (o.isMesh && o.visible && o.material) s.add(o.material); }); return s.size; })() }),
     menuBgm: MenuBGM, sfx: Sfx, surf: Surf, sfxCtx: () => Sfx.ctx, getScene: () => scene,
     burstCfg: BurstCfg,
     nitroCan: NitroCan,
