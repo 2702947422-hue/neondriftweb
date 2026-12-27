@@ -399,6 +399,20 @@
     padding:1px 5px;border-radius:6px;white-space:nowrap;}
   .md.evolock{opacity:.62;filter:saturate(.5);}
   .md.evolock::after{content:'🔧 打 磨 中';color:#cfe8ff;border-color:rgba(120,200,255,.45);}
+  /* 未解锁车也能点开预览：卡片恢复亮度 + 青色虚线框 + 右上角“预览”角标 */
+  .md.pv{position:relative;opacity:1;filter:none;border-color:rgba(120,235,255,.85);
+    box-shadow:0 0 0 2px rgba(120,235,255,.18), 0 10px 22px rgba(20,180,255,.22);}
+  .md.pv .carart{opacity:1;}
+  .md.pv::before{content:'预 览';position:absolute;left:-4px;top:-8px;font-size:8.5px;letter-spacing:.06em;
+    color:#0b0f18;background:linear-gradient(120deg,#9df3ff,#7ad1ff);font-weight:700;
+    padding:1px 5px;border-radius:6px;white-space:nowrap;}
+  .md.pv.lock::after{color:#ffe6b0;}
+  .unlocktip.pv{color:#9df3ff;border-color:rgba(120,235,255,.4);}
+  /* 预览标记：展台车名后缀 / 车库信息卡角标 */
+  #showMeta.pv{color:#9df3ff;}
+  .pvtag{font-style:normal;font-size:.82em;letter-spacing:.04em;color:#0d1119;
+    background:linear-gradient(120deg,#9df3ff,#7ad1ff);border-radius:5px;padding:1px 5px;margin-left:2px;}
+  .carnote .pvtag{vertical-align:1px;}
   .md.legend{border-color:rgba(255,206,120,.55);
     background:linear-gradient(150deg, rgba(255,206,120,.18), rgba(255,63,164,.1));
     box-shadow:0 0 0 1px rgba(255,206,120,.12), 0 8px 22px rgba(255,150,40,.16);}
@@ -29303,7 +29317,9 @@ THREE.GLTFLoader = GLTFLoader;
     const mt = $('showMeta');
     if (mt) {
       const car = CAR_BLURB[carState.model] || CAR_BLURB.sports;
-      mt.textContent = car[0];
+      const pv = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
+      mt.textContent = car[0] + (pv ? ' · 预 览（未 解 锁）' : '');
+      mt.classList.toggle('pv', pv);
     }
   }
 
@@ -29695,11 +29711,12 @@ THREE.GLTFLoader = GLTFLoader;
     const nf = (friends && friends.friends) ? friends.friends.length : 0;
     const netOk = cloud.state === 'ok';
     const netSync = cloud.state === 'sync';
+    const pvCar = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
     grid.innerHTML =
       pcellHtml('通 关 地 图', d + ' <small>/ ' + n + '</small>', d >= n ? 'gold' : '') +
       pcellHtml('目 标 达 标', f + ' <small>/ ' + n + '</small>', f >= n ? 'gold' : '') +
       pcellHtml('限 定 车', unlocked ? '已解锁' : '未解锁', unlocked ? 'gold' : '') +
-      pcellHtml('当 前 战 车', car[0], 'hi', car[1]) +
+      pcellHtml(pvCar ? '预 览 车 型' : '当 前 战 车', car[0], 'hi', pvCar ? '未解锁 · 可看不可驾驶' : car[1]) +
       '<div class="psep">社 交 与 云 端</div>' +
       pcellHtml('好 友', nf + ' <small>位</small>', nf ? 'hi' : '') +
       pcellHtml('云 端 榜 单', netOk ? '在线' : (netSync ? '同步中' : '离线'), netOk ? 'hi' : '');
@@ -30185,7 +30202,9 @@ THREE.GLTFLoader = GLTFLoader;
     const tops = PERF_ROWS.slice().sort((a, b2) => (perf[b2[0]] || 0) - (perf[a[0]] || 0));
     const strong = tops.slice(0, 2).map((r) => r[1]).join(' / ');
     const weak = tops[tops.length - 1][1];
-    note.innerHTML = '<b>' + c[0] + '</b> · ' + c[1] + '<br>' + c[2] +
+    const pvNow = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
+    note.innerHTML = '<b>' + c[0] + '</b>' + (pvNow ? ' <i class="pvtag">预 览 · 未 解 锁</i>' : '') +
+      ' · ' + c[1] + '<br>' + c[2] +
       '<br><span style="color:rgba(255,255,255,.36)">强项：' + strong + ' · 弱项：' + weak + '</span>';
     renderCarStats();
     paintCarArt();
@@ -31290,6 +31309,11 @@ THREE.GLTFLoader = GLTFLoader;
   function showPane(name, quiet) {
     if (MENU_PANES.indexOf(name) < 0) name = 'driver';
     if (lookEditing) setLookEditing(false);
+    // 预览只允许在车库/车手两个页看车模；进改装、赛道、对战、排行、设置一律先退回真实车，
+    // 免得把未解锁车带进改装档案、房间报名或存档。
+    if (name !== 'garage' && name !== 'driver' && typeof garagePreview !== 'undefined' && garagePreview) {
+      try { exitGaragePreview(true); } catch (e) {}
+    }
     menuPane = name;
     Array.from(document.querySelectorAll('#mnav .mni')).forEach((n) => {
       n.classList.toggle('sel', n.dataset.pane === name);
@@ -31550,6 +31574,74 @@ THREE.GLTFLoader = GLTFLoader;
     });
   }
 
+  /* =========================================================
+     未解锁车预览
+     限定车在解锁前也能点开车模看看外形：
+     临时把 carState.model 指到预览车渲染（复用整车构建管线），
+     真实选择存在 garagePrevModel 里，退出预览 / 开赛 / 存档时都还原，
+     所以预览不会把未解锁车带进比赛，也不会写进存档。
+     ========================================================= */
+  let garagePreview = null;      // 正在预览的车型（null = 没有预览）
+  let garagePrevModel = null;    // 预览前的真实选中车型
+
+  function previewTip(mk) {
+    const el = $('unlockTip');
+    if (!el) return;
+    if (!garagePreview) {
+      el.classList.remove('pv');
+      try { refreshLamboCard(); } catch (e) {}
+      return;
+    }
+    const all = trackKeys().length;
+    const name = (CAR_LABEL[mk] || mk).toUpperCase();
+    const ownedCar = !!(CAR_PRICE[mk] && owned.cars[mk]);
+    const money = ownedCar
+      ? '游戏币已付，就差全图达标'
+      : '达标 ' + fastCount() + '/' + all + ' · 通关 ' + doneCount() + '/' + all +
+        (CAR_PRICE[mk] ? ' · 购车 ◆' + fmtCoin(CAR_PRICE[mk]) : '');
+    el.classList.add('pv');
+    el.textContent = '预览 · ' + name + '（未解锁，可看不可驾驶）· ' + money + ' · 再点一次卡片看解锁条件';
+  }
+
+  function paintPreviewCards() {
+    const wrap = $('models');
+    if (!wrap) return;
+    Array.from(wrap.children).forEach((m) => {
+      const isPv = !!garagePreview && m.dataset.model === garagePreview;
+      m.classList.toggle('pv', isPv);
+      m.classList.toggle('sel', isPv || (!garagePreview && m.dataset.model === carState.model));
+    });
+  }
+
+  function enterGaragePreview(mk) {
+    if (garagePreview === mk) return;
+    if (!garagePreview) garagePrevModel = carState.model;
+    garagePreview = mk;
+    carState.model = mk;
+    paintPreviewCards();
+    previewTip(mk);
+    if (typeof Sfx === 'object' && Sfx.blip) Sfx.blip(520, 0.1, 0.06, 'sine', 0);
+    scheduleGarageCarBuild();
+    // 展台同步成预览车，方便在车手页看整车
+    try { syncShowCar(); } catch (e) {}
+  }
+
+  function exitGaragePreview(restore) {
+    if (!garagePreview) return false;
+    const back = garagePrevModel || 'sports';
+    garagePreview = null;
+    garagePrevModel = null;
+    if (restore !== false) {
+      carState.model = back;
+      try { applyLook(back); } catch (e) {}
+      scheduleGarageCarBuild();
+      try { syncShowCar(); } catch (e) {}
+    }
+    paintPreviewCards();
+    previewTip(null);
+    return true;
+  }
+
   function buildModelPicker() {
     const wrap = $('models');
     if (!wrap) return;
@@ -31567,10 +31659,17 @@ THREE.GLTFLoader = GLTFLoader;
         // 限定车：未通关全部地图时锁定
         if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lcr' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
           const all = trackKeys().length;
+          const mk = n.dataset.model;
+          // 第一次点：先让它上车模预览；已经在预览这台时再点，才走解锁/购车引导
+          if (garagePreview !== mk) {
+            n.classList.remove('shake');
+            enterGaragePreview(mk);
+            toast('预览 ' + (CAR_LABEL[mk] || mk) + ' · 未解锁，可看不可驾驶');
+            return;
+          }
           n.classList.remove('shake');
           void n.offsetWidth;
           n.classList.add('shake');
-          const mk = n.dataset.model;
           // 第一道门槛：全图通关且每图冲进目标时间
           if (!lamboUnlocked()) {
             toast('限定车需先全图达标（达标 ' + fastCount() + '/' + all + ' · 通关 ' + doneCount() + '/' + all + '），再用游戏币解锁');
@@ -31583,13 +31682,25 @@ THREE.GLTFLoader = GLTFLoader;
               saveOwned();
               paintCarPrices();
               try { refreshLamboCard(); } catch (e) {}
-              setTimeout(() => { try { n.click(); } catch (e) {} }, 40);
+              setTimeout(() => {
+                try {
+                  // 买完直接把这台车正式选中（先退出预览再选）
+                  exitGaragePreview(false);
+                  garagePrevModel = null;
+                  carState.model = mk;
+                  applyLook(mk);
+                  paintPreviewCards();
+                  scheduleGarageCarBuild();
+                } catch (e) {}
+              }, 40);
             });
             return;
           }
           return;
         }
-        if (carState.model === n.dataset.model) return;
+        // 选中已解锁车：若有预览，先退掉预览再按正常流程选
+        if (garagePreview) exitGaragePreview(false);
+        if (carState.model === n.dataset.model) { paintPreviewCards(); return; }
         carState.model = n.dataset.model;
         Array.from(wrap.children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
         if (typeof Sfx === 'object' && Sfx.blip) Sfx.blip(430, 0.1, 0.07, 'sine', 0);
@@ -31840,6 +31951,8 @@ THREE.GLTFLoader = GLTFLoader;
       tip.classList.toggle('on', ok);
     }
     paintTrackPars();
+    // 预览提示优先：别让解锁文案把“预览中”覆盖掉
+    if (typeof garagePreview !== 'undefined' && garagePreview) { try { previewTip(garagePreview); } catch (e) {} }
   }
 
   // 赛道卡片上标出目标时间；达标的卡片描金
@@ -33928,6 +34041,8 @@ THREE.GLTFLoader = GLTFLoader;
     // 单人开跑：若还挂在房间里，先退出房间
     if (NET.mode === 'online') { leaveRoom(true); NET.mode = 'solo'; }
     race.totalLaps = LapsCfg.n;
+    // 未解锁车的预览只用于看车模，开赛前一定退回真实选中车
+    try { if (typeof garagePreview !== 'undefined' && garagePreview) exitGaragePreview(true); } catch (ePv) {}
     // 已下架的典藏兰博不能再进入比赛：旧入口/旧战绩恢复时改派战刃 EVOR。
     if (carState.model === 'lcr') {
       carState.model = 'evor';
