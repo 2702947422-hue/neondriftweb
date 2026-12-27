@@ -3357,7 +3357,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>12 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3365,7 +3365,6 @@
                 <div class="md" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
                 <div class="md" data-model="f"><span>F8 TRIBUTO</span><small>超 跑</small></div>
                 <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
-                <div class="md" data-model="r"><span>RAPTOR</span><small>皮 卡</small></div>
                 <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
@@ -9086,9 +9085,9 @@ THREE.GLTFLoader = GLTFLoader;
     launchCd: 0,     // 弹射冷却
     upTapAt: -9      // 上一次按前进键的时刻（双击检测）
   };
-  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr，恢复时统一转到当前可用的战刃 EVOR。
+  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr / r，恢复时统一转到当前可用的车型。
   function normalizeRetiredCar(m) {
-    return m === 'lcr' ? 'evor' : m;
+    return m === 'lcr' ? 'evor' : (m === 'r' ? 'sports' : m);
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;
