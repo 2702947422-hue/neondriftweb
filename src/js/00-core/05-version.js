@@ -9,4 +9,6 @@
     window.ND_VERSION = ND_VERSION;
     window.ND_BUILD = ND_BUILD;
   })();
+  // 素材网址的版本后缀：取文件内容 MD5 的前 10 位（清单 MEDIA_FILES 由 tools/build.mjs 生成）
+  const mediaVersion = (name) => '?v=' + MEDIA_FILES[name].md5.slice(0, 10);
 

@@ -500,7 +500,7 @@
   }
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
-    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p911: 'p9GLB' }[carState.model] || '';
+    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB' }[carState.model] || '';
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {

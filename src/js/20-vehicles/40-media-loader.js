@@ -8,19 +8,17 @@
   // 页面托管单应用上限 50MB，四个大模型挪到对象存储用绝对地址取；
   // 对象存储没配 CORS 或暂时不通时，自动回退到同源文件（pub 里还留着就照旧能玩）。
   const MEDIA_BASE = 'https://dirtrally.wuxianhuanjing.com/neon/';
-  const isAbsoluteMediaURL = (u) => /^(?:https?:)?\/\//i.test(String(u)) || /^(?:data|blob):/i.test(String(u));
-  const mediaURL = (name) => {
-    const u = String(name);
-    if (isAbsoluteMediaURL(u)) return u;
-    return MEDIA_BASE + u.replace(/^\.?\//, '');
-  };
+  // 素材清单 MEDIA_FILES 由构建生成：{ 文件名: { md5, size } }。版本号取自文件内容，换了文件网址自动跟着变，
+  // 不需要（也不允许）在代码里手写 ?v=。
+  const mediaURL = (name) => MEDIA_BASE + name + mediaVersion(name);
   const mediaLocal = (url) => {
     const u = String(url);
     return u.indexOf(MEDIA_BASE) === 0 ? u.slice(MEDIA_BASE.length) : '';
   };
+  const mediaInfo = (url) => MEDIA_FILES[mediaLocal(url).split('?')[0]];
   // ===== 模型本地库 =====
   // 浏览器自带缓存装不下 7MB 以上的单个文件（每次打开都重新下载），所以下载过的模型存进 IndexedDB。
-  // 键里带着 ?v= 版本号：换模型时改版本号，旧版本会自动清掉。存不了（隐私模式 / 空间不足）就当没有，照常下载。
+  // 键里带着版本号：换了模型就是新键，旧版本和已下架的模型会自动清掉。存不了（隐私模式 / 空间不足）就当没有，照常下载。
   let mediaDbOnce = null;
   function mediaDb() {
     if (!mediaDbOnce) mediaDbOnce = new Promise((resolve) => {
@@ -54,7 +52,10 @@
   async function mediaKeep(url, buf) {
     const key = mediaKey(url), base = key.split('?')[0];
     const keys = (await mediaStore('readonly', (st) => st.getAllKeys())) || [];
-    for (const k of keys) if (k !== key && String(k).split('?')[0] === base) await mediaDrop(k);
+    for (const k of keys) {
+      const b = String(k).split('?')[0];
+      if (k !== key && (b === base || (b.startsWith('file:') && !MEDIA_FILES[b.slice(5)]))) await mediaDrop(k);
+    }
     await mediaPut(key, buf);
   }
   // 头部写明的长度和实际一致才算完整：错误页、下到一半的文件都不能进本地库
@@ -65,7 +66,8 @@
   }
   // 超时按「多久没有新数据」算，不按总时长算：慢网下大模型只要还在下就不掐断
   const MEDIA_STALL_MS = 15000;
-  async function downloadMedia(url, onProgress) {
+  // want = 清单里的 { md5, size }：先看响应头，内容对不上就立刻掐断，不白下整个旧包
+  async function downloadMedia(url, want, onProgress) {
     const ac = new AbortController();
     let timer = 0;
     const alive = () => { clearTimeout(timer); timer = setTimeout(() => ac.abort(), MEDIA_STALL_MS); };
@@ -73,7 +75,9 @@
     try {
       const r = await fetch(url, { signal: ac.signal });
       if (!r.ok) throw new Error('http ' + r.status);
-      const total = Number(r.headers.get('content-length')) || 0;
+      const total = r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0;
+      const etag = (r.headers.get('etag') || '').replace(/"/g, '').toLowerCase();   // 对象存储的 ETag 就是 MD5
+      if (want && (/^[0-9a-f]{32}$/.test(etag) ? etag !== want.md5 : total && total !== want.size)) throw staleMedia(url);
       const reader = r.body.getReader();
       const parts = [];
       let got = 0;
@@ -84,27 +88,39 @@
         parts.push(value); got += value.length;
         if (onProgress && total) onProgress(Math.min(1, got / total));
       }
+      if (want && got !== want.size) throw staleMedia(url);
       const out = new Uint8Array(got);
       let at = 0;
       for (const p of parts) { out.set(p, at); at += p.length; }
       return out.buffer;
-    } finally { clearTimeout(timer); }
+    } catch (e) { ac.abort(); throw e; } finally { clearTimeout(timer); }
+  }
+  const staleMedia = (url) => Object.assign(new Error('stale ' + url), { stale: true });
+  // 对象存储 → 同源文件，只认和清单一致的内容。
+  // 页面比素材先上线时，CDN 会把旧文件锁在新网址下；遇到就换一个每 10 分钟变一次的网址绕过去。
+  async function fetchMedia(url, onProgress) {
+    const want = mediaInfo(url), tries = [url, mediaLocal(url)];
+    let err = null, stale = false;
+    for (let i = 0; i < tries.length; i++) {
+      try { return { buf: await downloadMedia(tries[i], want, onProgress), exact: true }; }
+      catch (e) {
+        err = e;
+        if (e.stale && i === 0) { stale = true; tries.splice(1, 0, url + '.' + Math.floor(Date.now() / 600000).toString(36)); }
+      }
+    }
+    if (!stale) throw err;
+    // 哪里都没有新版：旧文件也比缺车强，先用着，但不存本地
+    console.warn('[media] outdated copy in use', url);
+    return { buf: await downloadMedia(url, null, onProgress), exact: false };
   }
   // 取一个 .glb：本地库 → 对象存储 → 同源文件
   async function loadMedia(url, onProgress) {
     const saved = await mediaGet(mediaKey(url));
     if (isWholeGLB(saved)) return saved;
-    let err = null;
-    for (const u of [url, mediaLocal(url)]) {
-      if (!u) continue;
-      try {
-        const buf = await downloadMedia(u, onProgress);
-        if (!isWholeGLB(buf)) throw new Error('incomplete ' + u);
-        mediaKeep(url, buf);
-        return buf;
-      } catch (e) { err = e; }
-    }
-    throw err;
+    const { buf, exact } = await fetchMedia(url, onProgress);
+    if (!isWholeGLB(buf)) throw new Error('incomplete ' + url);
+    if (exact) mediaKeep(url, buf);
+    return buf;
   }
   // 车库卡片上的下载进度（obj.card = 车型 id）
   function paintLoadProgress(obj, ratio) {
@@ -128,4 +144,4 @@
         if (onFail) onFail();
       });
   }
-  const EVO_GLB = { url: mediaURL('evo_hd.glb?v=14'), aero: false, scale: 1.0, sx: 1.0, sy: 1.0, rotY: 0, card: 'evo', ready: null, failed: false, tries: 0 };
+  const EVO_GLB = { url: mediaURL('evo_hd.glb'), aero: false, scale: 1.0, sx: 1.0, sy: 1.0, rotY: 0, card: 'evo', ready: null, failed: false, tries: 0 };

@@ -6,6 +6,10 @@
 只扫描 public/ 根目录的 .glb/.GLB 以及 boy_*.jpg、girl_*.jpg，
 不会上传 models/ 下几 GB 的 FBX、高模和中间处理文件。
 
+内容没变的文件自动跳过。传完后逐个核对玩家实际访问的 CDN 网址：
+网址版本号取自文件内容（与 tools/build.mjs 一致），所以换文件不需要改代码，也不需要刷新 CDN。
+请先上传、再部署页面。
+
 用法：
   OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
   OSS_AK=xxx OSS_SK=xxx OSS_CORS=1 python3 tools/oss_upload_runtime.py
@@ -15,16 +19,20 @@
   OSS_BUCKET     默认 dirtrally
   OSS_PREFIX     默认 neon/
   OSS_DIR        默认工程 public 目录
-  OSS_DRY_RUN=1  只列出待传文件，不实际上传
+  OSS_CDN        默认 https://dirtrally.wuxianhuanjing.com/（与前端 MEDIA_BASE 同一域名）
+  OSS_DRY_RUN=1  只列出哪些文件需要上传，不实际上传（不需要密钥）
 """
 import base64
 import hashlib
 import hmac
 import http.client
+import json
 import mimetypes
 import os
 import sys
 import time
+import urllib.error
+import urllib.request
 from email.utils import formatdate
 from pathlib import Path
 
@@ -39,8 +47,9 @@ DRY_RUN = os.environ.get('OSS_DRY_RUN') == '1'
 SET_CORS = os.environ.get('OSS_CORS') == '1'
 HOST = f'{BUCKET}.{ENDPOINT}'
 
-# 这些文件曾由旧流程上传；本地 public 可能为了控制托管包体积而删除，但线上仍从 OSS 读取。
-KNOWN_REMOTE = ['evo_hd.glb']
+CDN = os.environ.get('OSS_CDN', 'https://dirtrally.wuxianhuanjing.com').rstrip('/')
+# 只放在 OSS、不进仓库的文件及其内容登记，构建时也读这一份
+REMOTE_LIST = Path(__file__).resolve().parents[1] / 'src' / 'media-remote.json'
 
 
 def content_type(path: Path) -> str:
@@ -136,16 +145,46 @@ def upload_asset(path: Path) -> bool:
     return True
 
 
-def check_known_remote() -> None:
-    import urllib.request
-    for name in KNOWN_REMOTE:
-        url = f'https://{HOST}/{PREFIX}{name}'
-        req = urllib.request.Request(url, method='HEAD')
+def head_md5(url: str) -> str:
+    """线上文件的 MD5（对象存储的 ETag）；文件不存在返回空串，网络不通则抛异常。"""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=20) as r:
+            return (r.headers.get('ETag') or '').strip('"').upper()
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 404):
+            return ''
+        raise
+
+
+def origin_md5(name: str) -> str:
+    return head_md5(f'https://{HOST}/{PREFIX}{name}')
+
+
+def needs_upload(path: Path) -> bool:
+    try:
+        return origin_md5(path.name) != md5_file(path)
+    except Exception as e:
+        print(f'  查不到 {path.name} 的线上状态（{e}），按需要上传处理')
+        return True
+
+
+def verify_online(expected: dict) -> bool:
+    """核对源站和 CDN。必须源站已是新文件才访问 CDN 的新网址，否则这次访问会让 CDN 把旧文件缓存进去。"""
+    ok = True
+    for name, md5 in expected.items():
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                print(f'远端已存在 {name}: HTTP {r.status}, {r.headers.get("Content-Length")} bytes')
+            if origin_md5(name) != md5:
+                state = '源站内容不对，请重新上传'
+            elif head_md5(f'{CDN}/{PREFIX}{name}?v={md5[:10].lower()}') != md5:
+                state = 'CDN 在这个网址下缓存了旧文件，请在控制台刷新它（刷新前页面会自动绕开）'
+            else:
+                print(f'  正常 {name}')
+                continue
         except Exception as e:
-            print(f'远端检查失败 {name}: {e}')
+            state = f'没能核对: {e}'
+        print(f'  异常 {name}: {state}')
+        ok = False
+    return ok
 
 
 def set_cors() -> bool:
@@ -178,24 +217,23 @@ def collect_assets():
 
 def main() -> int:
     assets = collect_assets()
-    total = sum(p.stat().st_size for p in assets)
     print(f'OSS: {BUCKET}.{ENDPOINT}/{PREFIX}')
     print(f'源目录: {SRC_DIR}')
-    print(f'待处理 {len(assets)} 个文件，共 {total / 1048576:.1f} MB')
-    for p in assets:
+    todo = [p for p in assets if needs_upload(p)]
+    total = sum(p.stat().st_size for p in todo)
+    print(f'共 {len(assets)} 个文件，需要上传 {len(todo)} 个（{total / 1048576:.1f} MB）')
+    for p in todo:
         print(f'  - {p.name}')
-
-    check_known_remote()
 
     if DRY_RUN:
         print('DRY_RUN=1，未上传。')
         return 0
-    if not AK or not SK:
+    if (todo or SET_CORS) and (not AK or not SK):
         print('缺少 OSS_AK / OSS_SK 环境变量。')
         return 2
 
     ok = True
-    for path in assets:
+    for path in todo:
         try:
             ok = upload_asset(path) and ok
         except Exception as e:
@@ -205,7 +243,12 @@ def main() -> int:
     if SET_CORS:
         ok = set_cors() and ok
 
-    print('全部成功。' if ok else '存在失败文件，请检查上方日志。')
+    print('核对线上文件：')
+    expected = {k: v['md5'].upper() for k, v in json.loads(REMOTE_LIST.read_text('utf-8')).items()}
+    expected.update({p.name: md5_file(p) for p in assets})
+    ok = verify_online(expected) and ok
+
+    print('全部成功，可以部署页面了。' if ok else '存在异常文件，请检查上方日志。')
     return 0 if ok else 1
 
 

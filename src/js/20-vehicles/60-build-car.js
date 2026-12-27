@@ -716,7 +716,6 @@
     if (carState.model === 'lsv') attachLsvGLB(g);
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
-    if (carState.model === 'p911') attachP9GLB(g);
     if (carState.model === 'hr') attachHuanrenGLB(g);
     if (carState.model === 'f1') attachF1GLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，

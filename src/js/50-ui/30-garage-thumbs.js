@@ -276,7 +276,7 @@
 
   // 靠高模的车型 → 它的模型；其余车型是程序车，随时能画
   function thumbModelOf(m) {
-    return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB, p911: P9_GLB }[m] || null;
+    return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB }[m] || null;
   }
   // 外观 + 模型版本的指纹：和 CAR_THUMBS 里记的一致，就说明预制图可以直接用
   function thumbSig(m) {

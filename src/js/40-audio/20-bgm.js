@@ -168,7 +168,7 @@
   function menuBgmUrl(name) {
     const p = (location.pathname || '/');
     const dir = /\.[a-z0-9]+$/i.test(p) ? p.replace(/[^\/]*$/, '') : p.replace(/\/?$/, '/');
-    return dir + (name || 'bgm1.m4a');
+    return dir + name + mediaVersion(name);
   }
   // 主菜单三首曲子轮播：播完一首接下一首，播到末尾再回到第一首
   // 音轨统一按「背景歌曲N」命名，方便以后替换/增删：

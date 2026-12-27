@@ -1,13 +1,13 @@
 {
   "sports": "v5|p|sports|#e8233f|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
-  "g": "v5|file:g63_hd.glb?v=1|g|#e9edf2|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "g": "v5|file:g63_hd.glb?v=68f72ac78f|g|#e9edf2|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
   "f": "v5|p|f|#ff8a1e|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
-  "f488": "v5|file:f488_hd.glb?v=1|f488|#d8111d|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "f488": "v5|file:f488_hd.glb?v=aedda24da1|f488|#d8111d|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
   "t": "v5|p|t|#5df3ff|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
   "l": "v5|p|l|#ff2f7a|none/none/none|0|1|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
   "f12": "v5|p|f12|#8a4bff|none/none/none|0|2|0|50|0|0|0|0|100,0,0,100,0,0|50|50",
-  "lsv": "v5|file:lsv_hd.glb?v=1|lsv|#1f7a45|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
-  "evo": "v5|file:evo_hd.glb?v=14|evo|#eef1f5|none/none/none|0|1|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
-  "hr": "v5|file:huanren.glb?v=1|hr|#ffffff|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
-  "f1": "v5|file:f1.glb?v=1|f1|#ffffff|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50"
+  "lsv": "v5|file:lsv_hd.glb?v=a36d913dc9|lsv|#1f7a45|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "evo": "v5|file:evo_hd.glb?v=11702412e6|evo|#eef1f5|none/none/none|0|1|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "hr": "v5|file:huanren.glb?v=70095eb784|hr|#ffffff|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "f1": "v5|file:f1.glb?v=0c60d91ee5|f1|#ffffff|none/none/none|0|0|0|50|0|0|0|0|100,0,0,100,0,0|50|50"
 }

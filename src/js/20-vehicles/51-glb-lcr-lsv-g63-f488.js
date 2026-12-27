@@ -1,7 +1,7 @@
   /* ===== 兰博基尼 REVUELTO 典藏版：2026-12-23 替换的 HD 烘焙车身（约 29 万面 / 4K 底色 + 2K 法线） =====
      离线处理：丢弃四个独立轮节点（统一走游戏程序轮与改装件），车长归一到 4.45、贴地、车头 +Z，
      gltfpack 减面 35% + 量化，法线转 q92 JPEG，包体约 11MB。同源 pub/lcr_rev.glb。 */
-  const LCR_GLB = { url: mediaURL('lcr_rev.glb?v=2'), ready: null, failed: false, loading: false, tries: 0 };
+  const LCR_GLB = { url: mediaURL('lcr_rev.glb'), ready: null, failed: false, loading: false, tries: 0 };
   let lcrWheels = [];   // 兼容旧逻辑：新车包无自带轮节点，始终为空
   const LCR_MAT = {};
   function lcrMat(src) {
@@ -101,7 +101,7 @@
      源模型是 Z 向上、车头朝 -X 的 FBX 导出：离线已在根节点把坐标转成 Y 向上 / 车头 +Z，
      按前后轴对齐到 z=+1.236 / -1.250、车底贴地（车长约 4.45），内嵌贴图后减面到 45% 量化打包。
      模型自带的四个轮子（Wheel / Wheel_001 / 胎 / 轮辋）保留在包里但运行时隐藏，统一走游戏程序轮 + 改装件。 */
-  const LSV_GLB = { url: mediaURL('lsv_hd.glb?v=1'), card: 'lsv', ready: null, failed: false, loading: false, tries: 0 };
+  const LSV_GLB = { url: mediaURL('lsv_hd.glb'), card: 'lsv', ready: null, failed: false, loading: false, tries: 0 };
   const LSV_MAT = {};
   const LSV_BAKED_WHEEL = /^(Wheel(_001)?|Rubber_base|t_rims_black_shiny|t_rims_titanium_matt)$/;
   function lsvMats() {
@@ -190,7 +190,7 @@
      源包 13 万面 / 27 张 512 贴图（已去重内嵌，约 4MB）。Y 向上、车头 +Z、车底贴地；
      前轴 z=+1.544 / 后轴 -1.358，离线根节点已平移 -0.093 对中。四个自带轮根节点
      （3DWheel_Front/Rear_L/R，含胎/轮毂/刹车）运行时隐藏，统一走游戏程序轮与改装件。 */
-  const G63_GLB = { url: mediaURL('g63_hd.glb?v=1'), card: 'g', ready: null, failed: false, loading: false, tries: 0 };
+  const G63_GLB = { url: mediaURL('g63_hd.glb'), card: 'g', ready: null, failed: false, loading: false, tries: 0 };
   const G63_MAT = {};
   const G63_WHEEL_ROOT = /^3DWheel_(Front|Rear)_[LR]$/;
   function g63Mats() {
@@ -280,7 +280,7 @@
      Y 向上、车头 +Z；离线根节点 ×0.631 并把轴心中点平移到原点、车底贴地。
      自带胎/轮毂/卡钳网格（CSB_Wheel1A / Wheel2A / Rims1 / PaintCaliper）运行时隐藏，
      统一走游戏程序轮与改装件。主车漆槽 CSB_Paint1，玻璃槽 CSB_Glass*。 */
-  const F488_GLB = { url: mediaURL('f488_hd.glb?v=1'), card: 'f488', ready: null, failed: false, loading: false, tries: 0 };
+  const F488_GLB = { url: mediaURL('f488_hd.glb'), card: 'f488', ready: null, failed: false, loading: false, tries: 0 };
   const F488_MAT = {};
   const F488_WHEEL_MAT = /(CSB_Wheel1A|CSB_Wheel2A|(^|_)Rims1$|PaintCaliper)/i;
   function f488Mats() {
@@ -431,7 +431,7 @@
       o.visible = false;
     });
     g.userData.lcrGLB = true;
-    applyLcrPaint(); try { applyLsvPaint(); } catch (e) {} try { applyG63Paint(); try { applyF488Paint(); } catch (eF488) {} } catch (eG) {} try { applyP9Paint(); } catch (e9) {}
+    applyModelPaints();
     if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
   }
 

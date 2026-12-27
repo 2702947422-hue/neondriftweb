@@ -31,11 +31,29 @@ async function listSources(dir, ext) {
 async function bundleGame() {
   const parts = [];
   for (const file of await listSources('js', '.js')) parts.push((dev ? `  // ---- ${file} ----\n` : '') + await read(file));
-  return `(function () {\n  'use strict';\n\n  const CAR_THUMBS = ${JSON.stringify(await buildCarThumbs())};\n${parts.join('')}})();\n${await read('car-slider.js')}`;
+  const code = parts.join('');
+  const media = await listMedia(code);
+  const consts = `  const MEDIA_FILES = ${JSON.stringify(media)};\n  const CAR_THUMBS = ${JSON.stringify(await buildCarThumbs(media))};\n`;
+  return `(function () {\n  'use strict';\n\n${consts}${code}})();\n${await read('car-slider.js')}`;
+}
+
+/** 代码里用到的模型 / 贴图 / 音乐：算出内容 MD5 和大小，网址版本号由此而来，换文件不用改代码。
+ *  只放在 OSS、仓库里没有的文件登记在 src/media-remote.json。 */
+async function listMedia(code) {
+  if (/(?:mediaURL|menuBgmUrl)\('[^']*\?/.test(code)) throw new Error('素材网址不要手写 ?v=，版本号由构建自动生成');
+  const remote = JSON.parse(await read('media-remote.json'));
+  const names = new Set([...code.matchAll(/(?:mediaURL|menuBgmUrl)\('([^']+)'\)/g)].map((m) => m[1]));
+  const files = await Promise.all([...names].sort().map(async (name) => {
+    const data = await readFile(path.join(root, 'public', name)).catch(() => null);
+    if (data) return [name, { md5: createHash('md5').update(data).digest('hex'), size: data.length }];
+    if (!remote[name]) throw new Error(`素材 ${name} 不在 public/，也没有登记在 src/media-remote.json`);
+    return [name, remote[name]];
+  }));
+  return Object.fromEntries(files);
 }
 
 /** 车库缩略图预制图：thumbs.json 记着每张图对应的外观指纹，由 npm run bake 生成。 */
-async function buildCarThumbs() {
+async function buildCarThumbs(media) {
   const sigs = JSON.parse(await readFile(path.join(src, 'images/cars/thumbs.json'), 'utf8').catch(() => '{}'));
   const out = {};
   for (const [model, sig] of Object.entries(sigs)) {
@@ -44,6 +62,8 @@ async function buildCarThumbs() {
     const file = dev ? `car-${model}.webp` : `car-${model}.${hash}.webp`;
     await writeFile(path.join(dist, 'assets', file), data);
     out[model] = { url: `./assets/${file}`, sig };
+    const [, glb, version] = /^[^|]*\|file:([^?|]+)\?v=([^|]*)/.exec(sig) || [];
+    if (glb && media[glb]?.md5.slice(0, 10) !== version) console.warn(`[build] ${glb} 换过了，车库预制图 ${model} 需要重画：npm run bake`);
   }
   return out;
 }

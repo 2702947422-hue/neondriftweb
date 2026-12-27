@@ -2,17 +2,17 @@
   // 每个实例都从缓存的 glb 二进制重新 parse 一份（骨架、权重各算各的，比 clone 蒙皮更稳）
   const FIG_SKIN = {
     // Tripo 出品的新女角色：模型高 1.00 单位、面朝 +X（所以转 -90°）、自带 12k 面 + 2048² 贴图
-    girl: { url: mediaURL('girl2.glb?v=1'), buf: null, loading: false, failed: false, scale: 2.00 / 1.00, rotY: -Math.PI / 2,
+    girl: { url: mediaURL('girl2.glb'), buf: null, loading: false, failed: false, scale: 2.00 / 1.00, rotY: -Math.PI / 2,
       liftY: 0.05,
       // 模型自带骨骼动画：wait 待机循环，每隔一段时间接一次 look_around 张望，交叉淡入淡出
       anim: { idle: 'wait.001', look: 'look_around.001', lookAfter: 11, blend: 0.6 },
-      suits: { race: mediaURL('girl_race.jpg?v=1'), leather: mediaURL('girl_leather.jpg?v=1') },
+      suits: { race: mediaURL('girl_race.jpg'), leather: mediaURL('girl_leather.jpg') },
       mat: { rough: 0.70, env: 0.78, tint: [1, 1, 1] } },
     // 新男角色高 1.00、面朝 +X；8K 原图已压到 2K，骨骼保留 Mixamo 命名但无剪辑动画
-    boy: { url: mediaURL('boy.glb?v=22'), buf: null, loading: false, failed: false, scale: 2.02 / 1.00, rotY: -Math.PI / 2, liftY: 0,
+    boy: { url: mediaURL('boy.glb'), buf: null, loading: false, failed: false, scale: 2.02 / 1.00, rotY: -Math.PI / 2, liftY: 0,
       // 男装整套烘焙贴图：同一张 UV 图集按骨骼部位重新上色（西装版型保留），外部 JPG 必须 flipY=false
-      suits: { tux: mediaURL('boy_tux.jpg?v=1'), race: mediaURL('boy_race.jpg?v=1'), leather: mediaURL('boy_leather.jpg?v=1'),
-        tactical: mediaURL('boy_tactical.jpg?v=1'), neon: mediaURL('boy_neon.jpg?v=1') },
+      suits: { tux: mediaURL('boy_tux.jpg'), race: mediaURL('boy_race.jpg'), leather: mediaURL('boy_leather.jpg'),
+        tactical: mediaURL('boy_tactical.jpg'), neon: mediaURL('boy_neon.jpg') },
       suitMat: {
         orig: { rough: 0.52, env: 0.86, coat: 0.16 },
         tux: { rough: 0.56, env: 0.94, coat: 0.34 },
@@ -44,15 +44,11 @@
     try { return (typeof lookState !== 'undefined' && lookState.girlSuit) || 'orig'; } catch (e) { return 'orig'; }
   }
   function loadMediaTexture(url, onLoad, onError) {
-    let fellBack = false;
-    const attempt = (u) => {
-      new THREE.TextureLoader().load(u, onLoad, undefined, () => {
-        const local = fellBack ? '' : mediaLocal(u);
-        if (local && local !== u) { fellBack = true; attempt(local); }
-        else if (onError) onError();
-      });
-    };
-    attempt(url);
+    fetchMedia(url).then(({ buf }) => {
+      const blob = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+      const free = (next) => (t) => { URL.revokeObjectURL(blob); next(t); };
+      new THREE.TextureLoader().load(blob, free(onLoad), undefined, free(onError));
+    }, onError);
   }
   function loadGirlSuitTex(id, cb) {
     if (id === 'orig') { cb(null); return; }

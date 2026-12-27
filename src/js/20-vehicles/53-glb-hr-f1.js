@@ -1,8 +1,8 @@
   // ===== 幻刃（hr）与 SF-26（f1）=====
   // 两台车都是离线整理成同一套规范的完整车模（Y-up、车头 +Z、胎底 -.66）：车身保留原厂贴图，
   // 模型自带的四只轮子隐藏，换成游戏统一的程序轮。材质只在下载完成时处理一次，之后换车不再改动。
-  const HR_GLB = { url: mediaURL('huanren.glb?v=2'), card: 'hr', lift: 0.648, ready: null, failed: false, loading: false, tries: 0 };
-  const F1_GLB = { url: mediaURL('f1.glb?v=3'), card: 'f1', lift: 0.656, ready: null, failed: false, loading: false, tries: 0 };
+  const HR_GLB = { url: mediaURL('huanren.glb'), card: 'hr', lift: 0.648, ready: null, failed: false, loading: false, tries: 0 };
+  const F1_GLB = { url: mediaURL('f1.glb'), card: 'f1', lift: 0.656, ready: null, failed: false, loading: false, tries: 0 };
 
   // 幻刃渐变涂装：车头青蓝 → 车身金橙 → 车尾橙红。白色车漆染成渐变，黑色套件保持原样。
   // 选了别的车漆色就把渐变关掉（hrMix = 0），整车按所选颜色染色。
@@ -145,7 +145,7 @@
 
   // 高模车各自的专属车漆：按当前车型和改装重新上色（不是当前车型的会恢复出厂色或跳过）
   function applyModelPaints() {
-    for (const paint of [applyLcrPaint, applyLsvPaint, applyG63Paint, applyF488Paint, applyP9Paint, applyHrPaint, applyF1Paint]) {
+    for (const paint of [applyLcrPaint, applyLsvPaint, applyG63Paint, applyF488Paint, applyHrPaint, applyF1Paint]) {
       try { paint(); } catch (e) { console.warn('[paint] skipped', paint.name, e); }
     }
   }
