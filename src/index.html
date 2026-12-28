@@ -12,6 +12,7 @@
 <canvas id="game"></canvas>
 <div id="vignette"></div>
 
+  <div id="wrongWay" role="status" aria-live="polite"><b>⚠</b><span>方 向 错 误</span><em>掉头回赛道</em></div>
 <div id="hud">
   <div id="nflash"></div>
   <div id="rush"></div>
@@ -341,7 +342,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>16 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -356,6 +357,11 @@
                 <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
                 <div class="md" data-model="hr"><span>幻 刃</span><small>概 念 · 新 车</small></div>
                 <div class="md" data-model="f1"><span>SF-26</span><small>F1 · 方 程 式</small></div>
+                <div class="md" data-model="p1"><span>迈凯伦 P1</span><small>英 伦 · 混 动</small></div>
+                <div class="md" data-model="p1gtr"><span>P1 GTR</span><small>赛 道 · 限 量</small></div>
+                <div class="md" data-model="p911"><span>911 GT3 RS</span><small>保 时 捷 · 赛 道</small></div>
+                <div class="md" data-model="f80"><span>F80</span><small>法 拉 利 · 旗 舰</small></div>
+                <div class="md" data-model="sf90"><span>SF90 XX</span><small>法 拉 利 · 混 动 旗 舰</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>

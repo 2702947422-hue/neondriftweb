@@ -41,7 +41,8 @@
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'f1';
+    const NEW_GLB_CARS = ['p1', 'p1gtr', 'p911', 'f80', 'sf90'];
+    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'f1' || NEW_GLB_CARS.indexOf(carState.model) >= 0;
     const baked = evo || lcr;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
@@ -55,14 +56,15 @@
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'f1') ? 'S F - 2 6 · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    const PAINT_LABEL = { f488: '4 8 8 P I S T A · 车 漆 色 ', g: 'G 63 A M G · 车 漆 色 ', lsv: '典 藏 兰 博 S V · 车 漆 色 ', f1: 'S F - 2 6 · 车 漆 色 ', hr: '幻 刃 · 车 漆 色 ', p1: '迈 凯 伦 P 1 · 车 漆 色 ', p1gtr: 'P 1 G T R · 车 漆 色 ', p911: '9 1 1 G T 3 R S · 车 漆 色 ', f80: 'F 8 0 · 车 漆 色 ', sf90: 'S F 9 0 X X · 车 漆 色 ' };
+    if (lb) lb.firstChild.nodeValue = PAINT_LABEL[carState.model] || (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
     const hint = $('evoTuneHint');
     if (hint) hint.textContent = (carState.model === 'hr')
       ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'f1')
       ? 'SF-26 是独立整车高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给车身染色，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (carState.model === 'f488')
-      ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
+      : (carState.model === 'f488' || NEW_GLB_CARS.indexOf(carState.model) >= 0)
+      ? '这台是独立整车高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'g')
       ? 'G63 AMG 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'lsv')
@@ -237,7 +239,7 @@
   }
 
   // 典藏车（EVO 等）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','hr','lcr','lsv','g','f488'].includes(carState.model);
+  const rimFree = () => ['evo','hr','lcr','lsv','g','f488','p1','p1gtr','p911','f80','sf90'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();

@@ -103,6 +103,21 @@
     } else if (carState.model === 'f488') {
       // 488 高模没到时先用程序化法拉利车身顶着，加载完成自动重建
       if (!F488_GLB.ready) buildFerrari(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'p1') {
+      // 迈凯伦 P1 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!P1_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'p1gtr') {
+      // P1 GTR 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!P1GTR_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'p911') {
+      // 911 GT3 RS 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!P911_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'f80') {
+      // 法拉利 F80 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!F80_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'sf90') {
+      // 法拉利 SF90 XX 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!SF90_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'f') {
       buildFerrari(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'l') {
@@ -716,6 +731,11 @@
     if (carState.model === 'lsv') attachLsvGLB(g);
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
+    if (carState.model === 'p1') attachP1GLB(g);
+    if (carState.model === 'p1gtr') attachP1GTRGLB(g);
+    if (carState.model === 'p911') attachP911GLB(g);
+    if (carState.model === 'f80') attachF80GLB(g);
+    if (carState.model === 'sf90') attachSf90GLB(g);
     if (carState.model === 'hr') attachHuanrenGLB(g);
     if (carState.model === 'f1') attachF1GLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，

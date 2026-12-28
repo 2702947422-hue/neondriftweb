@@ -1,3 +1,46 @@
 {
-  "evo_hd.glb": { "size": 12153852, "md5": "11702412e6224a18ae0176d66305deaf" }
+  "evo_hd.glb": {
+    "size": 12153852,
+    "md5": "11702412e6224a18ae0176d66305deaf"
+  },
+  "boy.glb": {
+    "size": 1427376,
+    "md5": "d26dc6230039bfc5ed21b12e90404929"
+  },
+  "g63_hd.glb": {
+    "size": 4262020,
+    "md5": "68f72ac78f011032b2ce7743ed12ee16"
+  },
+  "lcr_rev.glb": {
+    "size": 10714104,
+    "md5": "cfd4c90064bf9d2c3aee99153681477f"
+  },
+  "p1gtr.glb": {
+    "size": 7410364,
+    "md5": "637cb7935bc95218c01b04e21a21f272"
+  },
+  "lsv_hd.glb": {
+    "size": 6958384,
+    "md5": "a36d913dc9863a7401866d150e191aa3"
+  },
+  "girl2.glb": {
+    "size": 2417284,
+    "md5": "2c617140106f2842dcebba2d96ec1a19"
+  },
+  "huanren.glb": {
+    "size": 4872964,
+    "md5": "70095eb7843b237714b07433592f6c2d"
+  },
+  "f488_hd.glb": {
+    "size": 2839480,
+    "md5": "aedda24da172f25fe0ee84f2757bd517"
+  },
+  "f1.glb": {
+    "size": 7742952,
+    "md5": "0c60d91ee512220b6270c3a021d5384c"
+  },
+  "p1_v2.glb": {
+    "size": 10526124,
+    "md5": "4bd889fe7598785e074fc70bafd9556f"
+  }
 }

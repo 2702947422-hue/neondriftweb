@@ -503,7 +503,7 @@
   }
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
-    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB' }[carState.model] || '';
+    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p1: 'p1GLB', p1gtr: 'p1gtrGLB', p911: 'p911GLB', f80: 'f80GLB', sf90: 'sf90GLB' }[carState.model] || '';
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {
@@ -580,6 +580,7 @@
     SpeedRace.disarm();
     Fireworks.stop();
     NitroCan.reset();
+    try { resetWrongWay(); } catch (e) {}
     carRescueCount = 0;
     lastCarRescueAt = 0;
     clearSkid();
