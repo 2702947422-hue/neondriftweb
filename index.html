@@ -648,6 +648,26 @@
   #closeTip b{color:#ff9a3d;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
   #closeTip i{font-style:normal;color:#fff;}
 
+  /* 逆行提示：抬头就能看见，红色描边大字 + 轻微脉冲，只在真开反了才出现 */
+  #wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-6px) scale(.96);z-index:6;
+    display:flex;align-items:center;gap:10px;padding:8px 20px 8px 16px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(58,6,12,.88),rgba(26,3,8,.92));
+    border:1px solid rgba(255,80,80,.55);
+    box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 22px rgba(255,40,50,.26);
+    color:#ffe9e9;pointer-events:none;opacity:0;transition:opacity .18s ease, transform .18s ease;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+  #wrongWay.on{opacity:1;transform:translate(-50%,0) scale(1);animation:wwPulse 1.05s ease-in-out infinite;}
+  #wrongWay b{font-size:19px;line-height:1;color:#ff4a4a;text-shadow:0 0 12px rgba(255,60,60,.9);}
+  #wrongWay span{font-size:15px;font-weight:800;letter-spacing:.2em;color:#ffd7d7;}
+  #wrongWay em{font-style:normal;font-size:11px;letter-spacing:.06em;color:rgba(255,190,190,.7);}
+  @keyframes wwPulse{
+    0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 18px rgba(255,40,50,.20);}
+    50%{box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 34px rgba(255,60,60,.55);}
+  }
+  body.mob #wrongWay{top:60px;padding:7px 14px 7px 12px;gap:8px;}
+  body.mob #wrongWay span{font-size:13px;}
+  body.mob #wrongWay em{display:none;}
+
   /* 触屏控制层：只有手机 / 平板（body.mob）在比赛中才出现 */
   #touch{position:fixed;inset:auto 0 0 0;height:240px;z-index:4;display:none;pointer-events:none;}
   body.mob.racing #touch{display:block;}
@@ -3181,6 +3201,7 @@
   <div id="nflash"></div>
   <div id="rush"></div>
   <div id="closeTip">第一名 <i></i> 已冲线 · 关门 <b>10.0</b>s</div>
+  <div id="wrongWay" role="status" aria-live="polite"><b>⚠</b><span>方 向 错 误</span><em>掉头回赛道</em></div>
   <div class="panel" id="lapPanel">
     <div class="row"><span class="k">圈数 LAP</span><span class="v"><b id="lapNow">1</b><i id="lapTotal">/ 3</i></span></div>
     <div class="num" id="lapTime">00:00.000</div>
@@ -3423,7 +3444,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.12 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.13 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -3506,7 +3527,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>11 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>12 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3521,6 +3542,7 @@
                 <div class="md" data-model="p1"><span>迈凯伦 P1</span><small>英 伦 · 混 动</small></div>
                 <div class="md" data-model="p1gtr"><span>P1 GTR</span><small>赛 道 · 限 量</small></div>
                 <div class="md" data-model="p911"><span>911 GT3 RS</span><small>保 时 捷 · 赛 道</small></div>
+                <div class="md" data-model="f80"><span>F80</span><small>法 拉 利 · 旗 舰</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
@@ -8911,6 +8933,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1: '#ff6a00',       // 迈凯伦 P1 · 火山橙（默认原厂色，选色后整车染色）
     p1gtr: '#f2c319',   // 迈凯伦 P1 GTR · 原厂亮黄（只染底漆，原厂涂装贴花保留）
     p911: '#cf1622',    // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
+    f80: '#d6111c',      // 法拉利 F80 · 罗索红（碳纤空力件/黑件保留）
   };
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
@@ -8956,9 +8979,9 @@ THREE.GLTFLoader = GLTFLoader;
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80') ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911') ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80') ? 3 : 0);
     // EVO / 战刃 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;
@@ -18031,6 +18054,18 @@ THREE.GLTFLoader = GLTFLoader;
       camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.2,
       perf: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 }
     },
+    // 法拉利 F80（2026-12-28 新增）：源 GLB 车头 +Z、离线已归一化成米制（S=.00592），剔轮/内饰后
+    // 车壳 4.75 / 2.31 / 1.10，最低点 y=.0648（不用再下沉）。轮胎顶点实测：前轴 z=+1.326 / 后轴 z=-1.321，
+    // 胎心 x=±.852（左右 -144.46 / +143.53 源单位）；前胎 r=.352 / 宽 .298，后胎 r=.375 / 宽 .320。
+    f80: {
+      wheelR: 0.375, wheelRF: 0.352, tireW: 0.320, tireWF: 0.298, rimR: 0.262,
+      track: 0.852, axleF: 1.326, axleR: -1.321, bodyY: 0.0,
+      contactW: 3.8, contactL: 5.3, glowW: 5.1, glowL: 6.0, poolZ: 8.6,
+      flameX: 0.26, flameY: 0.34, flameZ: -2.42,
+      smokeX: 1.02, smokeBack: 1.36,
+      camBack: -0.18, camHeight: -0.12, lookY: 0.86, menuRad: 11.4,
+      perf: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 }
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -18116,6 +18151,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1: { acc: 1.22, top: 1.18, grip: 1.20, yaw: 1.09, stab: 1.42 },
     p1gtr: { acc: 1.24, top: 1.20, grip: 1.22, yaw: 1.10, stab: 1.44 },
     p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
+    f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
@@ -19391,6 +19427,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1: { w: 0.30, noFront: true, noRear: true },     // 迈凯伦 P1：模型自带尾签，游戏不再挂前后牌照
     p1gtr: { w: 0.30, noFront: true, noRear: true },   // 迈凯伦 P1 GTR：模型自带尾签，不挂游戏牌照
     p911: { w: 0.30, noFront: true, noRear: true },    // 911 GT3 RS：保留源车贴花/车牌细节，不叠游戏牌照
+    f80: { w: 0.30, noFront: true, noRear: true },     // 法拉利 F80：模型自带车标与尾标，不叠游戏牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 
@@ -19515,7 +19552,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.12';
+const ND_VERSION = 'v1.30.13';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -21419,6 +21456,172 @@ const ND_VERSION = 'v1.30.12';
     if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
   }
 
+  /* ===== 法拉利 F80（key=f80）：2026-12-28 新增高模 =====
+     源：D:\下载文件夹\XDOWN\xdStuido_Zh\download\ferrari-f80\model.glb
+     （140MB / 116 节点 / 约 200 万面 / 无 glTF 扩展 / 节点不带变换 / 车头在 -Y 且单位为毫米）。
+     离线 tools/bake_f80.py：删轮胎+刹车盘+卡钳+悬挂连杆+内饰 → 按米制归一化（S=.00592、
+     CX=-3102.021、ZMID=2724.16、车头 +Z）→ DECIMATE 12% 塌陷 → 导出 GLB。
+     成品 f80.glb 15.2MB / 29 mesh / 65 万面 / 3 张内嵌贴图；包围盒 2.31×1.10×4.75。
+     材质策略：源模型没有现成 PBR 分层，按名字分——Material.001/002 是整车漆面，
+     Material.011 是车头贯穿日行灯（z≈+2.10），HeadLight Glass / Material.012 / .013 实测都在车尾
+     （z≈-2.1）当贯穿尾灯，Glass Clear Window 与 Mirror.001 是玻璃，carbon.* 保留原厂编织贴图。 */
+  const F80_GLB = { url: mediaURL('f80.glb?v=1'), timeout: 90000, ready: null, failed: false, loading: false, tries: 0 };
+  const F80_MAT = {};
+  function f80Mats() {
+    if (F80_MAT.paint) return F80_MAT;
+    F80_MAT.paint = new THREE.MeshPhysicalMaterial({
+      color: factoryColor('f80'), metalness: 0.30, roughness: 0.245,
+      clearcoat: 1.0, clearcoatRoughness: 0.045, envMapIntensity: 1.55, side: THREE.DoubleSide
+    });
+    F80_MAT.glass = new THREE.MeshPhysicalMaterial({
+      color: 0x070a10, metalness: 0.18, roughness: 0.055,
+      clearcoat: 1.0, clearcoatRoughness: 0.025, envMapIntensity: 2.05, side: THREE.DoubleSide
+    });
+    F80_MAT.trim = new THREE.MeshPhysicalMaterial({
+      color: 0x0a0b0e, metalness: 0.34, roughness: 0.30,
+      clearcoat: 0.85, clearcoatRoughness: 0.09, envMapIntensity: 1.30, side: THREE.DoubleSide
+    });
+    F80_MAT.tail = new THREE.MeshStandardMaterial({
+      color: 0x1a0206, emissive: 0xff1428, emissiveIntensity: 1.45,
+      metalness: 0.20, roughness: 0.22, side: THREE.DoubleSide
+    });
+    F80_MAT.head = new THREE.MeshStandardMaterial({
+      color: 0x23262c, emissive: 0xd8f2ff, emissiveIntensity: 0.95,
+      metalness: 0.30, roughness: 0.16, side: THREE.DoubleSide
+    });
+    F80_MAT.chrome = new THREE.MeshPhysicalMaterial({
+      color: 0x9aa3ad, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.5, side: THREE.DoubleSide
+    });
+    return F80_MAT;
+  }
+  function prepareF80Materials(src) {
+    const M = f80Mats();
+    src.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((mt) => {
+        if (!mt) return;
+        const mn = String(mt.name || '');
+        if (mt.map) {
+          try {
+            mt.map.colorSpace = THREE.SRGBColorSpace;
+            mt.map.anisotropy = 8;
+            mt.map.minFilter = THREE.LinearMipmapLinearFilter;
+            mt.map.magFilter = THREE.LinearFilter;
+            mt.map.needsUpdate = true;
+          } catch (e) {}
+        }
+        mt.side = THREE.DoubleSide;
+        if (/^material\.00[12]$/i.test(mn)) {
+          o.material = M.paint; o.userData.f80Paint = true;
+        } else if (/^material\.011$/i.test(mn)) {
+          o.material = M.head; o.userData.f80Head = true;
+        } else if (/headlight glass|^material\.01[23]$/i.test(mn)) {
+          o.material = M.tail; o.userData.f80Tail = true;
+        } else if (/glass clear window|^mirror\./i.test(mn)) {
+          o.material = M.glass; o.userData.f80Glass = true;
+        } else if (/^carbon\./i.test(mn)) {
+          // 碳纤件保留原厂编织贴图，只补一层清漆，不要压成黑块
+          if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, 1.35);
+          if ('clearcoat' in mt) { mt.clearcoat = 1.0; mt.clearcoatRoughness = 0.06; }
+          mt.needsUpdate = true;
+          o.userData.f80Carbon = true;
+        } else if (/^logo/i.test(mn)) {
+          // 车头跃马标与尾部字标：贴图自带底色，只处理透明排序和 z-fighting
+          mt.transparent = true;
+          mt.alphaTest = Math.max(mt.alphaTest || 0, 0.03);
+          mt.depthWrite = false;
+          mt.polygonOffset = true;
+          mt.polygonOffsetFactor = -3;
+          mt.polygonOffsetUnits = -3;
+          mt.needsUpdate = true;
+          o.userData.f80Decal = true;
+        } else if (/^metallicwhite/i.test(mn)) {
+          o.material = M.chrome; o.userData.f80Chrome = true;
+        } else if (/^metallicblack/i.test(mn)) {
+          o.material = M.trim; o.userData.f80Trim = true;
+        } else {
+          if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, 1.25);
+          mt.needsUpdate = true;
+        }
+      });
+      o.castShadow = false;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+    });
+  }
+  function loadF80GLB() {
+    if (F80_GLB.ready || F80_GLB.loading) return;
+    if (!THREE.GLTFLoader) { setTimeout(loadF80GLB, 700); return; }
+    if (F80_GLB.failed) { if (F80_GLB.tries >= 3) return; F80_GLB.failed = false; }
+    F80_GLB.tries++; F80_GLB.loading = true;
+    glbLoad(F80_GLB, (gltf) => {
+      const src = gltf.scene;
+      prepareF80Materials(src);
+      F80_GLB.ready = src; F80_GLB.loading = false;
+      try { scheduleThumbs(); } catch (e) {}
+      if (carState.model === 'f80') {
+        buildCar(carState.color);
+        if (carGroup) {
+          carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
+          carGroup.rotation.set(0, carState.yaw, 0);
+        }
+        try { showSig = ''; syncShowCar(); } catch (e) {}
+      }
+    }, () => {
+      F80_GLB.failed = true; F80_GLB.loading = false;
+      if (F80_GLB.tries < 3) setTimeout(loadF80GLB, 1800);
+    });
+  }
+  function applyF80Paint() {
+    if (!F80_MAT.paint) return;
+    const gv = glossVal(carState.bodyGloss == null ? 1 : carState.bodyGloss);
+    const col = (carState.model === 'f80' ? (carState.color || factoryColor('f80')) : factoryColor('f80'));
+    F80_MAT.paint.color.set(col);
+    F80_MAT.paint.roughness = 0.30 - 0.16 * gv;
+    F80_MAT.paint.clearcoat = 1.0;
+    F80_MAT.paint.clearcoatRoughness = 0.060 - 0.040 * gv;
+    F80_MAT.paint.envMapIntensity = 1.15 + 0.75 * gv;
+    F80_MAT.paint.needsUpdate = true;
+    if (F80_MAT.glass) {
+      F80_MAT.glass.roughness = 0.09 - 0.045 * gv;
+      F80_MAT.glass.clearcoatRoughness = 0.040 - 0.018 * gv;
+      F80_MAT.glass.envMapIntensity = 1.65 + 0.45 * gv;
+      F80_MAT.glass.needsUpdate = true;
+    }
+    if (F80_MAT.trim) {
+      F80_MAT.trim.roughness = 0.34 - 0.12 * gv;
+      F80_MAT.trim.clearcoatRoughness = 0.100 - 0.045 * gv;
+      F80_MAT.trim.needsUpdate = true;
+    }
+  }
+  function attachF80GLB(g) {
+    if (!F80_GLB.ready) { loadF80GLB(); return; }
+    const olds = [];
+    g.traverse((o) => { if (o.userData && o.userData.f80GLB) olds.push(o); });
+    scene.traverse((o) => { if (o.userData && o.userData.f80GLB) olds.push(o); });
+    for (const o of olds) { if (o.parent) o.parent.remove(o); }
+    const wrap = new THREE.Group();
+    wrap.add(F80_GLB.ready.clone(true));
+    wrap.position.set(0, Number.isFinite((CAR_SPEC.f80 || {}).bodyY) ? CAR_SPEC.f80.bodyY : 0, 0);
+    wrap.userData.f80GLB = true;
+    let host = g;
+    if (carShell) { let p = carShell; while (p) { if (p === g) { host = carShell; break; } p = p.parent; } }
+    host.add(wrap);
+    try {
+      const inner = wrap.children[0];
+      if (inner) {
+        // 车壳最低点已经离地 .0648，不需要额外下沉；纵向保留源模型 z 位交给 alignWheelsTo。
+        inner.position.set(0, 0, 0);
+        inner.updateMatrixWorld(true);
+        alignWheelsTo(0.852, 0.852, 1.326, -1.321);
+      }
+    } catch (e) {}
+    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
+    try { applyF80Paint(); } catch (e) {}
+    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
+  }
+
   // 按需加载：只有选到阿尔法EVO 时才会去拉 evo.glb（7MB），其他车型不下载
   function buildCar(colorHex) {
     // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
@@ -21427,7 +21630,7 @@ const ND_VERSION = 'v1.30.12';
     if (carGroup) {
       scene.remove(carGroup);
       // 重要：高模 EVO 的几何是所有副本共享的，重建车时不能 dispose，否则车身直接消失（只剩轮子）
-      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB || p.userData.p1GLB || p.userData.p1gtrGLB || p.userData.p911GLB)) return true; p = p.parent; } return false; };
+      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB || p.userData.p1GLB || p.userData.p1gtrGLB || p.userData.p911GLB || p.userData.f80GLB)) return true; p = p.parent; } return false; };
       carGroup.traverse((o) => {
         if (o.geometry && !sharedGeo(o)) o.geometry.dispose();
       });
@@ -21547,6 +21750,9 @@ const ND_VERSION = 'v1.30.12';
     } else if (carState.model === 'p911') {
       // 911 GT3 RS 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
       if (!P911_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'f80') {
+      // 法拉利 F80 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!F80_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'f1') {
       // SF-26：开轮式没有程序化壳，模型没到先用 EVO 概念壳顶着，加载完立刻重建
       if (!F1_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -22143,6 +22349,7 @@ const ND_VERSION = 'v1.30.12';
     if (carState.model === 'p1') attachP1GLB(g);
     if (carState.model === 'p1gtr') attachP1GTRGLB(g);
     if (carState.model === 'p911') attachP911GLB(g);
+    if (carState.model === 'f80') attachF80GLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，
     // 车一旦被塞进 worldGroup，下次切图 disposeWorld 会把车的几何和材质一起销毁，整车凭空消失
     THREE.Object3D.prototype.add.call(scene, carGroup);
@@ -27510,6 +27717,7 @@ const ND_VERSION = 'v1.30.12';
     p1: ['迈凯伦 P1', '英伦 · 混动超跑', '2026-12-27 新增：McLaren P1 高模，33 件车壳 / 26 张原厂贴图、内嵌玻璃与前后灯组；低趴宽体配主动尾翼，混动扭矩起步即顶，弯道抓地与车身稳定向限定车看齐。'],
     p1gtr: ['P1 GTR', '赛道 · 混动限量', '2026-12-27 新增：McLaren P1 GTR 高模，34 件车壳 / 原厂赛道涂装贴花、内嵌玻璃与前后灯组；固定大尾翼 + 加宽碳纤空力件，混动扭矩更狠，底盘抓地与车身稳定是当前车库最强。'],
     p911: ['911 GT3 RS', '保时捷 · 自吸赛道', '2026-12-28 新增：Porsche 911 GT3 RS Weissach 高模，保留卫红底漆、黑色机盖、碳纤空力件与原厂拉花；前窄后宽赛道胎、极端尾翼和高转速自吸输出，弯道抓地与转向响应尤其锐利。'],
+    f80: ['F80', '法拉利 · 新一代旗舰', '2026-12-28 新增：Ferrari F80 高模，罗索红底漆配整车碳纤空力件、贯穿式前后灯带与原厂跃马标；中置混动 V6 爆发最猛，起步到出弯一路推，抓地与车身稳定都压得住大直道。'],
   };
 
   const AVATAR_SVG = '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -29721,7 +29929,7 @@ const ND_VERSION = 'v1.30.12';
     const glbOk = m === 'f1' ? !!F1_GLB.ready
       : (m === 'hr' ? !!HR_GLB.ready
       : (m === 'evo' ? !!EVO_GLB.ready
-        : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p1' ? !!P1_GLB.ready : (m === 'p1gtr' ? !!P1GTR_GLB.ready : (m === 'p911' ? !!P911_GLB.ready : true))))))));
+        : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p1' ? !!P1_GLB.ready : (m === 'p1gtr' ? !!P1GTR_GLB.ready : (m === 'p911' ? !!P911_GLB.ready : (m === 'f80' ? !!F80_GLB.ready : true)))))))));
     return 'v4|' + (glbOk ? 'h' : 'p') + '|' + m + '|' + l.color + '|' + (l.decals.side + '/' + l.decals.hood + '/' + l.decals.wing)
       + '|' + l.nitroIdx + '|' + (l.wingIdx || 0) + '|' + (l.hoodIdx || 0)
       + '|' + Math.round(l.wingGloss * 100) + '|' + (l.decalSpot || 0)
@@ -29748,6 +29956,7 @@ const ND_VERSION = 'v1.30.12';
     if (m === 'p1') { if (!P1_GLB.ready) { loadP1GLB(); return true; } return false; }
     if (m === 'p1gtr') { if (!P1GTR_GLB.ready) { loadP1GTRGLB(); return true; } return false; }
     if (m === 'p911') { if (!P911_GLB.ready) { loadP911GLB(); return true; } return false; }
+    if (m === 'f80') { if (!F80_GLB.ready) { loadF80GLB(); return true; } return false; }
     return false;
   }
 
@@ -30234,7 +30443,7 @@ const ND_VERSION = 'v1.30.12';
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const bakedCar = carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'p1' || carState.model === 'p1gtr' || carState.model === 'p911';
+    const bakedCar = carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'p1' || carState.model === 'p1gtr' || carState.model === 'p911' || carState.model === 'f80';
     const baked = evo || bakedCar;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
@@ -30248,9 +30457,9 @@ const ND_VERSION = 'v1.30.12';
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'p911') ? '9 1 1 G T 3 R S · 车 漆 色 ' : (carState.model === 'p1gtr') ? '迈 凯 伦 P 1 G T R · 车 漆 色 ' : (carState.model === 'p1') ? '迈 凯 伦 P 1 · 车 漆 色 ' : (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    if (lb) lb.firstChild.nodeValue = (carState.model === 'f80') ? 'F 8 0 · 车 漆 色 ' : (carState.model === 'p911') ? '9 1 1 G T 3 R S · 车 漆 色 ' : (carState.model === 'p1gtr') ? '迈 凯 伦 P 1 G T R · 车 漆 色 ' : (carState.model === 'p1') ? '迈 凯 伦 P 1 · 车 漆 色 ' : (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
     const hint = $('evoTuneHint');
-    if (hint) hint.textContent = (carState.model === 'p911') ? '911 GT3 RS 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改红色底漆，黑色机盖、碳纤空力件、Porsche / GT3 RS 原厂贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1gtr') ? '迈凯伦 P1 GTR 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改底漆，原厂赛道涂装贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1') ? '迈凯伦 P1 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'hr')
+    if (hint) hint.textContent = (carState.model === 'f80') ? '法拉利 F80 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改罗索红底漆，碳纤空力件与黑色饰件保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p911') ? '911 GT3 RS 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改红色底漆，黑色机盖、碳纤空力件、Porsche / GT3 RS 原厂贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1gtr') ? '迈凯伦 P1 GTR 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改底漆，原厂赛道涂装贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1') ? '迈凯伦 P1 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'hr')
       ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'f488')
       ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
@@ -30422,7 +30631,7 @@ const ND_VERSION = 'v1.30.12';
   }
 
   // 典藏车（EVO 等）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','hr','lsv','g','f488','p1','p1gtr','p911'].includes(carState.model);
+  const rimFree = () => ['evo','hr','lsv','g','f488','p1','p1gtr','p911','f80'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();
@@ -33143,6 +33352,7 @@ const ND_VERSION = 'v1.30.12';
       p1: () => (window.P1_GLB),
       p1gtr: () => (window.P1GTR_GLB),
       p911: () => (window.P911_GLB),
+      f80: () => (window.F80_GLB),
     }[carState.model];
     let holder = null;
     try {
@@ -33155,6 +33365,7 @@ const ND_VERSION = 'v1.30.12';
       else if (carState.model === 'p1' && typeof P1_GLB !== 'undefined') holder = P1_GLB;
       else if (carState.model === 'p1gtr' && typeof P1GTR_GLB !== 'undefined') holder = P1GTR_GLB;
       else if (carState.model === 'p911' && typeof P911_GLB !== 'undefined') holder = P911_GLB;
+      else if (carState.model === 'f80' && typeof F80_GLB !== 'undefined') holder = F80_GLB;
     } catch (e) {}
     if (!holder) return;
     if (holder.ready) return;
@@ -33168,6 +33379,7 @@ const ND_VERSION = 'v1.30.12';
       else if (carState.model === 'p1') loadP1GLB();
       else if (carState.model === 'p1gtr') loadP1GTRGLB();
       else if (carState.model === 'p911') loadP911GLB();
+      else if (carState.model === 'f80') loadF80GLB();
     } catch (e) {}
     const limit = 9000 * Math.min(1.6, Math.max(0.7, score));
     const t0 = performance.now();
@@ -34499,7 +34711,7 @@ const ND_VERSION = 'v1.30.12';
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const m0 = carState.model;
-    const highBodyKeys = { f1: 'f1GLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p1: 'p1GLB', p1gtr: 'p1gtrGLB', p911: 'p911GLB', hr: 'hrGLB', evo: 'evoGLB' };
+    const highBodyKeys = { f1: 'f1GLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p1: 'p1GLB', p1gtr: 'p1gtrGLB', p911: 'p911GLB', f80: 'f80GLB', hr: 'hrGLB', evo: 'evoGLB' };
     const key = highBodyKeys[m0] || '';
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
@@ -34533,9 +34745,10 @@ const ND_VERSION = 'v1.30.12';
         : (m1 === 'f488' ? !!F488_GLB.ready
         : (m1 === 'p1gtr' ? !!P1GTR_GLB.ready
         : (m1 === 'p911' ? !!P911_GLB.ready
+        : (m1 === 'f80' ? !!F80_GLB.ready
         : (m1 === 'p1' ? !!P1_GLB.ready
         : (m1 === 'hr' ? !!HR_GLB.ready
-          : !!EVO_GLB.ready)))))))
+          : !!EVO_GLB.ready))))))))
       // 高模已就绪却没有挂载根/可见网格：挂载被切图销毁或移除，需要重建。
       // 高模仍在加载时保留程序 fallback，不用少量网格数误触发重建。
       bodyMissing = glbReady && (high.roots === 0 || high.visible === 0);
@@ -34598,6 +34811,7 @@ const ND_VERSION = 'v1.30.12';
     carState.steer = 0; carState.boost = 40; carState.boostLock = false;
     carState.cans = 0; carState.canFlash = 0; carState.boostWasFull = false;
     carState.idx = 6; carState.drifting = false; carState.driftTime = 0; carState.slip = 0;
+    try { resetWrongWay(); } catch (e) {}
     carState.burstReady = 0; carState.burstT = 0; carState.burstHold = 0;
     carState.burstWindow = 0; carState.burstDur = 1; carState.burstPower = 0; carState.prevUp = false;
     carState.launchT = 0; carState.launchCd = 0; carState.upTapAt = -9;
@@ -35037,6 +35251,41 @@ const ND_VERSION = 'v1.30.12';
     b.textContent = String(rank);
     rl.appendChild(b);
     rl.appendChild(document.createTextNode(' 名 / 共 ' + count + ' 条 · ' + (rank === 1 ? '新的最快纪录！' : '继续冲更快的圈')));
+  }
+
+  /* ===== 逆行提示 =====
+     只比"车头朝向"和"当前赛道切线"：夹角超过约 110° 且在动才算逆行。
+     故意不看位移方向——倒车、原地打轮掉头、蹭墙弹开都不该报错，
+     真正把车开反了才会亮；回到正确方向后 0.6 秒内自动消失。 */
+  const WRONG_WAY = { t: 0, on: false };
+  function resetWrongWay() {
+    WRONG_WAY.t = 0;
+    if (WRONG_WAY.on) { WRONG_WAY.on = false; const el = $('wrongWay'); if (el) el.classList.remove('on'); }
+  }
+  function updateWrongWay(dt) {
+    const el = $('wrongWay');
+    if (!el) return;
+    const racing = race.state === 'race';
+    const spd = Math.abs(carState.vLong || 0);
+    let dot = 1;
+    if (racing && samples.length) {
+      const n = samples.length;
+      const i = ((carState.idx | 0) % n + n) % n;
+      const s0 = samples[i];
+      if (s0 && s0.t) {
+        const fx = Math.sin(carState.yaw), fz = Math.cos(carState.yaw);
+        dot = fx * s0.t.x + fz * s0.t.z;
+      }
+    }
+    // 车速太低时不判：掉头动作本身会短暂反向，别在转弯里闪提示
+    if (racing && spd > 5.5 && dot < -0.34) WRONG_WAY.t += dt;
+    else WRONG_WAY.t = Math.max(0, WRONG_WAY.t - dt * 1.8);
+    const want = WRONG_WAY.t > 0.5;
+    if (want !== WRONG_WAY.on) {
+      WRONG_WAY.on = want;
+      el.classList.toggle('on', want);
+      if (want) { try { if (Sfx && Sfx.bump) Sfx.bump(); } catch (e) {} }
+    }
   }
 
   let prevIdx = 6;
@@ -36447,6 +36696,7 @@ const ND_VERSION = 'v1.30.12';
     }
 
     updateCarVisual(dt);
+    updateWrongWay(dt);
     updateSmoke(dt);
     ageSkid(dt);
     updateSparks(dt);
@@ -37219,6 +37469,10 @@ const ND_VERSION = 'v1.30.12';
       attached: !!(carGroup && (() => { let f=false; carGroup.traverse((o)=>{ if(o.userData&&o.userData.p911GLB) f=true; }); return f; })()) }),
     p911Mat: () => ({ paint: P911_MAT.paint ? '#' + P911_MAT.paint.color.getHexString() : '' }),
     applyP911Paint, loadP911GLB,
+    f80: () => ({ ready: !!F80_GLB.ready, failed: !!F80_GLB.failed, loading: !!F80_GLB.loading, tries: F80_GLB.tries, url: F80_GLB.url,
+      attached: !!(carGroup && (() => { let f=false; carGroup.traverse((o)=>{ if(o.userData&&o.userData.f80GLB) f=true; }); return f; })()) }),
+    f80Mat: () => ({ paint: F80_MAT.paint ? '#' + F80_MAT.paint.color.getHexString() : '' }),
+    applyF80Paint, loadF80GLB,
     evoHd: () => ({ ready: !!EVO_GLB.ready, failed: !!EVO_GLB.failed, url: EVO_GLB.url }),
     menuBgm: MenuBGM, sfx: Sfx, surf: Surf, sfxCtx: () => Sfx.ctx, getScene: () => scene,
     burstCfg: BurstCfg,
