@@ -146,7 +146,7 @@
     const lookZ = c.pos.z + f.z * lookAhead + r.z * lean * 0.55;
     // 山道：相机不许钻进山坡里（发卡弯内侧坡会挡住机位）
     if (THEME.elev) {
-      const gy = KIT.h(camera.position.x, camera.position.z) + 1.55;
+      const gy = (THEME.id === 'akina' ? akinaHeight : KIT.h)(camera.position.x, camera.position.z) + 1.55;
       if (camera.position.y < gy) {
         // 机位被内侧山坡挡到时：先往车尾方向拉近一点，再抬高，避免俯视整台车
         const dip = gy - camera.position.y;

@@ -14,7 +14,7 @@
 
   const ownedCars = () => Object.keys((owned && owned.cars) || {}).length;
   const fastTracks = () => Object.keys(TRACK_DEFS).filter((k) => { try { return isTrackFast(k); } catch (e) { return false; } }).length;
-
+  const akinaBest = () => { const b = (bestTotalOf && bestTotalOf('akina')) || 0; return b > 0 ? b : 0; };
 
   const ACH_DEFS = [
     { id: 'first',  n: '初次起步',  d: '跑完第一场计时赛',            w: 50,  goal: 1,      ic: '旗', p: () => ST.races },
@@ -26,8 +26,9 @@
     { id: 'clear',  n: '全图通关',  d: trackKeys().length + ' 张地图全部通关', w: 400, goal: trackKeys().length,      ic: '图', p: () => tracksDone.size },
     { id: 'parAll', n: '完美路线',  d: trackKeys().length + ' 张地图全部跑进目标时间', w: 600, goal: trackKeys().length,      ic: '冠', p: () => fastTracks() },
     { id: 'cars',   n: '车库收藏家', d: '拥有 5 台车',                w: 200, goal: 5,      ic: '车', p: () => ownedCars() },
-    { id: 'akina2', n: '秋名山首通', d: '在秋名山完成一场比赛',        w: 120, goal: 1,      ic: '山', p: () => (tracksDone.has('akina2') ? 1 : 0) },
-    { id: 'akinaP', n: '秋名山传说', d: '秋名山跑进 ' + fmtPar(parMs('akina2')),          w: 320, goal: 1,      ic: '神', p: () => { const b = (bestTotalOf && bestTotalOf('akina2')) || 0; return b > 0 && b <= parMs('akina2') ? 1 : 0; } },
+    { id: 'akina',  n: '秋名山首通', d: '在秋名山完成一场比赛',        w: 120, goal: 1,      ic: '山', p: () => (tracksDone.has('akina') ? 1 : 0) },
+    { id: 'akinaP', n: '秋名山传说', d: '秋名山跑进 ' + fmtPar(parMs('akina')),          w: 320, goal: 1,      ic: '神', p: () => (akinaBest() && akinaBest() <= parMs('akina') ? 1 : 0) },
+    { id: 'akina2', n: '夜樱绝尘',  d: '秋名山 2 跑进 ' + fmtPar(parMs('akina2')), w: 280, goal: 1,      ic: '樱', p: () => { const b = bestTotalOf('akina2') || 0; return b > 0 && b <= parMs('akina2') ? 1 : 0; } },
     { id: 'can',    n: '氮气商人',  d: '释放氮气桶 20 次',            w: 120, goal: 20,     ic: '桶', p: () => ST.cans },
     { id: 'sss',    n: '万里挑一',  d: '拿到 SSS 评级',               w: 300, goal: 1,      ic: 'S', p: () => ST.sss },
     { id: 'rich',   n: '千币富翁',  d: '累计获得 2,000 游戏币',        w: 200, goal: 2000,   ic: '币', p: () => Math.floor(ST.earned) }

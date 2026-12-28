@@ -110,14 +110,14 @@
     bc.strokeStyle = 'rgba(4,2,10,.94)';
     bc.lineWidth = 21;
     bc.stroke(mapPath);
-    bc.strokeStyle = THEME.id === 'akina2' ? 'rgba(255,150,196,.17)' : 'rgba(93,243,255,.17)';
+    bc.strokeStyle = THEME.id === 'akina2' ? 'rgba(255,150,196,.17)' : THEME.id === 'akina' ? 'rgba(255,178,122,.17)' : 'rgba(93,243,255,.17)';
     bc.lineWidth = 15.5;
     bc.stroke(mapPath);
     bc.strokeStyle = 'rgba(178,242,255,.42)';
     bc.lineWidth = 10.5;
     bc.stroke(mapPath);
     // 霓虹外发光：两条叠着描，让这条线像发光的赛道路由，而不是一根铅笔线
-    const glowCol = THEME.id === 'akina2' ? 'rgba(255,132,186,.6)' : 'rgba(93,243,255,.55)';
+    const glowCol = THEME.id === 'akina2' ? 'rgba(255,132,186,.6)' : THEME.id === 'akina' ? 'rgba(255,168,110,.55)' : 'rgba(93,243,255,.55)';
     bc.save();
     bc.shadowColor = glowCol;
     bc.shadowBlur = 16;
