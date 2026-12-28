@@ -3368,7 +3368,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.7 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.8 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -19445,7 +19445,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.7';
+const ND_VERSION = 'v1.30.8';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -31956,6 +31956,14 @@ const ND_VERSION = 'v1.30.7';
     tpSelect(carState.track);
     $('trackPick').classList.add('on');
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
+    // 打开选图时（登录态）节流拉一次云存档：另一台设备跑出的通关/最快圈合并后，
+    // 由 nd:save-applied → hydrateMapProgress 即时刷新卡片，不必刷新整页。
+    try {
+      if (typeof AUTH !== 'undefined' && AUTH.token && Date.now() - (AUTH._mapPullAt || 0) > 15000) {
+        AUTH._mapPullAt = Date.now();
+        AUTH.boot(8000).catch(() => {});
+      }
+    } catch (e) {}
   }
 
   function closeTrackPick() {
@@ -34489,6 +34497,32 @@ const ND_VERSION = 'v1.30.7';
     try { localStorage.setItem(LS_GRADE, JSON.stringify(gradeBest)); } catch (e) {}
     return true;
   }
+
+  // 云存档合并写回 localStorage 后，通关集合 / 最快圈 / 评级 / 榜单这些“只在启动时读一次”
+  // 的内存结构不会自动更新，选图页也还是旧文案。这里统一重新读盘并重绘所有地图相关界面，
+  // 否则换设备登录后必须手动刷新整页才能看到云端地图进度。
+  function hydrateMapProgress() {
+    try { tracksDone = new Set(JSON.parse(localStorage.getItem(LS_DONE) || '[]') || []); } catch (e) {}
+    try { parBest = JSON.parse(localStorage.getItem(LS_PARBEST) || '{}') || {}; } catch (e) {}
+    try { gradeBest = JSON.parse(localStorage.getItem(LS_GRADE) || '{}') || {}; } catch (e) {}
+    try { board = JSON.parse(localStorage.getItem(LS_BOARD) || '{}') || {}; } catch (e) {}
+    try {
+      const nm = localStorage.getItem(LS_NAME);
+      if (nm) playerName = nm;
+    } catch (e) {}
+    try { paintTrackStars(); } catch (e) {}
+    try { paintTrackPars(); } catch (e) {}
+    try { refreshLamboCard(); } catch (e) {}
+    try {
+      if ($('trackPick') && $('trackPick').classList.contains('on')) {
+        paintTrackPick();
+        tpSelect(carState.track);
+      }
+    } catch (e) {}
+    try { if (typeof paintTrackPane === 'function') paintTrackPane(); } catch (e) {}
+    try { if (typeof paintRank === 'function') paintRank(); } catch (e) {}
+  }
+  window.addEventListener('nd:save-applied', hydrateMapProgress);
   function paintGrade(total, par) {
     const i = gradeIdx(total, par);
     const bd = $('resGrade');
