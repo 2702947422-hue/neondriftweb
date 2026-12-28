@@ -12,7 +12,6 @@
 <canvas id="game"></canvas>
 <div id="vignette"></div>
 
-  <div id="wrongWay" role="status" aria-live="polite"><b>⚠</b><span>方 向 错 误</span><em>掉头回赛道</em></div>
 <div id="hud">
   <div id="nflash"></div>
   <div id="rush"></div>
@@ -44,6 +43,7 @@
         <button class="ctb sel" data-ch="world" type="button">世界</button>
         <button class="ctb" data-ch="track" type="button">本图</button>
         <button class="ctb" data-ch="team" type="button">车队</button>
+        <button class="ctb" data-ch="dm" type="button">私信</button>
       </div>
       <button id="cclose" type="button" aria-label="关闭聊天">×</button>
     </div>
@@ -109,8 +109,8 @@
   <!-- 道具赛：道具栏、来袭警告、提示、命中播报、墨云 -->
   <div id="itInk"></div>
   <div id="itemDock">
-    <button id="itB" type="button" aria-label="交换两格道具（Q 键）"><i></i><em>Q</em></button>
-    <button id="itA" type="button" aria-label="使用道具（E 键）"><i></i><em>E</em></button>
+    <button id="itB" type="button" aria-label="交换两格道具"><i></i><em data-bind="swap">Q</em></button>
+    <button id="itA" type="button" aria-label="使用道具"><i></i><em data-bind="can">E</em></button>
     <div id="itText"><b id="itName"></b><span id="itAim"></span></div>
   </div>
   <div id="itWarn" role="status"></div>
@@ -142,9 +142,22 @@
     </div>
     <div class="fcacts">
       <button class="mini" id="fcInvite" type="button" title="邀请这位好友进你的房间">邀 请</button>
+      <button class="mini" id="fcDM" type="button" title="给这位好友发私信">私 聊</button>
       <button class="mini" id="fcCopyCode" type="button" title="复制好友码发给别人">复 制 码</button>
       <button class="mini" id="fcRoomJoin" type="button" style="display:none" title="进这位好友所在的房间">进 房</button>
       <button class="mini warn2" id="fcDel" type="button" title="从好友列表里移除，需要再点一次确认">删 除</button>
+    </div>
+  </div>
+</div>
+<div id="homeFri" aria-hidden="true">
+  <div class="fcmask" data-hf="close"></div>
+  <div class="hfbox" role="dialog" aria-label="我的好友">
+    <div class="hfhead"><b>我的好友</b><span id="hfCount"></span><button type="button" data-hf="close" aria-label="关闭">×</button></div>
+    <div class="soclist" id="homeFriList"></div>
+    <p id="homeFriEmpty">还没有好友。把你的好友码发给朋友，或者到「对战」页输入对方的好友码。</p>
+    <div class="hffoot">
+      <button class="mini" id="hfCopyCode" type="button">复制我的好友码</button>
+      <button class="mini" id="hfManage" type="button">加好友 / 管理</button>
     </div>
   </div>
 </div>
@@ -157,6 +170,7 @@
     <div id="cdLabel">准 备 发 车</div>
   </div>
 </div>
+<div id="wrongWay" role="status"><b aria-hidden="true">⚠</b><span>方向错误</span><em>掉头回赛道</em></div>
 <div id="hintbar"><span class="hnormal">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · E 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</span><span class="hitem">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · E 或 SHIFT 用道具 · Q 换道具 · C 切换视角 · 漂移后按 W 喷射</span></div>
 
 <div id="touch">
@@ -272,6 +286,7 @@
         </button>
         <button class="cloudchip hl" id="accChip" type="button" title="游玩模式 · 点此登录账号 / 换形象">游玩模式 · 游客</button>
         <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
+        <button class="cloudchip hl" id="friChip" type="button" title="我的好友">好友 <b id="friChipN">0</b></button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
         <span class="cloudchip sea" id="seasonChip" style="display:none"></span>
       </div>
@@ -298,7 +313,7 @@
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
               <div class="showhint" id="showDragHint">按住拖动看形象 · 滚轮缩放 · 双击复位</div>
-              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
+              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">G 63 AMG</span></div>
                                         </div>
             <div class="drvside">
               <div class="drvview" id="drvView">
@@ -342,15 +357,12 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>16 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>13 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
-                <div class="md sel" data-model="sports"><span>NEON GT</span><small>跑 车</small></div>
-                <div class="md" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
-                <div class="md" data-model="f"><span>F8 TRIBUTO</span><small>超 跑</small></div>
+                <div class="md sel" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
                 <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
-                <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
@@ -566,7 +578,7 @@
         <section class="mpane" data-pane="setting">
 
 
-          <div class="panehead"><b>设 置</b><span>音量与按键</span></div>
+          <div class="panehead"><b>设 置</b><span>音量 · 按键 · 兑换码</span></div>
           <div class="volbox" style="max-width:360px">
             <div class="volrow">
               <span>音 乐</span>
@@ -594,26 +606,28 @@
             <em id="burstHint">自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后再按一次前进才喷</em>
           </div>
           <div class="fieldlabel" style="margin-top:22px">按 键</div>
-          <div class="keysline">
-            <span><kbd>W</kbd>油门</span>
-            <span><kbd>S</kbd>刹车/倒车</span>
-            <span><kbd>A</kbd><kbd>D</kbd>转向</span>
-            <span><kbd>SPACE</kbd>手刹漂移</span>
-            <span><kbd>SHIFT</kbd>氮气</span>
-            <span><kbd>CTRL</kbd>放氮气桶</span>
-            <span><kbd>E</kbd>道具赛：用道具</span>
-            <span><kbd>Q</kbd>道具赛：换道具</span>
-            <span><kbd>W</kbd>漂移后喷射</span>
-            <span><kbd>ESC</kbd>暂停</span>
+          <div class="keygrid" id="keyGrid"></div>
+          <div class="keyfoot">
+            <button class="keyreset" id="keyReset" type="button">恢复默认键位</button>
+            <em id="keyTip" role="status"></em>
+          </div>
+          <div class="keysline" style="margin-top:12px">
+            <span><kbd data-bind="up">W</kbd>漂移后再按一次：喷射</span>
+            <span><kbd data-bind="up">W</kbd>发车、腾空、落地时双击：喷气</span>
+            <span><kbd>ESC</kbd>暂停 / 关闭面板</span>
             <span><kbd>R</kbd>重开</span>
             <span><kbd>C</kbd>切换视角</span>
-            <span><kbd>K</kbd><kbd>M</kbd>音频</span>
-            <span><kbd>L</kbd>车灯开关</span>
-            <span><kbd>T</kbd>聊天呼出/关闭</span>
+            <span><kbd>K</kbd>音乐</span>
+            <span><kbd>M</kbd>静音</span>
+            <span><kbd>L</kbd>车灯</span>
+            <span><kbd>T</kbd>聊天</span>
           </div>
-          <div class="keygrid" id="keyGrid"></div>
-          <div class="keyhint">点上面对应的按键格，再按下新的键即完成绑定（Ctrl / Shift 等修饰键也能绑）；Esc 取消，和其它操作撞键会被拒绝。</div>
-          <button type="button" class="keyreset" id="keyReset">恢复默认键位</button>
+          <div class="fieldlabel" style="margin-top:22px">兑 换 码</div>
+          <div class="cdkrow">
+            <input id="cdkInput" type="text" maxlength="24" placeholder="输入兑换码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="兑换码">
+            <button id="cdkBtn" type="button">兑 换</button>
+          </div>
+          <p class="cdkmsg" id="cdkMsg" role="status">能换游戏币、改装件和限定车，每个码只能用一次。</p>
         </section>
 
 

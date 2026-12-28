@@ -145,7 +145,7 @@
 
   // 高模车各自的专属车漆：按当前车型和改装重新上色（不是当前车型的会恢复出厂色或跳过）
   function applyModelPaints() {
-    for (const paint of [applyLcrPaint, applyLsvPaint, applyG63Paint, applyF488Paint, applyHrPaint, applyF1Paint]) {
+    for (const paint of [applyLsvPaint, applyG63Paint, applyF488Paint, applyHrPaint, applyF1Paint, applySuperPaint]) {
       try { paint(); } catch (e) { console.warn('[paint] skipped', paint.name, e); }
     }
   }

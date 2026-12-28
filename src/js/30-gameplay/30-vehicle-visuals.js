@@ -106,14 +106,6 @@
         if (w.userData.front) w.rotation.y = lerp(w.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
       }
     }
-    // 典藏兰博：四个轮子是模型自带节点（胎半径 0.312，与地面同速）
-    if (lcrWheels.length) {
-      const rr = 0.312;
-      for (const w of lcrWheels) {
-        w.rotation.x += (c.vLong * dt) / rr;
-        if (w.userData.front) w.rotation.y = lerp(w.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
-      }
-    }
     // 车轮
     for (const w of wheels) {
       w.spin.rotation.x += (c.vLong * dt) / (w.r || (carSpec ? carSpec.wheelR : 0.345));

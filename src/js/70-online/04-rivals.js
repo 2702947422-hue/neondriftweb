@@ -35,9 +35,9 @@
   }
 
   function rivalModel(m) {
-    const k = normalizeRetiredCar(m || 'sports');
+    const k = normalizeRetiredCar(m || 'g');
     if (CAR_SPEC[k]) return k;
-    return Object.keys(CAR_SPEC).find((x) => m && x.startsWith(m)) || 'sports';   // 旧客户端的车型名被截成 4 位
+    return normalizeRetiredCar(Object.keys(CAR_SPEC).find((x) => m && x.startsWith(m)) || 'g');   // 旧客户端的车型名被截成 4 位
   }
 
   /* 按对方的车型和颜色造一台真车：借用整车管线建出来，克隆走，再把自己的车原样建回去 */
@@ -152,7 +152,7 @@
     return o;
   }
 
-  /* 车身提前在大厅里造好，一次只造一台；高模没下载过就顺便下载，来不及就先用通用跑车顶上 */
+  /* 车身提前在大厅里造好，一次只造一台；高模没下载过就顺便下载，来不及就先用不必下载的程序车 F12 顶上 */
   function prepareRivals() {
     if (NET.sit && NET.raceId) return;
     const racing = race.state === 'race' || race.state === 'pause' || race.state === 'finish';
@@ -169,7 +169,7 @@
       const t = performance.now();
       if (t - rivalBuildAt < 350 && !racing) return;
       rivalBuildAt = t;
-      const car = buildRivalBody(waiting ? 'sports' : model, o.color);
+      const car = buildRivalBody(waiting ? 'f12' : model, o.color);
       disposeRivalBody(o);
       o.car = car;
       o.key = key;

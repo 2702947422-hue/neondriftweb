@@ -1,6 +1,6 @@
   /* ---------------- 改装页实时预览台 ----------------
      一块常驻的小 3D 画面：改车漆 / 轮毂样式 / 轮毂涂装 / 喷绘 / 光泽，画面上立刻就是那台车的新样子，
-     并且缓慢自转；和车库缩略图走同一条上色管线（applyEvoPaint / applyLcrPaint），
+     并且缓慢自转；和车库缩略图走同一条上色管线（applyEvoPaint / applyModelPaints），
      所以"预览 = 实车"，不会再出现预览和车库/比赛里不一样的情况。 */
   let pvRnd = null, pvScene = null, pvCam = null, pvClone = null, pvBox = null;
   let pvAz = -0.95, pvOn = false, pvT = 0, pvTimer = 0, pvSig = '', pvStruct = '', pvLate = 0, pvSoft = 0, pvW = 0, pvH = 0;

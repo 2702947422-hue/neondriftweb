@@ -152,38 +152,27 @@
     t: '#5df3ff',        // MODEL 3 · 冰青
     l: '#ff2f7a',        // AVENTADOR · 霓虹粉
     f12: '#8a4bff',      // F12 BERLINETTA · 紫电
-    lcr: '#ffffff',      // AVENTADOR SV 典藏 · 纯白
     lsv: '#1f7a45',      // REVUELTO SV 典藏 · 曼蒂斯绿
     evo: '#eef1f5',      // ALFA EVO · 银白
     hr: '#ffffff',       // 幻刃 · 原厂彩色涂装（白＝不改色，选色后整车染色）
     f1: '#ffffff',       // SF-26 · F1 原厂涂装（白＝不改色，选色后整车染色）
-    p1: '#ff6a00',       // 迈凯伦 P1 · 火山橙
-    p1gtr: '#f2c319',    // 迈凯伦 P1 GTR · 原厂亮黄（只染底漆，原厂涂装贴花保留）
-    p911: '#cf1622',     // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
+    p1: '#ff6a00',       // 迈凯伦 P1 · 火山橙（默认原厂色，选色后整车染色）
+    p1gtr: '#f2c319',   // 迈凯伦 P1 GTR · 原厂亮黄（只染底漆，原厂涂装贴花保留）
+    p911: '#cf1622',    // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
     f80: '#d6111c',      // 法拉利 F80 · 罗索红（碳纤空力件/黑件保留）
-    sf90: '#e61c24'      // 法拉利 SF90 XX · 亮法拉利红 Rosso Corsa（碳纤空力件/黑件保留）
+    sf90: '#e61c24',     // 法拉利 SF90 XX Stradale · 亮法拉利红 Rosso Corsa（碳纤空力件/黑件保留）
   };
-  // 出厂色改版迁移：某些车换过出厂色，旧存档里若停在「上一版出厂色」就当没改过色，跟到新出厂色。
-  // 只认旧出厂色本身，玩家自己挑的颜色一律保留。
-  const OLD_FACTORY_COLOR = {
-    sf90: ['#ece9e3', '#d2111c']
-  };
+  // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
+  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90'];
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
   try { carLooks = JSON.parse(localStorage.getItem(LS_CARLOOK) || '{}') || {}; } catch (e) { carLooks = {}; }
   function saveCarLooks() { try { localStorage.setItem(LS_CARLOOK, JSON.stringify(carLooks)); } catch (e) {} }
-  (function migrateFactoryColor() {
-    let dirty = false;
-    Object.keys(OLD_FACTORY_COLOR).forEach((m) => {
-      const d = carLooks[m];
-      if (!d || !d.color) return;
-      if (OLD_FACTORY_COLOR[m].indexOf(String(d.color).toLowerCase()) >= 0) {
-        d.color = factoryColor(m);
-        dirty = true;
-      }
-    });
-    if (dirty) saveCarLooks();
-  })();
+  // SF90 换过两次出厂色：存档里还停在旧出厂色的跟着换，玩家自己挑的颜色不动
+  if (carLooks.sf90 && ['#ece9e3', '#d2111c'].includes(String(carLooks.sf90.color).toLowerCase())) {
+    carLooks.sf90.color = factoryColor('sf90');
+    saveCarLooks();
+  }
   function lookColorOf(m) {
     const d = carLooks[m];
     return (d && d.color) || factoryColor(m);
@@ -224,9 +213,9 @@
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80' || m === 'sf90') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : (BAKED_CARS.includes(m) ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lcr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80' || m === 'sf90') ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : (BAKED_CARS.includes(m) ? 3 : 0);
     // EVO 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;

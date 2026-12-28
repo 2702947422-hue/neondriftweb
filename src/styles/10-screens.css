@@ -475,20 +475,3 @@
     #menu .btn.start .s1{font-size:17px;}
     #menu .btn.start .s2{font-size:9px;}
   }
-
-/* 设置页自定义键位（移植自 main v1.30.6） */
-.keygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:8px 18px;margin-top:14px;max-width:600px;}
-.keyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 12px;border-radius:11px;
-  border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);}
-.keyrow>span{font-size:12.5px;letter-spacing:.04em;color:rgba(255,255,255,.72);}
-.keycap{min-width:98px;padding:6px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.06);color:#eaf2ff;font:600 12.5px/1.2 inherit;letter-spacing:.06em;
-  cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s,color .16s;}
-.keycap:hover{border-color:rgba(120,220,255,.55);background:rgba(120,220,255,.10);}
-.keycap.listen{border-color:rgba(255,190,80,.8);background:rgba(255,190,80,.14);color:#ffe0a8;
-  box-shadow:0 0 14px rgba(255,190,80,.28);}
-.keyhint{margin-top:10px;max-width:600px;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.46);}
-.keyreset{margin-top:10px;padding:7px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.05);color:rgba(255,255,255,.78);font:600 12px/1.2 inherit;cursor:pointer;
-  transition:border-color .16s,color .16s;}
-.keyreset:hover{border-color:rgba(255,120,120,.6);color:#ffdede;}

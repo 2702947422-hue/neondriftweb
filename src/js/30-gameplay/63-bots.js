@@ -6,9 +6,9 @@
      ========================================================= */
   const Bots = (function () {
     const CAST = [
-      { pid: 'bot1', name: '夜航', model: 'f', color: '#ff8a1f', slot: 0 },
-      { pid: 'bot2', name: '阿漂', model: 't', color: '#35d0ff', slot: 1 },
-      { pid: 'bot3', name: '小烈', model: 'sports', color: '#9dff3c', slot: 3 },
+      { pid: 'bot1', name: '夜航', model: 'f488', color: '#ff8a1f', slot: 0 },
+      { pid: 'bot2', name: '阿漂', model: 'f12', color: '#35d0ff', slot: 1 },
+      { pid: 'bot3', name: '小烈', model: 'g', color: '#9dff3c', slot: 3 },
       { pid: 'bot4', name: '雨刮器', model: 'l', color: '#ff4fd8', slot: 4 }
     ];
     const SKILL = [0.89, 0.92, 0.96, 1.0];           // 单圈用时 ÷ 目标时间，每局打乱

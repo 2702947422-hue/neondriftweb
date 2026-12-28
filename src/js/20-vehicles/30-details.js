@@ -286,15 +286,14 @@
     evo: { w: 0.30, noFront: true, noRear: true, rearK: 0.58 },
     hr: { w: 0.30, noFront: true, noRear: true },      // 幻刃：同壳型，前后牌照都不挂
     f1: { w: 0.30, noFront: true, noRear: true },      // SF-26：F1 本来不挂牌照
-    lcr: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博：前后牌照都不挂
     lsv: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博 SV：同样不挂牌照
     g: { w: 0.32, noFront: true, noRear: true },     // G63 高模：前后牌照不挂
     f488: { w: 0.30, noFront: true, noRear: true },  // 488 Pista 高模：前后牌照不挂
-    p1: { w: 0.30, noFront: true, noRear: true },     // 迈凯伦 P1：模型自带尾签，游戏不再挂前后牌照
-    p1gtr: { w: 0.30, noFront: true, noRear: true },   // P1 GTR：模型自带尾签，不挂游戏牌照
-    p911: { w: 0.30, noFront: true, noRear: true },    // 911 GT3 RS：保留源车贴花/车牌细节，不叠游戏牌照
-    f80: { w: 0.30, noFront: true, noRear: true },     // 法拉利 F80：模型自带车标与尾标，不叠游戏牌照
-    sf90: { w: 0.30, noFront: true, noRear: true },    // 法拉利 SF90 XX：模型自带跃马标与尾部字标，不叠游戏牌照
+    p1: { w: 0.30, noFront: true, noRear: true },    // 以下五台：车模自带尾标，不叠游戏牌照
+    p1gtr: { w: 0.30, noFront: true, noRear: true },
+    p911: { w: 0.30, noFront: true, noRear: true },
+    f80: { w: 0.30, noFront: true, noRear: true },
+    sf90: { w: 0.30, noFront: true, noRear: true },
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

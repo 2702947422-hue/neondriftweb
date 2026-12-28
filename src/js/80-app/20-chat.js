@@ -1,6 +1,6 @@
 
   /* =========================================================
-     17. 频道聊天（世界 / 本图 / 车队）
+     17. 频道聊天（世界 / 本图 / 车队）；好友私信在 21-dm.js，共用同一个聊天框
      ========================================================= */
   const LS_CHAT = 'neondrift.chat.v1';
   const CHAT = {
@@ -35,19 +35,25 @@
   function ChatSys(ch, name, text) { chatPush(ch || 'world', name || '系统', text, true); }
 
   function chatBadge() {
-    const total = CHAT.unread.world + CHAT.unread.track + CHAT.unread.team;
+    const dm = dmUnread(), total = CHAT.unread.world + CHAT.unread.track + CHAT.unread.team + dm;
     const b = $('chatDot');
     if (b) { b.textContent = total > 9 ? '9+' : String(total); b.classList.toggle('on', total > 0); }
     const c = $('chatChip');
     if (c) c.classList.toggle('unread', total > 0);
     Array.from(document.querySelectorAll('#ctabs .ctb')).forEach((t) => {
-      t.classList.toggle('has', (CHAT.unread[t.dataset.ch] || 0) > 0);
+      t.classList.toggle('has', (t.dataset.ch === 'dm' ? dm : CHAT.unread[t.dataset.ch] || 0) > 0);
     });
   }
 
   function chatRender() {
-    const list = $('cmsg');
+    const list = $('cmsg'), dm = CHAT.ch === 'dm';
     if (!list) return;
+    // 私信没选人的时候没法说话，输入框和快捷短语先收起来
+    $('chat').classList.toggle('dmlist', dm && !DM.peer);
+    $('cinput').placeholder = dm && DM.peer ? '发给 ' + dmName(DM.peer) + '…（Enter 发送）' : '说点什么…（Enter 发送）';
+    $('cinput').maxLength = dm ? 200 : 80;
+    Array.from(document.querySelectorAll('#ctabs .ctb')).forEach((t) => t.classList.toggle('sel', t.dataset.ch === CHAT.ch));
+    if (dm) { dmRender(list); chatBadge(); return; }
     const arr = CHAT.msgs[CHAT.ch] || [];
     list.innerHTML = arr.length ? arr.map((m) =>
       '<div class="msg' + (m.sys ? ' sys' : (m.me ? ' me' : '')) + '">' +
@@ -57,8 +63,14 @@
     list.scrollTop = list.scrollHeight;
     const lc = $('clapCount');
     if (lc) lc.textContent = '';
-    Array.from(document.querySelectorAll('#ctabs .ctb')).forEach((t) => t.classList.toggle('sel', t.dataset.ch === CHAT.ch));
     chatBadge();
+  }
+  // 换频道：私信回到会话列表
+  function chatGo(ch) {
+    CHAT.ch = ch;
+    if (ch === 'dm') dmPoll(true);
+    else { CHAT.unread[ch] = 0; chatSeed(); }
+    chatRender();
   }
 
   function chatOpen(open, ch) {
@@ -68,10 +80,7 @@
     const btn = $('chatHudBtn');
     if (btn) btn.classList.toggle('on', CHAT.open);
     if (CHAT.open) {
-      if (ch) CHAT.ch = ch;
-      CHAT.unread[CHAT.ch] = 0;
-      chatSeed();
-      chatRender();
+      chatGo(ch || CHAT.ch);
       // 打开时才量尺寸：display:none 状态下 offsetWidth 为 0，位置收敛会算错
       try { chatApplyPos(); } catch (e) {}
       // 收起仍按着的油门/方向，避免打字时车辆继续受控；桌面端直接聚焦输入框，T 后即可打字
@@ -103,6 +112,7 @@
     const v = (inp.value || '').trim();
     if (!v) return;
     inp.value = '';
+    if (CHAT.ch === 'dm') { dmSend(v); return; }
     chatPush(CHAT.ch, chatName(), v, false);
     // 本地回声：模拟频道里有人接一句（云端接上后由真实广播替代）
     const ch = CHAT.ch;
@@ -254,13 +264,16 @@
     if (tabs) tabs.addEventListener('click', (e) => {
       const b = e.target.closest('.ctb');
       if (!b) return;
-      CHAT.ch = b.dataset.ch; CHAT.unread[CHAT.ch] = 0; chatSeed(); chatRender();
+      DM.peer = '';
+      chatGo(b.dataset.ch);
     });
+    bindDM();
     const quick = $('cquick');
     if (quick) quick.addEventListener('click', (e) => {
       const b = e.target.closest('.qk');
       if (!b) return;
-      chatPush(CHAT.ch, chatName(), b.textContent.trim(), false);
+      if (CHAT.ch === 'dm') dmSend(b.textContent.trim());
+      else chatPush(CHAT.ch, chatName(), b.textContent.trim(), false);
     });
     chatDragBind();
     try { chatApplyPos(); } catch (e) {}

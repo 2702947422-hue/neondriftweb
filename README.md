@@ -11,7 +11,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 | `src/js/` | 游戏代码，按目录和文件名顺序拼进**同一个闭包** |
 | `src/vendor/` | three.js r158 与 GLTFLoader |
 | `src/images/` | 登录门背景图、车库预制缩略图（`cars/`）、房间里的人物图（`figures/`） |
-| `public/` | 模型、贴图、音频、`nd-config.js`，原样拷进产物 |
+| `public/` | 贴图、音频、`nd-config.js` 和还没放到 OSS 的模型，原样拷进产物 |
 | `tools/build.mjs` | 构建脚本（esbuild 压缩、内容哈希、预压缩 gzip） |
 | `tools/dev-server.mjs` | 本地静态服务，并把 `/lbapi` 转发到本机后端 |
 
@@ -29,6 +29,22 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 3. `60-session/10-coins.js` 补目标时间与星级，`40-audio/20-bgm.js` 补曲子，`src/index.html` 的 `#tracks` 加一张卡。已上线的图改了走线，就在 `TRACK_REV` 里把版本加一，旧成绩不会混进来。
 
 地图数变化后，通关类成就和限定车条件会自动按新的总数计算。
+
+### 新增高模车
+
+1. 模型放进 `public/`，在 `20-vehicles/54-glb-supercars.js` 的 `SUPER_CARS` 加一项：`fit` 是四个轮位，`dress` 按材质名分配漆面、玻璃和车灯。
+2. `20-vehicles/00-specs.js` 补车型参数、性能和出厂色，`src/index.html` 的 `#models` 加一张卡，然后重画预制图（见下文）。
+
+下架一台车就写进 `RETIRED_CAR_MAP`，旧存档和旧客户端里的它会自动换成指定的车。
+
+### 键位与兑换码
+
+- 键位在 `50-ui/01-keybinds.js`。界面上写按键名的地方加 `data-bind="动作"` 或调 `KeyBinds.main()`，改键后会一起变。不允许绑 Ctrl、Alt：Ctrl+W 会直接关掉网页。
+- 兑换码在 `60-session/11-redeem.js`。码表在前端，懂技术的人能从网页源码里看到；每台设备各记各的使用记录。
+
+### 好友与私信
+
+顶栏「好友」和聊天窗「私信」在 `70-online/10-friends.js`、`80-app/21-dm.js`，菜单里每 5 秒、比赛中每 15 秒收一次。后端要先建 `lb_dms` 表。
 
 ### 比赛模式
 
@@ -120,5 +136,6 @@ OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
 
 内容没变的文件会跳过；传完自动核对玩家实际访问的 CDN 网址。**先上传，再部署页面**；顺序反了也不会用错模型，只是会多绕一次。
 
-`evo_hd.glb` 只在 OSS 上，内容登记在 `src/media-remote.json`。换它时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
+大部分模型只在 OSS 上，内容登记在 `src/media-remote.json`，网站自带的文件里没有它们，OSS 不通就加载不了。换模型时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
 如果仍然只想放在 OSS，就更新登记里的 `size` 和 `md5`。
+`f80.glb`、`p911.glb`、`sf90.glb` 和两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。

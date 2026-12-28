@@ -93,24 +93,3 @@
     body.racing #mapWrap{width:72px;height:72px;bottom:calc(160px + env(safe-area-inset-bottom));}
     #camBtn{height:30px;top:calc(6px + env(safe-area-inset-top));}
   }
-
-
-/* 逆行提示：抬头就能看见，红色描边大字 + 轻微脉冲，只在真开反了才出现（从 main 移植） */
-#wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-6px) scale(.96);z-index:6;
-  display:flex;align-items:center;gap:10px;padding:8px 20px 8px 16px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(58,6,12,.88),rgba(26,3,8,.92));
-  border:1px solid rgba(255,80,80,.55);
-  box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 22px rgba(255,40,50,.26);
-  color:#ffe9e9;pointer-events:none;opacity:0;transition:opacity .18s ease, transform .18s ease;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
-#wrongWay.on{opacity:1;transform:translate(-50%,0) scale(1);animation:wwPulse 1.05s ease-in-out infinite;}
-#wrongWay b{font-size:19px;line-height:1;color:#ff4a4a;text-shadow:0 0 12px rgba(255,60,60,.9);}
-#wrongWay span{font-size:15px;font-weight:800;letter-spacing:.2em;color:#ffd7d7;}
-#wrongWay em{font-style:normal;font-size:11px;letter-spacing:.06em;color:rgba(255,190,190,.7);}
-@keyframes wwPulse{
-  0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 18px rgba(255,40,50,.20);}
-  50%{box-shadow:0 8px 26px rgba(0,0,0,.5), 0 0 34px rgba(255,60,60,.55);}
-}
-body.mob #wrongWay{top:60px;padding:7px 14px 7px 12px;gap:8px;}
-body.mob #wrongWay span{font-size:13px;}
-body.mob #wrongWay em{display:none;}

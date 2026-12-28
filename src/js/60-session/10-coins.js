@@ -5,8 +5,8 @@
   const LS_COIN = 'neondrift.coins.v1';
   const LS_OWN = 'neondrift.owned.v1';
   // 经济：一局干净跑法约 120~340；限定车定价 1,500（跑几局就能买）
-  const CAR_PRICE = { l: 1500, f12: 1500, lcr: 2000, lsv: 2400 };
-  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lcr: 'REVUELTO 典藏', lsv: 'REVUELTO SV 典藏' };
+  const CAR_PRICE = { l: 1500, f12: 1500, lsv: 2400 };
+  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lsv: 'REVUELTO SV 典藏' };
   const PAINT_PRICE = { '#f2f5ff': 120, '#15161c': 120, '#8a4bff': 120 };
   const RIM_PRICE = { 1: 160, 2: 200 };
   const RIMTONE_PRICE = { 1: 100, 2: 100 };
@@ -42,12 +42,12 @@
     if (coins < n) return false;
     coins -= n; saveCoins(); paintCoinChip(true); return true;
   }
-  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b];
-  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i];
-  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i];
-  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]);
-  // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁
-  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lcr' && m !== 'lsv') || (lamboUnlocked() && !!owned.cars[m]);
+  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b] || cdkOwn('paint', b);
+  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i] || cdkOwn('rim', i);
+  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i] || cdkOwn('rimtone', i);
+  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]) || cdkOwn('caliper', i);
+  // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁；兑换码换来的车不看条件
+  const carUnlocked = (m) => !CAR_PRICE[m] || cdkOwn('cars', m) || (lamboUnlocked() && !!owned.cars[m]);
 
   // 两段式确认：先报价格，3.5 秒内再点一次才扣币，避免误触
   let buyArm = { key: '', until: 0 };
@@ -242,7 +242,7 @@
     const all = trackKeys().length;
     const n = doneCount(), f = fastCount();
     const ok = lamboUnlocked();
-    [['l', '限 定 · 兰 博'], ['f12', '限 定 · 法 拉 利']].forEach(([m, name]) => {
+    [['l', '限 定 · 兰 博'], ['f12', '限 定 · 法 拉 利'], ['lsv', '典 藏 · 兰 博 SV']].forEach(([m, name]) => {
       const card = document.querySelector('#models [data-model="' + m + '"]');
       if (!card) return;
       const one = carUnlocked(m);
@@ -545,6 +545,7 @@
     tpSelect(carState.track);
     if (rankOnly(gameMode)) Bots.cast();       // 趁选图的工夫把电脑车手的车造出来
     $('trackPick').classList.add('on');
+    AUTH.pullProgress();                       // 别的设备上新跑的成绩，趁这时候拉过来
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
   }
 
@@ -894,113 +895,6 @@
     for (const el of manEls) el.addEventListener('click', (e) => { e.stopPropagation(); set(false); });
     window.__paintBurst = paint;
     paint();
-  }
-
-  /* 键位设置：点按键格进入监听，下一个按键（含 Ctrl/Shift）即绑定；冲突拒绝，Esc 取消。
-     移植自 main 单文件版 v1.30.6，沿用同一份 neondrift.keybinds.v1 存档。 */
-  function bindKeyUI() {
-    const grid = $('keyGrid');
-    if (!grid) return;
-    let listening = '';
-
-    const paintHint = () => {
-      const hb = $('hintbar');
-      if (!hb) return;
-      const hn = hb.querySelector('.hnormal');
-      const hi = hb.querySelector('.hitem');
-      const L = (id) => KeyBinds.labels(id);
-      if (hn) {
-        hn.textContent = L('up') + ' 加速 · ' + L('down') + ' 刹车 · ' + L('left') + ' ' + L('right') + ' 转向 · ' +
-          L('hand') + ' 手刹漂移 · ' + L('boost') + ' 氮气 · ' + L('can') + ' 放氮气桶（满槽自动攒，最多 2 桶）· ' +
-          'C 切换视角 · L 车灯 · T 聊天 · 漂移后按 ' + L('up') + ' 喷射';
-      }
-      if (hi) {
-        hi.textContent = L('up') + ' 加速 · ' + L('down') + ' 刹车 · ' + L('left') + ' ' + L('right') + ' 转向 · ' +
-          L('hand') + ' 手刹漂移 · E 或 ' + L('boost') + ' 用道具 · Q 换道具 · C 切换视角 · 漂移后按 ' + L('up') + ' 喷射';
-      }
-    };
-
-    const paint = () => {
-      for (const a of KEY_ACTIONS) {
-        const btn = grid.querySelector('[data-k="' + a.id + '"]');
-        if (!btn) continue;
-        if (listening === a.id) {
-          btn.textContent = '按新键…';
-          btn.classList.add('listen');
-        } else {
-          btn.textContent = KeyBinds.labels(a.id);
-          btn.classList.remove('listen');
-        }
-      }
-      paintHint();
-    };
-
-    grid.innerHTML = '';
-    for (const a of KEY_ACTIONS) {
-      const row = document.createElement('div');
-      row.className = 'keyrow';
-      const nm = document.createElement('span');
-      nm.textContent = a.name;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'keycap';
-      btn.dataset.k = a.id;
-      btn.setAttribute('aria-label', '修改' + a.name + '键位');
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        listening = a.id;
-        paint();
-      });
-      row.appendChild(nm);
-      row.appendChild(btn);
-      grid.appendChild(row);
-    }
-
-    const resetBtn = $('keyReset');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        listening = '';
-        KeyBinds.reset();
-        paint();
-        toast('键位已恢复默认');
-      });
-    }
-
-    // 捕获阶段拦截：监听新键时不让全局驾驶/系统快捷键响应
-    window.addEventListener('keydown', (e) => {
-      if (!listening) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.isComposing || e.keyCode === 229) return;
-      const target = listening;
-      if (e.code === 'Escape') {
-        listening = '';
-        paint();
-        return;
-      }
-      const code = e.code;
-      for (const a of KEY_ACTIONS) {
-        if (a.id === target) continue;
-        if (KeyBinds.codes(a.id).includes(code)) {
-          listening = '';
-          paint();
-          toast('「' + KeyBinds.label(code) + '」已被「' + a.name + '」占用');
-          return;
-        }
-      }
-      KeyBinds.overrides[target] = code;
-      KeyBinds.save();
-      listening = '';
-      paint();
-      const act = KEY_ACTIONS.find((a) => a.id === target);
-      toast((act ? act.name : '键位') + '已改为 ' + KeyBinds.label(code));
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    }, true);
-
-    paint();
-    window.__ND = window.__ND || {};
-    window.__ND.keys = KeyBinds;
   }
 
   function bindAudioUI() {

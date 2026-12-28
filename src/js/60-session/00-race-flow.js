@@ -258,7 +258,7 @@
 
   function exitGaragePreview(restore) {
     if (!garagePreview) return false;
-    const back = garagePrevModel || 'sports';
+    const back = garagePrevModel || 'g';
     garagePreview = null;
     garagePrevModel = null;
     if (restore !== false) {
@@ -287,7 +287,7 @@
           return;
         }
         // 限定车：未通关全部地图时锁定
-        if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lcr' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
+        if ((n.dataset.model === 'l' || n.dataset.model === 'f12' || n.dataset.model === 'lsv') && !carUnlocked(n.dataset.model)) {
           const all = trackKeys().length;
           const mk = n.dataset.model;
           // 第一次点：先让它上车模预览；已经在预览这台时再点，才走解锁/购车引导
