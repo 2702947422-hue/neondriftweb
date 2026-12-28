@@ -363,7 +363,7 @@
     const val = function (id) { const el = $(id); return el ? el.value.trim() : ''; };
     const afterAuth = function () {
       AUTH.msg('成功，正在载入存档…', 'ok');
-      setTimeout(function () { location.reload(); }, 500);
+      identReload(500);
     };
     const btnLogin = $('accLogin');
     if (btnLogin) btnLogin.addEventListener('click', async function () {
@@ -430,7 +430,10 @@
     if (btnLogout) btnLogout.addEventListener('click', async function () {
       await AUTH.logout();
       AUTH.msg('已退出登录，本机进度保留为游客模式', 'ok');
+      identReload(900);          // 好友和私信跟着账号走，换回这台设备的游客
     });
+    const btnMerge = $('accMerge');
+    if (btnMerge) btnMerge.addEventListener('click', identMerge);
     const btnChg = $('accChg');
     if (btnChg) btnChg.addEventListener('click', async function () {
       const o = $('accOld') ? $('accOld').value : '', n = $('accNew') ? $('accNew').value : '';
@@ -470,6 +473,7 @@
     if (!sh) return;
     AUTH.paint();
     accModeText();
+    identPaint();
     sh.hidden = false;
     if (typeof AUTH.msg === 'function') AUTH.msg('');
     Sfx.blip(600, 0.07, 0.05, 'sine', 0);

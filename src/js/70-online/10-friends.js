@@ -15,7 +15,7 @@
 
   function socialPayload() {
     return {
-      op: 'social', pid: NET.me, name: displayName(),
+      op: 'social', name: displayName(),
       room: NET.room ? NET.room.code : ''
     };
   }
@@ -27,7 +27,7 @@
     if (!force && t - SOCIAL.last < 4200) return;
     SOCIAL.last = t;
     SOCIAL.busy = true;
-    netReq(socialPayload(), 8000).then((d) => {
+    identReq(socialPayload(), 8000).then((d) => {
       if (!d || !d.ok) return;
       SOCIAL.err = 0;
       if (d.code) SOCIAL.code = d.code;
@@ -430,7 +430,7 @@
   }
 
   function ackInvites(ids) {
-    netReq({ op: 'inviteack', pid: NET.me, ids: ids || [] }, 6000).catch(() => {});
+    identReq({ op: 'inviteack', ids: ids || [] }, 6000).catch(() => {});
   }
 
   function addFriend() {
@@ -439,7 +439,7 @@
     const code = (input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (code.length < 5) { toast('好友码是 6 位字母数字'); return; }
     if (code === SOCIAL.code) { toast('不能加自己哦'); return; }
-    netReq({ op: 'friendadd', pid: NET.me, target: code }, 8000).then((d) => {
+    identReq({ op: 'friendadd', target: code }, 8000).then((d) => {
       if (d && Array.isArray(d.friends)) setFriends(d.friends, true);
       input.value = '';
       paintSocial();
@@ -454,7 +454,7 @@
     if (!NET.room || SOCIAL.adding[p.pid] || friOf(p.pid)) return;
     SOCIAL.adding[p.pid] = true;
     paintLobby();
-    netReq({ op: 'friendadd', pid: NET.me, player: p.pid, code: NET.room.code }, 8000).then((d) => {
+    identReq({ op: 'friendadd', player: p.pid, code: NET.room.code }, 8000).then((d) => {
       setFriends(d.friends, true);
       paintSocial();
       toast('已添加 ' + p.name + ' 为好友');
@@ -466,7 +466,7 @@
 
   function delFriend(pid) {
     delete SOCIAL.delAt[pid];
-    netReq({ op: 'frienddel', pid: NET.me, target: pid }, 8000).then((d) => {
+    identReq({ op: 'frienddel', target: pid }, 8000).then((d) => {
       if (d && Array.isArray(d.friends)) setFriends(d.friends, true);
       paintSocial();
       if (NET.room) paintLobby();
@@ -479,8 +479,8 @@
     if (NET.room.state !== 'lobby') { toast('这局已经开始了，等下一局再邀请'); return; }
     if (!pids || !pids.length) return;
     if (btn) { btn.disabled = true; btn.textContent = '发送中'; }
-    netReq({
-      op: 'invite', pid: NET.me, name: displayName(),
+    identReq({
+      op: 'invite', name: displayName(),
       code: NET.room.code, to: pids
     }, 8000).then((d) => {
       pids.forEach((p) => { SOCIAL.invitedAt[p] = performance.now(); });

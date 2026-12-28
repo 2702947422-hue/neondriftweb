@@ -26,7 +26,7 @@
     'nd_gate_v1',
     'nd_offline_v1',
     'neondrift.chatpos.v1',
-    'neondrift.dm.v1',       // 私信跟着这台设备的车手编号走，正文从服务器拉
+    'neondrift.dm.v1',       // 私信跟着车手编号走，正文从服务器拉
     'neondrift.cdk.v1',      // 兑换记录各设备各记各的
     'neondrift.cp.v1',
     'neondrift.cp.orders.v1',

@@ -13,7 +13,7 @@
     }
     try { hookStorage(); } catch (e) {}
     let p = null;
-    try { p = AUTH.boot(); } catch (e) { p = null; }
+    try { p = AUTH.boot().then(identBoot, identBoot); } catch (e) { p = null; }
     const go = function () { if (initStarted) return; initStarted = true; init(); };
     if (p && typeof p.then === 'function') p.then(go, go); else go();
   }
