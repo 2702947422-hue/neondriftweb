@@ -115,7 +115,7 @@
       if (sinceGo < 5200 && Math.abs(c.vLong) < 28 && c.launchCd <= 0 && tapNow - c.upTapAt < 0.36) {
         startLaunch();
         c.upTapAt = -9;
-      } else if (airBurstReady(c) && tapNow - c.upTapAt < 0.36) {     // 腾空 / 落地瞬间双击，直接喷一发
+      } else if (airBurstReady(c) && tapNow - c.upTapAt < 0.36) {     // 落地瞬间双击，直接喷一发
         startBurst();
         c.airBurstCd = 1.1;
         c.upTapAt = -9;
@@ -287,8 +287,8 @@
     if (t > 0.34 && race.state === 'race') TrackFun.land(c, t, drop);
   }
 
-  // 现在双击前进能不能喷气：真的离地了，或者刚落地
-  const airBurstReady = (c) => (c.airT >= 0.1 || c.landWin > 0) && !(c.airBurstCd > 0);
+  // 现在双击前进能不能喷气：只认落地那一下（腾空途中不再给喷气，空中喷会把车顶飞的观感做坏）
+  const airBurstReady = (c) => c.landWin > 0 && !(c.airBurstCd > 0);
 
   // 起步弹射：一记瞬时推背 + 短促高扭推进
   function startLaunch() {

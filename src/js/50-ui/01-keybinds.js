@@ -12,7 +12,7 @@
     { id: 'right', name: '右转',            def: ['KeyD', 'ArrowRight'] },
     { id: 'hand',  name: '手刹漂移',        def: ['Space'] },
     { id: 'boost', name: '氮气喷射',        def: ['ShiftLeft', 'ShiftRight'] },
-    { id: 'can',   name: '氮气桶 / 用道具', def: ['KeyE'] },
+    { id: 'can',   name: '氮气桶 / 用道具', def: ['ControlLeft', 'ControlRight'] },
     { id: 'swap',  name: '换道具',          def: ['KeyQ'] }
   ];
   // 按住生效的动作（其余是按一下触发一次）
@@ -21,10 +21,17 @@
   const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐' };
   const KEY_NAMES = {
     ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空格', Backspace: '退格', Delete: 'Del', CapsLock: 'Caps',
+    ControlLeft: 'Ctrl', ControlRight: 'Ctrl', ShiftLeft: 'Shift', ShiftRight: 'Shift',
     Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backquote: '`'
   };
   const keyModifier = (code) => /^(Control|Alt|Meta|OS)/.test(code);
-  const keyAllowed = (code) => typeof code === 'string' && /^[A-Za-z0-9]{2,24}$/.test(code) && !/^F\d+$/.test(code) && !KEYS_TAKEN[code] && !keyModifier(code);
+  // Ctrl / Shift 这类修饰键本身也能当驾驶键（氮气桶默认就是 Ctrl），只有 Alt / Cmd 不收
+  const keyBindable = (code) => typeof code === 'string' && /^(Control|Shift)(Left|Right)$/.test(code);
+  const keyAllowed = (code) => {
+    if (typeof code !== 'string' || KEYS_TAKEN[code]) return false;
+    if (keyBindable(code)) return true;
+    return /^[A-Za-z0-9]{2,24}$/.test(code) && !/^F\d+$/.test(code) && !keyModifier(code);
+  };
 
   const KeyBinds = {
     custom: {},
@@ -88,7 +95,8 @@
       const code = e.code, name = KEY_ACTIONS.find((a) => a.id === wait).name;
       if (code === 'Escape') { wait = ''; say(idle); paint(); return; }
       const other = KEY_ACTIONS.find((a) => a.id !== wait && KeyBinds.codes(a.id).includes(code));
-      if (keyModifier(code)) return say('Ctrl、Alt 会触发浏览器快捷键（比如 Ctrl+W 关掉网页），换一个键。', true);
+      if (keyModifier(code) && !keyBindable(code)) return say('Alt、Cmd 会触发浏览器快捷键（比如 Alt+Tab），换一个键。', true);
+      if (!keyModifier(code) && (e.ctrlKey || e.metaKey || e.altKey)) return say('Ctrl / Alt 组合会触发浏览器快捷键（比如 Ctrl+W 关掉网页），换一个单独的键。', true);
       if (KEYS_TAKEN[code]) return say('「' + KeyBinds.label(code) + '」是' + KEYS_TAKEN[code] + '键，换一个。', true);
       if (other) return say('「' + KeyBinds.label(code) + '」已经用在「' + other.name + '」上了，换一个。', true);
       if (!keyAllowed(code)) return say('这个键用不了，换一个。', true);

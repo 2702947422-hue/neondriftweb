@@ -486,7 +486,7 @@
     const canTip = mobTip ? '点小罐释放' : '按 ' + KeyBinds.main('can') + ' 释放';
     const tipTxt = c.canFlash > 0 ? '氮气桶 +1 · ' + canTip
       : firing ? 'BURST!'
-      : airTip ? (c.landWin > 0 ? '落地' : '腾空') + ' · 双击油门 喷气'
+      : airTip ? '落地 · 双击油门 喷气'
       : (c.cans > 0 && c.burstReady <= 0) ? '氮气桶 ×' + c.cans + ' · ' + canTip
       : (holdNotPress ? '松开再按前进 · 喷射'
         : (BurstCfg.auto ? (mobTip ? '漂移喷射 · 自动' : '漂移喷射 · 自动触发')

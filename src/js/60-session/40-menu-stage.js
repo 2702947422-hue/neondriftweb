@@ -675,7 +675,7 @@
       el.classList.toggle('go', txt === 'GO!');
       const gas = window.matchMedia && window.matchMedia('(pointer:coarse)').matches ? '油门' : KeyBinds.main('up');
       label.textContent = txt === 'GO!' ? '全 速 出 发'
-        : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 腾空双击 喷气' : '');
+        : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 落地双击 喷气' : '');
       const lit = txt === 'GO!' ? 3 : (4 - Number(txt)); // 3→1灯 2→2灯 1→3灯 GO→全绿
       cdLights().forEach((d, i) => d.classList.toggle('on', txt === 'GO!' || i < lit));
       num.style.transition = 'none';
