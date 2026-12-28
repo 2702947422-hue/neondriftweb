@@ -497,6 +497,7 @@
     bindAudioUI();
     bindBurstUI();
     bindLapsUI();
+    bindKeyUI();
     bindGameMode();
 
     // 前大灯开关

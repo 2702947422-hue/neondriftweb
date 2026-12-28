@@ -897,6 +897,113 @@
     paint();
   }
 
+  /* 键位设置：点按键格进入监听，下一个按键（含 Ctrl/Shift）即绑定；冲突拒绝，Esc 取消。
+     移植自 main 单文件版 v1.30.6，沿用同一份 neondrift.keybinds.v1 存档。 */
+  function bindKeyUI() {
+    const grid = $('keyGrid');
+    if (!grid) return;
+    let listening = '';
+
+    const paintHint = () => {
+      const hb = $('hintbar');
+      if (!hb) return;
+      const hn = hb.querySelector('.hnormal');
+      const hi = hb.querySelector('.hitem');
+      const L = (id) => KeyBinds.labels(id);
+      if (hn) {
+        hn.textContent = L('up') + ' 加速 · ' + L('down') + ' 刹车 · ' + L('left') + ' ' + L('right') + ' 转向 · ' +
+          L('hand') + ' 手刹漂移 · ' + L('boost') + ' 氮气 · ' + L('can') + ' 放氮气桶（满槽自动攒，最多 2 桶）· ' +
+          'C 切换视角 · L 车灯 · T 聊天 · 漂移后按 ' + L('up') + ' 喷射';
+      }
+      if (hi) {
+        hi.textContent = L('up') + ' 加速 · ' + L('down') + ' 刹车 · ' + L('left') + ' ' + L('right') + ' 转向 · ' +
+          L('hand') + ' 手刹漂移 · E 或 ' + L('boost') + ' 用道具 · Q 换道具 · C 切换视角 · 漂移后按 ' + L('up') + ' 喷射';
+      }
+    };
+
+    const paint = () => {
+      for (const a of KEY_ACTIONS) {
+        const btn = grid.querySelector('[data-k="' + a.id + '"]');
+        if (!btn) continue;
+        if (listening === a.id) {
+          btn.textContent = '按新键…';
+          btn.classList.add('listen');
+        } else {
+          btn.textContent = KeyBinds.labels(a.id);
+          btn.classList.remove('listen');
+        }
+      }
+      paintHint();
+    };
+
+    grid.innerHTML = '';
+    for (const a of KEY_ACTIONS) {
+      const row = document.createElement('div');
+      row.className = 'keyrow';
+      const nm = document.createElement('span');
+      nm.textContent = a.name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'keycap';
+      btn.dataset.k = a.id;
+      btn.setAttribute('aria-label', '修改' + a.name + '键位');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        listening = a.id;
+        paint();
+      });
+      row.appendChild(nm);
+      row.appendChild(btn);
+      grid.appendChild(row);
+    }
+
+    const resetBtn = $('keyReset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        listening = '';
+        KeyBinds.reset();
+        paint();
+        toast('键位已恢复默认');
+      });
+    }
+
+    // 捕获阶段拦截：监听新键时不让全局驾驶/系统快捷键响应
+    window.addEventListener('keydown', (e) => {
+      if (!listening) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      const target = listening;
+      if (e.code === 'Escape') {
+        listening = '';
+        paint();
+        return;
+      }
+      const code = e.code;
+      for (const a of KEY_ACTIONS) {
+        if (a.id === target) continue;
+        if (KeyBinds.codes(a.id).includes(code)) {
+          listening = '';
+          paint();
+          toast('「' + KeyBinds.label(code) + '」已被「' + a.name + '」占用');
+          return;
+        }
+      }
+      KeyBinds.overrides[target] = code;
+      KeyBinds.save();
+      listening = '';
+      paint();
+      const act = KEY_ACTIONS.find((a) => a.id === target);
+      toast((act ? act.name : '键位') + '已改为 ' + KeyBinds.label(code));
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }, true);
+
+    paint();
+    window.__ND = window.__ND || {};
+    window.__ND.keys = KeyBinds;
+  }
+
   function bindAudioUI() {
     AudioCfg.load();
     const PAIRS = [
