@@ -3265,7 +3265,7 @@
     <div id="cdLabel">准 备 发 车</div>
   </div>
 </div>
-<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · CTRL 氮气 · E 氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按油门喷射 · 键位可在设置中修改</div>
+<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气喷射 · CTRL 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按油门喷射 · 键位可在设置中修改</div>
 
 <div id="touch">
   <div id="wheel">
@@ -3368,7 +3368,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.6 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.7 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -9159,8 +9159,8 @@ THREE.GLTFLoader = GLTFLoader;
     { id: 'left',  name: '左转',        def: ['KeyA', 'ArrowLeft'] },
     { id: 'right', name: '右转',        def: ['KeyD', 'ArrowRight'] },
     { id: 'hand',  name: '手刹漂移',    def: ['Space'] },
-    { id: 'boost', name: '氮气喷射',    def: ['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight'] },
-    { id: 'can',   name: '放氮气桶',    def: ['KeyE'] }
+    { id: 'boost', name: '氮气喷射',    def: ['ShiftLeft', 'ShiftRight'] },
+    { id: 'can',   name: '放氮气桶',    def: ['ControlLeft', 'ControlRight'] }
   ];
   const KeyBinds = {
     overrides: {},
@@ -19445,7 +19445,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.6';
+const ND_VERSION = 'v1.30.7';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -29097,7 +29097,7 @@ const ND_VERSION = 'v1.30.6';
       const cn = cloud.state === 'ok' ? '云端在线' : (cloud.state === 'sync' ? '同步中' : '离线本机');
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
-    () => ({ tag: '操 控', text: 'CTRL 放氮气槽（Shift 也可），E 放氮气桶，漂移后再按一次油门可追喷；所有驾驶键都能在「设置 · 键位设置」里改。' })
+    () => ({ tag: '操 控', text: 'Shift 氮气喷射，Ctrl 放氮气桶，漂移后再按一次油门可追喷；所有驾驶键都能在「设置 · 键位设置」里改。' })
   ];
   let noticeRollTimer = 0, noticeRollIdx = 0;
   const noticeItemHtml = (it) =>
