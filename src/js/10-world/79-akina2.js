@@ -1,5 +1,5 @@
   /* =========================================================
-     秋名山 2：春夜的樱花山
+     夜樱山：春夜的樱花山（编号 akina2）
      湖畔汤町起步 → 千本鸟居爬坡 → 竹林 → 四连发卡 → 山顶五重塔 → 樱花大道（飞跃）
      → 环线桥绕千年樱 → 夜市 → 冲下湖边
      ---------------------------------------------------------
@@ -593,7 +593,7 @@
       P.push(kp(roof(X * 2 + 6, 7.4, 3.2, X * 1.5, 0.3, 1.5), 0x39415e, 0, 9.4), kp(kBox(X * 1.52, 0.6, 0.7), 0x2a3048, 0, 12.6));
       for (const s of [-1, 1]) P.push(kp(kCone(0.4, 1.5, 6), 0xf0c060, s * X * 0.76, 13.3));
       g.add(kitMesh(P, kitMat({ roughness: 0.55, emissive: 0x4a1408, emissiveIntensity: 0.4, side: THREE.DoubleSide }), true));
-      kitGateSign(g, kitSign('秋 名 山 · 贰', 'MOONLIT SAKURA PASS', { bg: '#241226', fg: '#ffe3b0', line: '#ff8fb8', sub: '#ffb8d4' }), 9.6, 1.9, 7.6, 1.86);
+      kitGateSign(g, kitSign('夜 樱 山', 'MOUNT YOZAKURA', { bg: '#241226', fg: '#ffe3b0', line: '#ff8fb8', sub: '#ffb8d4' }), 9.6, 1.9, 7.6, 1.86);
       const L = [];
       for (const s of [-1, 1]) L.push(...lantern(1.05, 0xff4c2c, s * (X - 2.2), 4.9, 0));
       g.add(kitMesh(L, kitGlowMat()));
