@@ -11,7 +11,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 | `src/js/` | 游戏代码，按目录和文件名顺序拼进**同一个闭包** |
 | `src/vendor/` | three.js r158 与 GLTFLoader |
 | `src/images/` | 登录门背景图、车库预制缩略图（`cars/`）、房间里的人物图（`figures/`） |
-| `public/` | 模型、贴图、音频、`nd-config.js`，原样拷进产物 |
+| `public/` | 贴图、音频、`nd-config.js` 和还没放到 OSS 的模型，原样拷进产物 |
 | `tools/build.mjs` | 构建脚本（esbuild 压缩、内容哈希、预压缩 gzip） |
 | `tools/dev-server.mjs` | 本地静态服务，并把 `/lbapi` 转发到本机后端 |
 
@@ -136,5 +136,6 @@ OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
 
 内容没变的文件会跳过；传完自动核对玩家实际访问的 CDN 网址。**先上传，再部署页面**；顺序反了也不会用错模型，只是会多绕一次。
 
-`evo_hd.glb` 只在 OSS 上，内容登记在 `src/media-remote.json`。换它时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
+大部分模型只在 OSS 上，内容登记在 `src/media-remote.json`，网站自带的文件里没有它们，OSS 不通就加载不了。换模型时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
 如果仍然只想放在 OSS，就更新登记里的 `size` 和 `md5`。
+`f80.glb`、`p911.glb`、`sf90.glb` 和两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。
