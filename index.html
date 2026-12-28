@@ -3423,7 +3423,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.10 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.11 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -3462,7 +3462,7 @@
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
               <div class="showhint" id="showDragHint">按住拖动看形象 · 滚轮缩放 · 双击复位</div>
-              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">NEON GT · 烈焰红</span></div>
+              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">G 63 AMG</span></div>
                                         </div>
             <div class="drvside">
               <div class="drvview" id="drvView">
@@ -3506,15 +3506,12 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>13 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>10 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
-                <div class="md sel" data-model="sports"><span>NEON GT</span><small>跑 车</small></div>
                 <div class="md" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
-                <div class="md" data-model="f"><span>F8 TRIBUTO</span><small>超 跑</small></div>
                 <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
-                <div class="md" data-model="t"><span>MODEL 3</span><small>电 动</small></div>
                 <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
                 <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
@@ -9283,7 +9280,7 @@ THREE.GLTFLoader = GLTFLoader;
     countdownT: 0, finishT: 0
   };
   const carState = {
-    color: '#e8233f',
+    color: '#e9edf2',
     nitroIdx: 0,           // 氮气焰色预设索引
     wingIdx: 0,            // 尾翼涂装预设索引（0 = 车身同色）
     hoodIdx: 0,            // 机盖涂装预设索引（0 = 车身同色）
@@ -9297,7 +9294,7 @@ THREE.GLTFLoader = GLTFLoader;
     decalAdj: { ss: 1, sx: 0, sy: 0, hs: 1, hx: 0, hz: 0 },   // 喷绘微调：两侧/机盖 的大小与位置
     bodyGloss: 0.5,        // 车身涂装光泽 0 = 哑光 / 1 = 镜面
     hoodGloss: 0.5,        // 机盖涂装光泽 0 = 哑光 / 1 = 镜面
-    model: 'sports',       // sports | g | f
+    model: 'g',            // 当前车库默认 G63；已下架 ID 由 normalizeRetiredCar 迁移
     track: 'neon',         // neon | circuit | bridge
     pos: { x: 0, z: 0 },
     vel: { x: 0, z: 0 },
@@ -9315,9 +9312,11 @@ THREE.GLTFLoader = GLTFLoader;
     launchCd: 0,     // 弹射冷却
     upTapAt: -9      // 上一次按前进键的时刻（双击检测）
   };
-  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr / r，恢复时统一转到当前可用的车型。
+  // 已下架车型：旧存档、云端战绩或对战同步里仍可能带着旧 ID，本地恢复时统一转到当前车库车型。
+  // sports=NEON GT、f=F8、t=Model 3 于 2026-12-28 从车库下架；底层建模保留给历史战绩/远端玩家兼容。
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'evo' };
   function normalizeRetiredCar(m) {
-    return m === 'lcr' ? 'sports' : (m === 'r' ? 'sports' : (m === 'evor' ? 'evo' : m));
+    return RETIRED_CAR_MAP[m] || m;
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;
@@ -19500,7 +19499,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.10';
+const ND_VERSION = 'v1.30.11';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -21223,7 +21222,7 @@ const ND_VERSION = 'v1.30.10';
   function buildCar(colorHex) {
     // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
     carState.model = normalizeRetiredCar(carState.model);
-    if (!CAR_SPEC[carState.model]) carState.model = 'sports';
+    if (!CAR_SPEC[carState.model]) carState.model = 'g';
     if (carGroup) {
       scene.remove(carGroup);
       // 重要：高模 EVO 的几何是所有副本共享的，重建车时不能 dispose，否则车身直接消失（只剩轮子）
@@ -31141,7 +31140,7 @@ const ND_VERSION = 'v1.30.10';
 
   function exitGaragePreview(restore) {
     if (!garagePreview) return false;
-    const back = garagePrevModel || 'sports';
+    const back = garagePrevModel || 'g';
     garagePreview = null;
     garagePrevModel = null;
     if (restore !== false) {
@@ -33788,8 +33787,8 @@ const ND_VERSION = 'v1.30.10';
     try { if (typeof garagePreview !== 'undefined' && garagePreview) exitGaragePreview(true); } catch (ePv) {}
     // 锁定中的限定车不允许上场（换回基础车）
     if (!carUnlocked(carState.model) || (carState.model === 'evo' && EVO_LOCKED)) {
-      carState.model = 'sports';
-      applyLook('sports');
+      carState.model = 'g';
+      applyLook('g');
       Array.from($('models').children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
       buildCar(carState.color);
     }
