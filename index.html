@@ -494,6 +494,24 @@
     font-size:11px;color:rgba(255,255,255,.66);letter-spacing:.02em;}
   .keysline span{display:flex;align-items:center;gap:5px;white-space:nowrap;}
   .keysline kbd{min-width:20px;height:19px;padding:0 5px;font-size:9.5px;}
+  /* 可改键位网格 */
+  .keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;max-width:460px;margin:2px 0 10px;}
+  .keyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:11px;
+    background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);}
+  .keyrow>span{font-size:12px;color:rgba(255,255,255,.8);letter-spacing:.04em;white-space:nowrap;}
+  .keycap{appearance:none;font-family:inherit;cursor:pointer;min-width:86px;max-width:170px;padding:6px 10px;border-radius:9px;
+    font-size:11px;letter-spacing:.06em;color:#dff6ff;background:rgba(93,243,255,.1);
+    border:1px solid rgba(93,243,255,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .keycap:hover{background:rgba(93,243,255,.2);color:#fff;}
+  .keycap.listen{color:#06121a;background:linear-gradient(100deg,#5df3ff,#b7f8ff);border-color:transparent;
+    animation:keypulse 1s ease-in-out infinite;}
+  @keyframes keypulse{50%{box-shadow:0 0 0 4px rgba(93,243,255,.12);}}
+  .keyfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;max-width:460px;}
+  .keyreset{appearance:none;font-family:inherit;cursor:pointer;border-radius:999px;padding:6px 14px;font-size:11px;
+    color:rgba(255,255,255,.82);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);}
+  .keyreset:hover{background:rgba(255,255,255,.14);color:#fff;}
+  .keyfoot em{font-style:normal;font-size:10.5px;line-height:1.5;color:rgba(255,255,255,.4);}
+  @media (max-width:560px){.keygrid{grid-template-columns:1fr;}}
   /* 兑换码：设置页一行「输入 + 兑换」 */
   .cdkrow{display:flex;align-items:center;gap:9px;max-width:360px;}
   .cdkinput{flex:1;min-width:0;padding:9px 13px;border-radius:11px;font-family:inherit;font-size:12.5px;
@@ -3247,7 +3265,7 @@
     <div id="cdLabel">准 备 发 车</div>
   </div>
 </div>
-<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · CTRL 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</div>
+<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · CTRL 氮气 · E 氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按油门喷射 · 键位可在设置中修改</div>
 
 <div id="touch">
   <div id="wheel">
@@ -3350,7 +3368,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.27.0 · 2026-12-27</div>
+        <div class="ndver" id="ndVer">v1.30.6 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -3675,17 +3693,17 @@
             <div class="hlbtn" id="burstManual">手动</div>
             <em id="burstHint">自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后再按一次前进才喷</em>
           </div>
-          <div class="fieldlabel" style="margin-top:22px">按 键</div>
-          <div class="keysline">
-            <span><kbd>W</kbd>油门</span>
-            <span><kbd>S</kbd>刹车/倒车</span>
-            <span><kbd>A</kbd><kbd>D</kbd>转向</span>
-            <span><kbd>SPACE</kbd>手刹漂移</span>
-            <span><kbd>SHIFT</kbd>氮气</span>
-            <span><kbd>W</kbd>漂移后喷射</span>
-            <span><kbd>ESC</kbd>暂停</span>
+          <div class="fieldlabel" style="margin-top:22px">键 位 设 置</div>
+          <div class="keygrid" id="keyGrid"></div>
+          <div class="keyfoot">
+            <button class="keyreset" id="keyReset" type="button">恢复默认键位</button>
+            <em>点右侧按键后按下新键即可；Esc 取消。漂移后喷射仍是“再按一次油门”。</em>
+          </div>
+          <div class="keysline" style="margin-top:10px">
+            <span><kbd>ESC</kbd>暂停 / 关闭面板</span>
             <span><kbd>R</kbd>重开</span>
-            <span><kbd>K</kbd><kbd>M</kbd>音频</span>
+            <span><kbd>C</kbd>切换视角</span>
+            <span><kbd>M</kbd>音乐开关</span>
             <span><kbd>L</kbd>车灯开关</span>
             <span><kbd>T</kbd>聊天呼出/关闭</span>
           </div>
@@ -9129,6 +9147,79 @@ THREE.GLTFLoader = GLTFLoader;
   const tmpV = { x: 0, z: 0 };
 
   const input = { up: false, down: false, left: false, right: false, hand: false, boost: false };
+
+  /* =========================================================
+     自定义键位：驾驶操作统一从这里查键，设置页可改、本地持久化
+     ========================================================= */
+  const KEYBINDS_LS = 'neondrift.keybinds.v1';
+  // 每个动作保留一组默认键（WASD + 方向键、左右 Ctrl/Shift）；玩家改键后只保留新键。
+  const KEY_ACTIONS = [
+    { id: 'up',    name: '油门',        def: ['KeyW', 'ArrowUp'] },
+    { id: 'down',  name: '刹车 / 倒车', def: ['KeyS', 'ArrowDown'] },
+    { id: 'left',  name: '左转',        def: ['KeyA', 'ArrowLeft'] },
+    { id: 'right', name: '右转',        def: ['KeyD', 'ArrowRight'] },
+    { id: 'hand',  name: '手刹漂移',    def: ['Space'] },
+    { id: 'boost', name: '氮气喷射',    def: ['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight'] },
+    { id: 'can',   name: '放氮气桶',    def: ['KeyE'] }
+  ];
+  const KeyBinds = {
+    overrides: {},
+    load() {
+      try {
+        const raw = localStorage.getItem(KEYBINDS_LS);
+        if (!raw) return;
+        const o = JSON.parse(raw);
+        if (!o || typeof o !== 'object') return;
+        for (const a of KEY_ACTIONS) {
+          const v = o[a.id];
+          if (typeof v === 'string' && /^[A-Za-z0-9]+$/.test(v)) this.overrides[a.id] = v;
+        }
+      } catch (e) {}
+    },
+    save() {
+      try { localStorage.setItem(KEYBINDS_LS, JSON.stringify(this.overrides)); } catch (e) {}
+    },
+    codes(id) {
+      const o = this.overrides[id];
+      if (o) return [o];
+      const a = KEY_ACTIONS.find((x) => x.id === id);
+      return a ? a.def.slice() : [];
+    },
+    actionOfCode(code) {
+      if (!code) return '';
+      for (const a of KEY_ACTIONS) {
+        if (this.codes(a.id).includes(code)) return a.id;
+      }
+      return '';
+    },
+    label(code) {
+      if (!code) return '未设置';
+      const map = {
+        ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+        Space: '空格', Enter: '回车', Tab: 'Tab', Backspace: '退格', Delete: 'Del',
+        ControlLeft: 'Ctrl', ControlRight: 'Ctrl', ShiftLeft: 'Shift', ShiftRight: 'Shift',
+        AltLeft: 'Alt', AltRight: 'Alt', CapsLock: 'Caps', Escape: 'Esc',
+        Numpad0: '小键盘0', Numpad1: '小键盘1', Numpad2: '小键盘2', Numpad3: '小键盘3',
+        Numpad4: '小键盘4', Numpad5: '小键盘5', Numpad6: '小键盘6', Numpad7: '小键盘7',
+        Numpad8: '小键盘8', Numpad9: '小键盘9'
+      };
+      if (map[code]) return map[code];
+      return String(code).replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, '小键盘').toUpperCase();
+    },
+    labels(id) {
+      // 左右 Ctrl/Shift 是同一个含义，默认列表里去重，避免按钮文案被截断
+      const seen = new Set();
+      const out = [];
+      for (const c of this.codes(id)) {
+        const lb = this.label(c);
+        if (!seen.has(lb)) { seen.add(lb); out.push(lb); }
+      }
+      return out.join(' / ');
+    },
+    reset() { this.overrides = {}; this.save(); }
+  };
+  KeyBinds.load();
+
   const race = {
     state: 'menu',          // menu | countdown | race | pause | finish
     lap: 1, totalLaps: 3,
@@ -19354,8 +19445,8 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.5';
-  const ND_BUILD = '2026-12-27';
+const ND_VERSION = 'v1.30.6';
+  const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
     if (el) el.textContent = ND_VERSION + ' · ' + ND_BUILD;
@@ -24446,7 +24537,7 @@ const ND_VERSION = 'v1.30.5';
       c.boost = 0;
       c.canFlash = 1.1;
       Sfx.whoosh(0.85);
-      toast('氮气桶 +' + c.cans + ' · CTRL 释放');
+      toast('氮气桶 +' + c.cans + ' · ' + KeyBinds.labels('can') + ' 释放');
       return true;
     },
     // 放一桶：2 秒满推力（漂移喷最长 1.55 秒），再叠一记推背
@@ -25497,10 +25588,11 @@ const ND_VERSION = 'v1.30.5';
     const narrowTip = window.innerWidth <= 420 && window.innerHeight > window.innerWidth;
     // 手动模式下，如果玩家正按着前进不放（按不出喷射），提示改成"松开再按"
     const holdNotPress = !BurstCfg.auto && c.burstReady > 0 && input.up && (c.burstHold || 0) > 0.3;
-    const tipTxt = c.canFlash > 0 ? (mobTip ? '氮气桶 +1 · 点小罐释放' : '氮气桶 +1 · CTRL 释放')
+    const canKeyLbl = KeyBinds.labels('can');
+    const tipTxt = c.canFlash > 0 ? (mobTip ? '氮气桶 +1 · 点小罐释放' : '氮气桶 +1 · ' + canKeyLbl + ' 释放')
       : firing ? 'BURST!'
-      : airTip ? (c.landWin > 0 ? (mobTip ? '落地 · 双击油门 喷气' : '落地瞬间 · 双击 W 喷气') : (mobTip ? '腾空 · 双击油门 喷气' : '腾空 · 双击 W 喷气'))
-      : (c.cans > 0 && c.burstReady <= 0) ? (mobTip ? '氮气桶 ×' + c.cans + ' · 点小罐释放' : '氮气桶 ×' + c.cans + ' · CTRL 释放')
+      : airTip ? (c.landWin > 0 ? (mobTip ? '落地 · 双击油门 喷气' : '落地瞬间 · 双击油门 喷气') : (mobTip ? '腾空 · 双击油门 喷气' : '腾空 · 双击油门 喷气'))
+      : (c.cans > 0 && c.burstReady <= 0) ? (mobTip ? '氮气桶 ×' + c.cans + ' · 点小罐释放' : '氮气桶 ×' + c.cans + ' · ' + canKeyLbl + ' 释放')
       : (holdNotPress ? '松开再按前进 · 喷射'
         : (BurstCfg.auto ? (mobTip ? '漂移喷射 · 自动' : '漂移喷射 · 自动触发')
           : (mobTip ? '漂移喷射 · 手动' : '漂移喷射 · 手动，再按一次前进')));
@@ -26771,17 +26863,22 @@ const ND_VERSION = 'v1.30.5';
       if (typing) return;
       const interactive = tag === 'BUTTON' || tag === 'A' || tag === 'SELECT' ||
         !!(e.target && e.target.isContentEditable);
+      // 驾驶键全部走可改键映射；Ctrl/Shift/Alt 本身是可绑定修饰键，单独按下仍响应，
+      // 但 Ctrl/meta 组合键（如 Ctrl+R/W）不按驾驶操作处理，避免抢浏览器快捷键。
+      const pureModifier = e.code === 'ControlLeft' || e.code === 'ControlRight' ||
+        e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'AltLeft' || e.code === 'AltRight';
+      const driveAct = ((e.ctrlKey || e.metaKey) && !pureModifier) ? '' : KeyBinds.actionOfCode(e.code);
+      if (driveAct) {
+        if (driveAct === 'up') input.up = true;
+        else if (driveAct === 'down') input.down = true;
+        else if (driveAct === 'left') input.left = true;
+        else if (driveAct === 'right') input.right = true;
+        else if (driveAct === 'hand') input.hand = true;
+        else if (driveAct === 'boost') input.boost = true;
+        else if (driveAct === 'can' && !e.repeat) useNitroCan();
+        e.preventDefault();
+      }
       switch (e.code) {
-        case 'KeyW': case 'ArrowUp': input.up = true; break;
-        case 'KeyS': case 'ArrowDown': input.down = true; break;
-        case 'KeyA': case 'ArrowLeft': input.left = true; break;
-        case 'KeyD': case 'ArrowRight': input.right = true; break;
-        case 'Space': input.hand = true; e.preventDefault(); break;
-        case 'ShiftLeft': case 'ShiftRight': input.boost = true; break;
-        case 'ControlLeft': case 'ControlRight':
-          e.preventDefault();
-          if (!e.repeat) useNitroCan();
-          break;
         case 'Escape': {
           const fc = $('friCard');
           if (fc && fc.classList.contains('on')) closeFriCard();
@@ -26819,17 +26916,15 @@ const ND_VERSION = 'v1.30.5';
         case 'KeyK': { const on = Music.toggleMusic(); toast(on ? '音乐 开' : '音乐 关'); break; }
         case 'KeyL': { setHeadlights(!headOn); toast(headOn ? '车灯 开' : '车灯 关'); break; }
       }
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
-      switch (e.code) {
-        case 'KeyW': case 'ArrowUp': input.up = false; break;
-        case 'KeyS': case 'ArrowDown': input.down = false; break;
-        case 'KeyA': case 'ArrowLeft': input.left = false; break;
-        case 'KeyD': case 'ArrowRight': input.right = false; break;
-        case 'Space': input.hand = false; break;
-        case 'ShiftLeft': case 'ShiftRight': input.boost = false; break;
-      }
+      const act = KeyBinds.actionOfCode(e.code);
+      if (act === 'up') input.up = false;
+      else if (act === 'down') input.down = false;
+      else if (act === 'left') input.left = false;
+      else if (act === 'right') input.right = false;
+      else if (act === 'hand') input.hand = false;
+      else if (act === 'boost') input.boost = false;
     });
     window.addEventListener('blur', () => {
       input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
@@ -29002,7 +29097,7 @@ const ND_VERSION = 'v1.30.5';
       const cn = cloud.state === 'ok' ? '云端在线' : (cloud.state === 'sync' ? '同步中' : '离线本机');
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
-    () => ({ tag: '操 控', text: 'Shift 放氮气槽，Ctrl 放氮气桶，漂移后按 W 可追喷。' })
+    () => ({ tag: '操 控', text: 'CTRL 放氮气槽（Shift 也可），E 放氮气桶，漂移后再按一次油门可追喷；所有驾驶键都能在「设置 · 键位设置」里改。' })
   ];
   let noticeRollTimer = 0, noticeRollIdx = 0;
   const noticeItemHtml = (it) =>
@@ -32211,6 +32306,104 @@ const ND_VERSION = 'v1.30.5';
     paint();
   }
 
+  // 键位设置：点按钮进入监听，下一个按键（含 Ctrl/Shift）即绑定；冲突拒绝，Esc 取消
+  function bindKeyUI() {
+    const grid = $('keyGrid');
+    if (!grid) return;
+    let listening = '';
+
+    const paintHint = () => {
+      const hb = $('hintbar');
+      if (!hb) return;
+      const L = (id) => KeyBinds.labels(id);
+      hb.textContent =
+        L('up') + ' 加速 · ' + L('down') + ' 刹车 · ' + L('left') + ' ' + L('right') + ' 转向 · ' +
+        L('hand') + ' 手刹漂移 · ' + L('boost') + ' 氮气 · ' + L('can') + ' 氮气桶（满槽自动攒，最多 2 桶）· ' +
+        'C 切换视角 · L 车灯 · T 聊天 · 漂移后按油门喷射';
+    };
+
+    const paint = () => {
+      for (const a of KEY_ACTIONS) {
+        const btn = grid.querySelector('[data-k="' + a.id + '"]');
+        if (!btn) continue;
+        if (listening === a.id) {
+          btn.textContent = '按新键…';
+          btn.classList.add('listen');
+        } else {
+          btn.textContent = KeyBinds.labels(a.id);
+          btn.classList.remove('listen');
+        }
+      }
+      paintHint();
+    };
+
+    for (const a of KEY_ACTIONS) {
+      const row = document.createElement('div');
+      row.className = 'keyrow';
+      const nm = document.createElement('span');
+      nm.textContent = a.name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'keycap';
+      btn.dataset.k = a.id;
+      btn.setAttribute('aria-label', '修改' + a.name + '键位');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        listening = a.id;
+        paint();
+      });
+      row.appendChild(nm);
+      row.appendChild(btn);
+      grid.appendChild(row);
+    }
+
+    const resetBtn = $('keyReset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        listening = '';
+        KeyBinds.reset();
+        paint();
+        toast('键位已恢复默认');
+      });
+    }
+
+    // 捕获阶段拦截：监听新键时不让全局驾驶/系统快捷键响应
+    window.addEventListener('keydown', (e) => {
+      if (!listening) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      const target = listening;
+      if (e.code === 'Escape') {
+        listening = '';
+        paint();
+        return;
+      }
+      const code = e.code;
+      for (const a of KEY_ACTIONS) {
+        if (a.id === target) continue;
+        if (KeyBinds.codes(a.id).includes(code)) {
+          listening = '';
+          paint();
+          toast('「' + KeyBinds.label(code) + '」已被「' + a.name + '」占用');
+          return;
+        }
+      }
+      KeyBinds.overrides[target] = code;
+      KeyBinds.save();
+      listening = '';
+      paint();
+      const act = KEY_ACTIONS.find((a) => a.id === target);
+      toast((act ? act.name : '键位') + '已改为 ' + KeyBinds.label(code));
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }, true);
+
+    paint();
+    window.__ND = window.__ND || {};
+    window.__ND.keys = KeyBinds;
+  }
+
   function bindAudioUI() {
     AudioCfg.load();
     const PAIRS = [
@@ -33155,6 +33348,7 @@ const ND_VERSION = 'v1.30.5';
 
     bindAudioUI();
     bindBurstUI();
+    bindKeyUI();
     bindLapsUI();
 
     // 前大灯开关
