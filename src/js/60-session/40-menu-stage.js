@@ -423,7 +423,7 @@
     return G;
   }
   // 展台和赛道相隔几千米，不可能同时入镜：镜头不在的那一组整组跳过，省掉几百个节点的遍历。
-  // 带点光源的赛道（海岸隧道）保持可见，避免灯光数量变化触发着色器重编译。
+  // 带点光源的赛道保持可见，避免灯光数量变化触发着色器重编译。
   function hideFarGroup() {
     const atStage = camera.position.x > STAGE_X / 2 && camera.position.z > STAGE_Z / 2;
     if (stageGroup) stageGroup.visible = atStage;

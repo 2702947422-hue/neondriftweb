@@ -1,5 +1,5 @@
   /* =========================================================
-     地图套件：海底 / 工厂 / 火山 / 月球 / 糖果 五张图共用的搭景工具
+     地图套件：所有地图共用的搭景工具
      ---------------------------------------------------------
      新增一张图：在 TRACK_DEFS 里登记走线与光照，再写一份 MAP_KIT.<id>：
        road()     路面材质            curb()   路肩材质（curbW 为宽度）
@@ -211,6 +211,7 @@
   }
   // 桥上、桥下、飞跃坡上不摆路边件
   function kitClear(i, off) {
+    i = ((Math.round(i) % N_SAMPLES) + N_SAMPLES) % N_SAMPLES;
     const s = samples[i];
     if (s.span) return false;
     for (const [top, , run] of THEME.jumps || []) if (i > top - run - 2 && i < top + 3) return false;

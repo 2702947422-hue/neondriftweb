@@ -119,14 +119,14 @@
   // 每张地图的"目标时间"按赛道长度 / 弯道密度 / 路面特性定，3 圈基准；
   // 数值参考线上真实成绩设定：干净的跑法能过，磕磕碰碰过不了。
   const TRACK_PAR = {
-    neon:    { ms: 135000, diff: '中',  note: '城市窄弯 · 13 个弯心' },
-    circuit: { ms: 51000,  diff: '难',  note: '长直道 + 连续弯' },
-    bridge:  { ms: 100000, diff: '长',  note: '超长往返 · 拼耐力' },
-    park:    { ms: 53200,  diff: '中',  note: '欢乐环道 · 起伏多' },
-    ice:     { ms: 62600,  diff: '难',  note: '冰面抓地低' },
-    xiangyuan: { ms: 84000,  diff: '困难', note: '古城长街 · 城墙夹道 · 窄弯多' },
-    coast:   { ms: 82000,  diff: '中',  note: '海岸公路 · 礁石隧道' },
-    skycity: { ms: 94000, diff: '难',  note: '云海长环 · 高空大弯' },
+    neon:    { ms: 161000, diff: '中',  note: '霓虹长街 · 高架立交 · 海底玻璃隧道' },
+    circuit: { ms: 162000, diff: '难',  note: '起伏大赛道 · 山顶连续下坡弯 · 一处飞跃' },
+    bridge:  { ms: 123000, diff: '中',  note: '悬索桥冲顶 · 贴浪堤道 · 斜拉桥俯冲' },
+    park:    { ms: 127000, diff: '中',  note: '连绵起伏 · 自己跨自己的立交 · 过山车头顶过' },
+    ice:     { ms: 142000, diff: '难',  note: '爬上冰宫再一路下山 · 裂谷吊桥 · 冰洞' },
+    xiangyuan: { ms: 147000, diff: '困难', note: '四座城门 · 穿鼓楼 · 黄土坡 · 漳河石桥' },
+    coast:   { ms: 136000, diff: '中',  note: '沙滩直道 · 跨湾白桥 · 岩洞 · 瀑布崖路' },
+    skycity: { ms: 121000, diff: '中',  note: '五座浮岛五座桥 · 两处飞跃坡' },
     akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
     akina2:  { ms: 165000, diff: '困难', note: '鸟居爬坡 · 四连发卡 · 樱花大道飞跃 · 环线桥绕千年樱' },
     ocean:   { ms: 160000, diff: '中',  note: '一路潜到海沟再爬回来 · 两处飞跃坡' },
@@ -137,7 +137,7 @@
   };
 
   /* 每张地图的难度星级（1-5 星） */
-  const TRACK_STARS = { neon: 3, circuit: 3, bridge: 4, park: 2, ice: 4, xiangyuan: 5, coast: 3, skycity: 4, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
+  const TRACK_STARS = { neon: 3, circuit: 4, bridge: 2, park: 3, ice: 4, xiangyuan: 4, coast: 3, skycity: 3, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
   function paintTrackStars() {
     document.querySelectorAll('#tracks .md.tk').forEach((el) => {
       const k = el.dataset.track;
@@ -180,12 +180,13 @@
   }
   function parMs(t) { const p = TRACK_PAR[t]; return p ? p.ms : 0; }
   // 走线改过版的图：最好成绩和评级换个键另存，旧图跑出来的不算数，老数据原样留着
-  const TRACK_REV = { ocean: 2, factory: 2, volcano: 2, moon: 2, candy: 2 };
+  const TRACK_REV = { neon: 2, circuit: 2, bridge: 2, park: 2, ice: 2, xiangyuan: 2, coast: 2, skycity: 2, ocean: 2, factory: 2, volcano: 2, moon: 2, candy: 2 };
   const recKey = (t) => (TRACK_REV[t] ? t + '@' + TRACK_REV[t] : t);
-  // 榜单上没有版本号：新图比旧图长一半，快到离谱的只可能是旧图成绩
-  const oldLayout = (t, total) => !!TRACK_REV[t] && total < parMs(t) * 0.75;
+  // 榜单上没有版本号。最早那八张是整张重画的，重画之前的成绩按时间认；其余看用时：新图长得多，快到离谱的只可能是旧图成绩
+  const REDRAWN_AT = Date.UTC(2026, 11, 27, 18), REDRAWN = new Set(['neon', 'circuit', 'bridge', 'park', 'ice', 'xiangyuan', 'coast', 'skycity']);
+  const oldLayout = (t, e) => !!TRACK_REV[t] && (e.total < parMs(t) * 0.75 || (REDRAWN.has(t) && e.ts > 0 && e.ts < REDRAWN_AT));
   // 榜单只留 20 条，旧图成绩排到最后，别把新成绩挤掉
-  const boardSort = (t, arr) => arr.sort((a, b) => oldLayout(t, a.total) - oldLayout(t, b.total) || a.total - b.total);
+  const boardSort = (t, arr) => arr.sort((a, b) => oldLayout(t, a) - oldLayout(t, b) || a.total - b.total);
   // 目标时间按实际圈数换算（线上房可能是 1~5 圈）
   function parOf(t, laps) {
     const p = TRACK_PAR[t];
@@ -195,7 +196,7 @@
   function bestTotalOf(t) {
     let b = parBest[recKey(t)] || Infinity;
     const nm = (playerName || '').trim();
-    if (nm) (board[t] || []).forEach((e) => { if (e.name === nm && e.total < b && !oldLayout(t, e.total)) b = e.total; });
+    if (nm) (board[t] || []).forEach((e) => { if (e.name === nm && e.total < b && !oldLayout(t, e)) b = e.total; });
     return b;
   }
   function isTrackFast(t) { return bestTotalOf(t) <= parMs(t); }
@@ -352,134 +353,7 @@
   function drawTrackScenery(ctx, key, W, H) {
     let sd = 1337 + key.length * 977;
     const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    if (MAP_KIT[key]) {
-      MAP_KIT[key].preview(ctx, W, H, rnd);
-    } else if (key === 'neon') {
-      for (let i = 0; i < 16; i++) {
-        const w = 12 + rnd() * 26, h = 26 + rnd() * 92, x = rnd() * W;
-        ctx.fillStyle = 'rgba(9,7,24,.8)';
-        ctx.fillRect(x, H * 0.46 - h, w, h + H);
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(93,243,255,.34)' : (i % 3 === 1 ? 'rgba(255,63,164,.30)' : 'rgba(255,212,121,.26)');
-        for (let wy = 0; wy < 6; wy++) {
-          for (let wx = 0; wx < 3; wx++) {
-            if (rnd() < 0.5) ctx.fillRect(x + 3 + wx * (w / 3.3), H * 0.46 - h + 5 + wy * (h / 7), 2.6, 2.6);
-          }
-        }
-      }
-    } else if (key === 'circuit') {
-      // 看台 + 场地白线
-      ctx.strokeStyle = 'rgba(255,255,255,.10)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, H); ctx.stroke(); }
-      for (let i = 0; i < 3; i++) {
-        const x = 12 + i * 96, y = 16 + i * 94, w = 78, h = 16;
-        ctx.fillStyle = 'rgba(232,238,252,.10)';
-        ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = 'rgba(255,59,59,.42)';
-        ctx.fillRect(x, y - 4, w, 4);
-      }
-    } else if (key === 'bridge') {
-      // 江面波纹 + 两座桥塔与斜拉索
-      ctx.strokeStyle = 'rgba(120,190,255,.12)';
-      ctx.lineWidth = 1;
-      for (let y = H * 0.42; y < H; y += 7) {
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 8) ctx.lineTo(x, y + Math.sin((x + y) * 0.05) * 1.6);
-        ctx.stroke();
-      }
-      [W * 0.28, W * 0.68].forEach((tx) => {
-        ctx.fillStyle = 'rgba(210,228,255,.35)';
-        ctx.fillRect(tx - 3, H * 0.16, 6, H * 0.62);
-        ctx.fillRect(tx - 18, H * 0.22, 36, 4);
-        ctx.strokeStyle = 'rgba(210,228,255,.22)';
-        ctx.lineWidth = 1;
-        for (let i = -4; i <= 4; i++) {
-          if (!i) continue;
-          ctx.beginPath();
-          ctx.moveTo(tx, H * 0.24);
-          ctx.lineTo(tx + i * 10, H * 0.24 + 54);
-          ctx.stroke();
-        }
-      });
-    } else if (key === 'park') {
-      for (let i = 0; i < 26; i++) {
-        const x = rnd() * W, y = H * 0.3 + rnd() * H * 0.68, r = 5 + rnd() * 9;
-        ctx.fillStyle = 'rgba(24,60,38,.75)';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(120,220,150,.16)';
-        ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.6, 0, Math.PI * 2); ctx.fill();
-      }
-      // 摩天轮
-      const cx = W * 0.79, cy = H * 0.32, rr = 34;
-      ctx.strokeStyle = 'rgba(215,235,255,.22)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,214,140,.5)';
-        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.4, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (key === 'ice') {
-      ctx.fillStyle = 'rgba(6,12,26,.42)';
-      ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 70; i++) {
-        const x = rnd() * W, y = rnd() * H, r = 0.7 + rnd() * 1.5;
-        ctx.fillStyle = 'rgba(235,248,255,' + (0.18 + rnd() * 0.5).toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      }
-      for (let i = 0; i < 14; i++) {
-        const x = rnd() * W, y = H * 0.34 + rnd() * H * 0.62, h = 10 + rnd() * 18;
-        ctx.fillStyle = 'rgba(18,40,52,.8)';
-        ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.42, y); ctx.lineTo(x - h * 0.42, y); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(230,248,255,.65)';
-        ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.2, y - h * 0.42); ctx.lineTo(x - h * 0.2, y - h * 0.42); ctx.closePath(); ctx.fill();
-      }
-    } else if (key === 'xiangyuan') {
-      // 城墙剪影 + 垛口 + 塔尖
-      ctx.fillStyle = 'rgba(40,32,26,.82)';
-      ctx.fillRect(0, H * 0.46, W, H * 0.1);
-      for (let x = 0; x < W; x += 12) {
-        ctx.fillStyle = 'rgba(52,42,34,.9)';
-        ctx.fillRect(x, H * 0.42, 7, H * 0.05);
-      }
-      ctx.fillStyle = 'rgba(58,46,36,.95)';
-      ctx.beginPath();
-      ctx.moveTo(W * 0.2, H * 0.46);
-      ctx.lineTo(W * 0.2 + 26, H * 0.28);
-      ctx.lineTo(W * 0.2 + 52, H * 0.46);
-      ctx.closePath();
-      ctx.fill();
-      for (let i = 0; i < 9; i++) {
-        const x = rnd() * W, y = H * 0.6 + rnd() * H * 0.38;
-        ctx.fillStyle = 'rgba(255,150,70,.55)';
-        ctx.beginPath(); ctx.arc(x, y, 1.8 + rnd() * 1.6, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (key === 'coast') {
-      // 海平线 + 浪花 + 椰树剪影
-      ctx.fillStyle = 'rgba(28,92,126,.55)';
-      ctx.fillRect(0, H * 0.4, W, H * 0.6);
-      ctx.strokeStyle = 'rgba(255,255,255,.35)';
-      ctx.lineWidth = 1.2;
-      for (let y = H * 0.46; y < H; y += 11) {
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 10) ctx.lineTo(x, y + Math.sin((x + y) * 0.06) * 2);
-        ctx.stroke();
-      }
-      for (let i = 0; i < 5; i++) {
-        const x = 10 + rnd() * W * 0.9, y = H * 0.42 + rnd() * 6, h = 22 + rnd() * 16;
-        ctx.strokeStyle = 'rgba(36,30,20,.85)';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(x, y + h); ctx.quadraticCurveTo(x + 5, y + h * 0.4, x + 2, y); ctx.stroke();
-        ctx.lineWidth = 1.6;
-        for (let k = 0; k < 5; k++) {
-          const a = -0.5 + k * 0.5;
-          ctx.beginPath(); ctx.moveTo(x + 2, y);
-          ctx.quadraticCurveTo(x + 2 + Math.sin(a) * 14, y - 6, x + 2 + Math.sin(a) * 20, y + 4 + Math.abs(a) * 3);
-          ctx.stroke();
-        }
-      }
-    }
+    MAP_KIT[key].preview(ctx, W, H, rnd);
   }
 
   function drawTrackPreview(cv, key) {
@@ -703,7 +577,7 @@
   function boardList(track) {
     const sn = seasonNow();
     return (board[track] || [])
-      .filter((e) => e.season === sn && !oldLayout(track, e.total))   // 只显示当前这一期（3 天一期）
+      .filter((e) => e.season === sn && !oldLayout(track, e))   // 只显示当前这一期（3 天一期）
       .slice()
       .sort((a, b) => a.total - b.total);
   }

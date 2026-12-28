@@ -60,7 +60,7 @@
     }
 
     // 前照灯：只保留灯组自身发亮。原来的光锥 + 灯前圆形光晕在夜里是两团白雾，已去掉
-    if (THEME.id === 'neon' || THEME.id === 'bridge') {
+    if (THEME.id === 'neon') {
       // 尾灯红光晕
       const Zb = bb.min.z;
       for (const sx of [-1, 1]) {

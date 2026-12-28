@@ -210,27 +210,9 @@
     if (!isFinite(c.roadSlope)) c.roadSlope = 0;
     const lat = (c.pos.x - roadHit.x) * roadHit.lx + (c.pos.z - roadHit.z) * roadHit.lz;
     const latAbs = Math.abs(lat);
-    const hwHere = xyHalfW(idx);                             // 古城广场段中间放宽，能绕环岛走两侧
+    const hwHere = HALF_W;
     const curbIn = hwHere;                                   // 沥青边缘
-    const wallOut = hwHere + (THEME.id === 'bridge' ? 1.05 : 1.6); // 外侧软墙（贴着红白条外沿）
-    // 环岛中央石雕：圆形实心障碍，从任意一侧绕行
-    if (XY_PLAZA && THEME.id === 'xiangyuan') {
-      const dxI = c.pos.x - XY_PLAZA.x, dzI = c.pos.z - XY_PLAZA.z;
-      const ddI = Math.hypot(dxI, dzI);
-      const RI = XY_PLAZA.islandR;
-      if (ddI < RI) {
-        const nx = ddI > 0.001 ? dxI / ddI : XY_PLAZA.tx;
-        const nz = ddI > 0.001 ? dzI / ddI : XY_PLAZA.tz;
-        c.pos.x = XY_PLAZA.x + nx * RI;
-        c.pos.z = XY_PLAZA.z + nz * RI;
-        const vn = c.vel.x * nx + c.vel.z * nz;
-        if (vn < 0) {
-          c.vel.x -= nx * vn * 1.5;
-          c.vel.z -= nz * vn * 1.5;
-          if (vn < -9) { bump(clamp(-vn / 44, 0.05, 0.26) * (shakyDrive ? 1 : 0.6)); wallPenalty(vn); }
-        }
-      }
-    }
+    const wallOut = hwHere + 1.6; // 外侧软墙（贴着红白条外沿）
     if (latAbs > curbIn && (c.airH < 0.5 || latAbs > wallOut)) {
       const sign = Math.sign(lat) || 1;
       // 减速带：越靠外阻力越大，速度平滑衰减，保留转向与前进分量

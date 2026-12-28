@@ -79,7 +79,7 @@
       kitInst(kSph(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: o.ramp }), lamps, { receive: false });
     }
 
-    // 桥：箱梁贴着路面走，桥墩落到地形上；下面有路的地方不立墩
+    // 桥：箱梁贴着路面走，桥墩落到地形上；下面有路、或底下是空的（浮岛之间）不立墩
     function buildSpans(o) {
       const deck = kitMat({ vertexColors: false, color: o.side, roughness: 0.75, side: THREE.DoubleSide }), W = HALF_W + 2.3, piers = [], caps = [];
       for (const [a, b] of THEME.spans || []) {
@@ -90,10 +90,10 @@
           const i = a + Math.round((b - a) * k / n), s = samples[i];
           for (const sd of [-1, 1]) {
             const x = s.p.x + s.left.x * sd * (HALF_W - 1.4), z = s.p.z + s.left.z * sd * (HALF_W - 1.4), y = KIT.h(x, z) - 1.5, top = s.p.y - 1.3;
-            if (top - y < 2.4 || kitLocate(x, z).d < HALF_W + 3.4) continue;
+            if (top - y < 2.4 || top - y > 150 || kitLocate(x, z).d < HALF_W + 3.4) continue;
             piers.push({ x, y, z, ry: kitYaw(s), sx: 1, sy: top - y, sz: 1 });
           }
-          if (kitLocate(s.p.x, s.p.z).d > HALF_W + 9) caps.push({ x: s.p.x, y: s.p.y - 1.9, z: s.p.z, ry: kitYaw(s) });
+          if (kitLocate(s.p.x, s.p.z).d > HALF_W + 9 && s.p.y - KIT.h(s.p.x, s.p.z) < 150) caps.push({ x: s.p.x, y: s.p.y - 1.9, z: s.p.z, ry: kitYaw(s) });
         }
       }
       const col = kCyl(0.85, 1.05, 1, 10); col.translate(0, 0.5, 0);

@@ -148,9 +148,6 @@
       race.lapStart = performance.now();
     },
     setCam(px, py, pz, lx, ly, lz) { camOverride = { px, py, pz, lx, ly, lz }; },
-    coastWin() { const w = coastTunnelStart(); const pts = []; for (let k = 0; k <= w.seg; k += 10) { const q = samples[(w.i0 + k) % N_SAMPLES]; pts.push([+q.p.x.toFixed(1), +q.p.z.toFixed(1)]); } return { i0: w.i0, seg: w.seg, halfW: HALF_W, len: +trackLength.toFixed(1), pts }; },
-    xyPlaza: () => (XY_PLAZA ? { dist: +XY_PLAZA.dist.toFixed(1), x: +XY_PLAZA.x.toFixed(2), z: +XY_PLAZA.z.toFixed(2), halfW: XY_PLAZA.halfW, islandR: +XY_PLAZA.islandR.toFixed(2), discR: XY_PLAZA.discR } : null),
-    xyBridge: () => (XY_BRIDGE ? { dist: +XY_BRIDGE.dist.toFixed(1), x: +XY_BRIDGE.x.toFixed(2), z: +XY_BRIDGE.z.toFixed(2) } : null),
     trackPt(i) { const q = samples[((i % N_SAMPLES) + N_SAMPLES) % N_SAMPLES]; return { x: +q.p.x.toFixed(2), y: +(q.p.y || 0).toFixed(2), z: +q.p.z.toFixed(2), tx: +q.t.x.toFixed(3), tz: +q.t.z.toFixed(3), lx: +q.left.x.toFixed(3), lz: +q.left.z.toFixed(3), halfW: HALF_W }; },
     camInfo() { return { px: +camera.position.x.toFixed(2), py: +camera.position.y.toFixed(2), pz: +camera.position.z.toFixed(2), fov: +camera.fov.toFixed(1) }; },
     proj(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: +v.x.toFixed(2), y: +v.y.toFixed(2), z: +v.z.toFixed(2) }; },
