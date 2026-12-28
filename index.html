@@ -369,12 +369,15 @@
   .md:hover{transform:translateY(-2px);}
 
   /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
-  #trackPick{overflow:hidden;align-items:center;padding:22px 0;}
-  #trackPick .tpcard{width:min(1060px,100%);max-width:1060px;display:flex;flex-direction:column;
-    max-height:calc(100vh - 44px);overflow:hidden;}
-  #trackPick .tpcard>.kicker,#trackPick .tpcard>h1,#trackPick .tpcard>.sub{flex:0 0 auto;}
-  .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:14px;
-    flex:0 0 auto;height:clamp(260px,56vh,620px);overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:2px 8px 2px 2px;
+  #trackPick{overflow:hidden;align-items:center;padding:18px 0;}
+  #trackPick .tpcard{width:min(1120px,100%);max-width:1120px;display:grid;
+    grid-template-columns:minmax(280px,.78fr) minmax(0,1.42fr);column-gap:14px;row-gap:0;
+    padding:24px 26px 22px;max-height:calc(100vh - 36px);overflow:hidden;}
+  #trackPick .tpcard>.kicker,#trackPick .tpcard>h1,#trackPick .tpcard>.sub,#trackPick .tpick{grid-column:1/-1;}
+  #trackPick .tpcard>h1{font-size:32px !important;line-height:1.08;margin:5px 0 7px;}
+  #trackPick .tpcard>.sub{margin:0;font-size:12px;line-height:1.5;}
+  .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(286px,1fr));gap:13px;margin-top:15px;
+    min-height:190px;height:auto;max-height:clamp(250px,58vh,620px);overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:2px 8px 4px 2px;
     scrollbar-width:thin;scrollbar-color:rgba(124,238,255,.45) rgba(255,255,255,.06);}
   .tpick::-webkit-scrollbar{width:8px;}
   .tpick::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:999px;}
@@ -383,29 +386,54 @@
   .tpc{position:relative;display:block;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;
     background:linear-gradient(160deg, rgba(28,14,48,.92), rgba(8,5,18,.94));cursor:pointer;overflow:hidden;
     transition:transform .22s ease, border-color .22s, box-shadow .22s;text-align:left;}
-  .tpc:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);}
-  .tpc.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.16), 0 18px 40px rgba(0,0,0,.55);}
+  .tpc:hover{transform:translateY(-2px);border-color:rgba(125,238,255,.46);}
+  .tpc.sel{border-color:rgba(125,243,255,.92);
+    box-shadow:0 0 0 2px rgba(93,243,255,.16), 0 16px 38px rgba(0,0,0,.55), 0 0 34px rgba(255,63,164,.14);}
   .tpc canvas{display:block;width:100%;height:auto;border-bottom:1px solid rgba(255,255,255,.08);}
-  .tpc .tpi{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:9px 13px 11px;}
-  .tpc .tpi b{font-size:15px;letter-spacing:.1em;color:#f4f7ff;white-space:nowrap;}
-  .tpc .tpi em{margin-left:auto;font-style:normal;font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.62);white-space:nowrap;}
-  .tpc .tpi i{flex-basis:100%;order:3;font-style:normal;font-size:9.5px;letter-spacing:.12em;color:rgba(255,255,255,.34);}
+  .tpc .tpi{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:8px 12px 9px;}
+  .tpc .tpi b{font-size:14px;letter-spacing:.09em;color:#f4f7ff;white-space:nowrap;}
+  .tpc .tpi em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.04em;color:rgba(255,255,255,.62);white-space:nowrap;}
+  .tpc .tpi i{flex-basis:100%;order:3;font-style:normal;font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.34);}
   .tpc .tagm{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:.14em;padding:4px 9px;
     border-radius:999px;background:rgba(6,4,14,.72);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.8);}
   .tpc .tagm.gold{color:#ffd479;border-color:rgba(255,212,121,.5);background:rgba(60,40,6,.6);}
   .tpc.lock{opacity:.62;}
-  .tpLaps{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:14px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(124,238,255,.14);}
+  .tpLaps{grid-column:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:11px 14px;border-radius:14px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(124,238,255,.14);align-self:stretch;}
   .tpLaps>span{font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.5);margin-right:2px;}
-  .tpLaps .hlbtn{min-width:62px;}
-  .tpLaps em{font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.42);font-style:normal;}
-  .tpfoot{flex:0 0 auto;display:flex;gap:12px;align-items:stretch;margin-top:14px;}
-  .tpfoot .btn.ghost{flex:0 0 34%;}
-  .tpfoot .btn.start{flex:1;}
+  .tpLaps .hlbtn{min-width:58px;}
+  .tpLaps em{flex-basis:100%;font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.42);font-style:normal;}
+  .tpfoot{grid-column:2;display:flex;gap:11px;align-items:stretch;margin-top:14px;min-width:0;}
+  .tpfoot .btn.ghost{flex:0 0 118px;padding:12px 16px;font-size:12px;}
+  .tpfoot .btn.start{flex:1;padding:11px 18px 10px;border-radius:14px;}
+  .tpfoot .btn.start .s1{font-size:17px;letter-spacing:.24em;text-indent:.24em;}
+  .tpfoot .btn.start .s2{font-size:9.5px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   #trackPrev{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:12px;}
-  @media (max-width:900px){.tpick{grid-template-columns:1fr;}
+  @media (max-width:980px){
     #trackPick{padding:14px 0;}
-    #trackPick .tpcard{max-height:calc(100vh - 24px);}}  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
+    #trackPick .tpcard{grid-template-columns:1fr;max-height:calc(100vh - 24px);padding:20px 20px 18px;}
+    .tpick{grid-template-columns:repeat(auto-fit,minmax(238px,1fr));max-height:52vh;}
+    .tpLaps,.tpfoot{grid-column:1/-1;}
+  }
+  @media (max-width:640px){
+    #trackPick{padding:8px 0;}
+    #trackPick .tpcard{max-height:calc(100vh - 16px);padding:16px 13px 14px;border-radius:18px;}
+    #trackPick .tpcard>h1{font-size:27px !important;}
+    .tpick{grid-template-columns:1fr;min-height:150px;max-height:46vh;gap:10px;}
+    .tpLaps{margin-top:11px;}
+    .tpLaps em{flex-basis:auto;}
+    .tpfoot{flex-direction:column;margin-top:10px;}
+    .tpfoot .btn.ghost{flex:1 1 auto;width:100%;padding:11px 16px;}
+    .tpfoot .btn.start{padding:12px 16px;}
+  }
+  @media (max-height:780px) and (min-width:981px){
+    #trackPick{padding:10px 0;}
+    #trackPick .tpcard{max-height:calc(100vh - 20px);padding:19px 22px 17px;}
+    #trackPick .tpcard>h1{font-size:29px !important;margin:4px 0 5px;}
+    .tpick{margin-top:11px;max-height:49vh;gap:11px;}
+    .tpLaps,.tpfoot{margin-top:10px;}
+  }
+  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
   .md.sel small{color:var(--cyan);}
   /* 限定车：未解锁时压暗 + 挂锁；解锁后金边发光 */
   .md.lock{position:relative;opacity:.5;filter:saturate(.35);border-color:rgba(255,255,255,.1);}
@@ -3395,7 +3423,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.9 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.10 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -3908,7 +3936,7 @@
 
 <div class="screen" id="trackPick">
   <div class="card tpcard">
-    <div class="kicker">SELECT CIRCUIT · 5 TRACKS</div>
+    <div class="kicker" id="tpKicker">SELECT CIRCUIT · TRACKS</div>
     <h1 style="font-size:38px">选 择 赛 道</h1>
     <p class="sub" id="tpSub">按场地生成的赛道演示图 · 点一张图看详情，确认后倒数发车</p>
     <div class="tpick" id="tpick"></div>
@@ -19472,7 +19500,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.9';
+const ND_VERSION = 'v1.30.10';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -31915,6 +31943,8 @@ const ND_VERSION = 'v1.30.9';
     const wrap = $('tpick');
     if (!wrap) return;
     const keys = Object.keys(TRACK_DEFS);
+    const kicker = $('tpKicker');
+    if (kicker) kicker.textContent = 'SELECT CIRCUIT · ' + keys.length + ' TRACKS';
     if (!wrap.children.length) {
       keys.forEach((k) => {
         const def = TRACK_DEFS[k] || {};
