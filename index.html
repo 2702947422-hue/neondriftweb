@@ -3444,7 +3444,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.13 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.14 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -3527,7 +3527,7 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>12 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>13 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
@@ -3543,6 +3543,7 @@
                 <div class="md" data-model="p1gtr"><span>P1 GTR</span><small>赛 道 · 限 量</small></div>
                 <div class="md" data-model="p911"><span>911 GT3 RS</span><small>保 时 捷 · 赛 道</small></div>
                 <div class="md" data-model="f80"><span>F80</span><small>法 拉 利 · 旗 舰</small></div>
+                <div class="md" data-model="sf90"><span>SF90 XX</span><small>法 拉 利 · 混 动 旗 舰</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
@@ -8934,6 +8935,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1gtr: '#f2c319',   // 迈凯伦 P1 GTR · 原厂亮黄（只染底漆，原厂涂装贴花保留）
     p911: '#cf1622',    // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
     f80: '#d6111c',      // 法拉利 F80 · 罗索红（碳纤空力件/黑件保留）
+    sf90: '#ece9e3',     // 法拉利 SF90 XX Stradale · 珠光白（碳纤空力件/黑件保留）
   };
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
@@ -8979,9 +8981,9 @@ THREE.GLTFLoader = GLTFLoader;
     out.wingGloss = (d && typeof d.wingGloss === 'number' && d.wingGloss >= 0 && d.wingGloss <= 1) ? d.wingGloss : 0.5;
     out.decalSpot = (d && d.decalSpot >= 0 && d.decalSpot <= 3) ? d.decalSpot : 0;
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
-    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80') ? 1 : 0.5);
+    out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80' || m === 'sf90') ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80') ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : ((m === 'evo' || m === 'hr' || m === 'lsv' || m === 'g' || m === 'f488' || m === 'p1' || m === 'p1gtr' || m === 'p911' || m === 'f80' || m === 'sf90') ? 3 : 0);
     // EVO / 战刃 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;
@@ -18066,6 +18068,19 @@ THREE.GLTFLoader = GLTFLoader;
       camBack: -0.18, camHeight: -0.12, lookY: 0.86, menuRad: 11.4,
       perf: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 }
     },
+    // 法拉利 SF90 XX Stradale（2026-12-28 新增）：源 GLB 为 Z-up、远离原点、车头 -Y，离线烘焙
+    // （tools/bake_sf90.cjs）后为 Y-up 米制、车头 +Z、胎底 y=0，车壳 2.25（含后视镜）×1.15×4.73。
+    // 轮位由四轮顶点 k-means 实测：前轴 z=+1.1445 / x=±.8245，后轴 z=-1.4430 / x=±.7972；
+    // 前胎 r=.336 / 宽 .287，后胎 r=.344 / 宽 .335。
+    sf90: {
+      wheelR: 0.344, wheelRF: 0.336, tireW: 0.335, tireWF: 0.287, rimR: 0.252,
+      track: 0.797, axleF: 1.1445, axleR: -1.4430, bodyY: 0.0,
+      contactW: 3.7, contactL: 5.2, glowW: 5.0, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.28, flameY: 0.34, flameZ: -2.30,
+      smokeX: 0.98, smokeBack: 1.40,
+      camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.3,
+      perf: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 }
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -18152,6 +18167,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1gtr: { acc: 1.24, top: 1.20, grip: 1.22, yaw: 1.10, stab: 1.44 },
     p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
     f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
+    sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
@@ -19428,6 +19444,7 @@ THREE.GLTFLoader = GLTFLoader;
     p1gtr: { w: 0.30, noFront: true, noRear: true },   // 迈凯伦 P1 GTR：模型自带尾签，不挂游戏牌照
     p911: { w: 0.30, noFront: true, noRear: true },    // 911 GT3 RS：保留源车贴花/车牌细节，不叠游戏牌照
     f80: { w: 0.30, noFront: true, noRear: true },     // 法拉利 F80：模型自带车标与尾标，不叠游戏牌照
+    sf90: { w: 0.30, noFront: true, noRear: true },    // 法拉利 SF90 XX：模型自带跃马标与尾部字标，不叠游戏牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 
@@ -19552,7 +19569,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.13';
+const ND_VERSION = 'v1.30.14';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -21622,6 +21639,189 @@ const ND_VERSION = 'v1.30.13';
     if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
   }
 
+  /* ===== 法拉利 SF90 XX Stradale（key=sf90）：2026-12-28 新增高模 =====
+     源：D:\下载文件夹\XDOWN\xdStuido_Zh\download\ferrari-sf90xx-stradale\model.glb
+     （7.35MB / 70 节点 / 23 mesh / 全部 primitive 都是 mode=5 条带 / 16 张外挂贴图 /
+      Z-up 且远离原点，车头朝 -Y）。
+     离线 tools/bake_sf90.cjs：条带展成 uint32 索引三角形、贴图内嵌、删轮系 + 卡钳 + 内饰，
+     按米制归一化（S=.52713、CX=10.61923、GZ=-.0017、ZY=-2.2785）→ Y-up、车头 +Z、胎底 y=0。
+     成品 sf90.glb 8.24MB / 19 mesh / 30.8 万面 / 9 张内嵌贴图；包围盒 2.25×1.15×4.73（宽含后视镜）。
+     轮位实测：前轴 z=+1.1445 / 后轴 z=-1.4430，轮心 x=±.8245(前) / ±.7972(后)；
+     前胎 r=.336 / 宽 .287，后胎 r=.344 / 宽 .335。
+     材质策略（Kunos 命名，按名字路由）：Material.056 是整车外壳漆面、SeatBelt 是机盖与尾盖板
+     （同样是漆面，各带一张纯色小贴图 → 统一换成车漆材质，选色即时生效）；Carbon2M / phong1 走
+     原厂碳纤编织贴图 + 清漆；WindowInside 是车窗玻璃；HeadLight_Glass 是车尾贯穿灯带；
+     Grille* / Base 是黑色饰件与底架；LightA 是灯组外壳（贴图自带灯腔与蜂窝格栅，不做发光）；
+     MIRROR 镀铬镜面；BadgeA 车标保留原贴图。 */
+  const SF90_GLB = { url: mediaURL('sf90.glb?v=1'), timeout: 90000, ready: null, failed: false, loading: false, tries: 0 };
+  const SF90_MAT = {};
+  function sf90Mats() {
+    if (SF90_MAT.paint) return SF90_MAT;
+    SF90_MAT.paint = new THREE.MeshPhysicalMaterial({
+      color: factoryColor('sf90'), metalness: 0.28, roughness: 0.235,
+      clearcoat: 1.0, clearcoatRoughness: 0.045, envMapIntensity: 1.58, side: THREE.DoubleSide
+    });
+    SF90_MAT.glass = new THREE.MeshPhysicalMaterial({
+      color: 0x070a10, metalness: 0.18, roughness: 0.055,
+      clearcoat: 1.0, clearcoatRoughness: 0.025, envMapIntensity: 2.05, side: THREE.DoubleSide
+    });
+    SF90_MAT.trim = new THREE.MeshPhysicalMaterial({
+      color: 0x0a0b0e, metalness: 0.36, roughness: 0.32,
+      clearcoat: 0.80, clearcoatRoughness: 0.10, envMapIntensity: 1.25, side: THREE.DoubleSide
+    });
+    SF90_MAT.tail = new THREE.MeshStandardMaterial({
+      color: 0x1a0206, emissive: 0xff1226, emissiveIntensity: 1.40,
+      metalness: 0.20, roughness: 0.22, side: THREE.DoubleSide
+    });
+    SF90_MAT.lens = new THREE.MeshPhysicalMaterial({
+      color: 0x22262d, metalness: 0.55, roughness: 0.24,
+      clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.45, side: THREE.DoubleSide
+    });
+    SF90_MAT.chrome = new THREE.MeshPhysicalMaterial({
+      color: 0x9aa3ad, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.5, side: THREE.DoubleSide
+    });
+    return SF90_MAT;
+  }
+  function prepareSf90Materials(src) {
+    const M = sf90Mats();
+    src.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((mt) => {
+        if (!mt) return;
+        const mn = String(mt.name || '');
+        if (mt.map) {
+          try {
+            mt.map.colorSpace = THREE.SRGBColorSpace;
+            mt.map.anisotropy = 8;
+            mt.map.minFilter = THREE.LinearMipmapLinearFilter;
+            mt.map.magFilter = THREE.LinearFilter;
+            mt.map.needsUpdate = true;
+          } catch (e) {}
+        }
+        mt.side = THREE.DoubleSide;
+        if (/Material\.056|SeatBelt_Material/i.test(mn)) {
+          // 外壳漆面 + 机盖/尾盖板：两张纯色小贴图直接丢掉，换成共享车漆材质
+          o.material = M.paint; o.userData.sf90Paint = true;
+        } else if (/Carbon2M|phong1/i.test(mn)) {
+          // 碳纤件保留原厂编织贴图，只补一层清漆，不要压成黑块
+          if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, 1.40);
+          if ('clearcoat' in mt) { mt.clearcoat = 1.0; mt.clearcoatRoughness = 0.055; }
+          if ('metalness' in mt) mt.metalness = Math.max(mt.metalness || 0, 0.22);
+          mt.needsUpdate = true;
+          o.userData.sf90Carbon = true;
+        } else if (/WindowInside/i.test(mn)) {
+          o.material = M.glass; o.userData.sf90Glass = true;
+        } else if (/HeadLight_Glass/i.test(mn)) {
+          o.material = M.tail; o.userData.sf90Tail = true;
+        } else if (/^MIRROR/i.test(mn)) {
+          o.material = M.chrome; o.userData.sf90Chrome = true;
+        } else if (/BadgeA/i.test(mn)) {
+          // 车标：贴图自带底色，只处理透明排序和 z-fighting
+          mt.transparent = true;
+          mt.alphaTest = Math.max(mt.alphaTest || 0, 0.03);
+          mt.depthWrite = false;
+          mt.polygonOffset = true;
+          mt.polygonOffsetFactor = -3;
+          mt.polygonOffsetUnits = -3;
+          mt.needsUpdate = true;
+          o.userData.sf90Decal = true;
+        } else if (/EngineA|LightA/i.test(mn)) {
+          // 引擎舱 / 灯组外壳：保留原厂贴图，做成哑光金属灯腔
+          o.material = M.lens.clone();
+          o.material.map = mt.map || null;
+          o.material.color = new THREE.Color(0x2a2e34);
+          o.material.metalness = /EngineA/i.test(mn) ? 0.88 : 0.52;
+          o.material.roughness = /EngineA/i.test(mn) ? 0.42 : 0.28;
+          o.material.needsUpdate = true;
+          o.userData.sf90Lens = true;
+        } else {
+          // Grille* / Base：黑色格栅与底架
+          o.material = M.trim; o.userData.sf90Trim = true;
+        }
+      });
+      o.castShadow = false;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+    });
+  }
+  function loadSf90GLB() {
+    if (SF90_GLB.ready || SF90_GLB.loading) return;
+    if (!THREE.GLTFLoader) { setTimeout(loadSf90GLB, 700); return; }
+    if (SF90_GLB.failed) { if (SF90_GLB.tries >= 3) return; SF90_GLB.failed = false; }
+    SF90_GLB.tries++; SF90_GLB.loading = true;
+    glbLoad(SF90_GLB, (gltf) => {
+      const src = gltf.scene;
+      prepareSf90Materials(src);
+      SF90_GLB.ready = src; SF90_GLB.loading = false;
+      try { scheduleThumbs(); } catch (e) {}
+      if (carState.model === 'sf90') {
+        buildCar(carState.color);
+        if (carGroup) {
+          carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
+          carGroup.rotation.set(0, carState.yaw, 0);
+        }
+        try { showSig = ''; syncShowCar(); } catch (e) {}
+      }
+    }, () => {
+      SF90_GLB.failed = true; SF90_GLB.loading = false;
+      if (SF90_GLB.tries < 3) setTimeout(loadSf90GLB, 1800);
+    });
+  }
+  function applySf90Paint() {
+    if (!SF90_MAT.paint) return;
+    const gv = glossVal(carState.bodyGloss == null ? 1 : carState.bodyGloss);
+    const col = (carState.model === 'sf90' ? (carState.color || factoryColor('sf90')) : factoryColor('sf90'));
+    SF90_MAT.paint.color.set(col);
+    SF90_MAT.paint.roughness = 0.29 - 0.16 * gv;
+    SF90_MAT.paint.clearcoat = 1.0;
+    SF90_MAT.paint.clearcoatRoughness = 0.060 - 0.040 * gv;
+    SF90_MAT.paint.envMapIntensity = 1.15 + 0.75 * gv;
+    SF90_MAT.paint.needsUpdate = true;
+    if (SF90_MAT.glass) {
+      SF90_MAT.glass.roughness = 0.09 - 0.045 * gv;
+      SF90_MAT.glass.clearcoatRoughness = 0.040 - 0.018 * gv;
+      SF90_MAT.glass.envMapIntensity = 1.65 + 0.45 * gv;
+      SF90_MAT.glass.needsUpdate = true;
+    }
+    if (SF90_MAT.trim) {
+      SF90_MAT.trim.roughness = 0.36 - 0.13 * gv;
+      SF90_MAT.trim.clearcoatRoughness = 0.105 - 0.045 * gv;
+      SF90_MAT.trim.needsUpdate = true;
+    }
+    if (SF90_MAT.lens) {
+      SF90_MAT.lens.roughness = 0.26 - 0.10 * gv;
+      SF90_MAT.lens.clearcoatRoughness = 0.060 - 0.020 * gv;
+      SF90_MAT.lens.needsUpdate = true;
+    }
+  }
+  function attachSf90GLB(g) {
+    if (!SF90_GLB.ready) { loadSf90GLB(); return; }
+    const olds = [];
+    g.traverse((o) => { if (o.userData && o.userData.sf90GLB) olds.push(o); });
+    scene.traverse((o) => { if (o.userData && o.userData.sf90GLB) olds.push(o); });
+    for (const o of olds) { if (o.parent) o.parent.remove(o); }
+    const wrap = new THREE.Group();
+    wrap.add(SF90_GLB.ready.clone(true));
+    wrap.position.set(0, Number.isFinite((CAR_SPEC.sf90 || {}).bodyY) ? CAR_SPEC.sf90.bodyY : 0, 0);
+    wrap.userData.sf90GLB = true;
+    let host = g;
+    if (carShell) { let p = carShell; while (p) { if (p === g) { host = carShell; break; } p = p.parent; } }
+    host.add(wrap);
+    try {
+      const inner = wrap.children[0];
+      if (inner) {
+        // 烘焙时已把胎底压到 y=0、车头摆到 +Z：位置不再偏移，只把程序轮对到实测轮位
+        inner.position.set(0, 0, 0);
+        inner.updateMatrixWorld(true);
+        alignWheelsTo(0.8245, 0.7972, 1.1445, -1.4430);
+      }
+    } catch (e) {}
+    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
+    try { applySf90Paint(); } catch (e) {}
+    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
+  }
+
   // 按需加载：只有选到阿尔法EVO 时才会去拉 evo.glb（7MB），其他车型不下载
   function buildCar(colorHex) {
     // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
@@ -21630,7 +21830,7 @@ const ND_VERSION = 'v1.30.13';
     if (carGroup) {
       scene.remove(carGroup);
       // 重要：高模 EVO 的几何是所有副本共享的，重建车时不能 dispose，否则车身直接消失（只剩轮子）
-      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB || p.userData.p1GLB || p.userData.p1gtrGLB || p.userData.p911GLB || p.userData.f80GLB)) return true; p = p.parent; } return false; };
+      const sharedGeo = (o) => { let p = o; while (p) { if (p.userData && (p.userData.evoGLB || p.userData.lsvGLB || p.userData.g63GLB || p.userData.f488GLB || p.userData.p1GLB || p.userData.p1gtrGLB || p.userData.p911GLB || p.userData.f80GLB || p.userData.sf90GLB)) return true; p = p.parent; } return false; };
       carGroup.traverse((o) => {
         if (o.geometry && !sharedGeo(o)) o.geometry.dispose();
       });
@@ -21753,6 +21953,9 @@ const ND_VERSION = 'v1.30.13';
     } else if (carState.model === 'f80') {
       // 法拉利 F80 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
       if (!F80_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
+    } else if (carState.model === 'sf90') {
+      // 法拉利 SF90 XX 高模没到时先用 EVO 概念壳顶着，加载完成自动重建
+      if (!SF90_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'f1') {
       // SF-26：开轮式没有程序化壳，模型没到先用 EVO 概念壳顶着，加载完立刻重建
       if (!F1_GLB.ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -22350,6 +22553,7 @@ const ND_VERSION = 'v1.30.13';
     if (carState.model === 'p1gtr') attachP1GTRGLB(g);
     if (carState.model === 'p911') attachP911GLB(g);
     if (carState.model === 'f80') attachF80GLB(g);
+    if (carState.model === 'sf90') attachSf90GLB(g);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，
     // 车一旦被塞进 worldGroup，下次切图 disposeWorld 会把车的几何和材质一起销毁，整车凭空消失
     THREE.Object3D.prototype.add.call(scene, carGroup);
@@ -27718,6 +27922,7 @@ const ND_VERSION = 'v1.30.13';
     p1gtr: ['P1 GTR', '赛道 · 混动限量', '2026-12-27 新增：McLaren P1 GTR 高模，34 件车壳 / 原厂赛道涂装贴花、内嵌玻璃与前后灯组；固定大尾翼 + 加宽碳纤空力件，混动扭矩更狠，底盘抓地与车身稳定是当前车库最强。'],
     p911: ['911 GT3 RS', '保时捷 · 自吸赛道', '2026-12-28 新增：Porsche 911 GT3 RS Weissach 高模，保留卫红底漆、黑色机盖、碳纤空力件与原厂拉花；前窄后宽赛道胎、极端尾翼和高转速自吸输出，弯道抓地与转向响应尤其锐利。'],
     f80: ['F80', '法拉利 · 新一代旗舰', '2026-12-28 新增：Ferrari F80 高模，罗索红底漆配整车碳纤空力件、贯穿式前后灯带与原厂跃马标；中置混动 V6 爆发最猛，起步到出弯一路推，抓地与车身稳定都压得住大直道。'],
+    sf90: ['SF90 XX', '法拉利 · 混动旗舰', '2026-12-28 新增：Ferrari SF90 XX Stradale 高模，珠光白车漆配碳纤机盖与固定大尾翼，车尾贯穿灯带；三电机 + V8 混动，起步弹射和出弯抓地都极狠，直线与弯道都很全能。'],
   };
 
   const AVATAR_SVG = '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -29929,7 +30134,7 @@ const ND_VERSION = 'v1.30.13';
     const glbOk = m === 'f1' ? !!F1_GLB.ready
       : (m === 'hr' ? !!HR_GLB.ready
       : (m === 'evo' ? !!EVO_GLB.ready
-        : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p1' ? !!P1_GLB.ready : (m === 'p1gtr' ? !!P1GTR_GLB.ready : (m === 'p911' ? !!P911_GLB.ready : (m === 'f80' ? !!F80_GLB.ready : true)))))))));
+        : (m === 'lsv' ? !!LSV_GLB.ready : (m === 'g' ? !!G63_GLB.ready : (m === 'f488' ? !!F488_GLB.ready : (m === 'p1' ? !!P1_GLB.ready : (m === 'p1gtr' ? !!P1GTR_GLB.ready : (m === 'p911' ? !!P911_GLB.ready : (m === 'f80' ? !!F80_GLB.ready : (m === 'sf90' ? !!SF90_GLB.ready : true))))))))));
     return 'v4|' + (glbOk ? 'h' : 'p') + '|' + m + '|' + l.color + '|' + (l.decals.side + '/' + l.decals.hood + '/' + l.decals.wing)
       + '|' + l.nitroIdx + '|' + (l.wingIdx || 0) + '|' + (l.hoodIdx || 0)
       + '|' + Math.round(l.wingGloss * 100) + '|' + (l.decalSpot || 0)
@@ -29957,6 +30162,7 @@ const ND_VERSION = 'v1.30.13';
     if (m === 'p1gtr') { if (!P1GTR_GLB.ready) { loadP1GTRGLB(); return true; } return false; }
     if (m === 'p911') { if (!P911_GLB.ready) { loadP911GLB(); return true; } return false; }
     if (m === 'f80') { if (!F80_GLB.ready) { loadF80GLB(); return true; } return false; }
+    if (m === 'sf90') { if (!SF90_GLB.ready) { loadSf90GLB(); return true; } return false; }
     return false;
   }
 
@@ -30443,7 +30649,7 @@ const ND_VERSION = 'v1.30.13';
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const bakedCar = carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'p1' || carState.model === 'p1gtr' || carState.model === 'p911' || carState.model === 'f80';
+    const bakedCar = carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'p1' || carState.model === 'p1gtr' || carState.model === 'p911' || carState.model === 'f80' || carState.model === 'sf90';
     const baked = evo || bakedCar;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
@@ -30457,9 +30663,9 @@ const ND_VERSION = 'v1.30.13';
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'f80') ? 'F 8 0 · 车 漆 色 ' : (carState.model === 'p911') ? '9 1 1 G T 3 R S · 车 漆 色 ' : (carState.model === 'p1gtr') ? '迈 凯 伦 P 1 G T R · 车 漆 色 ' : (carState.model === 'p1') ? '迈 凯 伦 P 1 · 车 漆 色 ' : (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    if (lb) lb.firstChild.nodeValue = (carState.model === 'sf90') ? 'S F 9 0 X X · 车 漆 色 ' : (carState.model === 'f80') ? 'F 8 0 · 车 漆 色 ' : (carState.model === 'p911') ? '9 1 1 G T 3 R S · 车 漆 色 ' : (carState.model === 'p1gtr') ? '迈 凯 伦 P 1 G T R · 车 漆 色 ' : (carState.model === 'p1') ? '迈 凯 伦 P 1 · 车 漆 色 ' : (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
     const hint = $('evoTuneHint');
-    if (hint) hint.textContent = (carState.model === 'f80') ? '法拉利 F80 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改罗索红底漆，碳纤空力件与黑色饰件保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p911') ? '911 GT3 RS 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改红色底漆，黑色机盖、碳纤空力件、Porsche / GT3 RS 原厂贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1gtr') ? '迈凯伦 P1 GTR 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改底漆，原厂赛道涂装贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1') ? '迈凯伦 P1 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'hr')
+    if (hint) hint.textContent = (carState.model === 'sf90') ? '法拉利 SF90 XX Stradale 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改车身漆面（碳纤机盖、碳纤空力件与黑色饰件保留），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'f80') ? '法拉利 F80 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改罗索红底漆，碳纤空力件与黑色饰件保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p911') ? '911 GT3 RS 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改红色底漆，黑色机盖、碳纤空力件、Porsche / GT3 RS 原厂贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1gtr') ? '迈凯伦 P1 GTR 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色只改底漆，原厂赛道涂装贴花会保留，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'p1') ? '迈凯伦 P1 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。' : (carState.model === 'hr')
       ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
       : (carState.model === 'f488')
       ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
@@ -30631,7 +30837,7 @@ const ND_VERSION = 'v1.30.13';
   }
 
   // 典藏车（EVO 等）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','hr','lsv','g','f488','p1','p1gtr','p911','f80'].includes(carState.model);
+  const rimFree = () => ['evo','hr','lsv','g','f488','p1','p1gtr','p911','f80','sf90'].includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();
@@ -33353,6 +33559,7 @@ const ND_VERSION = 'v1.30.13';
       p1gtr: () => (window.P1GTR_GLB),
       p911: () => (window.P911_GLB),
       f80: () => (window.F80_GLB),
+      sf90: () => (window.SF90_GLB),
     }[carState.model];
     let holder = null;
     try {
@@ -33366,6 +33573,7 @@ const ND_VERSION = 'v1.30.13';
       else if (carState.model === 'p1gtr' && typeof P1GTR_GLB !== 'undefined') holder = P1GTR_GLB;
       else if (carState.model === 'p911' && typeof P911_GLB !== 'undefined') holder = P911_GLB;
       else if (carState.model === 'f80' && typeof F80_GLB !== 'undefined') holder = F80_GLB;
+      else if (carState.model === 'sf90' && typeof SF90_GLB !== 'undefined') holder = SF90_GLB;
     } catch (e) {}
     if (!holder) return;
     if (holder.ready) return;
@@ -33380,6 +33588,7 @@ const ND_VERSION = 'v1.30.13';
       else if (carState.model === 'p1gtr') loadP1GTRGLB();
       else if (carState.model === 'p911') loadP911GLB();
       else if (carState.model === 'f80') loadF80GLB();
+      else if (carState.model === 'sf90') loadSf90GLB();
     } catch (e) {}
     const limit = 9000 * Math.min(1.6, Math.max(0.7, score));
     const t0 = performance.now();
@@ -34711,7 +34920,7 @@ const ND_VERSION = 'v1.30.13';
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const m0 = carState.model;
-    const highBodyKeys = { f1: 'f1GLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p1: 'p1GLB', p1gtr: 'p1gtrGLB', p911: 'p911GLB', f80: 'f80GLB', hr: 'hrGLB', evo: 'evoGLB' };
+    const highBodyKeys = { f1: 'f1GLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB', p1: 'p1GLB', p1gtr: 'p1gtrGLB', p911: 'p911GLB', f80: 'f80GLB', sf90: 'sf90GLB', hr: 'hrGLB', evo: 'evoGLB' };
     const key = highBodyKeys[m0] || '';
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
@@ -34746,9 +34955,10 @@ const ND_VERSION = 'v1.30.13';
         : (m1 === 'p1gtr' ? !!P1GTR_GLB.ready
         : (m1 === 'p911' ? !!P911_GLB.ready
         : (m1 === 'f80' ? !!F80_GLB.ready
+        : (m1 === 'sf90' ? !!SF90_GLB.ready
         : (m1 === 'p1' ? !!P1_GLB.ready
         : (m1 === 'hr' ? !!HR_GLB.ready
-          : !!EVO_GLB.ready))))))))
+          : !!EVO_GLB.ready)))))))))
       // 高模已就绪却没有挂载根/可见网格：挂载被切图销毁或移除，需要重建。
       // 高模仍在加载时保留程序 fallback，不用少量网格数误触发重建。
       bodyMissing = glbReady && (high.roots === 0 || high.visible === 0);
@@ -37473,6 +37683,10 @@ const ND_VERSION = 'v1.30.13';
       attached: !!(carGroup && (() => { let f=false; carGroup.traverse((o)=>{ if(o.userData&&o.userData.f80GLB) f=true; }); return f; })()) }),
     f80Mat: () => ({ paint: F80_MAT.paint ? '#' + F80_MAT.paint.color.getHexString() : '' }),
     applyF80Paint, loadF80GLB,
+    sf90: () => ({ ready: !!SF90_GLB.ready, failed: !!SF90_GLB.failed, loading: !!SF90_GLB.loading, tries: SF90_GLB.tries, url: SF90_GLB.url,
+      attached: !!(carGroup && (() => { let f=false; carGroup.traverse((o)=>{ if(o.userData&&o.userData.sf90GLB) f=true; }); return f; })()) }),
+    sf90Mat: () => ({ paint: SF90_MAT.paint ? '#' + SF90_MAT.paint.color.getHexString() : '' }),
+    applySf90Paint, loadSf90GLB,
     evoHd: () => ({ ready: !!EVO_GLB.ready, failed: !!EVO_GLB.failed, url: EVO_GLB.url }),
     menuBgm: MenuBGM, sfx: Sfx, surf: Surf, sfxCtx: () => Sfx.ctx, getScene: () => scene,
     burstCfg: BurstCfg,
