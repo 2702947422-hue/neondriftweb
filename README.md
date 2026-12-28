@@ -145,4 +145,4 @@ OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
 
 大部分模型只在 OSS 上，内容登记在 `src/media-remote.json`，网站自带的文件里没有它们，OSS 不通就加载不了。换模型时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
 如果仍然只想放在 OSS，就更新登记里的 `size` 和 `md5`。
-`f80.glb`、`p911.glb`、`sf90.glb` 和两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。
+两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。
