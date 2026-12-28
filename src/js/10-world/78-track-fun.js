@@ -82,7 +82,8 @@
     // 桥：箱梁贴着路面走，桥墩落到地形上；下面有路、或底下是空的（浮岛之间）不立墩
     function buildSpans(o) {
       const deck = kitMat({ vertexColors: false, color: o.side, roughness: 0.75, side: THREE.DoubleSide }), W = HALF_W + 2.3, piers = [], caps = [];
-      for (const [a, b] of THEME.spans || []) {
+      for (const [a, b, , own] of THEME.spans || []) {
+        if (own) continue;       // 第四项写 'own'：桥身由该图自己搭
         const m = kitSweep([[-W, -0.03], [-W, -0.8], [-W + 2.6, -1.5], [W - 2.6, -1.5], [W, -0.8], [W, -0.03]], a - 1, b - a + 2, deck);
         m.castShadow = true;
         const n = Math.max(1, Math.round((b - a) * trackLength / N_SAMPLES / 17));
@@ -102,6 +103,7 @@
     }
 
     return {
+      fresh, patch, patchMesh, decal,        // 贴路面的画法，急弯箭头也用
       // 物理和机关只认数据，画面由各图传颜色进来
       build(o) {
         pads = [];

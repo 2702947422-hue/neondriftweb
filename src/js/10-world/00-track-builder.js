@@ -374,24 +374,6 @@
     return t;
   }
 
-  function makeChevronTexture() {
-    const c = document.createElement('canvas');
-    c.width = 128; c.height = 80;
-    const x = c.getContext('2d');
-    x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, 128, 80);
-    x.fillStyle = '#ffcc2e';
-    for (let i = 0; i < 3; i++) {
-      x.beginPath();
-      const ox = i * 40 + 6;
-      x.moveTo(ox, 8); x.lineTo(ox + 26, 40); x.lineTo(ox, 72);
-      x.lineTo(ox + 14, 72); x.lineTo(ox + 40, 40); x.lineTo(ox + 14, 8);
-      x.closePath();
-      x.fill();
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
   function makeShadowTexture() {
     const c = document.createElement('canvas');
     c.width = c.height = 128;

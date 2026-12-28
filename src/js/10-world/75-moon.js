@@ -299,6 +299,7 @@
         met.rotateZ(-0.5); met.translateX(u * 260 - 130);
       } });
       TrackFun.build({ pad: 0x5df3ff, ramp: 0xffa040, side: 0x767d89, pier: 0x9aa1ad });
+      TurnSigns.build({ bg: '#0b1220', fg: '#7df3ff', line: '#ff9a3c', lit: true, back: 0x7c838f });
     }
     // 朝向最近一段路，宇航员都在看比赛
     function nearestDir(x, z) {

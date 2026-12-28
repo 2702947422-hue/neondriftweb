@@ -41,11 +41,13 @@
     const el = $('achPop');
     if (!el) return;
     el.querySelector('.ai').textContent = def.ic;
-    el.querySelector('.an').textContent = '成 就 达 成 · ' + def.n;
-    el.querySelector('.ad').textContent = def.d + ' · ◆ +' + def.w;
+    el.querySelector('.an').textContent = def.head || '成 就 达 成 · ' + def.n;
+    el.querySelector('.ad').textContent = def.sub || def.d + ' · ◆ +' + def.w;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     achPopT = 3.2;
   }
+  // 正在播就排队，成就和升级共用
+  function popShow(def) { if (achPopT > 0) achQueue.push(def); else achPopShow(def); }
   function achPopTick(dt) {
     if (!achPopT) return;
     achPopT -= dt;
@@ -64,7 +66,8 @@
     ST.earned += def.w;
     saveST();
     earnCoins(def.w);
-    if (achPopT > 0) achQueue.push(def); else achPopShow(def);
+    popShow(def);
+    gainXp(def.w);
     try { ChatSys('world', '系统', '玩家解锁了成就「' + def.n + '」 · 成就点 +' + def.w); } catch (e) {}
     Sfx.blip(760, 0.12, 0.08, 'triangle', 0); Sfx.blip(1140, 0.16, 0.09, 'triangle', 0.09);
     paintAchBadge();

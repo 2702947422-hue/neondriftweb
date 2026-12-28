@@ -150,12 +150,12 @@
       skBarrier([[-0.09, 0.3], [-0.02, 0.56], [0.02, 0.56]], new THREE.MeshBasicMaterial({ color: 0x4ac8e8, side: THREE.DoubleSide }), { skip });
       skPosts(kitMerge([kp(kCyl(0.07, 0.07, 1.9, 5), 0xe0484a, 0, 1.4, -0.4), kp(kCyl(0.09, 0.09, 0.3, 5), WARM, 0, 2.2, -0.4)]), kitMat({ roughness: 0.6, emissive: 0x401008 }), 13, { off: 1.9, skip });
       skLamps({ step: 34, off: 3.3, reach: 3, skip, pool: 0xffc070, r: 10, opacity: 0.26, parts: [kp(kCyl(0.13, 0.18, 5, 6), 0x2f3a48, 0, 2.5, 0), kp(kBox(0.12, 0.12, 1.4), 0x2f3a48, 0, 4.7, 0.6), kp(kCone(0.6, 0.5, 6), 0x2f3a48, 0, 4.6, 1.2), kp(kCone(0.62, 0.28, 6), SNOW, 0, 4.86, 1.2)], head: [kp(kCyl(0.3, 0.22, 0.6, 6), 0xffd890, 0, 4.1, 1.2)] });
-      skCorners({ bg: '#1f4a78', fg: '#eafaff', line: '#7dfff0', lit: true, radius: 48, back: 0x3a4a5c, off: 3.8, skip });
       kitRidge(1040, 60, 230, 0x7ab4d4, 0xe6f4ff, 3.3);
       const moon = kitGlow(0xeaf6ff, 190, 0.85, 430, 380, -700); moon.renderOrder = -2; moon.material.fog = false;
       const disc = new THREE.Mesh(new THREE.CircleGeometry(30, 36), new THREE.MeshBasicMaterial({ color: 0xf6fbff, fog: false })); disc.position.set(430, 380, -700); disc.lookAt(0, 20, 0); scene.add(disc);
       kitParticles(rnd, { n: 900, y: [0, 34], speed: -2.2, sway: 1.6, size: 0.34, color: 0xffffff, opacity: 0.85, spread: 50, rel: true });
       TrackFun.build({ pad: 0x5affe0, ramp: 0xff8a5a, side: 0x9cc8e4, pier: 0x8a6248 });
+      TurnSigns.build({ bg: '#1f4a78', fg: '#eafaff', line: '#7dfff0', paint: '#ff8a3c', lit: true, back: 0x3a4a5c, off: 3.8, tight: [[CAVE[0] - 1, CAVE[1] + 1]] });
     }
 
     function preview(x, W, H, rnd) {

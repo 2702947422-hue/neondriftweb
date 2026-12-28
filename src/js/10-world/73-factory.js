@@ -460,6 +460,7 @@
 
       kitParticles(rnd, { n: 900, y: [0.2, 18], speed: 0.35, sway: 1.8, size: 0.17, color: 0xffdca8, opacity: 0.6, spread: 34 });
       TrackFun.build({ pad: 0xffc02e, ramp: 0xffb02e, side: 0x7a746a, pier: 0x8d877e });
+      TurnSigns.build({ bg: '#f2b01e', fg: '#1c1814', line: '#1c1814', back: 0x5e493b });
     }
 
     function preview(x, W, H, rnd) {

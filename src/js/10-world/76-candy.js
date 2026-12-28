@@ -242,6 +242,7 @@
 
       kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.7, sway: 1.1, size: 0.3, colors: SPR, opacity: 0.95, spread: 46, tex: kitCanvas(32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.translate(16, 16); x.rotate(0.7); x.beginPath(); x.ellipse(0, 0, 13, 4.5, 0, 0, 6.3); x.fill(); }) });
       TrackFun.build({ pad: 0xff5aa8, ramp: 0xffffff, side: 0xf2a6c8, pier: 0xfff0e0 });
+      TurnSigns.build({ bg: '#ff5aa8', fg: '#ffffff', line: '#fff3b0', paint: '#ffffff', back: 0xfff0e0 });
     }
 
     function preview(x, W, H, rnd) {

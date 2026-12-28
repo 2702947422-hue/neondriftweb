@@ -157,13 +157,13 @@
       skBarrier([[-0.02, 0.2], [-0.02, 0.42]], new THREE.MeshStandardMaterial({ color: 0x1fb0b8, roughness: 0.6, side: THREE.DoubleSide }), { skip });
       skPosts(kitMerge([kp(kCyl(0.13, 0.15, 0.9, 6), 0xb0844e, 0, 1.1, 0), kp(kCyl(0.17, 0.17, 0.12, 6), 0xf4e8cc, 0, 1.5, 0)]), kitMat({ roughness: 0.9 }), 5.4, { off: 2.03, skip });
       { const rp = kitMat({ vertexColors: false, color: 0xe8d4a4, roughness: 1, side: THREE.DoubleSide }); skBarrier([[0.24, 1.22], [0.34, 1.3], [0.34, 1.18], [0.24, 1.22]], rp, { skip }); }
-      skCorners({ bg: '#0f8f98', fg: '#ffffff', line: '#ffd04a', radius: 50, back: 0xb88a5a, off: 3.4, skip });
       const fl = [-1, 1].flatMap((sd) => skAlong(850, 995, 21, sd * (HALF_W + 3.2)).filter((p) => kitClear(p.i, HALF_W + 3)));
       kitInst(kitMerge([kp(kCyl(0.05, 0.08, 5.4, 5), 0xffffff, 0, 2.7, 0)]), kitMat(), fl);
       const fs = new THREE.Shape(); fs.moveTo(0, 1); fs.quadraticCurveTo(1.7, 1.6, 1.5, 3.6); fs.quadraticCurveTo(1.2, 5.6, 0, 5.8); fs.closePath();
       kitInst(new THREE.ShapeGeometry(fs, 6), kitMove(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), 'feather', 'transformed.z += sin( uT * 3.4 + ph + transformed.y ) * 0.24 * transformed.x;'), fl.map((p, k) => ({ ...p, tint: [COR, YEL, TEAL, 0xff8ac0][k % 4] })), { shadow: true });
       skClouds(rnd, { n: 20, r: [700, 980], y: [60, 250], w: 340, color: 0xffffff, opacity: 0.92 });
       TrackFun.build({ pad: YEL, ramp: COR, side: 0xf0ebe0, pier: 0xf4efe4 });
+      TurnSigns.build({ bg: '#0f8f98', fg: '#ffffff', line: '#ffd04a', back: 0xb88a5a, tight: [[CAVE[0] - 1, CAVE[1] + 1]] });
     }
 
     function preview(x, W, H) {

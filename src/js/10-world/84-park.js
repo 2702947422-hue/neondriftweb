@@ -174,7 +174,6 @@
       const tex = kitCanvas(128, 128, (x) => { x.fillStyle = '#fff0d2'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#f0485a'; for (let k = -2; k < 4; k++) { x.beginPath(); x.moveTo(0, k * 64); x.lineTo(128, k * 64 + 64); x.lineTo(128, k * 64 + 96); x.lineTo(0, k * 64 + 32); x.fill(); } });
       skBarrier([[0, 0], [-0.06, 0.45], [0.1, 0.86], [0.36, 0.95], [0.6, 0.8], [0.7, -0.7]], new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide }), { v: 2.4 });
       skPosts(kIco(0.2, 0), new THREE.MeshBasicMaterial({ color: 0xffe08a }), 4.6, { off: 2.05 });
-      skCorners({ bg: '#3a2470', fg: '#ffe08a', line: '#ff7ab0', lit: true, radius: 48, back: 0x5a3aa8 });
       // 树：圆滚滚的修剪灌木，缠着灯
       const spots = kitSpots(rnd, 330, HALF_W + 6, 90, 2).filter((p) => !taken.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r + 1.4));
       const topi = kitMerge([kp(kCyl(0.16, 0.24, 1.6, 5), 0x6a4a3a, 0, 0.8, 0), kp(skBlob(1.5, 1, 0.1, 1), (x, y) => skMix(0x3a7a5a, 0x8ac46a, (y - 1.4) / 2.6), 0, 2.5, 0), kp(skBlob(0.95, 1, 0.1, 2), (x, y) => skMix(0x4a8a5e, 0x9ad070, (y - 3.6) / 2), 0, 4.5, 0)]);
@@ -189,6 +188,7 @@
       kitRidge(980, 10, 90, 0x6a4a80, 0x8a5a8e, 5.2);
       skClouds(rnd, { n: 18, r: [680, 940], y: [70, 240], w: 300, color: 0xffa8b0, opacity: 0.6 });
       TrackFun.build({ pad: 0xff7ab0, ramp: GLD, side: 0x7a5ab8, pier: 0xf0dcc8 });
+      TurnSigns.build({ bg: '#3a2470', fg: '#ffe08a', line: '#ff7ab0', lit: true, back: 0x5a3aa8 });
     }
 
     function preview(x, W, H, rnd) {

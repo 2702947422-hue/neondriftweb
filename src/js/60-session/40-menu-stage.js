@@ -612,7 +612,7 @@
     camera.position.set(carState.pos.x - Math.sin(carState.yaw) * 11, 4.2, carState.pos.z - Math.cos(carState.yaw) * 11);
     camLook.x = carState.pos.x; camLook.y = 1; camLook.z = carState.pos.z;
     menuT = 0;
-    if (!mapPath) buildMinimap();
+    if (!mapNear) buildMinimap();
     $('hud').classList.remove('on');
     setMapExpanded(false);
     camSnap = true;

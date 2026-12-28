@@ -227,23 +227,9 @@
       kitInst(kBox(0.1, 0.22, 0.08), new THREE.MeshBasicMaterial(), refl, { receive: false });
     }
 
-    /* ---------------- 弯道：发光的箭头行灯 ---------------- */
+    /* ---------------- 弯道：地上的灯光与发卡弯编号牌（箭头牌见 78-turn-signs.js） ---------------- */
     function corners() {
-      const arrow = kitCanvas(128, 96, (x) => {
-        x.fillStyle = '#fff2dc'; x.fillRect(0, 0, 128, 96); x.strokeStyle = '#3a1a20'; x.lineWidth = 7; x.strokeRect(3, 3, 122, 90);
-        x.strokeStyle = '#e8386e'; x.lineWidth = 15; for (const X of [30, 68]) { x.beginPath(); x.moveTo(X, 18); x.lineTo(X + 26, 48); x.lineTo(X, 78); x.stroke(); }
-      });
-      const list = [], legs = [];
-      for (let i = 0; i < N_SAMPLES; i += 2) {
-        const t = bend(i + 2, 3);
-        if (Math.abs(t) < 0.24) continue;
-        const o = t > 0 ? -1 : 1, p = beside(i, o * 10.6), y = high[o][i] ? 2.2 : 1.75;
-        list.push({ x: p.x, y: p.y + y, z: p.z, ry: kitYaw(at(i)) + Math.PI, rz: t > 0 ? 0 : Math.PI });
-        legs.push({ x: p.x, y: p.y + y - 1.4, z: p.z, ry: kitYaw(at(i)) });
-        if (i % 4 === 0) light(i, o * 6.6, 6, 0xff9ab0, 0.55);
-      }
-      kitInst(new THREE.PlaneGeometry(1.7, 1.2), new THREE.MeshBasicMaterial({ map: arrow }), list, { receive: false });
-      kitInst(kitMerge([kp(kBox(1.8, 1.3, 0.1), DARK, 0, 1.4, 0.07), kp(kBox(0.12, 2.6, 0.12), WOOD, 0, 0.1, 0.08)]), M.paint, legs);
+      for (let i = 0; i < N_SAMPLES; i += 4) { const t = bend(i + 2, 3); if (Math.abs(t) >= 0.24) light(i, t > 0 ? -6.6 : 6.6, 6, 0xff9ab0, 0.55); }
       AT.hairpins.forEach((h, k) => {
         const o = bend(h, 8) > 0 ? -1 : 1, p = beside(h - 26, o * 11.6);
         const g = put({ P: [kp(kBox(2.9, 4.1, 0.3), DARK, 0, 3.4), kp(kBox(0.24, 3, 0.24), WOOD, -1, 0.6), kp(kBox(0.24, 3, 0.24), WOOD, 1, 0.6), kp(roof(4.2, 1.8, 0.9, 3, 0.1, 0.3), 0x39415e, 0, 5.4)] }, Object.assign(p, { ry: kitYaw(at(h - 26)) + Math.PI }));
@@ -497,6 +483,7 @@
       const B = [kp(kBox(0.2, 2.6, 0.2), RED, 0, 1), kp(kBox(1, 0.12, 1), DARK, 0, 2.24), kp(roof(1.5, 1.5, 0.5, 0.1, 0.1, 0.12), DARK, 0, 3.24)], S = stoneLamp();
       kitInst(kitMerge(B), M.red, box); kitInst(kitMerge([kp(kCyl(0.5, 0.36, 0.96, 6), (x, y) => y > 2.7 ? 0xffd8e8 : 0xffb0d0, 0, 2.76)]), M.glow, box, { receive: false });
       kitInst(kitMerge(S.P), M.paint, stone.map((p) => ({ ...p, y: p.y - 0.3 }))); kitInst(kitMerge(S.L), M.glow, stone.map((p) => ({ ...p, y: p.y - 0.3 })), { receive: false });
+      TurnSigns.avoid(box.concat(stone));
       const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(halo.concat(hang.flatMap((q) => [q.x, q.y, q.z])), 3));
       scene.add(new THREE.Points(hg, new THREE.PointsMaterial({ map: makeGlowTexture(), color: 0xff9a78, size: 3.4, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })));
     }
@@ -610,6 +597,7 @@
       kitParticles(rnd, { n: 900, rel: true, y: [0.1, 15], speed: -1.1, sway: 1.6, size: 0.24, colors: PETAL, tex: petalTex(), opacity: 0.9, spread: 26, wind: [4, 2] });
       kitParticles(rnd, { n: 260, rel: true, y: [0.4, 5], speed: 0.25, sway: 2.4, size: 0.5, color: 0xd8ff8a, opacity: 0.8, add: true, spread: 34 });
       TrackFun.build({ pad: 0xff7ab4, ramp: 0xffd070, side: 0x98382c, pier: 0x8d8c9c });
+      TurnSigns.build({ bg: '#fff2dc', fg: '#e8386e', line: '#3a1a20', paint: '#ffd070', lit: true, back: DARK, off: 3.1, lift: (i, sd) => high[sd][i] ? 0.45 : 0 });
     }
 
     function preview(x, W, H, rnd) {

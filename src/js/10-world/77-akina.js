@@ -6,7 +6,7 @@
      靠山一侧超过一米就砌石墙，临空一侧立波形护栏。
      下面的 AT 是各路段的采样序号，改走线（TRACK_DEFS.akina）时要一起改。
      ========================================================= */
-  const AKINA = { ground: null };
+  const AKINA = { ground: null, cave: null, inTunnel: null, wall: null };
 
   // 相机防穿山用：某点的地面高度；路面和隧道里返回路面高度
   function akinaHeight(x, z) { return AKINA.ground ? AKINA.ground(x, z, true) : 0; }
@@ -22,7 +22,9 @@
     const FALL_Z = 226, PLAIN = -97;
     const FLAT = 11;            // 路中心到这个距离内是平的
     const RED = 0xc23a22;
-    let M = null, rnd = null, near = [], side = null;
+    let M = null, rnd = null, near = [], side = null, ports = [];
+    // 隧道内壁：直墙到 SPRING，往上是半宽 TUBE_W、拱高 RISE 的弧
+    const TUBE_W = 10.4, SPRING = 3.4, RISE = 4.8;
 
     const inside = (i, r) => i >= r[0] && i <= r[1];
     const S = (i) => samples[((i % N_SAMPLES) + N_SAMPLES) % N_SAMPLES];
@@ -35,7 +37,7 @@
     }
 
     /* ---------------- 地形 ---------------- */
-    const G = { d: 0, y: 0, i: 0, idw: 0 };
+    const G = { d: 0, y: 0, i: 0, idw: 0, tun: false };
     function locate(x, z) {
       let best = 1e18, bi = 0, sw = 0, sy = 0;
       for (const n of near) {
@@ -65,7 +67,11 @@
       return h;
     }
     function ground(x, z, cam) {
-      const { d, y, i, idw } = locate(x, z), bridge = inside(i, AT.bridge), tun = inside(i, AT.tunnel);
+      const { d, y, i, idw } = locate(x, z), bridge = inside(i, AT.bridge);
+      // 洞口附近按洞门平面切开山体，切口藏在 4 米厚的门墙里；v = 往洞里走了多远
+      let tun = inside(i, AT.tunnel), v = 99;
+      for (const p of ports) if (Math.abs(i - p.i) < 16) { v = (x - p.x) * p.tx + (z - p.z) * p.tz; if (Math.abs(i - p.i) < 6) tun = v > 0.8; }
+      G.tun = tun;
       if (cam && d < 9.5) return y - 0.3;
       let h = idw + (macro(x, z) - idw) * kitStep(45, 215, d);
       const vale = kitStep(AT.village[0] - 22, AT.village[0] - 4, i) * kitStep(AT.village[1] + 16, AT.village[1] - 2, i) * kitStep(105, 52, d);
@@ -82,10 +88,35 @@
       const bank = Math.abs(x - riverX(z));
       if (bank < 90) h = Math.min(h, riverY(Math.min(z, FALL_Z)) + Math.max(Math.max(0, bank - 8) * 1.12 + kitNoise(x * 3, z * 3) * 2.4 * kitStep(8, 24, bank), Math.max(0, z - FALL_Z) * 6));
       for (const s of KIT.keep) { const k = Math.hypot(s.x - x, s.z - z); if (k < s.r + 16) h = s.y - 0.2 + (h - s.y + 0.2) * kitStep(s.r, s.r + 16, k); }
-      if (tun) return Math.max(h, y + 11.4 - Math.max(0, d - 14) * 0.5);
       if (bridge) return Math.min(h, y - 1.2);
-      return y - 0.3 + (h - y + 0.3) * kitStep(FLAT, 20, d);
+      const open = y - 0.3 + (h - y + 0.3) * kitStep(FLAT, 20, d);
+      if (!tun) return open;
+      // 山体压在隧道上；洞门背后不高过门墙，再往里慢慢隆起
+      const hill = Math.max(h, y + 11.4 - Math.max(0, d - 14) * 0.5);
+      return Math.max(open, Math.min(hill, y + 12.1 - Math.max(0, d - 14.5) * 1.05 + (v - 0.8) * 0.8));
     }
+
+    // 相机在隧道里（含洞门前后几米）时压回内壁以内，车尾甩出去也不会穿出墙和顶
+    function cave(p, car) {
+      const { d, y, i } = locate(p.x, p.z), m = inside(car, [AT.tunnel[0] - 2, AT.tunnel[1] + 2]) ? 5 : 1;     // 车到了洞口，相机还在洞外的那几米也要管
+      if (d > 40 || !inside(i, [AT.tunnel[0] - m, AT.tunnel[1] + m])) return;
+      const lim = TUBE_W - 1.1;
+      if (d > lim) {
+        const s = S(i), o = (p.x - s.p.x) * s.left.x + (p.z - s.p.z) * s.left.z, k = (d - lim) * Math.sign(o);
+        p.x -= s.left.x * k; p.z -= s.left.z * k;
+      }
+      p.y = Math.min(p.y, y + SPRING - 0.6 + RISE * Math.sqrt(1 - (Math.min(d, lim) / TUBE_W) ** 2));
+    }
+    // 俯视机位要不要降到隧道里：进洞前就开始降，出洞后才升回去
+    AKINA.inTunnel = (i) => inside(i, [AT.tunnel[0] - 12, AT.tunnel[1] + 4]);
+
+    // 隧道是实墙：车身越横，车中心离墙要越远，头尾才不会插进墙里。sin = 车身和赛道夹角的正弦；洞口前几个采样逐渐收紧
+    AKINA.wall = (i, sin) => {
+      const k = Math.min(1, (i - AT.tunnel[0] + 6) / 5, (AT.tunnel[1] + 4 - i) / 3);
+      if (k <= 0) return 99;
+      const reach = 2.4 * Math.abs(sin) + 0.97 * Math.sqrt(Math.max(0, 1 - sin * sin));
+      return Math.min(HALF_W + 1.6, TUBE_W - 0.08 - reach) * k + (HALF_W + 1.6) * (1 - k);
+    };
 
     const LEAF = [0xc8421e, 0xdc6a24, 0xe89a30, 0xa8301e, 0xd8882a, 0xb84a22];
     function terrain() {
@@ -102,9 +133,11 @@
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const k = j * nx + i;
         pos[k * 3] = X[i]; pos[k * 3 + 1] = ground(X[i], Z[j]); pos[k * 3 + 2] = Z[j];
-        if (G.d < 13) cover[k] = inside(G.i, AT.tunnel) ? 1 : 2;
+        if (G.d < 13) cover[k] = G.tun ? 1 : 2;
         uv[k * 2] = (X[i] + pos[k * 3 + 1] * 0.7) / 13; uv[k * 2 + 1] = (Z[j] + pos[k * 3 + 1] * 0.7) / 13;   // 掺一点高度，陡坡贴图不拉丝
       }
+      // 5 米一格在洞口太粗，会翻出尖角：洞口周围的格子改用下面的细网格
+      const fine = (i, j) => ports.some((p) => Math.abs((X[i] + X[i + 1]) / 2 - p.x) < 30 && Math.abs((Z[j] + Z[j + 1]) / 2 - p.z) < 30);
       const c = new THREE.Color(), mix = (hex, k) => c.lerp(tmp.setHex(hex), Math.max(0, Math.min(1, k))), tmp = new THREE.Color();
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const k = j * nx + i, x = X[i], z = Z[j], y = pos[k * 3 + 1];
@@ -122,17 +155,55 @@
         if (Math.abs(x - riverX(z)) < 13 && z < FALL_Z + 6 && z > -330) mix(0x6a665f, 0.8);
         if (cover[k] === 2) mix(0x766b56, 0.6);
         col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
-        if (i < nx - 1 && j < nz - 1) for (const t of [[k, k + nx, k + 1], [k + 1, k + nx, k + nx + 1]]) {
+        if (i < nx - 1 && j < nz - 1 && !fine(i, j)) for (const t of [[k, k + nx, k + 1], [k + 1, k + nx, k + nx + 1]]) {
           const f = cover[t[0]] | cover[t[1]] | cover[t[2]];
           if (f !== 3) idx.push(t[0], t[1], t[2]);   // 洞口处路面和山体之间不连面，由洞门盖住
         }
       }
+      portTerrain(X, Z, pos, col, fine);
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       g.setIndex(idx);
       g.computeVertexNormals();
+      const m = new THREE.Mesh(g, M.earth);
+      m.receiveShadow = true;
+      scene.add(m);
+    }
+
+    // 洞口周围的细地形：每个 5 米格切成 6×6，外缘的点落在粗网格的边上，接缝不裂
+    function portTerrain(X, Z, pos, col, fine) {
+      const Q = 6, nx = X.length, P = [], U = [], C = [], idx = [], ids = new Map(), cov = [];
+      const mixAt = (arr, i, j, a, b, q) => {
+        const f = (ii, jj) => arr[(jj * nx + ii) * 3 + q];
+        // 和粗网格同一条对角线
+        return a + b <= 1 ? f(i, j) + (f(i + 1, j) - f(i, j)) * a + (f(i, j + 1) - f(i, j)) * b
+          : f(i + 1, j + 1) + (f(i, j + 1) - f(i + 1, j + 1)) * (1 - a) + (f(i + 1, j) - f(i + 1, j + 1)) * (1 - b);
+      };
+      const vert = (i, j, a, b) => {
+        const key = (i * Q + a) + ',' + (j * Q + b);
+        if (ids.has(key)) return ids.get(key);
+        const u = a / Q, w = b / Q, x = X[i] + (X[i + 1] - X[i]) * u, z = Z[j] + (Z[j + 1] - Z[j]) * w;
+        const rim = (a === 0 && !fine(i - 1, j)) || (a === Q && !fine(i + 1, j)) || (b === 0 && !fine(i, j - 1)) || (b === Q && !fine(i, j + 1));
+        let y = ground(x, z);
+        cov.push(G.d < 13 ? (G.tun ? 1 : 2) : 0);
+        if (rim) y = mixAt(pos, i, j, u, w, 1);
+        const k = P.length / 3;
+        P.push(x, y, z); U.push((x + y * 0.7) / 13, (z + y * 0.7) / 13);
+        for (let q = 0; q < 3; q++) C.push(mixAt(col, i, j, u, w, q));
+        ids.set(key, k);
+        return k;
+      };
+      for (let j = 1; j < Z.length - 2; j++) for (let i = 1; i < nx - 2; i++) if (fine(i, j)) for (let b = 0; b < Q; b++) for (let a = 0; a < Q; a++) {
+        const k00 = vert(i, j, a, b), k10 = vert(i, j, a + 1, b), k01 = vert(i, j, a, b + 1), k11 = vert(i, j, a + 1, b + 1);
+        for (const t of [[k00, k01, k10], [k10, k01, k11]]) if ((cov[t[0]] | cov[t[1]] | cov[t[2]]) !== 3) idx.push(t[0], t[1], t[2]);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+      g.setIndex(idx); g.computeVertexNormals();
       const m = new THREE.Mesh(g, M.earth);
       m.receiveShadow = true;
       scene.add(m);
@@ -223,6 +294,11 @@
           while (n < 900 && side[sd][(i + n) % 900].wall) n++;
           if (n < 9) for (let k = 0; k < n; k++) side[sd][(i + k) % 900].wall = 0;
         }
+        // 洞口旁边的墙一直砌进洞门里，不留豁口
+        for (const [i, dir] of [[AT.tunnel[0], 1], [AT.tunnel[1], -1]]) {
+          const w = side[sd][i - dir * 3];
+          if (w.wall) for (let k = 0; k < 3; k++) Object.assign(side[sd][i - dir * k], { wall: w.wall, back: w.back, tuck: k ? 0 : 0.9 });
+        }
       }
     }
     const hasWall = (i, sd) => side[sd][i].wall > 0 && side[sd][(i + 1) % N_SAMPLES].wall > 0;
@@ -236,7 +312,7 @@
           return [[sd * (HALF_W + 1.28), 0.015], [sd * 10, -0.03], [sd * o, inside(i, AT.tunnel) ? 0 : -0.5]];
         }, { tile: 3 });
         const W = (i) => side[sd][i];
-        strip(M.stone, (i) => W(i).wall > 0, (i) => [[sd * 10, -0.3], [sd * 10.14, W(i).wall], [sd * 10.7, W(i).wall + 0.03]], { tile: 3.2, shadow: true });
+        strip(M.stone, (i) => W(i).wall > 0, (i) => [[10, -0.3], [10.14, W(i).wall], [10.7, W(i).wall + 0.03]].map(([o, y]) => [sd * (o + (W(i).tuck || 0)), y]), { tile: 3.2, shadow: true });
         strip(M.bank, (i) => W(i).wall > 0, (i) => {
           const b = W(i).back, p = spot(i, sd * (b + 0.6));
           return [[sd * 10.65, W(i).wall], [sd * Math.max(11, b + 0.6), Math.max(W(i).wall - 0.4, ground(p.x, p.z) - S(i).p.y + 0.06)]];
@@ -279,7 +355,7 @@
       }
     }
 
-    /* ---------------- 弯道标志 ---------------- */
+    /* ---------------- 弯道的凸面镜、路灯与路牌（箭头牌见 78-turn-signs.js） ---------------- */
     const outerOf = (i) => { const a = S(i - 6).t, b = S(i + 6).t; return a.x * b.z - a.z * b.x > 0 ? -1 : 1; };
     function board(tex, w, h, i, off, y, both) {
       const s = S(i), g = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
@@ -291,17 +367,7 @@
       scene.add(g);
     }
     function signs() {
-      const arrows = [], posts = [], mirrors = [], lamps = [];
-      for (let i = 0; i < N_SAMPLES; i += 2) {
-        const a = S(i).t, b = S(i + 3).t, turn = a.x * b.z - a.z * b.x;
-        if (Math.abs(turn) < 0.2 || inside(i, AT.tunnel) || inside(i, AT.bridge)) continue;
-        const o = turn > 0 ? -1 : 1, wall = side[o][i].wall, p = spot(i, o * (wall ? 10.4 : 10.1));
-        arrows.push({ x: p.x, y: p.y + (wall ? wall + 0.75 : 1.45), z: p.z, ry: kitYaw(S(i)), rz: o < 0 ? 0 : Math.PI });
-        posts.push({ x: p.x, y: p.y + (wall ? wall : 0.5), z: p.z });
-      }
-      kitInst(kBox(1.3, 0.82, 0.07), new THREE.MeshStandardMaterial({ map: makeChevronTexture(), roughness: 0.6, emissive: 0x4a3200, emissiveIntensity: 0.6 }), arrows);
-      kitInst(kitMerge([kp(kBox(0.09, 1.7, 0.09), 0xb8bab4)]), M.paint, posts);
-
+      const mirrors = [], lamps = [];
       const mirror = kitMerge([kp(kCyl(0.08, 0.1, 3, 8), 0xe06a1e, 0, 1.5), kp(kCyl(0.78, 0.78, 0.1, 18), 0xe06a1e, 0, 3.1, 0, Math.PI / 2), kp(kSph(0.68, 14, 6), 0xbfd0dc, 0, 3.1, 0.02, 0, 0, 0, 1, 1, 0.16), kp(kBox(0.5, 0.2, 0.04), 0xf2efe6, 0, 2.05, 0.08)]);
       const lamp = kitMerge([kp(kCyl(0.09, 0.15, 7.4, 8), 0x5c5f5e, 0, 3.7), kp(kCyl(0.06, 0.06, 2.6, 6), 0x5c5f5e, 0, 7.5, 1.2, Math.PI / 2 - 0.16), kp(kBox(0.36, 0.16, 0.9), 0x484b4a, 0, 7.66, 2.6)]);
       const bulbs = [], pools = [];
@@ -391,13 +457,17 @@
 
     /* ---------------- 隧道 ---------------- */
     function tunnel() {
-      const [t0, t1] = AT.tunnel, arch = [[-10.4, -0.2], [-10.4, 1.6], [-10.4, 3.4]];
-      for (let k = 1; k < 12; k++) { const a = Math.PI * (1 - k / 12); arch.push([Math.cos(a) * 10.4, 3.4 + Math.sin(a) * 4.8]); }
-      arch.push([10.4, 3.4], [10.4, 1.6], [10.4, -0.2]);
+      const [t0, t1] = AT.tunnel, ring = (w, rise) => {
+        const p = [[-w, -0.2], [-w, 1.6], [-w, SPRING]];
+        for (let k = 1; k < 12; k++) { const a = Math.PI * (1 - k / 12); p.push([Math.cos(a) * w, SPRING + Math.sin(a) * rise]); }
+        return p.concat([[w, SPRING], [w, 1.6], [w, -0.2]]);
+      };
+      const arch = ring(TUBE_W, RISE);
       const lampAt = [];
       for (let i = t0 + 2; i < t1; i += 5) lampAt.push(i);
       // 灯光直接烘进顶点色
-      strip(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: M.concTex }), (i) => inside(i, AT.tunnel), () => arch, {
+      const lining = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: M.concTex });
+      strip(lining, (i) => inside(i, AT.tunnel), () => arch, {
         tile: 6, shadow: true, receive: false, color: (i, j, p) => {
           let l = 0.13 + 0.5 * Math.max(0, 1 - Math.min(i - t0, t1 - i) / 7);
           for (const q of lampAt) l += 0.85 * Math.exp(-(((i - q) / 1.25) ** 2)) * (0.25 + 0.75 * kitStep(0, 7, p[1]));
@@ -405,19 +475,22 @@
           return [l, l * 0.56, l * 0.26];
         }
       });
-      strip(new THREE.MeshBasicMaterial({ color: 0x1a0d06, transparent: true, opacity: 0.55, depthWrite: false }), (i) => inside(i, [t0 + 1, t1 - 1]), () => [[-10.3, 0.045], [10.3, 0.045]], { order: 1, receive: false });
-      const bulbs = [], pools = [];
+      strip(new THREE.MeshBasicMaterial({ color: 0x1a0d06, transparent: true, opacity: 0.55, depthWrite: false }), (i) => inside(i, [t0, t1]), () => [[-10.3, 0.045], [10.3, 0.045]], { order: 1, receive: false });
+      const bulbs = [], pools = TrackFun.fresh(), R = Math.round(9.5 / (trackLength / N_SAMPLES));
       for (const i of lampAt) {
         for (const sd of [-1, 1]) { const p = spot(i, sd * 6.6); bulbs.push({ x: p.x, y: p.y + 6.7, z: p.z, ry: kitYaw(S(i)) }); }
-        const p = S(i).p; pools.push({ x: p.x, y: p.y + 0.09, z: p.z, s: 19 });
+        // 光斑贴着坡面铺，平放的话一半会埋进路里
+        const u0 = pools.uv.length;
+        TrackFun.patch(pools, i - R, R * 2, -9.5, 9.5, 0.06);
+        for (let k = 0; k <= R * 2; k++) pools.uv[u0 + k * 4 + 1] = pools.uv[u0 + k * 4 + 3] = k / (R * 2);
       }
       kitInst(kBox(0.34, 0.16, 1.7), new THREE.MeshBasicMaterial({ color: 0xffc070 }), bulbs, { receive: false });
-      const pool = new THREE.PlaneGeometry(1, 1); pool.rotateX(-Math.PI / 2);
-      kitInst(pool, new THREE.MeshBasicMaterial({ map: M.glowTex, color: 0xff8a34, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }), pools, { receive: false, order: 2 });
+      TrackFun.patchMesh(pools, TrackFun.decal(M.glowTex, { color: 0xff8a34, opacity: 0.42, blending: THREE.AdditiveBlending }));
 
-      // 洞门：石砌门脸，两翼斜下去插进山坡
-      const shape = new THREE.Shape([[-10.4, -1.5], [-23, -1.5], [-23, 4], [-14.5, 12.6], [14.5, 12.6], [23, 4], [23, -1.5], [10.4, -1.5]].map((p) => new THREE.Vector2(p[0], p[1])).concat(arch.slice(1, -1).reverse().map((p) => new THREE.Vector2(p[0], p[1]))));
-      const face = new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: false });
+      // 洞门：石砌门脸，两翼斜下去插进山坡。门是直的、隧道又弯又斜，所以门洞比隧道大一圈，内壁由隧道自己伸到门脸外沿
+      const hole = ring(TUBE_W + 0.35, RISE + 0.6);
+      const shape = new THREE.Shape([[-TUBE_W - 0.35, -1.5], [-23, -1.5], [-23, 4], [-14.5, 12.6], [14.5, 12.6], [23, 4], [23, -1.5], [TUBE_W + 0.35, -1.5]].map((p) => new THREE.Vector2(p[0], p[1])).concat(hole.slice(1, -1).reverse().map((p) => new THREE.Vector2(p[0], p[1]))));
+      const face = new THREE.ExtrudeGeometry(shape, { depth: 4, bevelEnabled: false });
       const uv = face.attributes.uv;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3.2, uv.getY(i) / 3.2);
       const sign = kitSign('秋名隧道', 'AKINA TUNNEL · 145 m', { bg: '#3b3a36', fg: '#efe6d0', line: '#a89a78' });
@@ -425,13 +498,31 @@
         const s = S(i), g = new THREE.Group(), m = new THREE.Mesh(face, M.stone);
         m.position.z = -1.4; m.castShadow = true; g.add(m);
         const rim = [];
-        for (let k = 0; k <= 14; k++) { const a = Math.PI * k / 14; rim.push(kp(kBox(1.75, 0.95, 0.5), k === 7 ? 0xb8ac96 : 0x8f8676, Math.cos(a) * 10.9, 3.4 + Math.sin(a) * 5.3, -1.6, 0, 0, a + Math.PI / 2)); }
-        rim.push(kp(kBox(30.4, 0.8, 5.8), 0x8f8676, 0, 12.9, 1.1), kp(kBox(8.4, 1.75, 0.3), 0x6d665a, 0, 10.7, -1.5));
+        for (let k = 0; k <= 14; k++) { const a = Math.PI * k / 14; rim.push(kp(kBox(1.75, 0.95, 0.5), k === 7 ? 0xb8ac96 : 0x8f8676, Math.cos(a) * 10.9, SPRING + Math.sin(a) * 5.3, -1.6, 0, 0, a + Math.PI / 2)); }
+        for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) rim.push(kp(kBox(0.95, 1.3, 0.5), k % 2 ? 0x8f8676 : 0x9a917f, sd * 10.9, 0.1 + k * 1.36, -1.6));
+        rim.push(kp(kBox(30.4, 0.8, 4.8), 0x8f8676, 0, 12.9, 0.6), kp(kBox(8.4, 1.75, 0.3), 0x6d665a, 0, 10.7, -1.5));
         g.add(kitMesh(rim, M.paint, true));
         const sg = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), new THREE.MeshBasicMaterial({ map: sign }));
         sg.rotation.y = Math.PI; sg.position.set(0, 10.7, -1.67); g.add(sg);
         g.position.set(s.p.x, s.p.y, s.p.z); g.rotation.y = kitYaw(s) + (dir < 0 ? Math.PI : 0);
         scene.add(g);
+        // 内壁伸出来的这一截
+        const out = { pos: [], uv: [], col: [], idx: [] }, d = i / N_SAMPLES * trackLength, slope = (S(i + 1).p.y - S(i - 1).p.y) / (2 * trackLength / N_SAMPLES);
+        for (const e of [0, -1.55 * dir]) {
+          let u = 0;
+          arch.forEach((p, j) => {
+            if (j) u += Math.hypot(p[0] - arch[j - 1][0], p[1] - arch[j - 1][1]);
+            out.pos.push(s.p.x + s.left.x * p[0] + s.t.x * e, s.p.y + p[1] + slope * e, s.p.z + s.left.z * p[0] + s.t.z * e);
+            out.uv.push(u / 6, (d + e) / 6); out.col.push(0.63, 0.353, 0.164);
+          });
+        }
+        for (let j = 0, w = arch.length; j < w - 1; j++) out.idx.push(j, j + w, j + 1, j + 1, j + w, j + w + 1);
+        const lip = new THREE.BufferGeometry();
+        lip.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+        lip.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+        lip.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
+        lip.setIndex(out.idx);
+        scene.add(new THREE.Mesh(lip, lining));
       }
     }
 
@@ -792,8 +883,12 @@
       for (let i = 0; i < N_SAMPLES; i += 6) near.push({ x: samples[i].p.x, y: samples[i].p.y, z: samples[i].p.z, i });
       M = mats();
       plan();
+      ports = [[AT.tunnel[0], 1], [AT.tunnel[1], -1]].map(([i, dir]) => { const s = S(i), l = Math.hypot(s.t.x, s.t.z) * dir; return { i, x: s.p.x, z: s.p.z, tx: s.t.x / l, tz: s.t.z / l }; });
       KIT.h = AKINA.ground = ground;
+      AKINA.cave = cave;
       terrain(); survey(); roadside(); signs(); bridge(); tunnel(); forest(); village(); summit(); distance();
+      // 有石墙的一侧，牌子立在墙头
+      TurnSigns.build({ bg: '#1a1a1a', fg: '#ffcc2e', line: '#ffcc2e', back: 0x4c463e, off: (i, sd) => side[sd][i].wall ? 3.3 : 3.1, lift: (i, sd) => Math.max(0, side[sd][i].wall - 0.7), tight: [[AT.tunnel[0] - 1, AT.tunnel[1] + 1]] });
     }
 
     function preview(x, W, H, rnd) {

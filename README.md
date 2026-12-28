@@ -25,7 +25,8 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 
 1. `00-core/10-track-data.js` 登记走线、光照（`ground: 'kit'`；要有起伏就加 `elev: [[采样序号, 高度], …]`，地形由该图自己铺）。
 2. 在 `10-world/` 新建一份 `MAP_KIT.<id>`，写路面、起点门、布景和选图剪影；共用工具与字段说明见 `71-map-kit.js`，完整例子看 72 ~ 77、79 和 81 ~ 88（后一批的公共布景在 `80-scene-kit.js`）。
-   想加机关，在走线数据里写：`spans` 桥、`jumps` 飞跃坡、`pads` 加速带，再写 `air`（腾空时的重力，写了车才会飞起来）；样子由 `build()` 末尾的 `TrackFun.build({...})` 决定，见 `78-track-fun.js`。
+   想加机关，在走线数据里写：`spans` 桥（第四项写 `'own'` 表示桥身由该图自己搭）、`jumps` 飞跃坡、`pads` 加速带，再写 `air`（腾空时的重力，写了车才会飞起来）；样子由 `build()` 末尾的 `TrackFun.build({...})` 决定，见 `78-track-fun.js`。
+   急弯标志紧接着调 `TurnSigns.build({...})`，只用给配色，牌子按走线自动摆；自己做的路灯、门架要用 `TurnSigns.avoid` / `avoidGate` 报位置，免得挡住牌子。见 `78-turn-signs.js`。
 3. `60-session/10-coins.js` 补目标时间与星级，`40-audio/20-bgm.js` 补曲子，`src/index.html` 的 `#tracks` 加一张卡。已上线的图改了走线，就在 `TRACK_REV` 里把版本加一，旧成绩不会混进来。
 
 地图数变化后，通关类成就和限定车条件会自动按新的总数计算。
@@ -40,6 +41,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 ### 键位与兑换码
 
 - 键位在 `50-ui/01-keybinds.js`。界面上写按键名的地方加 `data-bind="动作"` 或调 `KeyBinds.main()`，改键后会一起变。不允许绑 Ctrl、Alt：Ctrl+W 会直接关掉网页。
+- 人物等级在 `60-session/12-level.js`：每级所需经验、升级奖励、各项经验来源都在文件开头。调试用 `__ND.level(500)` 直接加经验。
 - 兑换码在 `60-session/11-redeem.js`。码表在前端，懂技术的人能从网页源码里看到；每台设备各记各的使用记录。
 
 ### 好友与私信

@@ -99,7 +99,7 @@
   function carInfo() {
     const model = garagePreview ? (garagePrevModel || 'g') : carState.model;
     return { name: displayName(), model, color: garagePreview ? lookResolved(model).color : carState.color,
-      look: lookCode(), title: driverTitle(), busy: inRoomGarage() };
+      look: lookCode(), title: lvText() + ' ' + driverTitle(), busy: inRoomGarage() };
   }
 
   // 本局进度（圈）：倒车越过起跑线时会变小，不会被当成快跑完一圈

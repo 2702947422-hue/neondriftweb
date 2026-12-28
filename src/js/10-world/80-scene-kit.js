@@ -1,7 +1,7 @@
   /* =========================================================
      布景套件（二）：霓虹湾 / 赛车场 / 海上大桥 / 游乐场 / 冰雪 / 襄垣 / 海岸 / 天空之城
      ---------------------------------------------------------
-     在 71-map-kit 之上再补一层：路面、水面、楼群、护栏、路灯光斑、弯道牌、
+     在 71-map-kit 之上再补一层：路面、水面、楼群、护栏、路灯光斑、
      云、人群、沿曲线跑的小车。各图只管自己的造型和配色。
      ========================================================= */
 
@@ -194,41 +194,8 @@
     kitInst(kitMerge(o.parts), o.mat || kitMat({ roughness: 0.6, metalness: 0.3 }), poles, { shadow: !!o.shadow });
     if (o.head) kitInst(kitMerge(o.head), kitGlowMat(), poles, { receive: false });
     if (o.pool) skPools(pools, { color: o.pool, r: o.r || 9, opacity: o.opacity || 0.3 });
+    TurnSigns.avoid(poles);
     return poles;
-  }
-
-  /* ---------------- 弯道箭头牌：自动立在急弯外侧 ---------------- */
-  function skCorners(o) {
-    const N = N_SAMPLES, ds = trackLength / N, R = [], S = [], lists = { '1': [], '-1': [] };
-    for (let i = 0; i < N; i++) {
-      const a = skAt(i - 3).t, b = skAt(i + 3).t, cr = a.x * b.z - a.z * b.x;
-      R.push(6 * ds / (Math.abs(Math.asin(Math.max(-1, Math.min(1, cr)))) + 1e-6)); S.push(Math.sign(cr) || 1);
-    }
-    let last = -99;
-    for (let i = 0; i < N; i++) {
-      if (R[i] > (o.radius || 46) || i - last < (o.gap || 5)) continue;
-      const sd = -S[i], off = sd * (HALF_W + (o.off || 3.4)), s = samples[i];
-      if (o.skip && o.skip(i, sd)) continue;
-      if (!s.span && !kitClear(i, off)) continue;
-      const x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off;
-      if (trackDist2D(x, z) < Math.abs(off) - 1.2) continue;
-      // 正对来车，再往弯心偏一点
-      lists[S[i]].push({ x, y: s.p.y, z, ry: Math.atan2(-s.t.x - s.left.x * sd * 0.5, -s.t.z - s.left.z * sd * 0.5) });
-      last = i;
-    }
-    const w = o.w || 2.4, h = o.h || 1.5, y = o.y || 1.75;
-    for (const dir of [1, -1]) {
-      if (!lists[dir].length) continue;
-      const tex = kitCanvas(192, 120, (x) => {
-        x.fillStyle = o.bg; x.fillRect(0, 0, 192, 120);
-        x.strokeStyle = o.fg; x.lineWidth = 20; x.lineJoin = 'miter';
-        for (const q of [52, 112]) { x.beginPath(); x.moveTo(q - 14 * dir, 20); x.lineTo(q + 22 * dir, 60); x.lineTo(q - 14 * dir, 100); x.stroke(); }
-        x.lineWidth = 7; x.strokeStyle = o.line || o.fg; x.strokeRect(4, 4, 184, 112);
-      });
-      const face = new THREE.PlaneGeometry(w, h); face.translate(0, y, 0.09);
-      kitInst(face, o.lit ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }), lists[dir], { receive: false });
-      kitInst(kitMerge([kp(kBox(w + 0.12, h + 0.12, 0.12), o.back || 0x30343a, 0, y, 0), kp(kBox(0.13, y + 0.6, 0.13), o.back || 0x30343a, -w * 0.32, y / 2 - 0.5, -0.05), kp(kBox(0.13, y + 0.6, 0.13), o.back || 0x30343a, w * 0.32, y / 2 - 0.5, -0.05)]), kitMat({ roughness: 0.7 }), lists[dir]);
-    }
   }
 
   /* ---------------- 楼群 ----------------
