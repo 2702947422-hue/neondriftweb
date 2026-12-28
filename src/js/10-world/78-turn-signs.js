@@ -8,15 +8,16 @@
      连续弯之间放不下就只立一块、写实际距离；挨得太近（不到 26 米）的不立，箭头牌照样排满。
      各图在 build() 末尾调 TurnSigns.build({...})：
        bg 底色  fg 箭头色  line 边框色  back 牌背与立柱颜色  lit 自发光（夜景图用，箭头会流动）
-       off 离路边多远，可以是 (i, side)=>米   lift 牌子要垫高多少，(i, side)=>米
+       off 离路边多远，可以是 (i, side)=>米   lift 牌子要垫高多少，(i, side)=>米，返回 null 就按地形算
        skip(i, side) 不能立牌的地方   tight [[起, 止], …] 隧道一类窄地方：牌子缩小、往里收
+       narrow [离路边多远, 缩放] 窄地方的预告牌高，洞壁往里弯的图用它再收一点
      路边的灯、火盆会挡牌子：建完用 TurnSigns.avoid([{x, z, r}, …]) 报一下位置，立牌时会挪开；r 是粗细，细杆不用写。
      side：+1 为行车方向右侧，-1 为左侧。
      ========================================================= */
   const TurnSigns = (function () {
     const N = N_SAMPLES, WARN = [100, 50], PAINT = [75, 50, 25], LEAD = 12;
     const at = (i) => samples[((i % N) + N) % N];
-    let bends = [], placed = [], posts = [];
+    let bends = [], placed = [], posts = [], used = [];
 
     // 急弯：转过 45° 以上，并且半径够小或者转角够大。同方向、隔不到 15 米的两段算一个弯
     function find() {
@@ -85,24 +86,27 @@
     function spot(o, i, side, warn) {
       const k = ((i % N) + N) % N, s = samples[k], tight = inTight(o, k);
       if (o.skip && o.skip(k, side)) return null;
-      const off = HALF_W + (tight ? 2 : typeof o.off === 'function' ? o.off(k, side) : (o.off || 3.4));
+      const slim = tight && warn && o.narrow;
+      const off = HALF_W + (slim ? slim[0] : tight ? 2 : typeof o.off === 'function' ? o.off(k, side) : (o.off || 3.4));
       const x = s.p.x + s.left.x * off * side, z = s.p.z + s.left.z * off * side;
       // 灯杆就在牌子跟前（往来车方向 6 米内、左右 1.6 米内）会挡住牌面
       if (posts.some((q) => { const dx = q.x - x, dz = q.z - z, r = q.r || 0, f = -(dx * s.t.x + dz * s.t.z); return f > -0.8 - r && f < 6 + r && Math.abs(dx * s.left.x + dz * s.left.z) < 1.6 + r; })) return null;
+      // 牌子之间也别互相挡：箭头牌隔开 4.6 米，预告牌更高更宽，隔开 8 米
+      if (used.some((q) => Math.abs(q.y - s.p.y) < 4 && Math.hypot(q.x - x, q.z - z) < (warn || q.warn ? 8 : 4.6))) return null;
       // 高低错开的上下两层路互不影响，同一高度的才算压路
       for (let j = 0; j < N; j += 2) {
         const gap = Math.min((j - k + N) % N, (k - j + N) % N), p = samples[j].p;
         if (gap > 8 && Math.abs(p.y - s.p.y) < 6 && Math.hypot(p.x - x, p.z - z) < HALF_W + 2.6) return null;
       }
-      const lift = o.lift ? o.lift(k, side) : s.span ? 0 : clamp(KIT.h(x, z) - s.by, 0, 2.5);
+      const set = o.lift ? o.lift(k, side) : null, lift = set != null ? set : s.span ? 0 : clamp(KIT.h(x, z) - s.by, 0, 2.5);
       const lean = warn ? 0.12 : 0.5;        // 正对来车，再往弯心偏一点
-      return { i: k, side, x, y: s.p.y + lift, z, s: tight ? 0.72 : 1, ry: Math.atan2(-s.t.x - s.left.x * side * lean, -s.t.z - s.left.z * side * lean) };
+      return { i: k, side, x, y: s.p.y + lift, z, warn, s: slim ? slim[1] : tight ? 0.72 : 1, ry: Math.atan2(-s.t.x - s.left.x * side * lean, -s.t.z - s.left.z * side * lean) };
     }
 
     function build(o) {
       const ds = trackLength / N, chev = { '1': [], '-1': [] }, warns = new Map(), wAll = [], paint = { '1': [], '-1': [] };
       const step = (m) => Math.max(1, Math.round(m / ds));
-      bends = find(); placed = [];
+      bends = find(); placed = []; used = [];
       for (const b of bends) {
         const out = -b.dir, lead = step(Math.min(LEAD, b.room * 0.4)), len = b.i1 - b.i0 + lead;
         // 均匀排开，最后一块正好在出弯点
@@ -111,8 +115,12 @@
           const i = Math.round(b.i0 - lead + len * k / n);
           let p = null;
           for (const d of [0, -1, 1, -2]) if (!p) p = spot(o, i + d, out);
-          if (p) chev[b.dir].push(p);
+          if (p) { chev[b.dir].push(p); used.push(p); }
         }
+      }
+      // 箭头牌全排好再立预告牌，免得插到上一个弯的箭头牌跟前
+      for (const b of bends) {
+        const out = -b.dir;
         // 两个弯挨得近，放不下 50 米牌的，就按剩下的距离立一块
         const far = WARN.filter((m) => m < b.room - 8), near = Math.floor((b.room - 6) / 10) * 10;
         for (const m of far.length ? far : near >= 20 ? [near] : []) {
@@ -122,7 +130,7 @@
           if (!p) continue;
           const key = b.dir + '|' + (b.deg > 130) + '|' + m;
           if (!warns.has(key)) warns.set(key, { tex: warnTex(o, b, m), list: [] });
-          warns.get(key).list.push(p); wAll.push(p);
+          warns.get(key).list.push(p); wAll.push(p); used.push(p);
         }
         for (const m of PAINT) if (m < b.room - 6) {
           const i = ((b.i0 - step(m)) % N + N) % N;

@@ -241,16 +241,19 @@
       }
     }
     const merlon = () => make((B) => { B.at(0, 0, 0, 0, () => { B.box(0, 0, 0, 1.5, 1.15, 0.92, 'brick', 0xfff4e6); B.box(0, 1.15, 0, 1.66, 0.14, 1.08, 'plain', 0xb8aea2); }); });
-    // 不走车的城墙：直段
+    // 不走车的城墙：直段。和跑道相接的地方，女墙和垛口让开跑道，不然会横穿路面
+    const onRoad = (x, z, y, m) => samples.some((s) => Math.abs(s.by - y) < 3 && (s.p.x - x) ** 2 + (s.p.z - z) ** 2 < m * m);
     function curtain(list, y, w, o) {
       const cren = [], opt = o || {};
       for (const [ax, az, bx, bz] of list) {
         const L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(-(bz - az), bx - ax), n = Math.max(1, Math.round(L / 60));
         for (let k = 0; k < n; k++) {
           const l = L / n, u = (k + 0.5) / n, x = ax + (bx - ax) * u, z = az + (bz - az) * u, g = -0.8, h = y - g, t = h * 0.1;
-          put(make((B) => { const X = l / 2, u0 = k * l; for (const s of [1, -1]) { B.quad([-X * s, 0, s * (w + t)], [X * s, 0, s * (w + t)], [X * s, h, s * w], [-X * s, h, s * w], 'raw', 0xe8dccc, u0, u0 + l, 0, h / 4); B.quad([-X * s, h, s * w], [X * s, h, s * w], [X * s, h + 0.95, s * w], [-X * s, h + 0.95, s * w], 'raw', 0xf0e4d4, u0, u0 + l, 0, 0.24); B.quad([X * s, h, s * (w - 0.9)], [-X * s, h, s * (w - 0.9)], [-X * s, h + 0.95, s * (w - 0.9)], [X * s, h + 0.95, s * (w - 0.9)], 'raw', 0xf0e4d4, u0, u0 + l, 0, 0.24); } B.quad([-X, h, w], [X, h, w], [X, h, -w], [-X, h, -w], 'raw', 0xbfb4a6, u0, u0 + l, 0, w / 2); }), M.brick, x, g, z, ry);
+          const X = l / 2, cut = Math.ceil(l / 1.2), d = l / cut;
+          const runs = (s) => { const out = []; for (let j = 0; j < cut; j++) { const p = -X + j * d, c = (p + d / 2) * s, o = s * (w - 0.45); if (onRoad(x + c * Math.cos(ry) + o * Math.sin(ry), z - c * Math.sin(ry) + o * Math.cos(ry), y, HW() - 0.4)) continue; const e = out[out.length - 1]; if (e && e[2] === j) { e[1] = p + d; e[2]++; } else out.push([p, p + d, j + 1]); } return out; };
+          put(make((B) => { const u0 = k * l; for (const s of [1, -1]) { B.quad([-X * s, 0, s * (w + t)], [X * s, 0, s * (w + t)], [X * s, h, s * w], [-X * s, h, s * w], 'raw', 0xe8dccc, u0, u0 + l, 0, h / 4); for (const [a, b] of runs(s)) { const ua = u0 + X + a, ub = u0 + X + b; B.quad([a * s, h, s * w], [b * s, h, s * w], [b * s, h + 0.95, s * w], [a * s, h + 0.95, s * w], 'raw', 0xf0e4d4, ua, ub, 0, 0.24); B.quad([b * s, h - 0.1, s * (w - 0.9)], [a * s, h - 0.1, s * (w - 0.9)], [a * s, h + 0.95, s * (w - 0.9)], [b * s, h + 0.95, s * (w - 0.9)], 'raw', 0xf0e4d4, ua, ub, 0, 0.26); } } B.quad([-X, h - 0.06, w], [X, h - 0.06, w], [X, h - 0.06, -w], [-X, h - 0.06, -w], 'raw', 0xbfb4a6, u0, u0 + l, 0, w / 2); }), M.brick, x, g, z, ry);
         }
-        const m = Math.floor(L / 2.5); for (let k = 0; k < m; k++) for (const s of opt.one ? [1] : [1, -1]) { const u = (k + 0.5) / m, off = s * (w - 0.45); cren.push({ x: ax + (bx - ax) * u + Math.sin(ry) * off, y: y + 0.95, z: az + (bz - az) * u + Math.cos(ry) * off, ry }); }
+        const m = Math.floor(L / 2.5); for (let k = 0; k < m; k++) for (const s of opt.one ? [1] : [1, -1]) { const u = (k + 0.5) / m, off = s * (w - 0.45), px = ax + (bx - ax) * u + Math.sin(ry) * off, pz = az + (bz - az) * u + Math.cos(ry) * off; if (!onRoad(px, pz, y, HW() + 0.5)) cren.push({ x: px, y: y + 0.95, z: pz, ry }); }
       }
       return cren;
     }
@@ -263,7 +266,7 @@
     const archTrim = (B, z, top) => { const n = 18; for (let k = 0; k < n; k++) { const a = Math.PI * k / n, b = Math.PI * (k + 1) / n, P = (t, r) => [Math.cos(t) * (10.2 + r), top - 0.8 + Math.sin(t) * (5.4 + r), z]; B.quad(z > 0 ? P(a, 0) : P(b, 0), z > 0 ? P(a, 0.8) : P(b, 0.8), z > 0 ? P(b, 0.8) : P(a, 0.8), z > 0 ? P(b, 0) : P(a, 0), 'plain', k % 2 ? 0xd8ccb8 : 0xc2b6a4, 0, 1); } };
     const plaque = (g, text, w, h, y, z, bg) => kitGateSign(g, kitSign(text, '', { bg: bg || '#16233c', fg: '#ffdc84', line: '#e0a040', font: KAI }), w, h, y, z);
     const mark = (i, off, r) => { for (const s of [-1, 1]) KIT.keep.push({ x: at(i).p.x + at(i).left.x * s * off, z: at(i).p.z + at(i).left.z * s * off, r, y: at(i).by }); };
-    const lanterns = [], pools = [];
+    const lanterns = [], pools = [], homes = [];        // homes：窑洞在哪一段、哪一侧
     const lan = (x, y, z, s) => lanterns.push({ x, y, z, s: s || 1 });
     // 横跨走线的东西上挂灯笼：局部坐标换世界
     const hang = (i, list) => { const s = at(i), ry = kitYaw(s); for (const [u, y, v, k] of list) { const p = skLocal({ x: s.p.x, z: s.p.z, ry }, u, v); lan(p.x, s.p.y + y, p.z, k); } };
@@ -309,7 +312,7 @@
       TurnSigns.avoidGate(i, w, 1);
       // 墙头旌旗与灯
       const flags = []; for (let k = AT.wall[0] + 20; k < AT.wall[1] - 4; k += 9) if (Math.abs(k - i) > 6) for (const sd of [-1, 1]) { const s = at(k), o = HALF_W + 3; flags.push({ x: s.p.x + s.left.x * o * sd, y: s.by + 0.9, z: s.p.z + s.left.z * o * sd, ry: kitYaw(s) + (sd > 0 ? 0 : Math.PI) }); }
-      banners(flags.filter((_, k) => k % 4 < 2)); flags.filter((_, k) => k % 4 > 1).forEach((p) => { lan(p.x, p.y + 2.5, p.z, 0.95); }); lampPosts(flags.filter((_, k) => k % 4 > 1), 2.9);
+      banners(flags.filter((_, k) => k % 4 < 2)); flags.filter((_, k) => k % 4 > 1).forEach((p) => { lan(p.x, p.y + 2.5, p.z, 0.95); }); lampPosts(flags.filter((_, k) => k % 4 > 1), 2.9); TurnSigns.avoid(flags.filter((_, k) => k % 4 > 1).map((p) => ({ x: p.x, z: p.z, r: 0.3 })));
       for (let k = AT.wall[0] + 8; k < AT.wall[1]; k += 9) pools.push({ i: k, off: k % 2 ? 7 : -7, r: 8 });
     }
     const lampPosts = (list, h) => kitInst(kitMerge([kp(kCyl(0.07, 0.1, h, 5), 0x4a2a20, 0, h / 2, 0), kp(kBox(0.9, 0.1, 0.1), 0x4a2a20, 0, h, 0)]), M.plain, list);
@@ -362,8 +365,8 @@
       for (const b of hot.concat(lane)) {
         [A, Bb, Cc, Mn][b.t].push({ x: b.x, y: b.y - 0.15, z: b.z, ry: b.ry, tint: kitPick(rnd, [0xffffff, 0xf6ece0, 0xe8ecf0]) });
         const front = b.t === 2 ? 5.9 : b.t === 1 ? 5.4 : 5.2;
-        if (b.t !== 3) { S.list[(rnd() * 6) | 0].push(Object.assign({ y: b.y + (b.t === 2 ? 4.3 : 3.9), ry: b.ry }, skLocal(b, 0, front + 0.1))); for (const s of [-1, 1]) { const q = skLocal(b, s * b.w * 0.36, front + 0.5); lan(q.x, b.y + 3.5, q.z, 0.95); } }
-        else for (const s of [-1, 1]) { const q = skLocal(b, s * 1.7, 10.1); lan(q.x, b.y + 4.1, q.z, 0.8); }
+        if (b.t !== 3) { S.list[(rnd() * 6) | 0].push(Object.assign({ y: b.y + (b.t === 2 ? 4.3 : 3.9), ry: b.ry }, skLocal(b, 0, front + 0.1))); for (const s of [-1, 1]) { const q = skLocal(b, s * b.w * 0.36, front + 0.5); lan(q.x, b.y + 3.5, q.z, 0.95); if (b.i >= AT.lane[0]) TurnSigns.avoid([{ x: q.x, z: q.z }]); } }
+        else { TurnSigns.avoid([Object.assign({ r: 1.4 }, skLocal(b, 0, 9.4))]); for (const s of [-1, 1]) { const q = skLocal(b, s * 1.7, 10.1); lan(q.x, b.y + 4.1, q.z, 0.8); } }
       }
       kitInst(shopA(), M.house, A, { shadow: true }); kitInst(shopB(), M.house, Bb, { shadow: true }); kitInst(shopC(), M.house, Cc, { shadow: true }); kitInst(manor(), M.house, Mn, { shadow: true }); S.build();
       // 后排院落按棋盘格排，街巷横平竖直
@@ -436,7 +439,7 @@
         // 院子不压路；两头也不能陷进崖里太多；陡坡上不挖
         const clear = [-1, -0.5, 0, 0.5, 1].every((u) => { const q = skLocal(p, u * W / 2, 1.6); return trackDist2D(q.x, q.z) > HALF_W + 2.2; }), end = Math.max(...[-1, 1].map((u) => { const q = skLocal(p, u * W / 2, 0); return trackDist2D(q.x, q.z); }));
         if (H < 8.4 || !clear || end > o + 1.1 || Math.abs(at(i + 3).by - at(i - 3).by) > 2.6) { i += 1; continue; }
-        low.push(p); TurnSigns.avoid([{ x: p.x, z: p.z, r: 3 }]);
+        low.push(p); homes.push([i, sd]); TurnSigns.avoid([{ x: p.x, z: p.z, r: 3 }]);
         if (H > 10.5 && rnd() < 0.7) high.push({ ...p, y: s.by + 7.2, x: p.x + s.left.x * sd * 2.6, z: p.z + s.left.z * sd * 2.6 });
         for (const u of [-8, 8]) { const q = skLocal(p, u, 0.9); lan(q.x, p.y + 4.6, q.z, 0.9); } if (low.length % 2) prop.push(Object.assign({ y: p.y - 0.2, ry: p.ry, s: 0.8 }, skLocal(p, W / 2 + 2, 0.6)));
         for (const k of [-3, 0, 3]) pools.push({ i: i + k, off: sd * 7, r: 7 });
@@ -555,7 +558,7 @@
       // 石座宫灯：大道、河边、石桥
       const list = []; for (const [a, b] of [[AT.shore[0] + 2, 928], [772, 789]]) for (const sd of [-1, 1]) list.push(...skAlong(a, b, 19, sd * (HALF_W + 3.6)));
       list.push(...[-1, 1].flatMap((sd) => skAlong(AT.leap[1] + 8, 770, 46, sd * (HALF_W + 3.3))));
-      const ok = list.filter((p) => trackDist2D(p.x, p.z) > HALF_W + 2.6); TurnSigns.avoid(ok);
+      const ok = list.filter((p) => trackDist2D(p.x, p.z) > HALF_W + 2.6); TurnSigns.avoid(ok.map((p) => ({ x: p.x, z: p.z, r: 0.6 })));
       kitInst(make((B) => { B.box(0, -0.4, 0, 0.9, 1, 0.9, 'plain', STONE); B.col(0, 0.5, 0, 0.11, 3.3, 0x7a2a20); B.bar([0, 3.8, -0.1], [0, 3.8, 1.2], 0.14, 0.14, 0x7a2a20); B.at(0, 3.9, 0.9, 0, () => B.roof({ w: 1.7, d: 1.7, y: 0.1, rise: 0.75, type: 'hip', ridge: 0.2, cut: 0.4, lift: 0.1, nt: 2, ns: 2, plainRidge: true, thick: 0.1 })); }), M.house, ok);
       for (const p of ok) { const q = skLocal(p, 0, 0.95); lan(q.x, p.y + 3.1, q.z, 1.05); pools.push({ i: p.i, off: (((p.x - at(p.i).p.x) * at(p.i).left.x + (p.z - at(p.i).p.z) * at(p.i).left.z) > 0 ? 1 : -1) * (HALF_W - 0.4), r: 8.5 }); }
       const body = kitMerge([kp(kSph(0.55, 8, 5), (x, y) => skMix(0xff3414, 0xffb050, 1 - Math.abs(y) * 1.7), 0, 0, 0, 0, 0, 0, 1, 0.84, 1), kp(kCyl(0.26, 0.26, 0.14, 8), 0xe8a030, 0, 0.46, 0), kp(kCyl(0.26, 0.26, 0.14, 8), 0xe8a030, 0, -0.46, 0), kp(kCyl(0.03, 0.1, 0.7, 5), 0xe84a20, 0, -0.86, 0)]);
@@ -608,7 +611,7 @@
     }
 
     function build() {
-      rnd = kitBegin(6613); taken = []; lanterns.length = pools.length = 0; M = M && gateFresh ? M : materials(); gateFresh = false;
+      rnd = kitBegin(6613); taken = []; lanterns.length = pools.length = homes.length = 0; M = M && gateFresh ? M : materials(); gateFresh = false;
       const top = summit(); ground(); roads(); cityWall(); drumTower(); stage(); streets(); cliffs(); caves(); if (top) top(); bridges(); river();
       nature((p) => { if (p.x > -185) return false; const g = kitLocate(p.x, p.z), s = at(g.i), sd = (p.x - s.p.x) * s.left.x + (p.z - s.p.z) * s.left.z > 0 ? 1 : -1; return cliff(g.i, sd) > 0.5 && g.d < HALF_W + 14; }); caravan(); rails(); lights(); skyLanterns();
       kitParticles(rnd, { n: 380, y: [0, 15], speed: -0.9, sway: 2.4, size: 0.34, colors: [0xffc83a, 0xe8962a, 0xffe07a], opacity: 0.95, spread: 34, rel: true });
@@ -616,7 +619,13 @@
       skClouds(rnd, { n: 20, r: [700, 980], y: [70, 240], w: 340, color: 0xffb8a0, opacity: 0.6 });
       kitRidge(1120, 14, 120, 0xb08088, 0x7a6a98, 2.7);
       TrackFun.build({ pad: 0xffb52e, ramp: 0xffa03a, side: 0x8a5a40, pier: 0xb4aa9a });
-      TurnSigns.build({ bg: '#8e2018', fg: '#ffd978', line: '#ffb52e', back: 0x4a2418, tight: [AT.ramp, AT.wall, AT.leap] });
+      TurnSigns.build({ bg: '#8e2018', fg: '#ffd978', line: '#ffb52e', back: 0x4a2418,
+        // 城墙上：牌子立在女墙上，左侧有垛口的一段再抬高，露在垛口上面
+        // 窑洞跟前往路边收一点，不然牌子一角会插进墙里
+        off: (i, side) => (within(i, AT.wall) ? 2.95 : homes.some(([k, sd]) => sd === side && Math.abs(k - i) < 5) ? 2.8 : 3.4),
+        lift: (i) => (within(i, AT.wall) ? (i >= AT.ramp[1] - 6 ? 1.15 : 0.5) : null),
+        // 鼓楼底座前后十几米内立牌会被砖台挡住
+        skip: (i) => Math.abs(i - AT.drum) < 5 });
     }
     let gateFresh = false;
 

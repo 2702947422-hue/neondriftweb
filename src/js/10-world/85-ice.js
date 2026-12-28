@@ -87,6 +87,7 @@
       // 洞口：雪帽和巨大冰晶
       const mouth = [], snow = [];
       for (const [i, d] of [[CAVE[0], -1], [CAVE[1], 1]]) { const s = skAt(i); for (let k = 0; k < 15; k++) { const a = k / 14 * Math.PI, r = W + 2.4, o = Math.cos(a) * r, y = Math.sin(a) * 11 - 0.8; mouth.push({ x: s.p.x + s.left.x * o + s.t.x * d * 0.6, y: s.p.y + y, z: s.p.z + s.left.z * o + s.t.z * d * 0.6, ry: kitYaw(s), rz: a - Math.PI / 2, sx: 1.3 + rnd(), sy: 1 + rnd() * 1.5, sz: 1.3 }); const q = W + 7; snow.push({ x: s.p.x + s.left.x * Math.cos(a) * q - s.t.x * d * 2, y: s.p.y + Math.sin(a) * 13 - 1, z: s.p.z + s.left.z * Math.cos(a) * q - s.t.z * d * 2, sx: 4.6, sy: 3.6, sz: 4.6 }); } }
+      CAVE.forEach((i) => TurnSigns.avoidGate(i, W + 2.4, 1.6));
       kitInst(shard(1, 3.6), iceMat(), mouth); kitInst(skBlob(1, 1, 0.2, 2), kitMat({ vertexColors: false, color: SNOW, roughness: 1 }), snow);
     }
 
@@ -155,7 +156,7 @@
       const disc = new THREE.Mesh(new THREE.CircleGeometry(30, 36), new THREE.MeshBasicMaterial({ color: 0xf6fbff, fog: false })); disc.position.set(430, 380, -700); disc.lookAt(0, 20, 0); scene.add(disc);
       kitParticles(rnd, { n: 900, y: [0, 34], speed: -2.2, sway: 1.6, size: 0.34, color: 0xffffff, opacity: 0.85, spread: 50, rel: true });
       TrackFun.build({ pad: 0x5affe0, ramp: 0xff8a5a, side: 0x9cc8e4, pier: 0x8a6248 });
-      TurnSigns.build({ bg: '#1f4a78', fg: '#eafaff', line: '#7dfff0', paint: '#ff8a3c', lit: true, back: 0x3a4a5c, off: 3.8, tight: [[CAVE[0] - 1, CAVE[1] + 1]] });
+      TurnSigns.build({ bg: '#1f4a78', fg: '#eafaff', line: '#7dfff0', paint: '#ff8a3c', lit: true, back: 0x3a4a5c, off: 3.8, tight: [[CAVE[0] - 1, CAVE[1] + 1]], narrow: [1.35, 0.6] });
     }
 
     function preview(x, W, H, rnd) {

@@ -262,6 +262,7 @@
       const at = [312, 326, 340, 354, 386, 400, 414, 428].map((i, k) => { const s = skAt(i); return { x: s.p.x, y: s.p.y, z: s.p.z, ry: kitYaw(s), tint: k % 2 ? PK : CY }; });
       kitInst(kitMerge(rib), kitMat({ roughness: 0.4, metalness: 0.5 }), at.map((a) => ({ ...a, tint: null })));
       kitInst(kitMerge(lit), kitGlowMat(), at, { receive: false });
+      at.forEach((_, k) => TurnSigns.avoidGate([312, 326, 340, 354, 386, 400, 414, 428][k], W, 0.5));
       for (const [i, k] of [[340, 0], [400, 1]]) { const g = new THREE.Group(); kitGateSign(g, ad(ADS[k]), 9, 3.2, 10.4, 0.1); kitOnRoad(g, i); }
       skLamps({
         step: 27, off: 3.1, reach: 4, skip, pool: 0xaad4ff, r: 11, opacity: 0.2,
@@ -270,7 +271,7 @@
       });
       kitParticles(rnd, { n: 260, y: [0, 34], speed: 0.6, sway: 2.4, size: 0.5, colors: [CY, PK, VI, YL], opacity: 0.7, add: true, spread: 60, rel: true });
       TrackFun.build({ pad: 0x3df0ff, ramp: PK, side: 0x3a3d66, pier: 0x4a4d78 });
-      TurnSigns.build({ bg: '#14102c', fg: '#ff4fb8', line: '#3df0ff', paint: '#7df3ff', lit: true, back: 0x24264a, tight: [[TUBE[0] - 1, TUBE[1] + 1]] });
+      TurnSigns.build({ bg: '#14102c', fg: '#ff4fb8', line: '#3df0ff', paint: '#7df3ff', lit: true, back: 0x24264a, off: (i) => (skIn(i, 299, 433) ? 4.1 : 3.4), tight: [[TUBE[0] - 1, TUBE[1] + 1]] });
     }
 
     function preview(x, W, H, rnd) {

@@ -75,6 +75,7 @@
       const uv = out.uv;
       for (let i = 0; i < uv.length; i += 2) uv[i] = uv[i] * 3;       // 横向排三列箭头
       patchMesh(out, decal(chevron('rgba(0,0,0,0)', css), { opacity: 0.8 }));
+      TurnSigns.avoid(posts.map((p) => ({ x: p.x, z: p.z, r: 0.3 })));
       kitInst(kitMerge([kp(kCyl(0.16, 0.2, 4.6, 6), 0x3a3a40, 0, 2.3, 0), kp(kBox(0.24, 1.5, 0.9), o.ramp, 0, 3.6, 0)]), kitMat({ roughness: 0.6 }), posts);
       kitInst(kSph(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: o.ramp }), lamps, { receive: false });
     }

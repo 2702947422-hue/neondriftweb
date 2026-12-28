@@ -89,7 +89,7 @@
     }
     function terrain() {
       const c = new THREE.Color(), t = new THREE.Color(), mix = (hex, k) => c.lerp(t.setHex(hex), Math.max(0, Math.min(1, k)));
-      kitTerrain({
+      kitTerrain({ clear: 4.6,
         flat: 11.5, ramp: 24, tile: 13, h: hills, mat: M.soil,
         color: (x, z, y, b) => {
           const d = KG.d, i = KG.i, n = kitNoise(x * 1.7, z * 1.7 + 20);
@@ -597,7 +597,9 @@
       kitParticles(rnd, { n: 900, rel: true, y: [0.1, 15], speed: -1.1, sway: 1.6, size: 0.24, colors: PETAL, tex: petalTex(), opacity: 0.9, spread: 26, wind: [4, 2] });
       kitParticles(rnd, { n: 260, rel: true, y: [0.4, 5], speed: 0.25, sway: 2.4, size: 0.5, color: 0xd8ff8a, opacity: 0.8, add: true, spread: 34 });
       TrackFun.build({ pad: 0xff7ab4, ramp: 0xffd070, side: 0x98382c, pier: 0x8d8c9c });
-      TurnSigns.build({ bg: '#fff2dc', fg: '#e8386e', line: '#3a1a20', paint: '#ffd070', lit: true, back: DARK, off: 3.1, lift: (i, sd) => high[sd][i] ? 0.45 : 0 });
+      TurnSigns.build({ bg: '#fff2dc', fg: '#e8386e', line: '#3a1a20', paint: '#ffd070', lit: true, back: DARK, off: 3.1,
+        // 靠山一侧：外沿的土坡多高，牌子就垫到露出来
+        lift: (i, sd) => { const p = beside(i, sd * (HALF_W + 4.5)); return samples[i].span ? 0 : clamp(KIT.h(p.x, p.z) - samples[i].by - 0.9, high[sd][i] ? 0.45 : 0, 2.2); } });
     }
 
     function preview(x, W, H, rnd) {
