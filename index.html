@@ -369,9 +369,17 @@
   .md:hover{transform:translateY(-2px);}
 
   /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
-  #trackPick{overflow-y:auto;align-items:flex-start;}
-  #trackPick .tpcard{width:min(1060px,100%);max-width:1060px;margin:auto 0;}
-  .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:16px;}
+  #trackPick{overflow:hidden;align-items:center;padding:22px 0;}
+  #trackPick .tpcard{width:min(1060px,100%);max-width:1060px;display:flex;flex-direction:column;
+    max-height:calc(100vh - 44px);overflow:hidden;}
+  #trackPick .tpcard>.kicker,#trackPick .tpcard>h1,#trackPick .tpcard>.sub{flex:0 0 auto;}
+  .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:14px;
+    flex:0 0 auto;height:clamp(260px,56vh,620px);overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:2px 8px 2px 2px;
+    scrollbar-width:thin;scrollbar-color:rgba(124,238,255,.45) rgba(255,255,255,.06);}
+  .tpick::-webkit-scrollbar{width:8px;}
+  .tpick::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:999px;}
+  .tpick::-webkit-scrollbar-thumb{background:rgba(124,238,255,.38);border-radius:999px;}
+  .tpick::-webkit-scrollbar-thumb:hover{background:rgba(124,238,255,.62);}
   .tpc{position:relative;display:block;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;
     background:linear-gradient(160deg, rgba(28,14,48,.92), rgba(8,5,18,.94));cursor:pointer;overflow:hidden;
     transition:transform .22s ease, border-color .22s, box-shadow .22s;text-align:left;}
@@ -386,16 +394,18 @@
     border-radius:999px;background:rgba(6,4,14,.72);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.8);}
   .tpc .tagm.gold{color:#ffd479;border-color:rgba(255,212,121,.5);background:rgba(60,40,6,.6);}
   .tpc.lock{opacity:.62;}
-  .tpLaps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border-radius:14px;
+  .tpLaps{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:14px;
     background:rgba(255,255,255,.04);border:1px solid rgba(124,238,255,.14);}
   .tpLaps>span{font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.5);margin-right:2px;}
   .tpLaps .hlbtn{min-width:62px;}
   .tpLaps em{font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.42);font-style:normal;}
-  .tpfoot{display:flex;gap:12px;align-items:stretch;margin-top:18px;}
+  .tpfoot{flex:0 0 auto;display:flex;gap:12px;align-items:stretch;margin-top:14px;}
   .tpfoot .btn.ghost{flex:0 0 34%;}
   .tpfoot .btn.start{flex:1;}
   #trackPrev{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:12px;}
-  @media (max-width:900px){.tpick{grid-template-columns:1fr;}}  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
+  @media (max-width:900px){.tpick{grid-template-columns:1fr;}
+    #trackPick{padding:14px 0;}
+    #trackPick .tpcard{max-height:calc(100vh - 24px);}}  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
   .md.sel small{color:var(--cyan);}
   /* 限定车：未解锁时压暗 + 挂锁；解锁后金边发光 */
   .md.lock{position:relative;opacity:.5;filter:saturate(.35);border-color:rgba(255,255,255,.1);}
@@ -833,6 +843,36 @@
     .fcgrid{grid-template-columns:1fr;}
     .fcid b{max-width:150px;font-size:17px;}
   }
+  /* ---- 主页顶栏好友入口 + 快捷列表面板 ---- */
+  #friChip b{font-weight:800;color:#5df3ff;margin-left:5px;font-variant-numeric:tabular-nums;}
+  #friChip.has b{color:#06161c;}
+  #homeFri{position:fixed;inset:0;z-index:77;display:none;padding:20px;}
+  #homeFri.on{display:grid;place-items:center;}
+  #homeFri .hfmaska{position:absolute;inset:0;background:rgba(2,1,8,.55);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fcFade .18s ease-out;}
+  #homeFri .hfbox{position:relative;width:min(372px,100%);max-height:calc(100vh - 44px);
+    display:flex;flex-direction:column;padding:16px 16px 14px;border-radius:20px;animation:fcIn .2s cubic-bezier(.2,.9,.3,1);
+    background:linear-gradient(158deg,rgba(30,19,54,.975),rgba(8,4,18,.985));
+    box-shadow:0 24px 62px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.1),0 0 40px rgba(93,243,255,.1);}
+  #homeFri .hfhead{display:flex;align-items:center;gap:9px;padding:2px 28px 11px 2px;flex:none;}
+  #homeFri .hfhead b{font-size:16px;letter-spacing:.18em;color:#fff;}
+  #homeFri .hfhead i{font-style:normal;font-size:10px;letter-spacing:.1em;color:#5df3ff;
+    background:rgba(93,243,255,.1);border:1px solid rgba(93,243,255,.28);border-radius:999px;padding:2px 8px;}
+  #hfClose{position:absolute;right:10px;top:9px;appearance:none;border:none;background:transparent;
+    color:rgba(255,255,255,.48);font-size:17px;line-height:1;cursor:pointer;padding:3px 5px;border-radius:8px;}
+  #hfClose:hover{color:#fff;background:rgba(255,255,255,.08);}
+  #homeFriList{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:7px;padding-right:3px;}
+  #homeFriList::-webkit-scrollbar{width:4px;}
+  #homeFriList::-webkit-scrollbar-thumb{background:rgba(93,243,255,.26);border-radius:99px;}
+  #homeFriList .fri{cursor:pointer;}
+  #homeFriList .fri:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(93,243,255,.3);}
+  #homeFriList .fri .go{color:rgba(255,255,255,.34);font-size:13px;}
+  #homeFriEmpty{flex:none;text-align:center;font-size:11px;line-height:1.8;color:rgba(255,255,255,.4);
+    padding:16px 8px;border:1px dashed rgba(255,255,255,.14);border-radius:13px;}
+  #homeFri .hffoot{display:flex;gap:8px;margin-top:13px;flex:none;}
+  #homeFri .hffoot .mini{flex:0 0 auto;padding:10px 12px;}
+  #homeFri .hffoot .btn{flex:1 1 auto;padding:10px 8px;font-size:12px;}
+  @media (max-width:520px){ #homeFri{padding:12px;} #homeFri .hfbox{max-height:calc(100vh - 24px);} }
   #inviteBar{position:fixed;right:22px;top:22px;transform:translateY(-16px);z-index:80;
     display:none;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;pointer-events:auto;
     max-width:min(440px,calc(100vw - 44px));
@@ -3185,6 +3225,19 @@
     </div>
   </div>
 </div>
+<div id="homeFri" aria-hidden="true">
+  <div class="hfmaska" data-hf="mask"></div>
+  <div class="hfbox" role="dialog" aria-label="我的好友">
+    <div class="hfhead"><b>我 的 好 友</b><i id="hfCount">0 位</i></div>
+    <button id="hfClose" type="button" aria-label="关闭">×</button>
+    <div id="homeFriList"></div>
+    <div id="homeFriEmpty">还没有好友<br>把好友码发给朋友，或到「对战」页输入对方好友码添加</div>
+    <div class="hffoot">
+      <button class="mini" id="hfCopyCode" type="button">复制我的码</button>
+      <button class="btn" id="hfManage" type="button">好友管理 / 加好友</button>
+    </div>
+  </div>
+</div>
 <div id="cdFlash"></div>
 <canvas id="fw"></canvas>
 <div id="countdown">
@@ -3309,6 +3362,7 @@
         </button>
         <button class="cloudchip hl" id="accChip" type="button" title="游玩模式 · 点此登录账号 / 换形象">游玩模式 · 游客</button>
         <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
+        <button class="cloudchip hl" id="friChip" type="button" title="我的好友 · 点按查看资料">好友<b id="friChipN">0</b></button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
         <span class="cloudchip sea" id="seasonChip" style="display:none"></span>
       </div>
@@ -19300,7 +19354,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.3';
+const ND_VERSION = 'v1.30.5';
   const ND_BUILD = '2026-12-27';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -24019,6 +24073,11 @@ const ND_VERSION = 'v1.30.3';
       if (sinceGo < 5200 && Math.abs(c.vLong) < 28 && c.launchCd <= 0 && tapNow - c.upTapAt < 0.36) {
         startLaunch();
         c.upTapAt = -9;
+      } else if ((c.airborne || c.landWin > 0) && c.airBurstCd <= 0 && tapNow - c.upTapAt < 0.36) {
+        // 腾空 / 落地瞬间：双击前进直接喷一记漂移喷射
+        startBurst();
+        c.airBurstCd = 1.1;
+        c.upTapAt = -9;
       } else {
         c.upTapAt = tapNow;
       }
@@ -24093,7 +24152,7 @@ const ND_VERSION = 'v1.30.3';
     const yBase = s.p.y || 0;
     let yTarget = Math.max(yBase - 1.2, Math.min(yBase + 1.2, yTargetRaw));
     const yStep = 0.45;
-    c.pos.y = yPrev + Math.max(-yStep, Math.min(yStep, yTarget - yPrev));
+    if (!c.inAir && yTarget >= yPrev - 0.004) c.pos.y = yPrev + Math.max(-yStep, Math.min(yStep, yTarget - yPrev));
     // 坡度沿 ±4 个采样的实际折线累计，不能用首尾直线距离：发卡弯处首尾可能在弯心两侧
     // 空间上很近，旧算法会把连续坡道误判成平路，车身俯仰突然回正，看起来像悬空/跳一下。
     {
@@ -24109,6 +24168,56 @@ const ND_VERSION = 'v1.30.3';
       c.roadTZ = roadHit.tz;
     }
     if (!isFinite(c.roadSlope)) c.roadSlope = 0;
+    // --- 腾空：只有车轮真正离开路面（明显离地间隙/腾空时间/落地冲击）才算飞起来；
+    //     普通下坡贴地行驶即使海拔持续下降，也不触发落地喷气 ---
+    if (c.airBurstCd > 0) c.airBurstCd -= dt;
+    if (c.landWin > 0) c.landWin -= dt;
+    if (c.inAir) {
+      c.vy = (c.vy || 0) - 18 * dt;
+      c.pos.y = (c.pos.y || yTarget) + c.vy * dt;
+      const gapNow = c.pos.y - yTarget;
+      if (gapNow > (c.airMaxGap || 0)) c.airMaxGap = gapNow;
+      if (!c.airReal && ((c.airT || 0) + dt >= 0.10 || (c.airMaxGap || 0) >= 0.12)) c.airReal = true;
+      if (c.pos.y <= yTarget) {
+        const impact = -c.vy;
+        const airT = (c.airT || 0) + dt;
+        const maxGap = c.airMaxGap || 0;
+        // 真腾空门槛：腾空时长 / 最大离地间隙 / 落地下沉速度任一达标。
+        // 贴地过坡、普通下坡产生的一两帧微小离缝不算，避免“从高处往低处开”就误触发。
+        const realAir = airT >= 0.14 || maxGap >= 0.16 || impact >= 2.6;
+        c.lastAirT = airT; c.lastGap = maxGap; c.lastImpact = impact; c.lastReal = realAir ? 1 : 0;
+        c.pos.y = yTarget; c.inAir = false; c.vy = 0;
+        if (realAir) {
+          // 只有真正飞起来再接触地面，才打开落地喷气窗口（时长随落地冲击略增）
+          c.landWin = 0.34 + Math.min(0.34, impact * 0.07);
+          if (impact > 5) bump(clamp(impact / 42, 0.05, 0.26));
+        }
+        c.airReal = false;
+        c.airT = 0;
+        c.airMaxGap = 0;
+      }
+    } else if (yTarget < yPrev - 0.004) {
+      // 路面低于车身：进入抛物下落；是否算“真腾空”由离地间隙 / 时长门槛决定
+      c.inAir = true;
+      c.airY0 = c.pos.y;
+      c.airT = 0;
+      c.airMaxGap = 0;
+      c.airReal = false;
+      c.vy = 0;                             // 水平冲出去，垂直速度从零开始受重力
+    } else if ((c.slopePrev || 0) > 0.08 && c.roadSlope < -0.05 && Math.abs(vLong) > 18) {
+      // 陡上坡冲过坡顶、坡度立刻转下 → 整车被抛起
+      c.inAir = true;
+      c.airY0 = c.pos.y;
+      c.airT = 0;
+      c.airMaxGap = 0;
+      c.airReal = false;
+      c.vy = Math.min(8, Math.abs(vLong) * 0.32 * (c.slopePrev || 0));
+      c.pos.y = yPrev + c.vy * dt;
+    }
+    c.slopePrev = c.roadSlope;
+    c.airT = c.inAir ? (c.airT || 0) + dt : 0;
+    // 仅在真正离地（越过门槛）后标记腾空：贴地下坡不显示提示，也不能空中喷气
+    c.airborne = !!(c.inAir && c.airReal);
     const lat = (c.pos.x - roadHit.x) * roadHit.lx + (c.pos.z - roadHit.z) * roadHit.lz;
     const latAbs = Math.abs(lat);
     const hwHere = xyHalfW(idx);                             // 古城广场段中间放宽，能绕环岛走两侧
@@ -25379,7 +25488,8 @@ const ND_VERSION = 'v1.30.3';
     // 漂移喷射提示
     const firing = c.burstT > 0;
     // 有库存时也常驻一条提示，玩家一眼知道桶能放（没桶就自动消失，不占画面）
-    const showTip = firing || c.burstReady > 0 || c.cans > 0;
+    const airTip = (c.airborne || c.landWin > 0) && c.airBurstCd <= 0;
+    const showTip = firing || c.burstReady > 0 || c.cans > 0 || airTip;
     burstTipEl.classList.toggle('on', showTip);
     burstTipEl.classList.toggle('fire', firing);
     const mobTip = document.body.classList.contains('mob');
@@ -25389,6 +25499,7 @@ const ND_VERSION = 'v1.30.3';
     const holdNotPress = !BurstCfg.auto && c.burstReady > 0 && input.up && (c.burstHold || 0) > 0.3;
     const tipTxt = c.canFlash > 0 ? (mobTip ? '氮气桶 +1 · 点小罐释放' : '氮气桶 +1 · CTRL 释放')
       : firing ? 'BURST!'
+      : airTip ? (c.landWin > 0 ? (mobTip ? '落地 · 双击油门 喷气' : '落地瞬间 · 双击 W 喷气') : (mobTip ? '腾空 · 双击油门 喷气' : '腾空 · 双击 W 喷气'))
       : (c.cans > 0 && c.burstReady <= 0) ? (mobTip ? '氮气桶 ×' + c.cans + ' · 点小罐释放' : '氮气桶 ×' + c.cans + ' · CTRL 释放')
       : (holdNotPress ? '松开再按前进 · 喷射'
         : (BurstCfg.auto ? (mobTip ? '漂移喷射 · 自动' : '漂移喷射 · 自动触发')
@@ -34089,7 +34200,7 @@ const ND_VERSION = 'v1.30.3';
       num.textContent = txt;
       el.classList.toggle('go', txt === 'GO!');
       label.textContent = txt === 'GO!' ? '全 速 出 发'
-        : (window.matchMedia && window.matchMedia('(pointer:coarse)').matches ? '双击 油门 弹射起步' : '双击 W 弹射起步');
+        : (window.matchMedia && window.matchMedia('(pointer:coarse)').matches ? '双击 油门 弹射起步 · 腾空双击 喷气' : '双击 W 弹射起步 · 腾空双击 喷气');
       const lit = txt === 'GO!' ? 3 : (4 - Number(txt)); // 3→1灯 2→2灯 1→3灯 GO→全绿
       cdLights().forEach((d, i) => d.classList.toggle('on', txt === 'GO!' || i < lit));
       num.style.transition = 'none';
@@ -35537,6 +35648,77 @@ const ND_VERSION = 'v1.30.3';
     });
     const empty = $('friendEmpty');
     if (empty) empty.style.display = SOCIAL.friends.length ? 'none' : '';
+    try { paintHomeFri(); } catch (e) {}
+  }
+
+  /* ===== 主页顶栏好友入口：快捷列表，点行复用好友资料卡 ===== */
+  function paintHomeFri() {
+    const list = SOCIAL.friends || [];
+    const online = list.filter((f) => f && (f.online || f.room)).length;
+    const chipN = $('friChipN');
+    if (chipN) chipN.textContent = String(list.length);
+    const chip = $('friChip');
+    if (chip) chip.classList.toggle('has', online > 0);
+    const cnt = $('hfCount');
+    if (cnt) cnt.textContent = online + '/' + list.length + ' 在线';
+    const ol = $('homeFriList');
+    if (ol) {
+      ol.innerHTML = '';
+      list.forEach((f) => {
+        if (!f || !f.pid) return;
+        const li = document.createElement('div');
+        li.className = 'fri' + (f.room ? ' room' : (f.online ? ' on' : ''));
+        const dot = document.createElement('span'); dot.className = 'dot';
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = f.name || '车手';
+        const st = document.createElement('span'); st.className = 'st';
+        st.textContent = f.room ? ('房间 ' + f.room) : (f.online ? '在线' : '离线');
+        const go = document.createElement('span'); go.className = 'go'; go.textContent = '›';
+        li.appendChild(dot); li.appendChild(nm); li.appendChild(st); li.appendChild(go);
+        li.title = '查看 ' + (f.name || '好友') + ' 的资料';
+        li.addEventListener('click', () => openFriCard(f.pid));
+        ol.appendChild(li);
+      });
+    }
+    const empty = $('homeFriEmpty');
+    if (empty) empty.style.display = list.length ? 'none' : '';
+  }
+  function openHomeFri() {
+    paintHomeFri();
+    const box = $('homeFri');
+    if (box) { box.classList.add('on'); box.setAttribute('aria-hidden', 'false'); }
+    try { socialTick(true); } catch (e) {}
+    try { Sfx.blip(660, 0.07, 0.05, 'sine', 0); } catch (e) {}
+  }
+  function closeHomeFri() {
+    const box = $('homeFri');
+    if (box) { box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); }
+  }
+  function bindHomeFri() {
+    const chip = $('friChip');
+    if (chip && !chip.dataset.bound) { chip.dataset.bound = '1'; chip.addEventListener('click', openHomeFri); }
+    const box = $('homeFri');
+    if (box && !box.dataset.bound) {
+      box.dataset.bound = '1';
+      box.addEventListener('click', (e) => {
+        if (e.target.closest('[data-hf="mask"]') || e.target.closest('#hfClose')) closeHomeFri();
+      });
+    }
+    const cp = $('hfCopyCode');
+    if (cp && !cp.dataset.bound) {
+      cp.dataset.bound = '1';
+      cp.addEventListener('click', () => {
+        if (!SOCIAL.code) { toast('好友码还在同步，稍等一下'); return; }
+        copyText(SOCIAL.code, '好友码 ' + SOCIAL.code + ' 已复制');
+      });
+    }
+    const mg = $('hfManage');
+    if (mg && !mg.dataset.bound) {
+      mg.dataset.bound = '1';
+      mg.addEventListener('click', () => {
+        closeHomeFri();
+        try { showPane('versus'); openLobby(); } catch (e) {}
+      });
+    }
   }
 
   function paintInviteBar() {
@@ -35692,6 +35874,7 @@ const ND_VERSION = 'v1.30.3';
       if (!NET.room) return;
       copyText('我在《霓虹漂移》开了房间 ' + NET.room.code + '（' + (TRACK_NAME(NET.room.track) || '随机赛道') + '），进来一起跑！', '房号已复制');
     });
+    bindHomeFri();
   }
 
   /* =========================================================
