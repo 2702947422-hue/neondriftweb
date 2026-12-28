@@ -94,17 +94,7 @@
       padGain: 0.038, padCut: 1600, padAttack: 0.16, padWave: 'triangle',
       kickGain: 0.82, snareGain: 0.27, hatGain: 0.095, snareType: 'noise'
     },
-    // 秋名山：山道夜跑，126 BPM 的紧促电子 + 走位感强的低音线，压着发卡弯的节奏
-    akina: {
-      bpm: 126, level: 0.33, root: 57,
-      chords: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]],
-      kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.',
-      bass: 'x.xxx.x.x.xxx.x.', bassOct: -12, bassLen: 0.12, bassWave: 'sawtooth', bassCut: 540,
-      arp: 'x..x..x.x..x..x.', arpOct: 12, arpGain: 0.042, arpWave: 'triangle', arpDecay: 0.2,
-      padGain: 0.048, padCut: 1180, padAttack: 0.46, padWave: 'sawtooth',
-      kickGain: 0.86, snareGain: 0.28, hatGain: 0.1, snareType: 'noise'
-    },
-    // 秋名山 2：都节音阶的拨弦高音 + 四拍重鼓，夜里的祭典一路敲上山
+    // 秋名山（原秋名山 2 的走线）：都节音阶的拨弦高音 + 四拍重鼓，夜里的祭典一路敲上山
     akina2: {
       bpm: 132, level: 0.32, root: 52,
       chords: [[0, 5, 7], [1, 5, 8], [-4, 0, 5], [-2, 1, 5]],
@@ -514,7 +504,7 @@
         this.applyGain(null, 0.35);
       }
       Surf.tick(!inMenu && carState.track === "coast");
-      Breeze.tick(!inMenu && (carState.track === "akina" || carState.track === "akina2"));
+      Breeze.tick(!inMenu && carState.track === "akina2");
       if (bgmOwns) { this.setTrack(carState.track); return; }
       this.setTrack(inMenu ? 'menu' : carState.track);
       const ctx = this.ctx;

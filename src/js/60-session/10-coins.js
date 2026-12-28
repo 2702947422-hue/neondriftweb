@@ -133,7 +133,6 @@
     xiangyuan: { ms: 147000, diff: '困难', note: '四座城门 · 穿鼓楼 · 黄土坡 · 漳河石桥' },
     coast:   { ms: 136000, diff: '中',  note: '沙滩直道 · 跨湾白桥 · 岩洞 · 瀑布崖路' },
     skycity: { ms: 121000, diff: '中',  note: '五座浮岛五座桥 · 两处飞跃坡' },
-    akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
     akina2:  { ms: 165000, diff: '困难', note: '鸟居爬坡 · 四连发卡 · 樱花大道飞跃 · 环线桥绕千年樱' },
     ocean:   { ms: 160000, diff: '中',  note: '一路潜到海沟再爬回来 · 两处飞跃坡' },
     factory: { ms: 172000, diff: '困难', note: '高架交叉 · 穿厂房 · 矿堆顶上起飞' },
@@ -143,7 +142,7 @@
   };
 
   /* 每张地图的难度星级（1-5 星） */
-  const TRACK_STARS = { neon: 3, circuit: 4, bridge: 2, park: 3, ice: 4, xiangyuan: 4, coast: 3, skycity: 3, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
+  const TRACK_STARS = { neon: 3, circuit: 4, bridge: 2, park: 3, ice: 4, xiangyuan: 4, coast: 3, skycity: 3, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
   function paintTrackStars() {
     document.querySelectorAll('#tracks .md.tk').forEach((el) => {
       const k = el.dataset.track;
