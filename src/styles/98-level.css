@@ -21,12 +21,3 @@
     background:linear-gradient(90deg,#5df3ff,#c25bff);transition:width .8s ease .2s;}
   #result .xpline b{font-size:13px;color:#9df3ff;white-space:nowrap;}
   #result .xpline em{font-style:normal;font-size:10px;color:rgba(255,255,255,.55);white-space:nowrap;}
-
-  @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
-    .lvb{padding:1px 5px;font-size:8.5px;border-radius:5px;}
-  }
-  /* 矮横屏里这一格又窄又高：等级和经验一行，称号换到下一行 */
-  @media (orientation:landscape) and (max-height:540px){
-    #menu .drvside .pinfo #driverRank{flex-wrap:wrap;align-content:center;justify-content:space-between;}
-    #driverRank span{order:3;flex:1 0 100%;white-space:normal;}
-  }
