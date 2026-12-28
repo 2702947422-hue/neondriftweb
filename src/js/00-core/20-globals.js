@@ -24,7 +24,7 @@
     countdownT: 0, finishT: 0
   };
   const carState = {
-    color: '#e8233f',
+    color: '#e9edf2',
     nitroIdx: 0,           // 氮气焰色预设索引
     wingIdx: 0,            // 尾翼涂装预设索引（0 = 车身同色）
     hoodIdx: 0,            // 机盖涂装预设索引（0 = 车身同色）
@@ -38,7 +38,7 @@
     decalAdj: { ss: 1, sx: 0, sy: 0, hs: 1, hx: 0, hz: 0 },   // 喷绘微调：两侧/机盖 的大小与位置
     bodyGloss: 0.5,        // 车身涂装光泽 0 = 哑光 / 1 = 镜面
     hoodGloss: 0.5,        // 机盖涂装光泽 0 = 哑光 / 1 = 镜面
-    model: 'sports',       // sports | g | f
+    model: 'g',            // 默认 G63
     track: 'neon',         // neon | circuit | bridge
     pos: { x: 0, z: 0 },
     vel: { x: 0, z: 0 },
@@ -54,11 +54,15 @@
     launchT: 0,      // 起步弹射剩余时间
     launchDur: 0.72,
     launchCd: 0,     // 弹射冷却
-    upTapAt: -9      // 上一次按前进键的时刻（双击检测）
+    upTapAt: -9,     // 上一次按前进键的时刻（双击检测）
+    landWin: 0,      // 落地后还能双击喷气的时间（秒）
+    airBurstCd: 0    // 腾空 / 落地喷气的冷却
   };
-  // 已下架车型：旧存档或云端战绩里仍可能带着 lcr / r，恢复时统一转到当前可用的车型。
+  // 已下架车型：旧存档、云端战绩或对战同步里仍可能带着旧 ID，统一换成在售的车。
+  // NEON GT（sports）、F8（f）、Model 3（t）2026-12-28 下架，车名资料保留给历史战绩。
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'evo' };
   function normalizeRetiredCar(m) {
-    return m === 'lcr' ? 'sports' : (m === 'r' ? 'sports' : (m === 'evor' ? 'evo' : m));
+    return RETIRED_CAR_MAP[m] || m;
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;

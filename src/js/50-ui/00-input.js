@@ -7,8 +7,8 @@
        而比赛里 W 几乎一直按着，Ctrl 一碰就把游戏关了
      - 比赛中误碰修饰键时，能拦的组合（收藏、保存、全选、后退……）拦下来，方向和油门照常生效
      - 菜单里不拦任何组合键，也不把它们当成游戏按键；刷新、开发者工具始终放行 */
-  const DRIVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
-  const GUARD_KEYS = new Set(DRIVE_KEYS.concat('KeyE', 'KeyQ', 'KeyC', 'KeyL', 'KeyK', 'KeyM'));
+  const PAGE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];     // 会带着页面滚动的键
+  const GUARD_KEYS = ['KeyC', 'KeyL', 'KeyK', 'KeyM'];
   const onTrack = () => race.state === 'race' || race.state === 'countdown';
   let ctrlTipped = false;
   function releaseDriveKeys() {
@@ -24,31 +24,28 @@
       const interactive = tag === 'BUTTON' || tag === 'A' || tag === 'SELECT' ||
         !!(e.target && e.target.isContentEditable);
       const combo = e.ctrlKey || e.metaKey || e.altKey;
+      const act = KeyBinds.actionOf(e.code), hold = HOLD_KEYS.includes(act);
       if (onTrack()) {
         // 单按 Alt 会把焦点交给浏览器菜单，Tab 会跳到页面按钮上，之后的按键就全丢了
         if (e.key === 'Alt' || (e.code === 'Tab' && !combo)) { e.preventDefault(); return; }
         if (e.key === 'Control' && !e.repeat && !ctrlTipped && carState.cans > 0) {
           ctrlTipped = true;
-          toast('氮气桶改用 E 键');
+          toast('氮气桶改用 ' + KeyBinds.main('can') + ' 键');
         }
-        if (combo && !e.shiftKey && GUARD_KEYS.has(e.code)) e.preventDefault();
+        if (combo && !e.shiftKey && (act || GUARD_KEYS.includes(e.code))) e.preventDefault();
         // Cmd 按住期间系统不发松键事件，会卡住油门，所以 Cmd 组合不当驾驶键
-        if (combo && (e.metaKey || !DRIVE_KEYS.includes(e.code))) return;
+        if (combo && (e.metaKey || !hold || act === 'boost')) return;
       } else if (combo) return;
+      if (ItemRace.on && (act === 'boost' || act === 'can')) { if (!e.repeat) ItemRace.use(); }
+      else if (hold) input[act] = true;
+      else if (act === 'can' && !e.repeat) useNitroCan();
+      else if (act === 'swap' && !e.repeat) ItemRace.swap();
+      if (PAGE_KEYS.includes(e.code) || (act && onTrack())) e.preventDefault();
       switch (e.code) {
-        case 'KeyW': case 'ArrowUp': input.up = true; break;
-        case 'KeyS': case 'ArrowDown': input.down = true; break;
-        case 'KeyA': case 'ArrowLeft': input.left = true; break;
-        case 'KeyD': case 'ArrowRight': input.right = true; break;
-        case 'Space': input.hand = true; e.preventDefault(); break;
-        case 'ShiftLeft': case 'ShiftRight':
-          if (ItemRace.on) { if (!e.repeat) ItemRace.use(); } else input.boost = true;
-          break;
-        case 'KeyE': if (!e.repeat) { if (ItemRace.on) ItemRace.use(); else useNitroCan(); } break;
-        case 'KeyQ': if (!e.repeat) ItemRace.swap(); break;
         case 'Escape': {
           const fc = $('friCard');
           if (fc && fc.classList.contains('on')) closeFriCard();
+          else if ($('homeFri').classList.contains('on')) closeHomeFri();
           else if (CHAT.open) chatOpen(false);
           else togglePause();
           break;
@@ -57,7 +54,7 @@
           // 中文输入法组词中不抢；登录/选图/好友资料/账号弹层打开时交给模态
           if (e.isComposing || e.keyCode === 229 || e.repeat) break;
           const gEl = $('gate'), tpEl = $('trackPick'), fcEl = $('friCard'), acEl = $('accSheet');
-          if ((gEl && gEl.classList.contains('on')) ||
+          if ((gEl && gEl.classList.contains('on')) || $('homeFri').classList.contains('on') ||
               (tpEl && tpEl.classList.contains('on')) ||
               (fcEl && fcEl.classList.contains('on')) ||
               (acEl && !acEl.hidden)) break;
@@ -84,19 +81,12 @@
         case 'KeyK': { const on = Music.toggleMusic(); toast(on ? '音乐 开' : '音乐 关'); break; }
         case 'KeyL': { setHeadlights(!headOn); toast(headOn ? '车灯 开' : '车灯 关'); break; }
       }
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
       if (e.key === 'Meta') releaseDriveKeys();
       if (e.key === 'Alt' && onTrack()) e.preventDefault();
-      switch (e.code) {
-        case 'KeyW': case 'ArrowUp': input.up = false; break;
-        case 'KeyS': case 'ArrowDown': input.down = false; break;
-        case 'KeyA': case 'ArrowLeft': input.left = false; break;
-        case 'KeyD': case 'ArrowRight': input.right = false; break;
-        case 'Space': input.hand = false; break;
-        case 'ShiftLeft': case 'ShiftRight': input.boost = false; break;
-      }
+      const act = KeyBinds.actionOf(e.code);
+      if (HOLD_KEYS.includes(act)) input[act] = false;
     });
     window.addEventListener('blur', () => {
       releaseDriveKeys();

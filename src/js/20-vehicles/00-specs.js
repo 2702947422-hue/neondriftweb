@@ -40,6 +40,63 @@
       camBack: -0.16, camHeight: -0.10, lookY: 0.85, menuRad: 11.2,
       perf: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 }
     },
+    // 迈凯伦 P1（2026-12-27 新增）：车长 4.589 / 宽 2.145 / 高 1.162（含后视镜），由 FBX 源包实测。
+    // 轮位实测（包围盒居中后）：前 z=+1.202 / 后 z=-1.466、轮心 x≈±0.788、胎半径 .3225 / 胎宽 .325 / 轮毂半径 .262。
+    // 前后胎同规格；挂载时车壳只抬 0.011（模型轮拱中心与程序轮心对齐），不再用通用的 0.16 间隙。
+    p1: {
+      wheelR: 0.3225, wheelRF: 0.3225, tireW: 0.325, tireWF: 0.325, rimR: 0.262,
+      track: 0.788, axleF: 1.327, axleR: -1.342, bodyY: 0.0,
+      contactW: 3.6, contactL: 5.2, glowW: 4.9, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.30, flameY: 0.34, flameZ: -2.24,
+      smokeX: 0.98, smokeBack: 1.36,
+      camBack: -0.18, camHeight: -0.12, lookY: 0.84, menuRad: 11.2
+    },
+    // 迈凯伦 P1 GTR（2026-12-27 新增）：车长 4.694 / 宽 1.973 / 高 1.086（含尾翼），源包按 rotX(-90)+0.01 烘焙姿态。
+    // 轮位实测（包围盒居中后）：前 z=+1.218 / 后 z=-1.429、轮胎 bbox 中心 x≈±0.8102(前)/±0.8069(后)。
+    p1gtr: {
+      // 胎半径 .333/.340、胎宽 .330/.336、轮毂半径 .255。上面的 track/axleF/axleR 是「兜底 EVO 壳」用的轮拱位置（与 P1 一致，
+      // 真模型的实际轴位与轮距在 SUPER_CARS.p1gtr.fit 里，不靠这里。
+      wheelR: 0.340, wheelRF: 0.333, tireW: 0.335, tireWF: 0.330, rimR: 0.250,
+      track: 0.788, axleF: 1.327, axleR: -1.342, bodyY: 0.0,
+      contactW: 3.7, contactL: 5.3, glowW: 5.0, glowL: 6.0, poolZ: 8.6,
+      flameX: 0.30, flameY: 0.34, flameZ: -2.30,
+      smokeX: 0.99, smokeBack: 1.42,
+      camBack: -0.19, camHeight: -0.12, lookY: 0.86, menuRad: 11.2, hoodZ: 2.44
+    },
+    // 保时捷 911 GT3 RS（2026-12-28 新增）：源 GLB 为 Y-up，但根节点带 90° X 旋转，离线烘焙时已清掉。
+    // 剔轮/内饰并居中 x/z 后车壳长 4.609 / 宽 2.025 / 高 1.199，车壳最低点 y=.076。
+    // 轮胎 bbox：前半径 .339 / 后 .350、前宽 .278 / 后宽 .335；轮心 x≈±.805(前)/±.789(后)，z=+1.258/-1.200。
+    p911: {
+      wheelR: 0.350, wheelRF: 0.339, tireW: 0.335, tireWF: 0.278, rimR: 0.255,
+      track: 0.80, axleF: 1.258, axleR: -1.200, bodyY: 0.0,
+      contactW: 3.6, contactL: 5.2, glowW: 4.9, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.30, flameY: 0.36, flameZ: -2.34,
+      smokeX: 0.98, smokeBack: 1.38,
+      camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.2
+    },
+    // 法拉利 F80（2026-12-28 新增）：源 GLB 车头 +Z、离线已归一化成米制（S=.00592），剔轮/内饰后
+    // 车壳 4.75 / 2.31 / 1.10，最低点 y=.0648（不用再下沉）。轮胎顶点实测：前轴 z=+1.326 / 后轴 z=-1.321，
+    // 胎心 x=±.852（左右 -144.46 / +143.53 源单位）；前胎 r=.352 / 宽 .298，后胎 r=.375 / 宽 .320。
+    f80: {
+      wheelR: 0.375, wheelRF: 0.352, tireW: 0.320, tireWF: 0.298, rimR: 0.262,
+      track: 0.852, axleF: 1.326, axleR: -1.321, bodyY: 0.0,
+      contactW: 3.8, contactL: 5.3, glowW: 5.1, glowL: 6.0, poolZ: 8.6,
+      flameX: 0.26, flameY: 0.34, flameZ: -2.42,
+      smokeX: 1.02, smokeBack: 1.36,
+      camBack: -0.18, camHeight: -0.12, lookY: 0.86, menuRad: 11.4
+    },
+    // 法拉利 SF90 XX Stradale（2026-12-28 新增）：源 GLB 为 Z-up、远离原点、车头 -Y，离线烘焙
+    // （tools/bake_sf90.cjs）后为 Y-up 米制、车头 +Z、胎底 y=0，车壳 2.25（含后视镜）×1.15×4.73。
+    // 轮位由四轮顶点 k-means 实测：前轴 z=+1.1445 / x=±.8245，后轴 z=-1.4430 / x=±.7972；
+    // 前胎 r=.336 / 宽 .287，后胎 r=.344 / 宽 .335。
+    sf90: {
+      wheelR: 0.344, wheelRF: 0.336, tireW: 0.335, tireWF: 0.287, rimR: 0.252,
+      track: 0.797, axleF: 1.1445, axleR: -1.4430, bodyY: 0.0,
+      contactW: 3.7, contactL: 5.2, glowW: 5.0, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.28, flameY: 0.34, flameZ: -2.30,
+      smokeX: 0.98, smokeBack: 1.40,
+      camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.3
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -99,20 +156,7 @@
       camBack: -0.24, camHeight: -0.14, lookY: 0.72, menuRad: 11.9,
       perf: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 }
     },
-    // 典藏版兰博 REVUELTO（2026-12-23 换新高模：车长 4.45、车宽 1.96、车高 1.11，
-    // 轴距 2.46、胎半径约 0.33，按 revuelto_hd 实测 ×0.90。
-    // 胎宽/轮距按反馈收窄内收，后轴向后平移 28mm；轮径收小到后 .326 / 前 .306 后，
-    // 车壳同步再降低 32mm（bodyY=-0.058），避免小轮与轮拱之间空隙过大、视觉离地偏高。
-    lcr: {
-      wheelR: 0.326, wheelRF: 0.306, tireW: 0.276, tireWF: 0.242, rimR: 0.260,
-      track: 0.742, axleF: 1.236, axleR: -1.250, bodyY: -0.058,
-      contactW: 3.5, contactL: 4.7, glowW: 4.7, glowL: 5.4, poolZ: 7.8,
-      flameX: 0.18, flameY: 0.260, flameZ: -2.08,
-      smokeX: 0.90, smokeBack: 1.22,
-      camBack: -0.10, camHeight: -0.05, lookY: 0.86, menuRad: 11.4,
-      perf: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 }
-    },
-    // 典藏兰博基尼 SV（2026-12-25 新增）：车长 4.45、前后轴 z=+1.236 / -1.250 与 lcr 同一套程序轮位，
+    // 典藏兰博基尼 SV（2026-12-25 新增）：车长 4.45、前后轴 z=+1.236 / -1.250，
     // 车壳自带贴地（bodyY 只留 4mm 防闪烁余量），轮径/胎宽沿用兰博那套，性能再抬一档。
     lsv: {
       wheelR: 0.326, wheelRF: 0.306, tireW: 0.276, tireWF: 0.242, rimR: 0.260,
@@ -128,16 +172,21 @@
   // 车辆性能：acc 加速度 / top 极速 / grip 抓地 / yaw 转向 / stab 车身稳定（回正力 + 角度保护）
   const CAR_PERF = {
     sports: { acc: 1.00, top: 1.00, grip: 1.00, yaw: 1.00, stab: 1.00 },
-    g: { acc: 0.92, top: 0.84, grip: 1.06, yaw: 0.94, stab: 1.18 },
+    // 大 G：车身重、极速低是定位，但打舵不能钝，steer 单独给 1.30 的跟手倍率
+    g: { acc: 0.96, top: 0.84, grip: 1.05, yaw: 1.02, stab: 1.16, steer: 1.30 },
     f: { acc: 1.05, top: 1.05, grip: 1.03, yaw: 1.02, stab: 1.06 },
     f488: { acc: 1.16, top: 1.14, grip: 1.15, yaw: 1.07, stab: 1.34 },
+    p1: { acc: 1.22, top: 1.18, grip: 1.20, yaw: 1.09, stab: 1.42 },
+    p1gtr: { acc: 1.24, top: 1.20, grip: 1.22, yaw: 1.10, stab: 1.44 },
+    p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
+    f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
+    sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
     evo: { acc: 1.19, top: 1.165, grip: 1.17, yaw: 1.07, stab: 1.40 },
     hr: { acc: 1.25, top: 1.20, grip: 1.21, yaw: 1.10, stab: 1.42 },
     f1: { acc: 1.28, top: 1.24, grip: 1.26, yaw: 1.12, stab: 1.44 },
-    lcr: { acc: 1.17, top: 1.13, grip: 1.12, yaw: 1.05, stab: 1.40 },
     lsv: { acc: 1.20, top: 1.16, grip: 1.14, yaw: 1.06, stab: 1.40 }
   };
 

@@ -5,7 +5,7 @@
   function buildCar(colorHex) {
     // 已下架车型：老存档/对战同步里停在兰博 / 皮卡 / 战刃时，自动换回当前在售车型。
     carState.model = normalizeRetiredCar(carState.model);
-    if (!CAR_SPEC[carState.model]) carState.model = 'sports';
+    if (!CAR_SPEC[carState.model]) carState.model = 'g';
     if (carGroup) {
       scene.remove(carGroup);
       // 高模几何是所有副本共用的（glbLoad 打了 sharedModel 标记），只释放这台车自己生成的轮子、贴片、灯带等
@@ -15,7 +15,6 @@
     }
     wheels = [];
     evoWheels = [];
-    lcrWheels = [];
     boostFlames = [];
     liveryUniforms.length = 0;
     carArchDeck = null;
@@ -117,14 +116,11 @@
         buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
         evoProcCount = g.children.length;
       }
-    } else if (carState.model === 'lcr') {
-      // 典藏兰博：高模就绪就只用 GLB；没就绪先拿限定兰博车身顶着，下载完自动重建
-      if (!LCR_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'lsv') {
       // 典藏兰博 SV：同一套逻辑，模型没到先用限定兰博车身顶着
       if (!LSV_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
-    } else if (carState.model === 'hr' || carState.model === 'f1') {
-      // 幻刃 / SF-26 没有自己的程序化车身：模型没到先用 EVO 概念壳顶着，加载完立刻重建
+    } else if (carState.model === 'hr' || carState.model === 'f1' || SUPER_CARS[carState.model]) {
+      // 幻刃 / SF-26 / 五台新超跑没有自己的程序化车身：模型没到先用 EVO 概念壳顶着，加载完立刻重建
       if (!thumbModelOf(carState.model).ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 't') {
       buildTesla(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -712,12 +708,12 @@
     }
     carGroup = g;
     if (carState.model === 'evo') attachEvoGLB(g);
-    if (carState.model === 'lcr') attachLcrGLB(g);
     if (carState.model === 'lsv') attachLsvGLB(g);
     if (carState.model === 'g') attachG63GLB(g);
     if (carState.model === 'f488') attachF488GLB(g);
     if (carState.model === 'hr') attachHuanrenGLB(g);
     if (carState.model === 'f1') attachF1GLB(g);
+    if (SUPER_CARS[carState.model]) attachSuperCar(g, SUPER_CARS[carState.model]);
     // 直接挂到场景根：buildWorld 里 scene.add 被临时重定向到 worldGroup，
     // 车一旦被塞进 worldGroup，下次切图 disposeWorld 会把车的几何和材质一起销毁，整车凭空消失
     THREE.Object3D.prototype.add.call(scene, carGroup);

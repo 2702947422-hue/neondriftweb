@@ -276,9 +276,9 @@
 
   // 靠高模的车型 → 它的模型；其余车型是程序车，随时能画
   function thumbModelOf(m) {
-    return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lcr: LCR_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB }[m] || null;
+    return { hr: HR_GLB, f1: F1_GLB, evo: EVO_GLB, lsv: LSV_GLB, g: G63_GLB, f488: F488_GLB }[m] || SUPER_CARS[m] || null;
   }
-  const glbLoaderOf = (m) => ({ f1: loadF1GLB, hr: loadHuanrenGLB, evo: loadEvoGLB, lcr: loadLcrGLB, lsv: loadLsvGLB, g: loadG63GLB, f488: loadF488GLB }[m]);
+  const glbLoaderOf = (m) => SUPER_CARS[m] ? () => loadSuperCar(SUPER_CARS[m]) : ({ f1: loadF1GLB, hr: loadHuanrenGLB, evo: loadEvoGLB, lsv: loadLsvGLB, g: loadG63GLB, f488: loadF488GLB }[m]);
   // 外观 + 模型版本的指纹：和 CAR_THUMBS 里记的一致，就说明预制图可以直接用
   function thumbSig(m) {
     const l = lookResolved(m), glb = thumbModelOf(m);
@@ -469,7 +469,7 @@
     return (await fetch('/__bake', { method: 'POST', body: JSON.stringify(out) })).text();
   }
   // 上次改装后渲染的卡片图：读出来直接用，不必等车模
-  Promise.all(['sports', 'g', 'f', 'f488', 't', 'l', 'f12', 'lsv', 'evo', 'hr', 'f1'].map((m) =>
+  Promise.all(['g', 'f488', 'l', 'f12', 'lsv', 'evo', 'hr', 'f1'].concat(Object.keys(SUPER_CARS)).map((m) =>
     mediaGet('thumb:' + m).then((v) => { if (v && v.sig && v.url && !thumbCache[m]) thumbCache[m] = v; })))
     .then(() => { thumbSaved = true; scheduleThumbs(); });
 

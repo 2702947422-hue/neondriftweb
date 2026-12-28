@@ -26,6 +26,8 @@
     'nd_gate_v1',
     'nd_offline_v1',
     'neondrift.chatpos.v1',
+    'neondrift.dm.v1',       // 私信跟着这台设备的车手编号走，正文从服务器拉
+    'neondrift.cdk.v1',      // 兑换记录各设备各记各的
     'neondrift.cp.v1',
     'neondrift.cp.orders.v1',
     'neondrift.cp.total.v1'
@@ -133,6 +135,7 @@
     backoff: 0,
     saveState: 'idle',      // idle | saving | saved | err
     lastSave: 0,
+    pulledAt: 0,
     lastErr: '',
     canRetry: false,
 
@@ -281,6 +284,20 @@
       // 合并后若本机还有云端没有的进度，静默补存一次；applyKeys 期间不会触发防抖。
       try { this.touch(); } catch (e) {}
       return true;
+    },
+    // 只把地图进度拉回来合并（通关、最快圈、评级、榜单、解锁）：这几样都是取更好的，
+    // 不会像整份恢复那样，拿旧存档盖掉刚赚的游戏币和刚改的涂装。15 秒内不重复拉
+    async pullProgress() {
+      if (!this.token || Date.now() - this.pulledAt < 15000) return;
+      this.pulledAt = Date.now();
+      const r = await this.req({ op: 'authload', token: this.token }, 8000);
+      const cloud = r && r.ok && r.save && r.save.keys, mine = authLocalKeys(), got = {};
+      if (!cloud) return;
+      for (const k of [AK.done, AK.par, AK.grade, AK.board, AK.unlock]) {
+        const v = authMergeKeys({ [k]: mine[k] }, { [k]: cloud[k] })[k];
+        if (v != null && v !== mine[k]) got[k] = v;
+      }
+      if (Object.keys(got).length) this.applyKeys(got);
     },
     setSession(r) {
       this.token = r.token || '';

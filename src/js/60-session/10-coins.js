@@ -5,8 +5,8 @@
   const LS_COIN = 'neondrift.coins.v1';
   const LS_OWN = 'neondrift.owned.v1';
   // 经济：一局干净跑法约 120~340；限定车定价 1,500（跑几局就能买）
-  const CAR_PRICE = { l: 1500, f12: 1500, lcr: 2000, lsv: 2400 };
-  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lcr: 'REVUELTO 典藏', lsv: 'REVUELTO SV 典藏' };
+  const CAR_PRICE = { l: 1500, f12: 1500, lsv: 2400 };
+  const CAR_LABEL = { l: 'AVENTADOR', f12: 'F12 BERLINETTA', lsv: 'REVUELTO SV 典藏' };
   const PAINT_PRICE = { '#f2f5ff': 120, '#15161c': 120, '#8a4bff': 120 };
   const RIM_PRICE = { 1: 160, 2: 200 };
   const RIMTONE_PRICE = { 1: 100, 2: 100 };
@@ -42,12 +42,12 @@
     if (coins < n) return false;
     coins -= n; saveCoins(); paintCoinChip(true); return true;
   }
-  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b];
-  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i];
-  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i];
-  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]);
-  // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁
-  const carUnlocked = (m) => (m !== 'l' && m !== 'f12' && m !== 'lcr' && m !== 'lsv') || (lamboUnlocked() && !!owned.cars[m]);
+  const paintOwned = (b) => !PAINT_PRICE[b] || !!owned.paint[b] || cdkOwn('paint', b);
+  const rimOwned = (i) => !RIM_PRICE[i] || !!owned.rim[i] || cdkOwn('rim', i);
+  const toneOwned = (i) => !RIMTONE_PRICE[i] || !!owned.rimtone[i] || cdkOwn('rimtone', i);
+  const caliperOwned = (i) => !CALIPER_PRICE[i] || !!(owned.caliper && owned.caliper[i]) || cdkOwn('caliper', i);
+  // 限定车双条件：全图通关且每图达标（技）+ 游戏币购买（钱），两条都满足才解锁；兑换码换来的车不看条件
+  const carUnlocked = (m) => !CAR_PRICE[m] || cdkOwn('cars', m) || (lamboUnlocked() && !!owned.cars[m]);
 
   // 两段式确认：先报价格，3.5 秒内再点一次才扣币，避免误触
   let buyArm = { key: '', until: 0 };
@@ -243,7 +243,7 @@
     const all = trackKeys().length;
     const n = doneCount(), f = fastCount();
     const ok = lamboUnlocked();
-    [['l', '限 定 · 兰 博'], ['f12', '限 定 · 法 拉 利']].forEach(([m, name]) => {
+    [['l', '限 定 · 兰 博'], ['f12', '限 定 · 法 拉 利'], ['lsv', '典 藏 · 兰 博 SV']].forEach(([m, name]) => {
       const card = document.querySelector('#models [data-model="' + m + '"]');
       if (!card) return;
       const one = carUnlocked(m);
@@ -546,6 +546,7 @@
     tpSelect(carState.track);
     if (rankOnly(gameMode)) Bots.cast();       // 趁选图的工夫把电脑车手的车造出来
     $('trackPick').classList.add('on');
+    AUTH.pullProgress();                       // 别的设备上新跑的成绩，趁这时候拉过来
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
   }
 

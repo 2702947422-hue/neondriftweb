@@ -66,6 +66,7 @@
     }
 
     updateCarVisual(dt);
+    updateWrongWay(dt);
     updateSmoke(dt);
     ageSkid(dt);
     updateSparks(dt);

@@ -1,0 +1,99 @@
+  /* ================= 设置页：自定义键位、兑换码 ================= */
+  .keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:520px;}
+  .keyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 12px;border-radius:11px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.84);}
+  .keyrow span{white-space:nowrap;}
+  .keycap,.keyreset{font:inherit;font-size:12px;cursor:pointer;border-radius:9px;color:#dff6ff;}
+  .keycap{min-width:84px;padding:6px 10px;white-space:nowrap;background:rgba(93,243,255,.1);border:1px solid rgba(93,243,255,.3);}
+  .keycap:hover{background:rgba(93,243,255,.2);}
+  .keycap.listen{color:#06121a;background:var(--cyan);border-color:var(--cyan);}
+  .keyfoot{display:flex;align-items:center;gap:12px;margin-top:10px;max-width:520px;}
+  .keyfoot em{font-style:normal;font-size:12px;line-height:1.5;color:rgba(255,255,255,.6);}
+  .keyfoot em.bad,.cdkmsg.bad{color:#ffaaaa;}
+  .keyreset{flex:none;padding:7px 14px;color:rgba(255,255,255,.84);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);}
+  .keyreset:hover{background:rgba(255,255,255,.14);}
+
+  .cdkrow{display:flex;gap:9px;max-width:360px;}
+  #cdkInput{flex:1;min-width:0;padding:9px 13px;border-radius:11px;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    color:#eaf6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);}
+  #cdkInput::placeholder{color:rgba(255,255,255,.42);}
+  #cdkBtn{padding:9px 20px;border-radius:11px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#0b1620;background:var(--cyan);}
+  #cdkBtn:hover{background:#a9f8ff;}
+  .cdkmsg{margin:8px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.6);}
+  .cdkmsg.ok{color:#8ff0bb;}
+  .keycap:focus-visible,.keyreset:focus-visible,#cdkInput:focus-visible,#cdkBtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  @media (max-width:640px){.keygrid{grid-template-columns:1fr;} .keygrid,.cdkrow{margin-right:16px;}}
+
+  /* ================= 比赛中：逆行提示 ================= */
+  #wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-8px);visibility:hidden;z-index:6;display:flex;align-items:center;gap:10px;
+    padding:9px 22px 9px 16px;border-radius:12px;white-space:nowrap;color:#fff;background:rgba(176,16,32,.92);opacity:0;pointer-events:none;
+    transition:opacity .16s,transform .16s,visibility .16s;}
+  #wrongWay.on{opacity:1;visibility:visible;transform:translate(-50%,0);}
+  #wrongWay b{font-size:20px;line-height:1;}
+  #wrongWay span{font-size:17px;font-weight:700;letter-spacing:.12em;}
+  #wrongWay em{font-style:normal;font-size:13px;color:rgba(255,255,255,.86);}
+  body.mob #wrongWay{top:calc(60px + env(safe-area-inset-top));padding:7px 14px;}
+  body.mob #wrongWay span{font-size:14px;}
+  body.mob #wrongWay em{display:none;}
+
+  /* ================= 选图页：屏幕够大时标题和底栏固定，只滚动地图卡片 ================= */
+  @media (min-width:901px) and (min-height:640px){
+    #trackPick{overflow:hidden;align-items:center;padding-top:16px;padding-bottom:16px;}
+    #trackPick .tpcard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(5,auto) minmax(0,1fr) auto;
+      width:min(1140px,100%);max-width:1140px;max-height:calc(100vh - 32px);margin:0;padding:22px 26px 20px !important;overflow:hidden;}
+    #trackPick .tpcard>*{grid-column:1/-1;}
+    #trackPick .tpcard>h1{font-size:32px !important;margin:4px 0 0;}
+    #trackPick .tpick{grid-row:6;grid-auto-rows:max-content;align-content:start;margin-top:12px;padding:3px;overflow-y:auto;scrollbar-width:none;}
+    #trackPick .tpick::-webkit-scrollbar{width:0;height:0;}
+    #trackPick .tpLaps{grid-row:7;grid-column:1;margin-top:14px;}
+    #trackPick .tpLaps em{display:none;}
+    #trackPick .tpfoot{grid-row:7;grid-column:2;margin:14px 0 0 14px;}
+  }
+  /* 小屏整页滚动，发车按钮一直贴在底部 */
+  @media (max-width:900px),(max-height:639px){
+    #trackPick .tpfoot{position:sticky;bottom:-24px;z-index:2;margin-bottom:-24px;padding:10px 0 16px;background:#0d0818;}   /* 24px 是卡片内边距 */
+    #trackPick .tpfoot .btn{padding-left:10px;padding-right:10px;white-space:nowrap;letter-spacing:.04em;}
+    #trackPick .tpfoot .btn *{letter-spacing:.02em;}
+  }
+  @media (min-width:640px) and (max-width:900px){
+    #trackPick .tpick{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+
+  /* ================= 主页好友名单、私信 ================= */
+  #friChip b{margin-left:3px;font-variant-numeric:tabular-nums;}
+  #friChip.has b{color:#6ef0a8;}
+  #homeFri{position:fixed;inset:0;z-index:77;display:none;place-items:center;padding:20px;}
+  #homeFri.on{display:grid;}
+  #homeFri .fcmask{position:absolute;inset:0;background:rgba(2,1,8,.62);}
+  .hfbox{position:relative;width:min(380px,100%);max-height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;gap:12px;padding:18px;
+    border-radius:16px;background:#150d26;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.6);}
+  .hfhead{display:flex;align-items:baseline;gap:10px;}
+  .hfhead b{font-size:18px;color:#fff;}
+  .hfhead span{font-size:12.5px;color:rgba(255,255,255,.66);}
+  .hfhead button{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;font-size:18px;line-height:1;color:#fff;background:rgba(255,255,255,.08);cursor:pointer;}
+  #homeFriList{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;max-height:none;}
+  #homeFriList:empty{display:none;}
+  #homeFriList .fri{width:100%;font:inherit;text-align:left;color:inherit;border:0;cursor:pointer;}
+  #homeFriList .fri:hover{background:rgba(255,255,255,.1);}
+  #homeFriEmpty{margin:4px 0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.66);}
+  .hffoot{display:flex;gap:8px;}
+  .hffoot .mini{flex:1;padding:10px 8px;font-size:13px;}
+
+  #chat.dmlist .cfoot{display:none;}
+  .dmbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .dmbar b{font-size:14px;color:#fff;}
+  .dmbar button{font:inherit;font-size:12px;padding:5px 10px;border:0;border-radius:8px;color:#dff6ff;background:#2b2440;cursor:pointer;}
+  .dmconv{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:3px 10px;width:100%;padding:10px 12px;text-align:left;font:inherit;
+    color:#fff;border:0;border-radius:11px;background:rgba(255,255,255,.05);cursor:pointer;}
+  .dmconv:hover{background:rgba(93,243,255,.13);}
+  .dmconv i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.26);}
+  .dmconv.on i{background:#4df0a8;}
+  .dmconv b,.dmconv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dmconv b{font-size:13.5px;font-weight:600;}
+  .dmconv time{font-size:11px;color:rgba(255,255,255,.5);}
+  .dmconv span{grid-column:2;font-size:12px;color:rgba(255,255,255,.62);}
+  .dmconv u{min-width:18px;padding:1px 5px;border-radius:9px;text-align:center;text-decoration:none;font-size:11px;font-weight:700;color:#fff;background:#e0306e;}
+  .msg.wait span{opacity:.6;}
+  .msg.fail span{background:rgba(255,80,90,.2);}
+  .msg button{font:inherit;font-size:11px;padding:0;border:0;background:none;color:#ffaaaa;text-decoration:underline;cursor:pointer;}
+  .dmconv:focus-visible,.dmbar button:focus-visible,.hfbox button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;}

@@ -1,5 +1,5 @@
   /* ---- 通用向下滑杆：任何容器内容超过一页都会自动生成一根可以拖的滑杆 ---- */
-  const SBAR_SEL = '#mpanes, #mpanes .mpane.on, .drvside, .card, .ranklist, .soclist, #trackPick';
+  const SBAR_SEL = '#mpanes, #mpanes .mpane.on, .drvside, .card, .ranklist, .soclist, #trackPick, .tpick';
   const sbarItems = [];
   let sbarTimer = 0;
   let sbarRaf = 0;
@@ -102,12 +102,14 @@
     sbarRacing = racing;
     // 切页后旧面板的滑杆要收起来，否则会在同一位置越叠越多
     const next = new Map();
+    const picking = $('trackPick').classList.contains('on');
     for (const el of document.querySelectorAll(SBAR_SEL)) {
       const it = sbarMake(el);
       const r = el.getBoundingClientRect();
       if (r.width <= 60 || r.height <= 80) continue;
       const scr = el.closest('.screen');
       if (scr && !scr.classList.contains('on')) continue;
+      if (picking && scr && scr.id === 'menu') continue;          // 选图页盖在主菜单上，下面的滑杆别透上来
       const max = el.scrollHeight - el.clientHeight;
       if (max < 10) continue;
       const oy = getComputedStyle(el).overflowY;

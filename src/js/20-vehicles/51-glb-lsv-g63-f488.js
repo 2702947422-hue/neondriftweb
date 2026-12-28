@@ -1,102 +1,3 @@
-  /* ===== 兰博基尼 REVUELTO 典藏版：2026-12-23 替换的 HD 烘焙车身（约 29 万面 / 4K 底色 + 2K 法线） =====
-     离线处理：丢弃四个独立轮节点（统一走游戏程序轮与改装件），车长归一到 4.45、贴地、车头 +Z，
-     gltfpack 减面 35% + 量化，法线转 q92 JPEG，包体约 11MB。同源 pub/lcr_rev.glb。 */
-  const LCR_GLB = { url: mediaURL('lcr_rev.glb'), ready: null, failed: false, loading: false, tries: 0 };
-  let lcrWheels = [];   // 兼容旧逻辑：新车包无自带轮节点，始终为空
-  const LCR_MAT = {};
-  function lcrMat(src) {
-    if (LCR_MAT.body) return LCR_MAT;
-    let map = null, nmap = null;
-    if (src) src.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      if (!map && o.material.map) map = o.material.map;
-      if (!nmap && o.material.normalMap) nmap = o.material.normalMap;
-    });
-    if (map) {
-      try {
-        map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = 8;
-        map.wrapS = THREE.ClampToEdgeWrapping; map.wrapT = THREE.ClampToEdgeWrapping;
-        map.minFilter = THREE.LinearMipmapLinearFilter;
-        map.magFilter = THREE.LinearFilter;
-        map.generateMipmaps = true;
-        // 4K 烘焙底色里有压缩颗粒/细砂感。只做不到 1px 的极轻高斯柔化，
-        // 压掉漆面噪点，同时保留灯腔、接缝和拉花边缘；不处理 normalMap，避免把结构起伏抹平。
-        const srcImg = map.image;
-        if (srcImg && srcImg.width >= 2048) {
-          const cv = document.createElement('canvas');
-          cv.width = srcImg.width; cv.height = srcImg.height;
-          const ctx = cv.getContext('2d');
-          ctx.filter = 'blur(0.55px)';
-          ctx.drawImage(srcImg, 0, 0, cv.width, cv.height);
-          map.image = cv;
-        }
-        map.needsUpdate = true;
-      } catch (e) {}
-    }
-    if (nmap) {
-      try {
-        nmap.anisotropy = 8;
-        nmap.wrapS = THREE.ClampToEdgeWrapping; nmap.wrapT = THREE.ClampToEdgeWrapping;
-        nmap.minFilter = THREE.LinearMipmapLinearFilter;
-        nmap.magFilter = THREE.LinearFilter;
-        nmap.generateMipmaps = true;
-        nmap.needsUpdate = true;
-      } catch (e) {}
-    }
-    // 整壳烘焙图集：漆面、玻璃、碳件、内饰全在图里，单材质 + 清漆层拉出镜面；
-    // 法线贴图保留接缝/进气槽/灯腔的细微起伏。源模型是双面导出，用 DoubleSide 避免内腔漏面。
-    LCR_MAT.body = new THREE.MeshPhysicalMaterial({
-      map: map || null, normalMap: nmap || null,
-      normalScale: new THREE.Vector2(0.16, 0.16),
-      color: 0xffffff, metalness: 0.46, roughness: 0.14,
-      clearcoat: 1.0, clearcoatRoughness: 0.020, envMapIntensity: 1.86, side: THREE.DoubleSide
-    });
-    return LCR_MAT;
-  }
-  function loadLcrGLB() {
-    if (LCR_GLB.ready || LCR_GLB.loading) return;
-    // 早期触发时 GLTFLoader 偶尔还没挂到 THREE 上（脚本解析顺序 / 缓存），等一下再试
-    if (!THREE.GLTFLoader) { setTimeout(loadLcrGLB, 700); return; }
-    if (LCR_GLB.failed) { if (LCR_GLB.tries >= 3) return; LCR_GLB.failed = false; }
-    LCR_GLB.tries++;
-    LCR_GLB.loading = true;
-    glbLoad(LCR_GLB, (gltf) => {
-      const src = gltf.scene;
-      const M = lcrMat(src);
-      src.traverse((o) => {
-        if (!o.isMesh) return;
-        o.material = M.body;
-        o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
-      });
-      LCR_GLB.ready = src; LCR_GLB.loading = false;
-      try { scheduleThumbs(); } catch (e) {}
-      if (carState.model === 'lcr') {
-        buildCar(carState.color);
-        if (carGroup) {
-          carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
-          carGroup.rotation.set(0, carState.yaw, 0);
-        }
-        try { showSig = ''; syncShowCar(); } catch (e) {}
-      }
-    }, () => {
-      LCR_GLB.failed = true; LCR_GLB.loading = false;
-      // 慢链路 / 首次拉取失败：1.5 秒后再试，最多 3 次
-      if (LCR_GLB.tries < 3) setTimeout(loadLcrGLB, 1500);
-    });
-  }
-  // 车漆色 = 乘在图集上的颜色：原图是灰漆，白色即原厂；换色只压暗、不会盖掉玻璃与碳件
-  function applyLcrPaint() {
-    if (carState.model !== 'lcr' || !LCR_MAT.body) return;
-    const g = glossVal(carState.bodyGloss == null ? 1 : carState.bodyGloss);
-    LCR_MAT.body.color.set(carState.color || '#ffffff');
-    // 高光泽档压到接近镜面清漆：法线只保留接缝/灯腔起伏，避免烘焙压缩颗粒被清漆反射放大成噪点。
-    LCR_MAT.body.normalScale.set(0.10 + 0.08 * (1 - g), 0.10 + 0.08 * (1 - g));
-    LCR_MAT.body.roughness = 0.27 - 0.15 * g;
-    LCR_MAT.body.clearcoatRoughness = 0.070 - 0.054 * g;
-    LCR_MAT.body.envMapIntensity = 1.12 + 0.76 * g;
-    LCR_MAT.body.needsUpdate = true;
-  }
   /* ===== 典藏兰博基尼 SV：2026-12-25 新增的第二台兰博高模 =====
      源模型是 Z 向上、车头朝 -X 的 FBX 导出：离线已在根节点把坐标转成 Y 向上 / 车头 +Z，
      按前后轴对齐到 z=+1.236 / -1.250、车底贴地（车长约 4.45），内嵌贴图后减面到 45% 量化打包。
@@ -171,7 +72,6 @@
     if (!LSV_GLB.ready) { loadLsvGLB(); return; }
     const olds = [];
     g.traverse((o) => { if (o.userData && o.userData.lsvGLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.lsvGLB) olds.push(o); });
     for (const o of olds) { if (o.parent) o.parent.remove(o); }
     const wrap = new THREE.Group();
     const clone = LSV_GLB.ready.clone(true);
@@ -261,7 +161,6 @@
     if (!G63_GLB.ready) { loadG63GLB(); return; }
     const olds = [];
     g.traverse((o) => { if (o.userData && o.userData.g63GLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.g63GLB) olds.push(o); });
     for (const o of olds) { if (o.parent) o.parent.remove(o); }
     const wrap = new THREE.Group();
     wrap.add(G63_GLB.ready.clone(true));
@@ -346,7 +245,6 @@
     if (!F488_GLB.ready) { loadF488GLB(); return; }
     const olds = [];
     g.traverse((o) => { if (o.userData && o.userData.f488GLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.f488GLB) olds.push(o); });
     for (const o of olds) { if (o.parent) o.parent.remove(o); }
     const wrap = new THREE.Group();
     wrap.add(F488_GLB.ready.clone(true));
@@ -359,79 +257,3 @@
     for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
     try { applyF488Paint(); } catch (e) {}
   }
-
-  function attachLcrGLB(g) {
-    if (!LCR_GLB.ready) { loadLcrGLB(); return; }
-    const olds = [];
-    g.traverse((o) => { if (o.userData && o.userData.lcrGLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.lcrGLB) olds.push(o); });
-    for (const o of olds) { if (o.parent) o.parent.remove(o); }
-    // 注意：只能隐藏程序化「网格」，不能把整组子节点（carShell 等）关掉——
-    // GLB 就挂在 carShell 里面，关掉整组会把模型一起藏了（第一次就踩了这个坑）
-    const wrap = new THREE.Group();
-    const clone = LCR_GLB.ready.clone(true);
-    wrap.add(clone);
-    // 车身壳体按 bodyY 降低，程序轮/阴影/物理轴不动；默认保留 4mm 离地防闪烁余量。
-    wrap.position.set(0, Number.isFinite(CAR_SPEC.lcr.bodyY) ? CAR_SPEC.lcr.bodyY : 0.004, 0);
-    wrap.userData.lcrGLB = true;
-    let host = g;
-    if (carShell) { let p = carShell; while (p) { if (p === g) { host = carShell; break; } p = p.parent; } }
-    host.add(wrap);
-    // 自带轮节点一律不转：旧包 w00..w11 是硬切出来的（胎肩撕裂/卡钳连带），Revuelto 包
-    // 虽有干净的 wheel_FL..RR，但为了和 EVO 共用轮毂样式/色调/卡钳改装，同样隐藏，
-    // 车轮统一走游戏程序化轮毂。车身网格内烘焙的刹车盘/卡钳由程序轮深色鼓遮挡。
-    lcrWheels = [];
-    clone.traverse((o) => {
-      if (o.name && /^(w[01][01]|wheel_(FL|FR|RL|RR)(_mesh)?)$/.test(o.name)) o.visible = false;
-    });
-    for (const w of wheels) { if (w.pivot) w.pivot.visible = true; }
-
-    // Revuelto 车包在轮腔内侧烘了一圈车漆色的“内壁片”，程序轮比原厂薄，
-    // 从车后就能看到这些偏黄/铜色的碎面，左右形状还不一样。给两个后轮各加一段
-    // 哑黑轮腔护圈盖住它：半径比胎大 10%，角度只取轮后下方→后上方，
-    // 不横穿胎底、不下探到地面，左右同一套参数只镜像 x。
-    try {
-      if (!g.userData.lcrRearArch) {
-        g.userData.lcrRearArch = true;
-        const archDark = new THREE.MeshStandardMaterial({ color: 0x070809, roughness: 0.95, metalness: 0.02, envMapIntensity: 0.06, side: THREE.DoubleSide });
-        const makeArc = (rIn, width, t0, t1, segs) => {
-          const pos = []; const idx = [];
-          for (let i = 0; i <= segs; i++) {
-            const t = t0 + (t1 - t0) * (i / segs);
-            const y = Math.cos(t) * rIn, z = Math.sin(t) * rIn;
-            pos.push(-width / 2, y, z, width / 2, y, z);
-          }
-          for (let i = 0; i < segs; i++) {
-            const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-            idx.push(a, b, c, b, d, c);
-          }
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          geo.setIndex(idx); geo.computeVertexNormals();
-          return geo;
-        };
-        for (const w of wheels) {
-          if (w.front) continue;
-          const c = new THREE.Vector3();
-          w.pivot.getWorldPosition(c);
-          g.worldToLocal(c);
-          const arc = new THREE.Mesh(makeArc(w.r * 1.10, w.r * 0.92, Math.PI * 1.18, Math.PI * 1.62, 20), archDark);
-          arc.name = 'lcr_rear_arch';
-          arc.position.copy(c);
-          arc.castShadow = false; arc.receiveShadow = false;
-          g.add(arc);
-        }
-      }
-    } catch (eArch) { console.warn('LCR rear arch skipped', eArch); }
-    const inWrap = (o) => { let p = o; while (p) { if (p === wrap) return true; p = p.parent; } return false; };
-    const inWheel = (o) => { let p = o; while (p) { if (p.userData && p.userData.wheel) return true; p = p.parent; } return false; };
-    g.traverse((o) => {
-      if (!o.isMesh || inWrap(o) || inWheel(o)) return;
-      if (o === carShadow || o === bellyShadow) return;
-      o.visible = false;
-    });
-    g.userData.lcrGLB = true;
-    applyModelPaints();
-    if (typeof showSig !== 'undefined') { try { showSig = ''; syncShowCar(); } catch (e) {} }
-  }
-

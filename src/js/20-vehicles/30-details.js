@@ -286,10 +286,14 @@
     evo: { w: 0.30, noFront: true, noRear: true, rearK: 0.58 },
     hr: { w: 0.30, noFront: true, noRear: true },      // 幻刃：同壳型，前后牌照都不挂
     f1: { w: 0.30, noFront: true, noRear: true },      // SF-26：F1 本来不挂牌照
-    lcr: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博：前后牌照都不挂
     lsv: { w: 0.30, noFront: true, noRear: true },   // 典藏兰博 SV：同样不挂牌照
     g: { w: 0.32, noFront: true, noRear: true },     // G63 高模：前后牌照不挂
     f488: { w: 0.30, noFront: true, noRear: true },  // 488 Pista 高模：前后牌照不挂
+    p1: { w: 0.30, noFront: true, noRear: true },    // 以下五台：车模自带尾标，不叠游戏牌照
+    p1gtr: { w: 0.30, noFront: true, noRear: true },
+    p911: { w: 0.30, noFront: true, noRear: true },
+    f80: { w: 0.30, noFront: true, noRear: true },
+    sf90: { w: 0.30, noFront: true, noRear: true },
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

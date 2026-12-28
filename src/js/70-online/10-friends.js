@@ -253,6 +253,12 @@
       setTimeout(() => { if (FRI.cur) openFriCard(FRI.cur); }, 900);
     });
     const cp = $('fcCopyCode'); if (cp) cp.addEventListener('click', friCopyCode);
+    $('fcDM').addEventListener('click', () => {
+      const pid = FRI.cur;
+      closeFriCard();
+      closeHomeFri();
+      dmOpen(pid);
+    });
     const rj = $('fcRoomJoin'); if (rj) rj.addEventListener('click', friJoinRoom);
     const del = $('fcDel'); if (del) del.addEventListener('click', friDel);
   }
@@ -323,6 +329,48 @@
     });
     const empty = $('friendEmpty');
     if (empty) empty.style.display = SOCIAL.friends.length ? 'none' : '';
+    paintHomeFri();
+  }
+
+  /* ===== 主页顶栏的好友入口：快捷名单，点人打开资料卡 ===== */
+  function paintHomeFri() {
+    const list = SOCIAL.friends, online = list.filter((f) => f.online || f.room).length;
+    setText($('friChipN'), String(list.length));
+    $('friChip').classList.toggle('has', online > 0);
+    if (!$('homeFri').classList.contains('on')) return;
+    setText($('hfCount'), online + ' 人在线 · 共 ' + list.length + ' 人');
+    $('homeFriEmpty').hidden = !!list.length;
+    $('homeFriList').replaceChildren(...list.map((f) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fri' + (f.room ? ' room' : (f.online ? ' on' : ''));
+      b.innerHTML = '<span class="dot"></span><span class="nm"></span><span class="st"></span><span class="go">›</span>';
+      b.children[1].textContent = f.name || '车手';
+      b.children[2].textContent = f.room ? '房间 ' + f.room : (f.online ? '在线' : '离线');
+      b.addEventListener('click', () => openFriCard(f.pid));
+      return b;
+    }));
+  }
+  function openHomeFri() {
+    $('homeFri').classList.add('on');
+    $('homeFri').setAttribute('aria-hidden', 'false');
+    paintHomeFri();
+    socialTick(true);
+    Sfx.blip(660, 0.07, 0.05, 'sine', 0);
+  }
+  function closeHomeFri() {
+    $('homeFri').classList.remove('on');
+    $('homeFri').setAttribute('aria-hidden', 'true');
+  }
+  function bindHomeFri() {
+    $('friChip').addEventListener('click', openHomeFri);
+    $('homeFri').addEventListener('click', (e) => { if (e.target.dataset.hf === 'close') closeHomeFri(); });
+    $('hfCopyCode').addEventListener('click', copyMyCode);
+    $('hfManage').addEventListener('click', () => { closeHomeFri(); showPane('versus'); });
+  }
+  function copyMyCode() {
+    if (!SOCIAL.code) { toast('好友码还在同步，稍等一下'); return; }
+    copyText(SOCIAL.code, '好友码 ' + SOCIAL.code + ' 已复制');
   }
 
   function paintInviteBar() {
@@ -462,8 +510,6 @@
       });
     }
     const btnCopy = $('btnCopyFriend');
-    if (btnCopy) btnCopy.addEventListener('click', () => {
-      if (!SOCIAL.code) { toast('好友码还在同步，稍等一下'); return; }
-      copyText(SOCIAL.code, '好友码 ' + SOCIAL.code + ' 已复制');
-    });
+    if (btnCopy) btnCopy.addEventListener('click', copyMyCode);
+    bindHomeFri();
   }

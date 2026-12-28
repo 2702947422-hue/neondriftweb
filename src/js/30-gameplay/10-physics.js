@@ -58,6 +58,7 @@
     const topMax = PHYS.maxSpeed * perf.top;
 
     // 方向键：D / → 向右转（屏幕右），A / ← 向左转
+    const steerK = perf.steer || 1;          // 打舵快慢（大 G 这类高重心车调快，不然入弯总慢半拍）
     // 键盘是 -1/0/1；手机轮盘给模拟量 steerAxis（左推为正），推多少转多少
     // 轮盘推量先做一层时间平滑：拇指快速抖动不会立刻打进转向，约 0.1 秒跟到八成
     if (typeof input.steerAxisT === 'number') {
@@ -65,13 +66,13 @@
       // 打舵方向（含反向打舵）跟得紧，回正稍缓：入弯不拖，松手不甩
       const sameDir = tgt * cur > 0;
       const wantMore = sameDir && Math.abs(tgt) > Math.abs(cur);
-      const rate = (wantMore || !sameDir) ? 24 : 15;
+      const rate = ((wantMore || !sameDir) ? 24 : 15) * steerK;
       input.steerAxis += (tgt - cur) * Math.min(1, dt * rate);
       if (Math.abs(input.steerAxis - tgt) < 0.004) input.steerAxis = tgt;
     }
     const axIn = input.steerAxis || 0;
     const steerIn = axIn ? -axIn : ((input.right ? -1 : 0) + (input.left ? 1 : 0));
-    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)));
+    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)) * steerK);
 
     const hb = input.hand && racing;
     const speed = Math.hypot(c.vel.x, c.vel.z);
@@ -106,11 +107,17 @@
     }
     // --- 起步弹射：发车后双击前进键，向前急速窜出 ---
     if (c.launchCd > 0) c.launchCd -= dt;
+    if (c.airBurstCd > 0) c.airBurstCd -= dt;
+    if (c.landWin > 0) c.landWin -= dt;
     if (racing && input.up && !c.prevUp) {
       const tapNow = performance.now() / 1000;
       const sinceGo = performance.now() - (race.totalStart || 0);
       if (sinceGo < 5200 && Math.abs(c.vLong) < 28 && c.launchCd <= 0 && tapNow - c.upTapAt < 0.36) {
         startLaunch();
+        c.upTapAt = -9;
+      } else if (airBurstReady(c) && tapNow - c.upTapAt < 0.36) {     // 腾空 / 落地瞬间双击，直接喷一发
+        startBurst();
+        c.airBurstCd = 1.1;
         c.upTapAt = -9;
       } else {
         c.upTapAt = tapNow;
@@ -130,12 +137,12 @@
     } else if (racing && input.down) {
       accel -= vLong > 0.3 ? PHYS.brake : PHYS.reverse;
     }
-    if (bursting) accel += PHYS.burstAccel * (0.5 + 0.5 * (c.burstT / Math.max(0.01, c.burstDur)));
     if (launching) accel += PHYS.launchAccel * (0.35 + 0.65 * (c.launchT / Math.max(0.01, c.launchDur)));
     if (THEME.air) {                          // 有高差的新图：空中轮胎不吃力，下坡推、上坡拖
       if (c.airH > 0.15) accel *= 0.35;
       else if (racing && Math.abs(vLong) > 2) accel -= 12 * (c.roadSlope || 0) * (f.x * (c.roadTX || 0) + f.z * (c.roadTZ || 0));
     }
+    if (bursting) accel += PHYS.burstAccel * (0.5 + 0.5 * (c.burstT / Math.max(0.01, c.burstDur)));   // 喷气不靠轮胎，腾空时也是全推力
     vLong += accel * dt;
     vLong -= vLong * Math.abs(vLong) * PHYS.drag * dt;
     if (!input.up && !input.down && !bursting && !launching) vLong -= vLong * 0.55 * dt;
@@ -275,8 +282,13 @@
     }
     const drop = climb - vy, t = c.airT || 0;
     c.pos.y = road; c.vy = climb; c.airH = 0; c.airT = 0;
+    // 过坡顶时一两帧的离缝不算飞起来，不给喷气窗口
+    if (t >= 0.14) c.landWin = 0.34 + Math.min(0.34, Math.max(0, drop) * 0.07);
     if (t > 0.34 && race.state === 'race') TrackFun.land(c, t, drop);
   }
+
+  // 现在双击前进能不能喷气：真的离地了，或者刚落地
+  const airBurstReady = (c) => (c.airT >= 0.1 || c.landWin > 0) && !(c.airBurstCd > 0);
 
   // 起步弹射：一记瞬时推背 + 短促高扭推进
   function startLaunch() {
@@ -310,7 +322,7 @@
     toast('弹 射 起 步');
   }
 
-  // E 键放一桶：只有赛道上、并且有库存时才动
+  // 放一桶（默认 E 键）：只有赛道上、并且有库存时才动
   function useNitroCan() {
     if (race.state !== 'race') return;
     const c = carState;

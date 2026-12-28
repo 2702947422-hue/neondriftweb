@@ -95,7 +95,7 @@
   // 自己的名片：车、人物、头衔。车库里预览未解锁的车时，报的仍是真正选中的那台
   const inRoomGarage = () => !!NET.room && race.state === 'menu' && $('menu').classList.contains('on');
   function carInfo() {
-    const model = garagePreview ? (garagePrevModel || 'sports') : carState.model;
+    const model = garagePreview ? (garagePrevModel || 'g') : carState.model;
     return { name: displayName(), model, color: garagePreview ? lookResolved(model).color : carState.color,
       look: lookCode(), title: driverTitle(), busy: inRoomGarage() };
   }

@@ -4,6 +4,8 @@
      作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装、氮气焰色。 */
   const EVO_TINTS = [
     { hex: '#ffffff', name: '原 厂 涂 装', only: ['hr', 'f1'] },
+    { hex: '#ff6a00', name: '火 山 橙', only: ['p1'] }, { hex: '#f2c319', name: '原 厂 亮 黄', only: ['p1gtr'] },
+    { hex: '#cf1622', name: '卫 红', only: ['p911'] }, { hex: '#d6111c', name: '罗 索 红', only: ['f80'] }, { hex: '#e61c24', name: '亮 法 拉 利 红', only: ['sf90'] },
     { hex: '#eef1f5', name: '银 白' }, { hex: '#f6f1ff', name: '真 珠 白' },
     { hex: '#0f1114', name: '哑 光 黑' }, { hex: '#d6dbe2', name: '钢 灰' },
     { hex: '#2a2e35', name: '石 墨 灰' }, { hex: '#cc1620', name: '赛 红' },
@@ -37,12 +39,24 @@
       m.needsUpdate = true;
     }
   }
+  // 高模车的改装说明：[标题, 车型说明, 车漆色怎么起作用]
+  const TUNE_INFO = {
+    hr: ['幻 刃', '幻刃是独立整壳高模（原厂彩色涂装）', '默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响）'],
+    f1: ['S F - 2 6', 'SF-26 是独立整车高模', '默认保留原厂涂装，选任一款车漆色会给车身染色'],
+    f488: ['4 8 8 P I S T A', '488 Pista 是独立高模'],
+    g: ['G 63 A M G', 'G63 AMG 是独立高模'],
+    lsv: ['典 藏 兰 博 S V', '典藏兰博 SV 是独立整壳高模'],
+    p1: ['迈 凯 伦 P 1', '迈凯伦 P1 是独立整壳高模'],
+    p1gtr: ['迈 凯 伦 P 1 G T R', '迈凯伦 P1 GTR 是独立整壳高模', '车漆色只改底漆（原厂赛道涂装贴花会保留）'],
+    p911: ['9 1 1 G T 3 R S', '911 GT3 RS 是独立整壳高模', '车漆色只改红色底漆（黑色机盖、碳纤空力件和原厂贴花会保留）'],
+    f80: ['F 8 0', '法拉利 F80 是独立整壳高模', '车漆色只改罗索红底漆（碳纤空力件与黑色饰件保留）'],
+    sf90: ['S F 9 0 X X', '法拉利 SF90 XX Stradale 是独立整壳高模', '车漆色只改车身漆面（碳纤机盖、碳纤空力件与黑色饰件保留）']
+  };
   function paintEvoTune() {
     const box = $('evoTuneBox');
     if (!box) return;
     const evo = isEvoCar();
-    const lcr = carState.model === 'lcr' || carState.model === 'lsv' || carState.model === 'g' || carState.model === 'f488' || carState.model === 'f1';
-    const baked = evo || lcr;
+    const info = TUNE_INFO[carState.model], baked = evo || !!info;
     box.style.display = baked ? 'block' : 'none';
     ['tunePaintBox', 'tuneWingBox', 'tuneHoodBox', 'tuneDecalBox'].forEach((id) => {
       const el = $(id);
@@ -55,21 +69,11 @@
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
     const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (carState.model === 'f488') ? '4 8 8 P I S T A · 车 漆 色 ' : (carState.model === 'g') ? 'G 63 A M G · 车 漆 色 ' : (carState.model === 'lsv') ? '典 藏 兰 博 S V · 车 漆 色 ' : (carState.model === 'f1') ? 'S F - 2 6 · 车 漆 色 ' : (carState.model === 'hr') ? '幻 刃 · 车 漆 色 ' : (lcr ? '典 藏 兰 博 · 车 漆 色 ' : 'E V O 专 属 · 车 漆 色 ');
+    if (lb) lb.firstChild.nodeValue = (info ? info[0] : 'E V O 专 属') + ' · 车 漆 色 ';
     const hint = $('evoTuneHint');
-    if (hint) hint.textContent = (carState.model === 'hr')
-      ? '幻刃是独立整壳高模（原厂彩色涂装）：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给整车染色（碳纤件不受影响），光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (carState.model === 'f1')
-      ? 'SF-26 是独立整车高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；默认保留原厂涂装，选任一款车漆色会给车身染色，光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (carState.model === 'f488')
-      ? '488 Pista 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (carState.model === 'g')
-      ? 'G63 AMG 是独立高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (carState.model === 'lsv')
-      ? '典藏兰博 SV 是独立整壳高模：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : (lcr
-      ? '典藏兰博是整壳高模 + 原厂图集：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；车漆色、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : 'EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。');
+    if (hint) hint.textContent = info
+      ? info[1] + '：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；' + (info[2] || '车漆色') + '、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
+      : 'EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。';
     if (!baked) return;
     const wrap = $('evoSwatches');
     if (wrap && !wrap.__built) {
@@ -131,7 +135,7 @@
   // 取消本车全部改装：所有档位回到出厂值，并把这台车的改装存档清掉
   function resetAllLook() {
     const m = carState.model;
-    const top = (m === 'evo' || m === 'lcr' || m === 'lsv' || m === 'g');
+    const top = BAKED_CARS.includes(m);
     carState.color = factoryColor(m);
     carState.solid = 0;
     carState.decal = 'none';
@@ -237,7 +241,7 @@
   }
 
   // 典藏车（EVO 等）不参与轮毂付费：直接可用
-  const rimFree = () => ['evo','hr','lcr','lsv','g','f488'].includes(carState.model);
+  const rimFree = () => BAKED_CARS.includes(carState.model);
   function buildRimUI() {
     buildLightUI();
     syncLightUI();

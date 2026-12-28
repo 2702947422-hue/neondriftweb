@@ -90,7 +90,7 @@
       if (camViewDef.id === 'hood') {
         // 前保险杠机位：轴位 + 前悬估算，避免把相机塞进驾驶舱被不透明车壳挡住。
         const axleF = carSpec && carSpec.axleF != null ? carSpec.axleF : 1.43;
-        const frontDist = axleF + 0.74;
+        const frontDist = carSpec && carSpec.hoodZ != null ? carSpec.hoodZ : axleF + 0.74;
         desiredX = c.pos.x + f.x * frontDist + r.x * lean * 0.12 + sx * 0.22;
         desiredZ = c.pos.z + f.z * frontDist + r.z * lean * 0.12 + sz * 0.22;
         desiredY = (c.pos.y || 0) + 0.98 + sy * 0.28;

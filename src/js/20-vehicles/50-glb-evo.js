@@ -303,7 +303,6 @@
     // 两份车身叠在一起跑，车身俯仰一侧倾就错开 —— 就是跑起来看到的"重影往前翻"。
     const olds = [];
     g.traverse((o) => { if (o.userData && o.userData.evoGLB) olds.push(o); });
-    scene.traverse((o) => { if (o.userData && o.userData.evoGLB) olds.push(o); });
     let killed = 0;
     for (const o of olds) { if (o.parent) { o.parent.remove(o); killed++; } }
     if (g.userData.evoGLB && !killed) return;   // 只有一份且已经挂好，不重复构建

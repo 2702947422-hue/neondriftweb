@@ -496,6 +496,8 @@
 
     bindAudioUI();
     bindBurstUI();
+    bindKeyUI();
+    cdkBind();
     bindLapsUI();
     bindGameMode();
 
@@ -591,8 +593,8 @@
     }
     // 锁定中的限定车不允许上场（换回基础车）
     if (!carUnlocked(carState.model) || (carState.model === 'evo' && EVO_LOCKED)) {
-      carState.model = 'sports';
-      applyLook('sports');
+      carState.model = 'g';
+      applyLook('g');
       Array.from($('models').children).forEach((m) => m.classList.toggle('sel', m.dataset.model === carState.model));
       buildCar(carState.color);
     }

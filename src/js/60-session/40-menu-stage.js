@@ -503,7 +503,7 @@
   }
   function attachedHighBodyInfo() {
     if (!carGroup) return { key: '', roots: 0, meshes: 0, visible: 0 };
-    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lcr: 'lcrGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB' }[carState.model] || '';
+    const key = { f1: 'f1GLB', hr: 'hrGLB', evo: 'evoGLB', lsv: 'lsvGLB', g: 'g63GLB', f488: 'f488GLB' }[carState.model] || (SUPER_CARS[carState.model] ? carState.model + 'GLB' : '');
     if (!key) return { key: '', roots: 0, meshes: 0, visible: 0 };
     const roots = [];
     carGroup.traverse((o) => {
@@ -597,6 +597,8 @@
     carState.burstReady = 0; carState.burstT = 0; carState.burstHold = 0;
     carState.burstWindow = 0; carState.burstDur = 1; carState.burstPower = 0; carState.prevUp = false;
     carState.launchT = 0; carState.launchCd = 0; carState.upTapAt = -9;
+    carState.landWin = 0; carState.airBurstCd = 0;
+    resetWrongWay();
     carState.slopeVis = 0; carState.roadSlope = 0;
     carState.vy = 0; carState.airH = 0; carState.airT = 0;
     TrackFun.reset();
@@ -671,8 +673,9 @@
       lastCountLabel = txt;
       num.textContent = txt;
       el.classList.toggle('go', txt === 'GO!');
+      const gas = window.matchMedia && window.matchMedia('(pointer:coarse)').matches ? '油门' : KeyBinds.main('up');
       label.textContent = txt === 'GO!' ? '全 速 出 发'
-        : (window.matchMedia && window.matchMedia('(pointer:coarse)').matches ? '双击 油门 弹射起步' : '双击 W 弹射起步');
+        : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 腾空双击 喷气' : '');
       const lit = txt === 'GO!' ? 3 : (4 - Number(txt)); // 3→1灯 2→2灯 1→3灯 GO→全绿
       cdLights().forEach((d, i) => d.classList.toggle('on', txt === 'GO!' || i < lit));
       num.style.transition = 'none';
@@ -761,6 +764,20 @@
   const GRADE_COLOR = ['#7cc4ff', '#63e8c8', '#ffe066', '#ffa552', '#ff5f9e', '#ffd88a'];
   let gradeBest = {};
   try { gradeBest = JSON.parse(localStorage.getItem(LS_GRADE) || '{}') || {}; } catch (e) { gradeBest = {}; }
+  // 云存档合并进来之后，把只在启动时读一次的进度重新读一遍，选图页和榜单当场更新，不用刷新网页
+  window.addEventListener('nd:save-applied', () => {
+    const read = (k, d) => authParse(localStorage.getItem(k)) || d;
+    tracksDone = new Set(read(LS_DONE, []));
+    parBest = read(LS_PARBEST, {});
+    gradeBest = read(LS_GRADE, {});
+    board = read(LS_BOARD, {});
+    lamboSaved = lamboSaved || localStorage.getItem(LS_UNLOCK) === '1';
+    refreshLamboCard();                       // 里面会重画赛道卡上的目标时间
+    paintCarPrices();
+    if ($('tpick').children.length) paintTrackPick();
+    paintTrackPane();
+    paintRank();
+  });
   function gradeIdx(total, par) {
     if (!par || !isFinite(par) || par <= 0) return 2;      // 没有目标时间的赛道按 A 兜底
     const r = total / par;
@@ -999,6 +1016,25 @@
     b.textContent = String(rank);
     rl.appendChild(b);
     rl.appendChild(document.createTextNode(' 名 / 共 ' + count + ' 条 · ' + (rank === 1 ? '新的最快纪录！' : '继续冲更快的圈')));
+  }
+
+  /* ===== 逆行提示 =====
+     只比车头朝向和赛道切线：夹角超过约 110° 而且车在往前开才算。
+     倒车、原地掉头、蹭墙弹开都不提示；掉回正确方向后半秒内自己消失。 */
+  let wrongT = 0, wrongOn = false;
+  function showWrongWay(on) {
+    if (on === wrongOn) return;
+    wrongOn = on;
+    $('wrongWay').classList.toggle('on', on);
+    if (on) Sfx.blip(220, 0.22, 0.12, 'square', 0);
+  }
+  function resetWrongWay() { wrongT = 0; showWrongWay(false); }
+  function updateWrongWay(dt) {
+    if (race.state !== 'race') { resetWrongWay(); return; }
+    const t = samples[carState.idx].t, f = forwardOf(carState.yaw);
+    const wrong = carState.vLong > 5.5 && f.x * t.x + f.z * t.z < -0.34;
+    wrongT = wrong ? Math.min(0.9, wrongT + dt) : Math.max(0, wrongT - dt * 1.8);
+    showWrongWay(wrongT > (wrongOn ? 0.1 : 0.5));
   }
 
   let prevIdx = 6;

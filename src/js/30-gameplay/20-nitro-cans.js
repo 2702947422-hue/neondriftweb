@@ -23,7 +23,7 @@
       c.boost = 0;
       c.canFlash = 1.1;
       Sfx.whoosh(0.85);
-      toast('氮气桶 +' + c.cans + ' · 按 E 释放');
+      toast('氮气桶 +' + c.cans + ' · 按 ' + KeyBinds.main('can') + ' 释放');
       return true;
     },
     // 放一桶：2 秒满推力（漂移喷最长 1.55 秒），再叠一记推背

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-把《霓虹漂移》当前运行时模型和角色外观贴图上传到阿里云 OSS。
+把《霓虹漂移》当前运行时模型、角色外观贴图和车身字样图上传到阿里云 OSS。
 
-只扫描 public/ 根目录的 .glb/.GLB 以及 boy_*.jpg、girl_*.jpg，
+只扫描 public/ 根目录的 .glb/.GLB 以及 boy_*.jpg、girl_*.jpg、p911_mark_*.jpg，
 不会上传 models/ 下几 GB 的 FBX、高模和中间处理文件。
 
 内容没变的文件自动跳过。传完后逐个核对玩家实际访问的 CDN 网址：
@@ -210,7 +210,7 @@ def collect_assets():
     files = set()
     for pattern in ('*.glb', '*.GLB'):
         files.update(SRC_DIR.glob(pattern))
-    for pattern in ('boy_*.jpg', 'girl_*.jpg'):
+    for pattern in ('boy_*.jpg', 'girl_*.jpg', 'p911_mark_*.jpg'):
         files.update(SRC_DIR.glob(pattern))
     return sorted(files, key=lambda p: p.name.lower())
 
