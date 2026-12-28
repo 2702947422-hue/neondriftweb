@@ -1624,6 +1624,31 @@
   .msg.sys b{display:none;}
   .msg.sys span{background:rgba(255,196,110,.1);color:#ffe3bc;font-size:10.5px;letter-spacing:.03em;border-radius:8px;}
   .mempty{margin:auto;font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.06em;}
+  /* 频道昵称可点（真实玩家→资料卡；模拟频道→提示） */
+  .msg b.cname{cursor:pointer;}
+  .msg b.cname:hover{color:#bff7ff;text-decoration:underline;}
+  /* 私信会话列表 / 线程 */
+  .dmbar{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:6px;}
+  .dmback{appearance:none;border:none;background:rgba(255,255,255,.07);color:#cfeeff;cursor:pointer;
+    border-radius:8px;font-size:11px;padding:4px 9px;font-family:inherit;}
+  .dmback:hover{background:rgba(93,243,255,.18);color:#fff;}
+  .dmbar b{font-size:12px;letter-spacing:.08em;color:#eaf6ff;font-weight:600;}
+  .dmbar i{font-style:normal;font-size:9.5px;color:rgba(255,255,255,.35);}
+  .dmconv{display:flex;align-items:center;gap:9px;width:100%;text-align:left;appearance:none;font-family:inherit;
+    cursor:pointer;border:none;border-radius:11px;padding:9px 10px;background:rgba(255,255,255,.045);color:#eaf2ff;}
+  .dmconv:hover{background:rgba(93,243,255,.12);}
+  .dmconv .dot{width:8px;height:8px;border-radius:50%;flex:none;background:rgba(255,255,255,.22);}
+  .dmconv.on .dot{background:#4df0a8;box-shadow:0 0 8px rgba(77,240,168,.8);}
+  .dmconv .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .dmconv .r1{display:flex;align-items:baseline;gap:8px;}
+  .dmconv .nm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dmconv .tm{margin-left:auto;font-size:9px;color:rgba(255,255,255,.28);flex:none;}
+  .dmconv .last{font-size:10.5px;color:rgba(255,255,255,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dmconv .ub{flex:none;min-width:16px;height:16px;border-radius:999px;background:#ff4d86;color:#fff;
+    font-size:9px;display:grid;place-items:center;padding:0 4px;}
+  .msg.dmfail span{background:rgba(255,90,90,.16);color:#ffc9c9;}
+  .msg .st{font-size:8.5px;color:rgba(255,150,150,.75);}
+  .msg.pending span{opacity:.62;}
   .cfoot{padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;border-top:1px solid rgba(255,255,255,.07);}
   #cquick{display:flex;gap:5px;flex-wrap:wrap;}
   .qk{appearance:none;font-family:inherit;cursor:pointer;border:none;border-radius:999px;padding:3px 9px;font-size:10px;
@@ -3153,6 +3178,7 @@
         <button class="ctb sel" data-ch="world" type="button">世界</button>
         <button class="ctb" data-ch="track" type="button">本图</button>
         <button class="ctb" data-ch="team" type="button">车队</button>
+        <button class="ctb" data-ch="dm" type="button">私信</button>
       </div>
       <button id="cclose" type="button" aria-label="关闭聊天">×</button>
     </div>
@@ -3237,6 +3263,7 @@
     </div>
     <div class="fcacts">
       <button class="mini" id="fcInvite" type="button" title="邀请这位好友进你的房间">邀 请</button>
+      <button class="mini" id="fcDM" type="button" title="给这位好友发私信">私 聊</button>
       <button class="mini" id="fcCopyCode" type="button" title="复制好友码发给别人">复 制 码</button>
       <button class="mini" id="fcRoomJoin" type="button" style="display:none" title="进这位好友所在的房间">进 房</button>
       <button class="mini warn2" id="fcDel" type="button" title="从好友列表里移除，需要再点一次确认">删 除</button>
@@ -3368,7 +3395,7 @@
     <div class="mhero">
       <div class="mherotxt">
         <div class="kicker">NEON DRIFT · 车库 / 改装 / 赛道 / 对战</div>
-        <div class="ndver" id="ndVer">v1.30.8 · 2026-12-28</div>
+        <div class="ndver" id="ndVer">v1.30.9 · 2026-12-28</div>
         <h1>霓虹漂移</h1>
         
       </div>
@@ -19445,7 +19472,7 @@ THREE.GLTFLoader = GLTFLoader;
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角、控制台、以及 glb 资源版本号都从这里对齐，
   // 用户报问题时报版本号就能确认他跑的是哪一版。
-const ND_VERSION = 'v1.30.8';
+const ND_VERSION = 'v1.30.9';
   const ND_BUILD = '2026-12-28';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
@@ -35574,6 +35601,7 @@ const ND_VERSION = 'v1.30.8';
       SOCIAL.invites = Array.isArray(d.invites) ? d.invites : [];
       try { friMemo(SOCIAL.friends); } catch (e) {}
       paintSocial();
+      try { if (CHAT.open && CHAT.ch === 'dm') dmRender(); } catch (e) {}
       if (menuPane === 'versus') paintVersus();
       paintInviteBarIfNeeded();
     }).catch(() => { SOCIAL.err++; })
@@ -35806,6 +35834,13 @@ const ND_VERSION = 'v1.30.8';
       setTimeout(() => { if (FRI.cur) openFriCard(FRI.cur); }, 900);
     });
     const cp = $('fcCopyCode'); if (cp) cp.addEventListener('click', friCopyCode);
+    const dm = $('fcDM'); if (dm) dm.addEventListener('click', () => {
+      const pid = FRI.cur;
+      const nmEl = $('fcName');
+      const nm = nmEl ? nmEl.textContent.trim() : '';
+      closeFriCard();
+      if (pid) dmOpen(pid, nm);
+    });
     const rj = $('fcRoomJoin'); if (rj) rj.addEventListener('click', friJoinRoom);
     const del = $('fcDel'); if (del) del.addEventListener('click', friDel);
   }
@@ -36395,6 +36430,194 @@ const ND_VERSION = 'v1.30.8';
      17. 频道聊天（世界 / 本图 / 车队）
      ========================================================= */
   const LS_CHAT = 'neondrift.chat.v1';
+  /* =========================================================
+     好友私信：会话列表 + 一对一消息；本机缓存最近 80 条，
+     服务端 dmsend/dmpoll/dmread 增量同步，发送失败明确标红，
+     不做假送达。未部署后端时仅保留本机记录并提示失败。
+     ========================================================= */
+  const LS_DM = 'neondrift.dm.v1';
+  const DM = { peer: null, lastId: 0, conv: {}, unread: {}, busy: false, pollAt: 0 };
+  function dmLoad() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_DM) || '{}');
+      DM.lastId = Number(s.lastId) || 0;
+      DM.conv = (s.conv && typeof s.conv === 'object') ? s.conv : {};
+      DM.unread = (s.unread && typeof s.unread === 'object') ? s.unread : {};
+    } catch (e) {}
+  }
+  function dmSave() {
+    try {
+      localStorage.setItem(LS_DM, JSON.stringify({ lastId: DM.lastId, conv: DM.conv, unread: DM.unread }));
+    } catch (e) {}
+  }
+  function dmEsc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, (c) =>
+      ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  }
+  function dmName(pid) {
+    const f = (SOCIAL.friends || []).find((x) => x.pid === pid);
+    if (f && f.name) return f.name;
+    try { const c = friOf(pid); if (c && c.name) return c.name; } catch (e) {}
+    const cv = DM.conv[pid];
+    return (cv && cv.name) || '好友';
+  }
+  function dmEnsure(pid, name) {
+    if (!DM.conv[pid]) DM.conv[pid] = { name: name || dmName(pid), msgs: [] };
+    else if (name) DM.conv[pid].name = name;
+    if (!Array.isArray(DM.conv[pid].msgs)) DM.conv[pid].msgs = [];
+    return DM.conv[pid];
+  }
+  function dmTotalUnread() {
+    return Object.keys(DM.unread).reduce((a, k) => a + (Number(DM.unread[k]) || 0), 0);
+  }
+  function dmRead(peer) {
+    if (!peer || !NET.me) return;
+    DM.unread[peer] = 0;
+    dmSave();
+    netReq({ op: 'dmread', pid: NET.me, peer }).catch(() => {});
+  }
+  function dmIngest(x) {
+    if (!x || !x.id || !NET.me) return;
+    const peer = x.from === NET.me ? x.to : x.from;
+    if (!peer) return;
+    const cv = dmEnsure(peer, x.from === NET.me ? '' : (x.n || ''));
+    if (x.n && x.from !== NET.me) cv.name = x.n;
+    const msgs = cv.msgs;
+    const ex = msgs.find((m) => m.id === x.id || (x.cid && m.cid === x.cid));
+    if (ex) {
+      ex.id = x.id; ex.read = x.read;
+      if (x.cid) ex.cid = x.cid;
+      if (!ex.fail) ex.pending = false;
+    } else {
+      msgs.push({
+        id: x.id, cid: x.cid || '', n: x.n || dmName(peer), m: x.m,
+        t: x.ts || Date.now(), me: x.from === NET.me,
+        pending: false, fail: false, read: !!x.read
+      });
+      if (msgs.length > 80) msgs.shift();
+    }
+    DM.lastId = Math.max(DM.lastId, Number(x.id) || 0);
+    dmSave();
+  }
+  async function dmPoll(force) {
+    if (!NET.me || !CLOUD.enabled || !CLOUD.base || DM.busy) return;
+    const now = Date.now();
+    if (!force && now - DM.pollAt < 4000) return;
+    DM.pollAt = now;
+    DM.busy = true;
+    try {
+      const d = await netReq({ op: 'dmpoll', pid: NET.me, after: DM.lastId }, 8000);
+      if (d && d.ok) {
+        (d.msgs || []).forEach(dmIngest);
+        DM.lastId = Math.max(DM.lastId, Number(d.maxId) || 0);
+        DM.unread = d.unread || {};
+        if (DM.peer) { DM.unread[DM.peer] = 0; dmRead(DM.peer); }
+        dmSave();
+        if (CHAT.open && CHAT.ch === 'dm') dmRender();
+        chatBadge();
+      }
+    } catch (e) { /* 后端未升级/离线：静默，不刷错误 */ }
+    finally { DM.busy = false; }
+  }
+  function dmOpen(pid, name) {
+    if (!pid) return;
+    DM.peer = pid;
+    dmEnsure(pid, name);
+    DM.unread[pid] = 0;
+    dmSave();
+    CHAT.ch = 'dm';
+    CHAT.open = true;
+    chatOpen(true, 'dm');
+    dmRender();
+    dmRead(pid);
+    dmPoll(true);
+  }
+  function dmBack() {
+    DM.peer = null;
+    dmRender();
+  }
+  function dmRender() {
+    const list = $('cmsg');
+    if (!list) return;
+    const inp = $('cinput');
+    const quick = $('cquick');
+    if (!DM.peer) {
+      if (quick) quick.style.display = 'none';
+      if (inp) inp.placeholder = '选择一位好友开始私聊…';
+      const pids = new Set([
+        ...(SOCIAL.friends || []).map((f) => f.pid),
+        ...Object.keys(DM.conv)
+      ]);
+      const rows = Array.from(pids).map((pid) => {
+        const cv = DM.conv[pid] || { msgs: [] };
+        const msgs = cv.msgs || [];
+        const last = msgs[msgs.length - 1];
+        const f = (SOCIAL.friends || []).find((x) => x.pid === pid);
+        return {
+          pid, name: cv.name || dmName(pid), online: !!(f && f.online),
+          text: last ? ((last.me ? '我：' : '') + last.m) : '',
+          t: last ? last.t : 0, u: DM.unread[pid] || 0
+        };
+      }).sort((a, b) => b.t - a.t);
+      list.innerHTML = rows.length ? rows.map((r) =>
+        '<button class="dmconv' + (r.online ? ' on' : '') + '" data-dm-pid="' + dmEsc(r.pid) + '" type="button">' +
+        '<span class="dot"></span><span class="mid">' +
+        '<span class="r1"><span class="nm">' + dmEsc(r.name) + '</span>' +
+        '<span class="tm">' + (r.t ? chatTime(r.t) : '') + '</span></span>' +
+        '<span class="last">' + (r.text ? dmEsc(r.text) : (r.online ? '在线 · 打个招呼' : '还没有消息')) + '</span></span>' +
+        (r.u ? '<span class="ub">' + (r.u > 99 ? '99+' : r.u) + '</span>' : '') +
+        '</button>').join('')
+        : '<div class="mempty">还没有好友<br>先到「对战 · 好友」用好友码加人吧</div>';
+    } else {
+      if (quick) quick.style.display = 'flex';
+      const cv = dmEnsure(DM.peer);
+      if (inp) inp.placeholder = '私聊 ' + cv.name + '…（Enter 发送）';
+      const head = '<div class="dmbar"><button class="dmback" data-dm-back type="button">‹ 消息</button>' +
+        '<b>' + dmEsc(cv.name) + '</b><i>仅好友可见</i></div>';
+      const body = cv.msgs.length ? cv.msgs.map((m) =>
+        '<div class="msg' + (m.me ? ' me' : '') + (m.pending ? ' pending' : '') + (m.fail ? ' dmfail' : '') + '">' +
+        '<b>' + (m.me ? '我' : dmEsc(m.n)) + '</b><span>' + dmEsc(m.m) + '</span>' +
+        '<em>' + chatTime(m.t) + (m.pending ? ' · 发送中…' : (m.fail ? ' · 未送达' : '')) + '</em></div>').join('')
+        : '<div class="mempty">打个招呼吧</div>';
+      list.innerHTML = head + body;
+      list.scrollTop = list.scrollHeight;
+    }
+    chatBadge();
+  }
+  function dmSend() {
+    const inp = $('cinput');
+    if (!inp) return;
+    if (!DM.peer) { toast('先在私信列表选择一位好友'); return; }
+    const text = (inp.value || '').trim();
+    if (!text) return;
+    if (!NET.me) { toast('登录账号后才能私聊'); return; }
+    const pid = DM.peer;
+    const cv = dmEnsure(pid);
+    const cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    cv.msgs.push({ cid, n: chatName(), m: text, t: Date.now(), me: true, pending: true, fail: false });
+    if (cv.msgs.length > 80) cv.msgs.shift();
+    inp.value = '';
+    dmSave();
+    dmRender();
+    netReq({ op: 'dmsend', pid: NET.me, to: pid, name: displayName(), text, cid }, 9000)
+      .then((d) => {
+        const m = cv.msgs.find((x) => x.cid === cid);
+        if (m) { m.pending = false; m.fail = !(d && d.ok); }
+        dmSave();
+        if (d && d.ok) dmPoll(true);
+        else dmRender();
+      })
+      .catch((e) => {
+        const m = cv.msgs.find((x) => x.cid === cid);
+        if (m) { m.pending = false; m.fail = true; }
+        dmSave();
+        dmRender();
+        toast('私信未送达：' + ((e && e.message) || '网络错误'));
+      });
+  }
+  dmLoad();
+  setInterval(() => { try { dmPoll(false); } catch (e) {} }, 5000);
+
   const CHAT = {
     open: false, ch: 'world',
     msgs: { world: [], track: [], team: [] },
@@ -36416,8 +36639,8 @@ const ND_VERSION = 'v1.30.8';
   const chatName = () => { const n = displayName ? displayName() : ''; return (!n || n === '无 名 车 手' ? '我' : n); };
   const chatTime = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
-  function chatPush(ch, name, text, sys) {
-    const m = { n: name || '系统', m: String(text).slice(0, 120), t: Date.now(), sys: !!sys, me: !sys && name === chatName() };
+  function chatPush(ch, name, text, sys, pid) {
+    const m = { n: name || '系统', m: String(text).slice(0, 120), t: Date.now(), sys: !!sys, me: !sys && name === chatName(), pid: pid || '' };
     CHAT.msgs[ch].push(m);
     if (CHAT.msgs[ch].length > 40) CHAT.msgs[ch].shift();
     saveChat();
@@ -36426,24 +36649,39 @@ const ND_VERSION = 'v1.30.8';
   }
   function ChatSys(ch, name, text) { chatPush(ch || 'world', name || '系统', text, true); }
 
+  function chatNameHtml(m) {
+    if (m.sys) return '<b>系统</b>';
+    if (m.pid && !m.me) {
+      return '<b class="cname" data-pid="' + dmEsc(m.pid) + '" title="查看资料 / 加好友 / 私聊">' + dmEsc(m.n) + '</b>';
+    }
+    if (!m.me) return '<b class="cname bot" title="频道模拟车手（联网频道开通后可加好友）">' + dmEsc(m.n) + '</b>';
+    return '<b>' + dmEsc(m.n) + '</b>';
+  }
+
   function chatBadge() {
-    const total = CHAT.unread.world + CHAT.unread.track + CHAT.unread.team;
+    const total = CHAT.unread.world + CHAT.unread.track + CHAT.unread.team + dmTotalUnread();
     const b = $('chatDot');
     if (b) { b.textContent = total > 9 ? '9+' : String(total); b.classList.toggle('on', total > 0); }
     const c = $('chatChip');
     if (c) c.classList.toggle('unread', total > 0);
     Array.from(document.querySelectorAll('#ctabs .ctb')).forEach((t) => {
-      t.classList.toggle('has', (CHAT.unread[t.dataset.ch] || 0) > 0);
+      const n = t.dataset.ch === 'dm' ? dmTotalUnread() : (CHAT.unread[t.dataset.ch] || 0);
+      t.classList.toggle('has', n > 0);
     });
   }
 
   function chatRender() {
     const list = $('cmsg');
     if (!list) return;
+    if (CHAT.ch === 'dm') { dmRender(); return; }
+    const quick = $('cquick');
+    if (quick) quick.style.display = '';
+    const inp0 = $('cinput');
+    if (inp0) inp0.placeholder = '说点什么…（Enter 发送）';
     const arr = CHAT.msgs[CHAT.ch] || [];
     list.innerHTML = arr.length ? arr.map((m) =>
       '<div class="msg' + (m.sys ? ' sys' : (m.me ? ' me' : '')) + '">' +
-      '<b>' + (m.sys ? '系统' : m.n) + '</b><span>' + m.m.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</span>' +
+      chatNameHtml(m) + '<span>' + m.m.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</span>' +
       '<em>' + chatTime(m.t) + '</em></div>').join('')
       : '<div class="mempty">这个频道还很安静 · 说句话试试</div>';
     list.scrollTop = list.scrollHeight;
@@ -36479,6 +36717,7 @@ const ND_VERSION = 'v1.30.8';
     }
   }
   function chatSeed() {
+    if (CHAT.ch === 'dm') return;
     const arr = CHAT.msgs[CHAT.ch];
     if (arr && arr.length >= 4) return;
     const pool = CHAT_LINES[CHAT.ch] || CHAT_LINES.world;
@@ -36494,6 +36733,7 @@ const ND_VERSION = 'v1.30.8';
     if (!inp) return;
     const v = (inp.value || '').trim();
     if (!v) return;
+    if (CHAT.ch === 'dm') { dmSend(); return; }
     inp.value = '';
     chatPush(CHAT.ch, chatName(), v, false);
     // 本地回声：模拟频道里有人接一句（云端接上后由真实广播替代）
@@ -36646,7 +36886,28 @@ const ND_VERSION = 'v1.30.8';
     if (tabs) tabs.addEventListener('click', (e) => {
       const b = e.target.closest('.ctb');
       if (!b) return;
-      CHAT.ch = b.dataset.ch; CHAT.unread[CHAT.ch] = 0; chatSeed(); chatRender();
+      CHAT.ch = b.dataset.ch;
+      if (CHAT.ch === 'dm') {
+        DM.peer = null;
+        dmRender();
+        dmPoll(true);
+      } else {
+        CHAT.unread[CHAT.ch] = 0;
+        chatSeed();
+        chatRender();
+      }
+    });
+    // 消息区事件代理：会话列表、返回、点真实玩家昵称开资料卡
+    const cmsg = $('cmsg');
+    if (cmsg) cmsg.addEventListener('click', (e) => {
+      const back = e.target.closest('[data-dm-back]');
+      if (back) { dmBack(); return; }
+      const conv = e.target.closest('[data-dm-pid]');
+      if (conv) { dmOpen(conv.dataset.dmPid); return; }
+      const nm = e.target.closest('b.cname[data-pid]');
+      if (nm) { openFriCard(nm.dataset.pid); return; }
+      const bot = e.target.closest('b.cname.bot');
+      if (bot) toast('这是本地模拟频道车手；联网频道开通后可直接加好友、私聊');
     });
     const quick = $('cquick');
     if (quick) quick.addEventListener('click', (e) => {
@@ -36669,6 +36930,8 @@ const ND_VERSION = 'v1.30.8';
       ? { cur: FRI.cur, n: (SOCIAL.friends || []).length, cache: Object.keys(FRI.map).length }
       : openFriCard(pid)),
     friClose: () => closeFriCard(),
+    dmOpen: (pid, name) => dmOpen(pid, name),
+    dmState: () => ({ peer: DM.peer, lastId: DM.lastId, convs: Object.keys(DM.conv), unread: DM.unread }),
     // 兑换码：cdk("CODE") 直接核销，cdkState() 看已用与已解锁
     cdk: (c) => cdkRedeem(c),
     cdkState: () => JSON.parse(JSON.stringify(cdkState)),
