@@ -119,6 +119,6 @@
     saveST();
     achTick(true);
     try {
-      ChatSys('track', '系统', '你完成了 ' + (TRACK_DEFS[o.track] ? TRACK_DEFS[o.track].name : o.track) + ' · ' + fmt(o.total) + ' · 评级 ' + o.grade);
+      ChatSys('track', '系统', '你完成了 ' + (TRACK_DEFS[o.track] ? TRACK_DEFS[o.track].name : o.track) + ' · ' + fmt(o.total) + (o.rank ? ' · ' + MODE_NAME[race.mode] + '第 ' + o.rank + ' 名' : ' · 评级 ' + o.grade));
     } catch (e) {}
   }

@@ -133,7 +133,7 @@
           const s = i % 2 ? 1 : -1, b = i < 4 ? 1.3 : -1.3;
           emitSmoke(c.pos.x + f.x * b + r.x * s, c.pos.y + 0.15, c.pos.z + f.z * b + r.z * s, 0.9);
         }
-        if (t > 0.5) toast('腾空 ' + t.toFixed(1) + 's · 氮气 +' + gain);
+        if (t > 0.5) toast('腾空 ' + t.toFixed(1) + 's' + (ItemRace.on ? '' : ' · 氮气 +' + gain));
       }
     };
   })();

@@ -109,6 +109,7 @@
   function heartbeat() {
     const p = Object.assign({ op: 'roompoll', code: NET.room.code, away: document.hidden,
       ready: isHost() || NET.ready }, carInfo());
+    if (isHost()) p.mode = roomMode(NET.room);       // 服务端重启后靠房主把模式补回去
     if (NET.room.state === 'race' || NET.sit) p.wait = 1;
     if (NET.raceId) {
       p.race = NET.raceId;
@@ -162,12 +163,14 @@
     const moving = race.state === 'race' || race.state === 'finish';
     const vl = moving ? carState.vLong : 0, vs = moving ? carState.vLat : 0;
     const raceId = NET.raceId;
-    roomReq({
+    roomReq(Object.assign(ItemRace.on ? ItemRace.netOut() : {}, {
       op: 'roomlive', code: NET.room.code, at: Math.round(serverTime()), prog: +myProg().toFixed(5),
       p: [carState.pos.x, carState.pos.y || 0, carState.pos.z, carState.yaw,
         f.x * vl + r.x * vs, f.z * vl + r.z * vs].map((v) => +v.toFixed(3))
-    }, 3000).then((d) => {
-      if (raceId === NET.raceId) rivalSamples(d.players || []);
+    }), 3000).then((d) => {
+      if (raceId !== NET.raceId) return;
+      rivalSamples(d.players || []);
+      ItemRace.netIn(d);
     }).catch(() => {}).finally(() => { NET.liveBusy = false; });
   }
 
@@ -226,6 +229,7 @@
     ['menu', 'lobby', 'result', 'pause'].forEach((id) => $(id).classList.remove('on'));
     roomListTimer(false);
     Fireworks.stop();
+    race.mode = roomMode(room);
     setTrack(room.track);
     resetRace();
     placeOnGrid();
@@ -241,7 +245,7 @@
   // 发车位：按进房顺序横向排开，大家不会叠在同一个点上
   function gridLane(slot) { return (2 - Math.max(0, Math.min(4, slot | 0))) * 2.5; }
   function placeOnGrid() {
-    const mine = NET.players.find((p) => p.pid === NET.me), s = samples[6];
+    const mine = fieldPlayers().find((p) => p.pid === NET.me), s = samples[6];
     if (!mine || !s) return;
     const lane = gridLane(mine.slot);
     carState.pos.x = s.p.x + s.left.x * lane;
@@ -275,6 +279,7 @@
 
   function seat(req) {
     return roomReq(Object.assign({ ready: false }, carInfo(), req)).then((d) => {
+      Bots.drop();
       NET.epoch++;
       NET.snapAt = 0;
       NET.ready = false;
@@ -291,7 +296,7 @@
     const btn = $('btnCreateRoom');
     btn.disabled = true;
     lobbyFlash('正在开房…');
-    seat({ op: 'roomcreate', track: carState.track, laps: LapsCfg.n }).then(() => {
+    seat({ op: 'roomcreate', track: carState.track, laps: LapsCfg.n, mode: gameMode }).then(() => {
       lobbyFlash('房间已开好，把邀请发给朋友');
       Sfx.blip(720, 0.12, 0.1, 'sine', 0);
       Sfx.blip(980, 0.14, 0.08, 'sine', 0.07);
@@ -360,7 +365,7 @@
   function inviteText() {
     const r = NET.room;
     const link = /^https?:$/.test(location.protocol) ? '\n' + location.origin + location.pathname + '?room=' + r.code : '';
-    return '来《霓虹漂移》跟我跑一局！房号 ' + r.code + '（' + (TRACK_NAME(r.track) || '随机赛道') + ' · ' + r.laps + ' 圈）' + link;
+    return '来《霓虹漂移》跟我跑一局！房号 ' + r.code + '（' + MODE_NAME[roomMode(r)] + ' · ' + (TRACK_NAME(r.track) || '随机赛道') + ' · ' + r.laps + ' 圈）' + link;
   }
 
   function resumeRoom() {

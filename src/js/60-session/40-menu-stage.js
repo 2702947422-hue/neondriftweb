@@ -576,6 +576,8 @@
   function queueCarSync(n) { carSyncFrames = Math.max(carSyncFrames, n | 0); }
 
   function resetRace() {
+    ItemRace.disarm();
+    SpeedRace.disarm();
     Fireworks.stop();
     NitroCan.reset();
     carRescueCount = 0;
@@ -642,6 +644,9 @@
     setTimeout(() => $('hintbar').classList.remove('on'), 5000);
     lastCountLabel = '';
     speedPeak = 0;
+    ItemRace.arm();
+    SpeedRace.arm();
+    paintVBoard();
   }
 
   let lastCountLabel = '';
@@ -822,6 +827,7 @@
     $('pause').classList.remove('on');
     const tip = $('closeTip');
     if (tip) tip.classList.remove('on');
+    $('result').classList.toggle('ranked', rankOnly(race.mode));
     $('resTitle').textContent = '未 完 成';
     $('resTotal').textContent = '未 完 成';
     $('resBest').textContent = fmt(race.best);
@@ -879,19 +885,55 @@
     if (race.state === 'finish') return;   // 幂等：重复触发不会记两次成绩
     // 展演镜头重新从当前机位平滑缓入
     camera.userData.fxK = 0; camera.userData.fxLook = null;
+    const ranked = rankOnly(race.mode), spot = ranked ? ItemRace.place(NET.me) : null;     // 名次要趁自己还算「在跑」时数
     race.state = 'finish';
     const total = performance.now() - race.totalStart;
     NET.finishMs = Math.round(total);
     const online = !!NET.raceId && !NET.sit;
-    const tk = carState.track;
-    const parNow = parOf(tk, race.totalLaps || 3);
-    const wasFast = isTrackFast(tk);
+    $('result').classList.toggle('ranked', ranked);
     $('resTitle').textContent = '完 赛';
     $('resTotal').textContent = fmt(total);
     $('resBest').textContent = fmt(race.best);
     $('resDrift').textContent = Math.floor(race.drift).toLocaleString('en-US');
     $('resCombo').textContent = '×' + race.maxCombo.toFixed(1);
-    $('resKicker').textContent = (online ? 'ONLINE VERSUS · ' : 'RACE COMPLETE · ') + displayName();
+    $('resKicker').textContent = (ranked ? race.mode.toUpperCase() + ' RACE · ' : (online ? 'ONLINE VERSUS · ' : 'RACE COMPLETE · ')) + displayName();
+
+    if (ranked) settleRanked(total, online, spot); else settleTimed(total, online);
+
+    // 冲线庆祝：胜利号角 + 空中烟花，烟花先放一会儿再弹成绩单
+    Sfx.victory();
+    Fireworks.start();
+    menuT = 0;
+    input.up = input.down = input.hand = input.boost = false;
+    setTimeout(() => {
+      if (race.state !== 'finish') return;
+      Fireworks.safe = true;
+      $('result').classList.add('on');
+      $('hintbar').classList.remove('on');
+    }, 1500);
+
+    // 线上对战：马上把完赛时间上报，并刷新对战排名
+    $('btnAgain').style.display = online ? 'none' : '';
+    $('btnAgainOnline').style.display = online ? '' : 'none';
+    paintVersusResult();
+    if (online) netTick(true);
+  }
+
+  // 竞速赛、道具赛只按名次发奖：不进榜、不算通关和达标，靠尾流和道具跑出的时间不和计时赛混在一起
+  function settleRanked(total, online, spot) {
+    Bots.finishMe(total);
+    $('resRank').textContent = '';
+    awardRace({ track: carState.track, laps: race.totalLaps || 3, rank: spot.rank, count: spot.n });
+    stOnRace({
+      track: carState.track, total, rank: spot.rank, drift: race.drift, maxCombo: race.maxCombo, topSpeed: raceTopKmh,
+      win: online && spot.n > 1 && spot.rank === 1
+    });
+    toast('第 ' + spot.rank + ' 名');
+  }
+
+  // 普通模式：记榜、通关、达标、评级、发奖
+  function settleTimed(total, online) {
+    const tk = carState.track, parNow = parOf(tk, race.totalLaps || 3), wasFast = isTrackFast(tk);
 
     // 记入排行榜
     const { rank, entry, count } = recordResult(total, race.best);
@@ -920,18 +962,6 @@
     });
     refreshLamboCard();
 
-    // 冲线庆祝：胜利号角 + 空中烟花，烟花先放一会儿再弹成绩单
-    Sfx.victory();
-    Fireworks.start();
-    menuT = 0;
-    input.up = input.down = input.hand = input.boost = false;
-    setTimeout(() => {
-      if (race.state !== 'finish') return;
-      Fireworks.safe = true;
-      $('result').classList.add('on');
-      $('hintbar').classList.remove('on');
-    }, 1500);
-
     // 云端提交（异步，失败不影响本机榜）
     cloudSubmit(entry, carState.track).then((d) => {
       if (!d) return;
@@ -958,12 +988,6 @@
         Sfx.victory && Sfx.victory();
       }, 2300);
     }
-
-    // 线上对战：马上把完赛时间上报，并刷新对战排名
-    $('btnAgain').style.display = online ? 'none' : '';
-    $('btnAgainOnline').style.display = online ? '' : 'none';
-    paintVersusResult();
-    if (online) netTick(true);
   }
 
   function setRankLine(rank, count) {

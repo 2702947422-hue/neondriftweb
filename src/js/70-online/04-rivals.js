@@ -157,7 +157,7 @@
     if (NET.sit && NET.raceId) return;
     const racing = race.state === 'race' || race.state === 'pause' || race.state === 'finish';
     const lead = NET.goAt - serverTime();
-    for (const p of NET.players) {
+    for (const p of fieldPlayers()) {
       if (p.pid === NET.me || p.wait) continue;
       const o = rivalFor(p), model = rivalModel(p.model), glb = thumbModelOf(model);
       const waiting = !!glb && !glb.ready;
@@ -173,7 +173,7 @@
       disposeRivalBody(o);
       o.car = car;
       o.key = key;
-      o.thumb = waiting || racing ? null : rivalThumb(car, model, o.color);
+      o.thumb = waiting || racing || !NET.room ? null : rivalThumb(car, model, o.color);
       o.thumbKey = model + o.color;
       o.g.add(car.body);
       if ($('lobby').classList.contains('on')) paintLobby();
@@ -228,13 +228,13 @@
   }
 
   function updateGhosts(dt) {
-    if (NET.room) prepareRivals();
+    if (NET.room || Bots.list.length) prepareRivals();
     if (!rivalGroup) return;
-    const show = !!NET.raceId && !NET.sit && (inRace() || race.state === 'finish');
+    const show = fieldOn() && (inRace() || race.state === 'finish');
     rivalGroup.visible = show;
     if (!show) return;
-    const laps = NET.room.laps, now = serverTime(), alive = {};
-    for (const p of NET.players) {
+    const laps = race.totalLaps, now = serverTime(), alive = {};
+    for (const p of fieldPlayers()) {
       if (p.pid === NET.me || p.wait) continue;
       const o = rivalFor(p);
       alive[p.pid] = 1;

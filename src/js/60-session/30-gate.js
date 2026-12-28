@@ -497,6 +497,7 @@
     bindAudioUI();
     bindBurstUI();
     bindLapsUI();
+    bindGameMode();
 
     // 前大灯开关
     if ($('hlOn')) $('hlOn').addEventListener('click', () => setHeadlights(true));
@@ -569,6 +570,7 @@
     Sfx.init();
     if (Sfx.ctx && Sfx.ctx.state === 'suspended') Sfx.ctx.resume();
     Fireworks.stop();
+    race.mode = gameMode;
     race.totalLaps = LapsCfg.n;
     $('lapTotal').textContent = '/ ' + race.totalLaps;
     prepareRaceCar();

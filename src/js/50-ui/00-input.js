@@ -8,7 +8,7 @@
      - 比赛中误碰修饰键时，能拦的组合（收藏、保存、全选、后退……）拦下来，方向和油门照常生效
      - 菜单里不拦任何组合键，也不把它们当成游戏按键；刷新、开发者工具始终放行 */
   const DRIVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
-  const GUARD_KEYS = new Set(DRIVE_KEYS.concat('KeyE', 'KeyC', 'KeyL', 'KeyK', 'KeyM'));
+  const GUARD_KEYS = new Set(DRIVE_KEYS.concat('KeyE', 'KeyQ', 'KeyC', 'KeyL', 'KeyK', 'KeyM'));
   const onTrack = () => race.state === 'race' || race.state === 'countdown';
   let ctrlTipped = false;
   function releaseDriveKeys() {
@@ -41,8 +41,11 @@
         case 'KeyA': case 'ArrowLeft': input.left = true; break;
         case 'KeyD': case 'ArrowRight': input.right = true; break;
         case 'Space': input.hand = true; e.preventDefault(); break;
-        case 'ShiftLeft': case 'ShiftRight': input.boost = true; break;
-        case 'KeyE': if (!e.repeat) useNitroCan(); break;
+        case 'ShiftLeft': case 'ShiftRight':
+          if (ItemRace.on) { if (!e.repeat) ItemRace.use(); } else input.boost = true;
+          break;
+        case 'KeyE': if (!e.repeat) { if (ItemRace.on) ItemRace.use(); else useNitroCan(); } break;
+        case 'KeyQ': if (!e.repeat) ItemRace.swap(); break;
         case 'Escape': {
           const fc = $('friCard');
           if (fc && fc.classList.contains('on')) closeFriCard();
@@ -127,7 +130,7 @@
     const padHold = { down: 0, hand: 0, boost: 0 };
     const padPtr = new Map();
     const syncPad = () => {
-      for (const k of Object.keys(padHold)) input[k] = padHold[k] > 0;
+      for (const k of Object.keys(padHold)) input[k] = padHold[k] > 0 && !(k === 'boost' && ItemRace.on);
       TBS.forEach((b) => b.el.classList.toggle('down', padHold[b.key] > 0));
     };
     const padKeyAt = (x, y) => {
@@ -156,6 +159,7 @@
         padPtr.set(id, k);
         padHold[k]++;
         syncPad();
+        if (k === 'boost') ItemRace.use();        // 道具赛里氮气键就是道具键
         if (navigator.vibrate) { try { navigator.vibrate(k === 'hand' ? 8 : 5); } catch (e) {} }
         return true;
       };

@@ -101,6 +101,20 @@
   <div id="burstTip">漂移喷射就绪 · 按 ↑</div>
   <div id="boostLabel">BOOST</div>
   <div id="boostWrap"><div id="boostBar"></div><div id="canPips"><i></i><i></i></div></div>
+
+  <!-- 竞速赛：跟上前车时的尾流提示 -->
+  <div id="draftTip">尾流加速 · 氮气 +</div>
+
+  <!-- 道具赛：道具栏、来袭警告、提示、命中播报、墨云 -->
+  <div id="itInk"></div>
+  <div id="itemDock">
+    <button id="itB" type="button" aria-label="交换两格道具（Q 键）"><i></i><em>Q</em></button>
+    <button id="itA" type="button" aria-label="使用道具（E 键）"><i></i><em>E</em></button>
+    <div id="itText"><b id="itName"></b><span id="itAim"></span></div>
+  </div>
+  <div id="itWarn" role="status"></div>
+  <div id="itNote" role="status"></div>
+  <ul id="itFeed"></ul>
 </div>
 
 <div id="toast"></div>
@@ -142,7 +156,7 @@
     <div id="cdLabel">准 备 发 车</div>
   </div>
 </div>
-<div id="hintbar">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · E 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</div>
+<div id="hintbar"><span class="hnormal">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · E 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</span><span class="hitem">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · E 或 SHIFT 用道具 · Q 换道具 · C 切换视角 · 漂移后按 W 喷射</span></div>
 
 <div id="touch">
   <div id="wheel">
@@ -160,7 +174,7 @@
   </div>
   <div class="tb" id="tBrake">刹车</div>
   <div class="tb" id="tDrift">漂移</div>
-  <div class="tb" id="tBoost">氮气</div>
+  <div class="tb" id="tBoost"><i></i><span>氮气</span></div>
 </div>
 <button id="pauseBtn" type="button" aria-label="暂停">❚❚</button>
 
@@ -513,6 +527,7 @@
         <section class="mpane" data-pane="versus">
           <div class="panehead"><b>线 上 对 战</b><span>最多 5 人同场</span></div>
           <ul class="pfeatures">
+            <li><b>三种模式</b>：普通模式计时上榜，竞速赛拼氮气和尾流，道具赛互相放道具，房主在房间里切换</li>
             <li><b>开房 / 加入</b>：房主拿到 5 位房号，一键发车，各端同步倒数</li>
             <li><b>幽灵车同步</b>：对手画在赛道上，谁跑哪了实时可见，物理各跑各的不吃延迟</li>
             <li><b>好友开黑</b>：好友码互加，房间里一键把人拉进来</li>
@@ -581,6 +596,8 @@
             <span><kbd>SPACE</kbd>手刹漂移</span>
             <span><kbd>SHIFT</kbd>氮气</span>
             <span><kbd>E</kbd>放氮气桶</span>
+            <span><kbd>E</kbd>道具赛：用道具</span>
+            <span><kbd>Q</kbd>道具赛：换道具</span>
             <span><kbd>W</kbd>漂移后喷射</span>
             <span><kbd>ESC</kbd>暂停</span>
             <span><kbd>R</kbd>重开</span>
@@ -762,6 +779,12 @@
   <div class="card tpcard">
     <div class="kicker">SELECT CIRCUIT · <span id="tpCount">14</span> TRACKS</div>
     <h1 style="font-size:38px">选 择 赛 道</h1>
+    <div class="modepick" id="modePick" role="group" aria-label="比赛模式">
+      <button type="button" data-mode="normal"><b>普通模式</b><span>计时跑圈 · 冲目标时间、上榜、解锁限定车</span></button>
+      <button type="button" data-mode="speed"><b>竞速赛</b><span>拼氮气和尾流 · 和 4 位电脑车手抢名次</span></button>
+      <button type="button" data-mode="item"><b>道具赛</b><span>吃箱子放道具 · 和 4 位电脑车手抢名次</span></button>
+    </div>
+    <div class="itemguide" id="itemGuide"></div>
     <p class="sub" id="tpSub">按场地生成的赛道演示图 · 点一张图看详情，确认后倒数发车</p>
     <div class="tpick" id="tpick"></div>
     <div class="tpLaps">
@@ -821,10 +844,15 @@
         <button class="btn quit" id="btnRoomLeave">离 开 房 间</button>
       </div>
       <div class="roomhint" id="roomHint" role="status" aria-live="polite"></div>
-      <div class="fieldlabel">赛 道 与 圈 数 <span id="roomWho" style="color:rgba(255,255,255,.45)"></span></div>
+      <div class="fieldlabel">模 式 、 赛 道 与 圈 数 <span id="roomWho" style="color:rgba(255,255,255,.45)"></span></div>
       <div class="roomset">
         <div class="roomnow">
           <div class="roommap" id="roomMap"><div><b></b><i></i></div></div>
+          <div class="tracks" id="roomMode">
+            <div class="md tk" data-mode="normal"><span>普通模式</span></div>
+            <div class="md tk" data-mode="speed"><span>竞速赛</span></div>
+            <div class="md tk" data-mode="item"><span>道具赛</span></div>
+          </div>
           <div class="tracks" id="roomLaps">
             <div class="md tk" data-laps="3"><span>3 圈</span></div>
             <div class="md tk" data-laps="5"><span>5 圈</span></div>

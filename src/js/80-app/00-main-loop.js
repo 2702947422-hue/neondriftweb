@@ -52,7 +52,8 @@
       physAcc += dt;
       let steps = 0;
       while (physAcc >= 1 / 120 && steps < 6) {
-        stepCar(1 / 120);
+        ItemRace.step(1 / 120);      // 不是道具赛时就是 stepCar
+        SpeedRace.step(1 / 120);
         physAcc -= 1 / 120;
         steps++;
         if (race.state === 'race') checkLap();
@@ -69,6 +70,8 @@
     ageSkid(dt);
     updateSparks(dt);
     updateParkAnim(dt);
+    ItemRace.frame(dt);
+    SpeedRace.frame();
     updateGhosts(dt);
     liveTick();
     tickVBoard();

@@ -17,6 +17,7 @@
   const COIN_FIRST_CLEAR = 110;
   const COIN_NEW_RECORD = 60;
   const COIN_DNF = 10;
+  const COIN_RANK = [160, 120, 90, 70, 55];      // 竞速赛、道具赛名次奖
 
   let coins = 0;
   try { coins = Math.max(0, Math.floor(Number(localStorage.getItem(LS_COIN)) || 0)); } catch (e) { coins = 0; }
@@ -95,6 +96,11 @@
     if (o.dnf) {
       got = COIN_DNF;
       notes.push('未完赛 · 参与 ◆' + COIN_DNF);
+    } else if (o.rank) {
+      // 竞速赛、道具赛只看名次；没有对手时按最后一名发
+      const stars = TRACK_STARS[o.track] || 3;
+      got = Math.round(COIN_RANK[o.count > 1 ? Math.min(o.rank, 5) - 1 : 4] * (COIN_STAR_MULT[stars] || 1) * Math.max(0.6, (o.laps || 3) / 3));
+      notes.push(MODE_NAME[race.mode] + '第 ' + o.rank + ' 名 · ' + stars + '星');
     } else {
       const stars = TRACK_STARS[o.track] || 3;
       const gi = gradeIdx(o.total, o.par);
@@ -519,10 +525,10 @@
     });
     const def = TRACK_DEFS[key] || {};
     const par = parMs(key);
-    if ($('tpGoSub')) $('tpGoSub').textContent = (def.name || '') + ' · ' + LapsCfg.n + ' 圈 · 目标 ' + fmtPar(par);
+    if ($('tpGoSub')) $('tpGoSub').textContent = (def.name || '') + ' · ' + LapsCfg.n + ' 圈 · ' + (rankOnly(gameMode) ? '5 人' + MODE_NAME[gameMode] : '目标 ' + fmtPar(par));
     if ($('tpSub')) {
       const fast = isTrackFast(key), done = isTrackDone(key);
-      $('tpSub').textContent = (def.sub || '') + '　·　' + (fast ? '该图已达标' : (done ? '该图已通关 · 还没达标' : '该图还没通关'));
+      $('tpSub').textContent = (rankOnly(gameMode) ? (def.sub || '').replace(/^\d+ 圈计时赛 · /, '') : (def.sub || '')) + '　·　' + (rankOnly(gameMode) ? '只比名次，不计入榜单和达标' : fast ? '该图已达标' : (done ? '该图已通关 · 还没达标' : '该图还没通关'));
     }
     Sfx.blip(560, 0.06, 0.05, 'sine', 0);
   }
@@ -538,6 +544,7 @@
     }
     paintTrackPick();
     tpSelect(carState.track);
+    if (rankOnly(gameMode)) Bots.cast();       // 趁选图的工夫把电脑车手的车造出来
     $('trackPick').classList.add('on');
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
   }

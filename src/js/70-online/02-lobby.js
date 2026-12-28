@@ -66,7 +66,7 @@
     }, (li, r) => {
       li.className = 'pubrow' + (r.full && !r.mine ? ' full' : '') + (r.mine ? ' mine' : '');
       setText(li.code, r.code);
-      setText(li.querySelector('.tk'), (TRACK_NAME(r.track) || r.track) + ' · ' + r.laps + ' 圈');
+      setText(li.querySelector('.tk'), (rankOnly(roomMode(r)) ? '[' + MODE_NAME[roomMode(r)] + '] ' : '') + (TRACK_NAME(r.track) || r.track) + ' · ' + r.laps + ' 圈');
       setText(li.querySelector('.meta'), r.mine ? '你在这间房里' : '房主 ' + (r.host || '车手') +
         (r.names && r.names.length > 1 ? ' · ' + r.names.slice(1).join('、') : ''));
       setText(li.pp, r.players + '/' + r.cap);
@@ -104,7 +104,7 @@
     document.body.classList.toggle('inroom', !!r);
     if (!r) return;
     const wait = NET.players.filter((p) => p.pid !== NET.me && p.pid !== r.host && !p.ready).length;
-    setText($('roomReturnSub'), '房号 ' + r.code + ' · ' + TRACK_NAME(r.track) + ' · ' + NET.players.length + ' 人' +
+    setText($('roomReturnSub'), '房号 ' + r.code + ' · ' + MODE_NAME[roomMode(r)] + ' · ' + TRACK_NAME(r.track) + ' · ' + NET.players.length + ' 人' +
       (NET.players.length > 1 && !wait ? ' · 其他人都准备好了' : ''));
   }
 
@@ -144,16 +144,18 @@
     }
     const par = TRACK_PAR[r.track] || {};
     setText(box.querySelector('b'), TRACK_NAME(r.track) || r.track);
-    setText(box.querySelector('i'), r.laps + ' 圈' + (par.diff ? ' · 难度 ' + par.diff : '') + (par.note ? ' · ' + par.note : ''));
+    setText(box.querySelector('i'), MODE_NAME[roomMode(r)] + ' · ' + r.laps + ' 圈' + (par.diff ? ' · 难度 ' + par.diff : '') + (par.note ? ' · ' + par.note : ''));
   }
 
   function buildRoomSettings() {
     Array.from($('roomLaps').children).forEach((n) => n.addEventListener('click', () => changeRoom({ laps: +n.dataset.laps })));
+    // 圈数一起带上：旧服务端不认 mode，只收到 mode 会当成「没选赛道」
+    Array.from($('roomMode').children).forEach((n) => n.addEventListener('click', () => { if (NET.room) changeRoom({ mode: n.dataset.mode, laps: NET.room.laps }); }));
   }
 
   function changeRoom(patch) {
     if (!NET.room) return;
-    if (!isHost()) { lobbyFlash('赛道和圈数由房主决定', true); return; }
+    if (!isHost()) { lobbyFlash('模式、赛道和圈数由房主决定', true); return; }
     if (NET.room.state !== 'lobby') { lobbyFlash('这局已经开跑，下一局再改', true); return; }
     // 先改界面再等服务器，点了马上有反应；失败时下一次心跳会改回来
     Object.assign(NET.room, patch);
@@ -272,6 +274,7 @@
       n.setAttribute('aria-pressed', n.dataset.track === r.track);
     });
     Array.from($('roomLaps').children).forEach((n) => n.classList.toggle('sel', +n.dataset.laps === r.laps));
+    Array.from($('roomMode').children).forEach((n) => n.classList.toggle('sel', n.dataset.mode === roomMode(r)));
 
     keyedRows($('roomSlots'), NET.players, makeSeat, (li, p) => paintSeat(li, p, r, host));
     const free = ROOM_CAP - NET.players.length, more = $('btnRoomInvite');

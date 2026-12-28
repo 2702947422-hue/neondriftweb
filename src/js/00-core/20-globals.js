@@ -17,6 +17,7 @@
   const input = { up: false, down: false, left: false, right: false, hand: false, boost: false };
   const race = {
     state: 'menu',          // menu | countdown | race | pause | finish
+    mode: 'normal',         // normal | speed（竞速赛）| item（道具赛），开局时定下
     lap: 1, totalLaps: 3,
     lapStart: 0, totalStart: 0, best: Infinity,
     drift: 0, combo: 1, maxCombo: 1,

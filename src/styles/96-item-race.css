@@ -1,0 +1,121 @@
+  /* ================= 比赛模式：竞速赛、道具赛 ================= */
+
+  /* ---- 选图页：三种模式 ---- */
+  .modepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 12px;}
+  .modepick button{display:flex;flex-direction:column;gap:3px;padding:12px 16px;text-align:left;font:inherit;color:rgba(255,255,255,.72);
+    border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer;transition:border-color .18s,background .18s;}
+  .modepick button:hover{border-color:rgba(255,255,255,.34);}
+  .modepick button:focus-visible,#itemDock button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  .modepick b{font-size:16px;letter-spacing:.08em;color:#fff;}
+  .modepick span{font-size:12px;line-height:1.45;color:rgba(255,255,255,.6);}
+  .modepick .sel{border-color:var(--cyan);background:rgba(93,243,255,.14);}
+  .modepick .sel[data-mode="speed"]{border-color:#ff5fb4;background:rgba(255,95,180,.15);}
+  .modepick .sel[data-mode="item"]{border-color:#ffc83d;background:rgba(255,200,61,.15);}
+  .modepick .sel span{color:rgba(255,255,255,.82);}
+
+  .itemguide{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:0 2px 12px;}
+  #trackPick.items .itemguide{display:grid;}
+  .itemguide span{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:center;}
+  .itemguide svg{grid-row:1/3;width:30px;height:30px;}
+  .itemguide b{font-size:13px;color:#fff;font-weight:600;align-self:end;}
+  .itemguide i{font-style:normal;font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.62);align-self:start;}
+  /* 目标时间、达标标记是普通模式的东西 */
+  #trackPick.ranked .tpc .tagm,#trackPick.ranked .tpi em{display:none;}
+
+  #roomMode{margin:10px 0 0;}
+  #lobbyRoom.guest #roomMode{display:none;}
+
+  /* ---- 竞速赛：尾流提示，压在漂移喷射提示的上方 ---- */
+  #draftTip{position:absolute;left:50%;bottom:150px;transform:translate(-50%,8px);z-index:5;padding:6px 16px;border-radius:9px;white-space:nowrap;
+    font-size:15px;font-weight:600;color:#fff;background:rgba(150,22,92,.82);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;}
+  #draftTip.on{opacity:1;transform:translate(-50%,0);}
+  body.mob #draftTip{bottom:calc(282px + env(safe-area-inset-bottom));font-size:13px;padding:5px 12px;}
+
+  /* ---- 道具赛：比赛中 ---- */
+  #itemDock,#itWarn,#itNote,#itFeed,#itInk,#hintbar .hitem{display:none;}
+  body.itemrace #hintbar .hnormal{display:none;}
+  body.itemrace #hintbar .hitem{display:inline;}
+  body.itemrace #boostWrap,body.itemrace #boostLabel,body.itemrace #mapExtra{display:none !important;}
+  body.itemrace #burstTip{bottom:142px;}
+  body.itemrace #hintbar{bottom:138px;}
+
+  body.itemrace.racing #itemDock{display:flex;align-items:flex-end;gap:10px;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;}
+  #itemDock button{position:relative;padding:0;font:inherit;color:#fff;border-radius:16px;cursor:pointer;pointer-events:auto;
+    border:2px solid rgba(255,255,255,.26);background:rgba(8,12,28,.62);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  #itA{width:84px;height:84px;}
+  #itB{width:56px;height:56px;border-radius:12px;opacity:.86;}
+  #itemDock button i{position:absolute;inset:12%;display:block;}
+  #itemDock svg,#tBoost svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));}
+  #itemDock em{position:absolute;right:-7px;bottom:-7px;min-width:22px;padding:2px 5px;border-radius:7px;font-style:normal;font-size:12px;font-weight:700;
+    text-align:center;color:#0a1020;background:#eaf6ff;}
+  #itA.has{border-color:#ffc83d;background:rgba(58,40,6,.7);box-shadow:0 0 22px rgba(255,200,61,.4);animation:itGot .32s ease-out;}
+  #itA.roll,#itB.roll{border-color:var(--cyan);}
+  #itText{position:absolute;left:calc(100% + 14px);bottom:10px;width:190px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 5px rgba(0,0,0,.85);}
+  #itName{font-size:18px;letter-spacing:.06em;color:#ffd76a;}
+  #itAim{font-size:13px;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums;}
+  @keyframes itGot{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+
+  body.itemrace.racing #itWarn{display:block;position:absolute;left:50%;top:25%;transform:translateX(-50%);z-index:6;padding:8px 20px;border-radius:10px;opacity:0;
+    font-size:19px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#fff;background:rgba(214,20,48,.88);}
+  body.itemrace #itWarn.on{opacity:1;animation:itBlink .34s steps(2,jump-none) infinite alternate;}
+  @keyframes itBlink{from{background:rgba(214,20,48,.92);}to{background:rgba(120,6,26,.86);}}
+  body.itemrace.racing #itNote{display:block;position:absolute;left:50%;top:33%;transform:translateX(-50%);z-index:6;padding:6px 16px;border-radius:9px;
+    white-space:nowrap;font-size:16px;font-weight:600;color:#eafcff;background:rgba(6,14,32,.72);opacity:0;transition:opacity .18s;}
+  body.itemrace #itNote.on{opacity:1;}
+  #itNote.bad{color:#ffd9dd;background:rgba(74,8,24,.8);}
+
+  body.itemrace.racing #itFeed{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:absolute;right:22px;top:74px;z-index:4;margin:0;padding:0;list-style:none;}
+  #itFeed li{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:8px;font-size:13px;color:rgba(255,255,255,.82);background:rgba(6,10,24,.6);}
+  #itFeed li.me{color:#fff;background:rgba(74,52,6,.78);}
+  #itFeed b{font-weight:600;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #itFeed b:empty{display:none;}
+  #itFeed svg{width:22px;height:22px;flex:none;}
+
+  /* 墨云：挡住前方的路，自己的车和车前一小段还看得见 */
+  body.itemrace.racing #itInk{display:block;position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 17% 21% at 37% 31%,rgba(26,15,51,.96) 64%,transparent 74%),
+      radial-gradient(ellipse 16% 19% at 62% 29%,rgba(34,19,66,.96) 62%,transparent 73%),
+      radial-gradient(ellipse 12% 14% at 50% 41%,rgba(26,15,51,.9) 58%,transparent 74%),
+      radial-gradient(ellipse 9% 12% at 24% 55%,rgba(34,19,66,.96) 60%,transparent 73%),
+      radial-gradient(ellipse 11% 14% at 79% 50%,rgba(26,15,51,.96) 60%,transparent 73%),
+      radial-gradient(ellipse 5% 7% at 35% 70%,rgba(34,19,66,.96) 58%,transparent 75%),
+      radial-gradient(ellipse 5% 7% at 76% 14%,rgba(26,15,51,.96) 58%,transparent 75%);}
+
+  /* ---- 结算：竞速赛、道具赛只看名次 ---- */
+  #result.ranked .gradebox,#result.ranked #resPar,#result.ranked #resBoardCap,#result.ranked #resBoard{display:none;}
+
+  /* ---- 触屏：氮气键变成道具键，图标就是手里的道具 ---- */
+  #tBoost i{display:none;}
+  body.itemrace.mob #touch #tBoost i{display:block;position:absolute;inset:18%;}
+  body.itemrace.mob #touch #tBoost.has span,body.itemrace.mob #touch #tBoost.roll span{display:none;}
+  body.itemrace.mob #touch #tBoost:not(.has):not(.roll){filter:grayscale(.85) brightness(.7);}
+  body.itemrace.mob #touch #tBoost:not(.has):not(.roll) span{font-size:0;}
+  body.itemrace.mob #touch #tBoost:not(.has):not(.roll) span::after{content:'道具';font-size:12px;}
+  body.itemrace.mob #itemDock{left:50%;top:calc(114px + env(safe-area-inset-top));bottom:auto;gap:7px;align-items:center;}
+  body.itemrace.mob #itA{width:48px;height:48px;border-radius:11px;}
+  body.itemrace.mob #itB{width:44px;height:44px;}
+  body.itemrace.mob #itemDock em,body.itemrace.mob #itText{display:none;}
+  body.itemrace.mob #itWarn{top:27%;font-size:15px;padding:6px 14px;}
+  body.itemrace.mob #itNote{top:33%;font-size:14px;max-width:88vw;overflow:hidden;text-overflow:ellipsis;}
+  body.itemrace.mob #itFeed{right:10px;top:calc(174px + env(safe-area-inset-top));}
+  body.itemrace.mob #itFeed li{font-size:12px;padding:3px 7px;}
+  body.itemrace.mob #itFeed svg{width:18px;height:18px;}
+  @media (max-width:480px) and (orientation:portrait){
+    body.itemrace.mob #itemDock{left:calc(50% + 22px);}   /* 让开左边的名次条 */
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    body.mob #draftTip{bottom:calc(40px + env(safe-area-inset-bottom));}
+    body.itemrace.mob #itemDock{top:calc(88px + env(safe-area-inset-top));}
+    body.itemrace.mob #itFeed{top:calc(64px + env(safe-area-inset-top));}
+  }
+  @media (max-width:760px){
+    .itemguide{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .modepick{gap:7px;}
+    .modepick button{padding:9px 10px;}
+    .modepick b{font-size:14px;letter-spacing:.02em;}
+    .modepick span{font-size:11px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #itA.has,body.itemrace #itWarn.on{animation:none;}
+  }

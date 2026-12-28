@@ -61,18 +61,19 @@
   let vboardAt = 0;
   function paintVBoard() {
     const el = $('vboard');
-    const on = !!NET.raceId && !NET.sit && NET.players.length > 0;
+    const field = fieldPlayers(), on = fieldOn() && field.length > 0;
     if (el.classList.contains('on') !== on) { el.classList.toggle('on', on); $('vpill').classList.toggle('on', on); }
     if (!on) return;
     if (!el.__list) {
-      el.innerHTML = '<div class="vt"><span>线 上 排 名</span><b></b></div><div class="vl"></div>';
+      el.innerHTML = '<div class="vt"><span></span><b></b></div><div class="vl"></div>';
       el.__list = el.querySelector('.vl');
     }
-    setText(el.querySelector('b'), NET.room.code);
-    const laps = NET.room.laps, mine = NET.players.find((p) => p.pid === NET.me);
+    setText(el.querySelector('.vt span'), rankOnly(race.mode) ? MODE_NAME[race.mode].split('').join(' ') + ' 排 名' : '线 上 排 名');
+    setText(el.querySelector('b'), NET.room ? NET.room.code : '');
+    const laps = race.totalLaps, mine = field.find((p) => p.pid === NET.me);
     const at = (p) => (p.pid === NET.me ? myProg() : p.prog);
     // 服务器一秒排一次，中间用实时位置自己排，超车瞬间名次就会变
-    const order = NET.players.slice().sort((a, b) =>
+    const order = field.slice().sort((a, b) =>
       (!!a.wait - !!b.wait) || (!!b.fin - !!a.fin) || (a.fin ? a.t - b.t : at(b) - at(a)));
     keyedRows(el.__list, order, () => rowOf('div', 'vr', ['rk', 'dot', 'nm', 'lp']), (row, p, i) => {
       const cls = 'vr' + (p.pid === NET.me ? ' me' : '') + (p.fin ? ' fin' : '') + (p.online === false || p.out ? ' off' : '');
@@ -89,7 +90,7 @@
     setText(pill.lastChild, foe && !foe.wait ? foe.name.slice(0, 6) + ' ' + vboardStatus(foe, mine, laps) : '');
   }
   function tickVBoard() {
-    if (!NET.raceId) return;
+    if (!fieldOn()) return;
     const t = performance.now();
     if (t - vboardAt < 250) return;
     vboardAt = t;
@@ -99,13 +100,13 @@
   /* 成绩单里的对战榜。房间回到大厅后服务端已清空进度，用最后一份比赛快照 */
   function paintVersusResult() {
     const ol = $('resVersus');
-    const on = NET.mode === 'online' && !!NET.final;
+    const final = NET.mode === 'online' ? NET.final : Bots.final(), on = !!final;
     ol.style.display = on ? '' : 'none';
     const cap = $('resVersusCap');
     if (cap) cap.style.display = on ? '' : 'none';
     if (!on || race.state !== 'finish') return;
-    const over = !NET.raceId, laps = NET.final.laps;
-    const list = NET.final.players.filter((p) => !p.wait);
+    const over = NET.mode === 'online' && !NET.raceId, laps = final.laps;
+    const list = final.players.filter((p) => !p.wait);
     keyedRows(ol, list, () => rowOf('li', '', ['rk', 'dot', 'nm', 'mdl', 'tm']), (row, p, i) => {
       row.classList.toggle('me', p.pid === NET.me);
       setText(row.rk, p.fin ? String(i + 1) : '—');
@@ -116,7 +117,7 @@
       row.dot.style.background = row.dot.style.color = hexOf(p.color, '#5df3ff');
     });
     const wait = list.filter((p) => !p.fin && !p.out && p.online !== false).length;
-    if (cap) setText(cap, over || !wait ? '对 战 名 次' : '对 战 名 次 · 还 有 ' + wait + ' 人 在 跑');
+    if (cap) setText(cap, over || !wait ? '本 场 名 次' : '本 场 名 次 · 还 有 ' + wait + ' 人 在 跑');
     paintMyRank(list);
     $('btnAgainOnline').textContent = '回 到 房 间';
   }
@@ -126,7 +127,7 @@
     if (!rl || i < 0) return;
     const ok = list[i].fin && !NET.dnf;
     setText($('resTitle'), ok ? '第 ' + (i + 1) + ' 名' : '未 完 成');
-    rl.innerHTML = '本场对战 <b></b><span></span>';
+    rl.innerHTML = '本场名次 <b></b><span></span>';
     rl.querySelector('b').textContent = ok ? '第 ' + (i + 1) + ' 名' : '未完成';
     rl.querySelector('span').textContent = ' / 共 ' + list.length + ' 人' +
       (ok ? (i === 0 && list.length > 1 ? ' · 冠军！' : '') : (NET.closeAt || !NET.raceId ? ' · 超时关门' : ''));
