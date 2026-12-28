@@ -533,6 +533,50 @@
     Sfx.blip(560, 0.06, 0.05, 'sine', 0);
   }
 
+  /* 一屏正好 3 行：滚动停下后对齐到整行，不留半截图 */
+  const TP_COLS = 3, TP_ROWS = 3;
+  let tpRow = 0;            // 当前最上面是第几行
+  let tpIdle = 0;
+  let tpTouching = false;
+  function tpStep() {
+    const c = $('tpick').children;
+    const last = Math.ceil(c.length / TP_COLS) - 1;
+    return last > 0 ? (c[last * TP_COLS].offsetTop - c[0].offsetTop) / last : 0;
+  }
+  function tpToRow(row, smooth) {
+    const wrap = $('tpick');
+    tpRow = Math.max(0, Math.min(Math.ceil(wrap.children.length / TP_COLS) - TP_ROWS, row));
+    const top = tpRow * tpStep();
+    if (Math.abs(wrap.scrollTop - top) > 1) wrap.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function tpSettle() {
+    const step = tpStep();
+    if (!step || tpTouching || sbarItems.some((it) => it.drag)) return;   // 手指或滑杆还按着，松开再对齐
+    // 顺着滚动方向对齐：滚轮拨一格就翻一行，不会被拉回原处
+    const pos = $('tpick').scrollTop / step, d = pos - tpRow;
+    tpToRow(Math.abs(d) < 0.12 ? tpRow : d > 0 ? Math.ceil(pos - 0.12) : Math.floor(pos + 0.12), true);
+  }
+  function tpSettleSoon() {
+    clearTimeout(tpIdle);
+    tpIdle = setTimeout(tpSettle, 130);
+  }
+  // 打开时让当前赛道露在画面里
+  function tpReveal(key) {
+    const row = Math.floor(Object.keys(TRACK_DEFS).indexOf(key) / TP_COLS);
+    tpToRow(row < TP_ROWS ? 0 : row - TP_ROWS + 1, false);
+  }
+  function bindTrackScroll() {
+    const wrap = $('tpick');
+    wrap.addEventListener('scroll', tpSettleSoon, { passive: true });
+    wrap.addEventListener('touchstart', () => { tpTouching = true; }, { passive: true });
+    for (const ev of ['touchend', 'touchcancel']) wrap.addEventListener(ev, () => { tpTouching = false; tpSettleSoon(); });
+    for (const ev of ['pointerup', 'pointercancel']) {
+      window.addEventListener(ev, () => { if ($('trackPick').classList.contains('on')) tpSettleSoon(); });
+    }
+    // 改窗口大小、切到道具赛多出说明时，行高会变，重新对齐
+    if (window.ResizeObserver) new ResizeObserver(() => tpToRow(tpRow, false)).observe(wrap);
+  }
+
   function openTrackPick() {
     const menu = $('menu');
     if (!menu || !menu.classList.contains('on')) return;
@@ -546,6 +590,7 @@
     tpSelect(carState.track);
     if (rankOnly(gameMode)) Bots.cast();       // 趁选图的工夫把电脑车手的车造出来
     $('trackPick').classList.add('on');
+    tpReveal(carState.track);
     AUTH.pullProgress();                       // 别的设备上新跑的成绩，趁这时候拉过来
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
   }

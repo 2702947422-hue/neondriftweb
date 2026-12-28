@@ -534,6 +534,7 @@
       };
       if (sb) { sb.addEventListener('click', goPick); sb.addEventListener('pointerup', goPick); }
     }
+    bindTrackScroll();
     if ($('tpBack')) $('tpBack').addEventListener('click', () => closeTrackPick());
     if ($('tpGo')) $('tpGo').addEventListener('click', () => tpGo());
     if ($('trackPick')) {
