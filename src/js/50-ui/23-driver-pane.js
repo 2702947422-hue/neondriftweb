@@ -204,7 +204,7 @@
       const cn = cloud.state === 'ok' ? '云端在线' : (cloud.state === 'sync' ? '同步中' : '离线本机');
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
-    () => ({ tag: '操 控', text: KeyBinds.main('boost') + ' 放氮气槽，' + KeyBinds.main('can') + ' 放氮气桶；漂移后再按油门追喷，腾空和落地瞬间双击油门也能喷气。键位可在设置里改。' })
+    () => ({ tag: '操 控', text: KeyBinds.main('boost') + ' 放氮气槽，' + KeyBinds.main('can') + ' 放氮气桶；漂移后再按油门追喷，落地瞬间双击油门也能喷气。键位可在设置里改。' })
   ];
   let noticeRollTimer = 0, noticeRollIdx = 0;
   const noticeItemHtml = (it) =>

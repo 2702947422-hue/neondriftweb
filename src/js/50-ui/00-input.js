@@ -10,7 +10,6 @@
   const PAGE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];     // 会带着页面滚动的键
   const GUARD_KEYS = ['KeyC', 'KeyL', 'KeyK', 'KeyM'];
   const onTrack = () => race.state === 'race' || race.state === 'countdown';
-  let ctrlTipped = false;
   function releaseDriveKeys() {
     input.up = input.down = input.left = input.right = input.hand = input.boost = false;
   }
@@ -28,13 +27,10 @@
       if (onTrack()) {
         // 单按 Alt 会把焦点交给浏览器菜单，Tab 会跳到页面按钮上，之后的按键就全丢了
         if (e.key === 'Alt' || (e.code === 'Tab' && !combo)) { e.preventDefault(); return; }
-        if (e.key === 'Control' && !e.repeat && !ctrlTipped && carState.cans > 0) {
-          ctrlTipped = true;
-          toast('氮气桶改用 ' + KeyBinds.main('can') + ' 键');
-        }
         if (combo && !e.shiftKey && (act || GUARD_KEYS.includes(e.code))) e.preventDefault();
         // Cmd 按住期间系统不发松键事件，会卡住油门，所以 Cmd 组合不当驾驶键
-        if (combo && (e.metaKey || !hold || act === 'boost')) return;
+        // 氮气桶绑在 Ctrl 上时本身就会带 ctrlKey，得放行
+        if (combo && (e.metaKey || !hold || act === 'boost') && act !== 'can') return;
       } else if (combo) return;
       if (ItemRace.on && (act === 'boost' || act === 'can')) { if (!e.repeat) ItemRace.use(); }
       else if (hold) input[act] = true;
