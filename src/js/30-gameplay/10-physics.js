@@ -7,7 +7,16 @@
     burstMax: 116, burstAccel: 78,
     launchAccel: 78, launchPush: 10,
     brake: 56, reverse: 15,
-    maxYawRate: 1.95, grip: 7.8, handGrip: 2.2, drag: 0.0044
+    maxYawRate: 1.95, grip: 7.8, handGrip: 2.7, drag: 0.0044
+  };
+  // 漂移手感（离线用真实 stepCar 调过：按住 1.2 秒出弯保留约八成车速，侧滑角停在 35° 上下）
+  const DRIFT = {
+    in: 13, out: 6.0,          // 抓地「松开 / 咬回」的快慢（每秒）。松手后留一小段余滑，车头不会被一把拽正
+    soft: 0.50, max: 0.92,     // 侧滑角（弧度）到 soft 开始收，到 max 继续往里打也不再加大，不会转成打横
+    yaw: 1.62, counter: 1.75,  // 往弯里打 / 反打的转向倍率：反打更灵，角度才收得住
+    keep: 0.86,                // 侧滑磨掉的横向速度，有多少还给前进方向
+    drag: 0.12,                // 漂移本身的减速
+    kickTime: 0.09, kickWin: 0.32   // 起手甩尾分多久给完；按下漂移键后多久内打方向都算数
   };
 
   function forwardOf(yaw) { return { x: Math.sin(yaw), z: Math.cos(yaw) }; }
@@ -80,7 +89,14 @@
     // --- 转向 ---
     const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.48 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
     let yawRate = c.steer * PHYS.maxYawRate * perf.yaw * spdFactor;
-    if (hb) yawRate *= 1.35;
+    // slide：0 = 四轮咬地，1 = 完全滑开。漂移键只决定它往哪边走，抓地和转向都跟着它渐变
+    const slide = c.slide = (c.slide || 0) + ((hb ? 1 : 0) - (c.slide || 0)) * Math.min(1, dt * (hb ? DRIFT.in : DRIFT.out));
+    if (slide > 0.01) {
+      const ang = Math.atan2(c.vLat, Math.max(4, c.vLong));
+      const into = -Math.sign(ang) * c.steer > 0 || Math.abs(ang) < 0.05;
+      const over = smoothstep((Math.abs(ang) - DRIFT.soft) / (DRIFT.max - DRIFT.soft));
+      yawRate *= lerp(1, into ? DRIFT.yaw * (1 - over) : DRIFT.counter, slide);
+    }
     if (!racing) yawRate *= 0.2;
     if (c.airH > 0.15) yawRate *= 0.7;       // 腾空时方向盘没那么管用
     if (c.vLong < -0.5) yawRate *= -1;
@@ -133,7 +149,6 @@
     if (racing && input.up) {
       accel += (PHYS.engine * perf.acc) * (1 - clamp(vLong / topMax, 0, 1)) + 4 * perf.acc;
       if (boosting) accel += PHYS.boostAccel * perf.acc;
-      if (hb) accel -= 6;
     } else if (racing && input.down) {
       accel -= vLong > 0.3 ? PHYS.brake : PHYS.reverse;
     }
@@ -146,36 +161,45 @@
     vLong += accel * dt;
     vLong -= vLong * Math.abs(vLong) * PHYS.drag * dt;
     if (!input.up && !input.down && !bursting && !launching) vLong -= vLong * 0.55 * dt;
-    if (hb) vLong -= vLong * 1.25 * dt;
+    if (slide > 0.01) vLong -= vLong * DRIFT.drag * slide * dt;
     const vMax = (bursting || launching) ? PHYS.burstMax * perf.top : (boosting ? PHYS.boostMax * perf.top : topMax);
     if (vLong > vMax) vLong -= Math.min(vLong - vMax, (vLong - vMax) * 2.6 * dt + 3.4 * dt);
     vLong = Math.max(vLong, -15);
 
     // --- 侧向抓地 ---
-    const gripBase = hb ? PHYS.handGrip : PHYS.grip;
+    const gripBase = PHYS.grip * Math.pow(PHYS.handGrip / PHYS.grip, slide);
     // 车身稳定 = 更高的抓地（限定车最沉得住）
     const gripK = perf.grip * (0.94 + 0.06 * perf.stab);
     // 高速时抓地略微下降，漂移更顺滑
     const grip = gripBase * gripK * (1 - 0.22 * clamp(Math.abs(vLong) / topMax, 0, 1));
+    const latIn = vLat;
     vLat *= Math.exp(-(c.airH > 0.15 ? grip * 0.5 : grip) * dt);
-    vLat = clamp(vLat, -32, 32);
+    // 轮胎把车「拨」向车头方向：漂移时磨掉的横向速度大部分变成往前的速度，而不是白白丢掉
+    if (slide > 0.01 && vLong > 4) vLong = Math.sqrt(vLong * vLong + (latIn * latIn - vLat * vLat) * DRIFT.keep * slide);
 
-    // --- 甩尾冲量：按下漂移键起手的那一下，给车尾一点横向初速 ---
-    // 只在"手刹刚按下 + 已经打舵 + 有速度"时给一次，松手再按才会再来一次
-    const hbEdge = hb && !c.hbPrev;
-    if (hbEdge && Math.abs(c.steer) > 0.20 && Math.abs(vLong) > 12) {
-      const sk = Math.min(1, Math.abs(c.steer) / 0.72);
-      const kick = (2.10 + 1.60 * sk) * clamp(Math.abs(vLong) / 34, 0.5, 1.2);
-      vLat += -Math.sign(c.steer) * kick;
-      vLat = clamp(vLat, -32, 32);
-    }
+    // --- 甩尾冲量：起手给车尾一点横向初速，分几步给完，车尾是「荡」出去而不是跳一下 ---
+    // 每按一次漂移键只给一次。先按漂移再打方向、或者两个键同时按，都在这个窗口里等方向出来
+    if (hb && !c.hbPrev) c.kickWin = DRIFT.kickWin;
     c.hbPrev = hb;
+    if (!hb) c.kickWin = 0;
+    else if (c.kickWin > 0) {
+      c.kickWin -= dt;
+      if (Math.abs(c.steer) > 0.20 && vLong > 12) {
+        c.kickWin = 0;
+        c.kickLeft = -Math.sign(c.steer) * 5.0 * clamp(vLong / 34, 0.5, 1.2);
+      }
+    }
+    if (c.kickLeft) {
+      const k = c.kickLeft * Math.min(1, dt / DRIFT.kickTime);
+      vLat += k;
+      c.kickLeft = Math.abs(c.kickLeft) < 0.05 ? 0 : c.kickLeft - k;
+    }
 
     c.vLong = vLong;
     c.vLat = vLat;
     c.slip = Math.atan2(Math.abs(vLat), Math.max(1.2, Math.abs(vLong)));
     // 只有漂移 / 手刹侧滑才允许给车身震动，正常行驶一律不抖
-    const shakyDrive = c.drifting || hb;
+    const shakyDrive = c.drifting || hb || slide > 0.3;
 
     c.vel.x = f.x * vLong + r.x * vLat;
     c.vel.z = f.z * vLong + r.z * vLat;
@@ -356,20 +380,26 @@
     // 漂移必须"按住漂移键 + 真侧滑"：只打方向（前轮转向）不算漂移，
     // 否则一拐弯就自动进漂移，按下漂移键反而什么都没多出来
     const hbNow = !!input.hand;
-    const drifting = race.state === 'race' && hbNow && realSpeed > 9 && c.slip > 0.16 && Math.abs(c.vLat) > 2.6;
+    // 已经在漂的时候门槛放低：左右换向会经过 0°，不能在那一下断掉连击、误触发喷射
+    if (wasDrifting && hbNow) c.driftHold = c.slip > 0.16 ? 0.26 : (c.driftHold || 0) - dt;
+    else c.driftHold = 0;
+    const drifting = race.state === 'race' && hbNow && realSpeed > 9 &&
+      ((c.slip > 0.16 && Math.abs(c.vLat) > 2.6) || c.driftHold > 0);
 
     if (drifting) {
       c.driftTime += dt;
       c.idleDrift = 0;
       race.combo = clamp(1 + c.driftTime * 0.75, 1, 5);
       race.maxCombo = Math.max(race.maxCombo, race.combo);
-      const gain = realSpeed * c.slip * 7.4 * race.combo * dt;
+      const gain = realSpeed * c.slip * 6.6 * race.combo * dt;
       race.drift += gain;
-      c.boost = clamp(c.boost + gain * 0.16, 0, 100);
+      c.boost = clamp(c.boost + gain * 0.14, 0, 100);
       // 特效
       spawnDriftFX(dt);
     } else {
       sparkGlowTarget = 0;
+      // 松手后的余滑：胎痕和白烟跟着车一起收，不会齐刷刷断掉
+      if (race.state === 'race' && c.slide > 0.25 && c.slip > 0.14 && realSpeed > 9) spawnDriftFX(dt);
       // 漂移结束 → 蓄一发喷射
       if (wasDrifting && race.state === 'race' && c.driftTime > 0.3 && c.burstT <= 0) {
         c.burstReady = 1;

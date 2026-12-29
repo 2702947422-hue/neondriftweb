@@ -161,9 +161,11 @@
     p911: '#cf1622',    // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
     f80: '#d6111c',      // 法拉利 F80 · 罗索红（碳纤空力件/黑件保留）
     sf90: '#e61c24',     // 法拉利 SF90 XX Stradale · 亮法拉利红 Rosso Corsa（碳纤空力件/黑件保留）
+    m8gte: '#e9edf2',    // 宝马 M8 GTE · 冰川白（黑色空力件保留）
+    roadster: '#b3121d', // 特斯拉 Roadster · 珍珠红（碳纤件/黑件保留）
   };
   // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
-  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90'];
+  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'm8gte', 'roadster'];
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
   try { carLooks = JSON.parse(localStorage.getItem(LS_CARLOOK) || '{}') || {}; } catch (e) { carLooks = {}; }

@@ -2,6 +2,7 @@
   /* =========================================================
      10. 摄像机
      ========================================================= */
+  let camDrift = 0;                // 漂移时镜头相对车头的偏角（弧度，平滑过）
   function updateCamera(dt, t) {
     const c = carState;
 
@@ -75,7 +76,11 @@
       lookAhead = 8.5;
       lookHeight = 1.18;
     }
-    const lean = clamp(c.vLat * 0.075, -1.5, 1.5);
+    // 漂移时镜头往「车实际在走的方向」偏一部分：车身甩出来的角度看得见，弯道出口也不会被甩出画面
+    const slipAng = c.vLong > 6 ? Math.atan2(c.vLat, c.vLong) * (c.slide || 0) : 0;
+    camDrift = camSnap ? 0 : camDrift + (clamp(slipAng, -0.7, 0.7) * 0.46 - camDrift) * Math.min(1, dt * 5.5);
+    const cf = forwardOf(c.yaw + camDrift), cr = rightOf(c.yaw + camDrift);
+    const lean = clamp(c.vLat * 0.075, -1.5, 1.5) * (1 - 0.6 * (c.slide || 0));
     const boosting = race.state === 'race' && input.boost && c.boost > 0 && !c.boostLock;
 
     // 抖动不再用逐帧随机数（那会一格一格地跳），改用几个正弦叠加，抖动是连续的
@@ -138,8 +143,8 @@
       return;
     }
 
-    const desiredX = c.pos.x - f.x * back + r.x * lean + sx;
-    const desiredZ = c.pos.z - f.z * back + r.z * lean + sy;
+    const desiredX = c.pos.x - cf.x * back + cr.x * lean + sx;
+    const desiredZ = c.pos.z - cf.z * back + cr.z * lean + sy;
     const desiredY = height + (c.pos.y || 0) + sz;
 
     const k = camSnap ? 1 : 1 - Math.exp(-dt * 8.6);
@@ -148,8 +153,8 @@
     camera.position.y = lerp(camera.position.y, desiredY, k);
     camera.position.z = lerp(camera.position.z, desiredZ, k);
 
-    const lookX = c.pos.x + f.x * lookAhead + r.x * lean * 0.55;
-    const lookZ = c.pos.z + f.z * lookAhead + r.z * lean * 0.55;
+    const lookX = c.pos.x + cf.x * lookAhead + cr.x * lean * 0.55;
+    const lookZ = c.pos.z + cf.z * lookAhead + cr.z * lean * 0.55;
     // 山道：相机不许钻进山坡里（发卡弯内侧坡会挡住机位）
     if (THEME.elev) {
       if (THEME.id === 'akina') AKINA.cave(camera.position, c.idx);

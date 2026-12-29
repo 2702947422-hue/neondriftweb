@@ -97,6 +97,26 @@
       smokeX: 0.98, smokeBack: 1.40,
       camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.3
     },
+    // 宝马 M8 GTE（2026-12-29 新增）：源 GLB 为 Y-up、车头 +Z、四轮已剥离，全车没有贴图，外观全靠材质分配。
+    // 车壳 2.17（含后视镜）×1.15×4.96，最低点 y=.053。轴位取自模型保留的刹车盘：前 z=+1.444 / 后 z=-1.346，轴高 .328。
+    m8gte: {
+      wheelR: 0.345, wheelRF: 0.340, tireW: 0.330, tireWF: 0.315, rimR: 0.250,
+      track: 0.835, axleF: 1.444, axleR: -1.346, bodyY: 0.0,
+      contactW: 3.8, contactL: 5.5, glowW: 5.1, glowL: 6.2, poolZ: 8.8,
+      flameX: 0.34, flameY: 0.36, flameZ: -2.52,
+      smokeX: 1.00, smokeBack: 1.40,
+      camBack: 0.02, camHeight: -0.04, lookY: 0.90, menuRad: 11.8, hoodZ: 2.60
+    },
+    // 特斯拉 Roadster（2026-12-29 新增）：源 GLB 为 Y-up、车头 +Z、四轮已剥离，车壳 1.86×1.08×4.63，最低点 y=.089。
+    // 没有刹车盘可参照，轴位由轮拱侧面轮廓实测：前 z=+1.530 / 后 z=-1.375，后轮拱比前轮拱大一圈。
+    roadster: {
+      wheelR: 0.365, wheelRF: 0.345, tireW: 0.310, tireWF: 0.265, rimR: 0.268,
+      track: 0.765, axleF: 1.530, axleR: -1.375, bodyY: 0.0,
+      contactW: 3.5, contactL: 5.2, glowW: 4.8, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.30, flameY: 0.36, flameZ: -2.28,
+      smokeX: 0.94, smokeBack: 1.40,
+      camBack: -0.16, camHeight: -0.12, lookY: 0.84, menuRad: 11.2, hoodZ: 2.46
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -181,6 +201,8 @@
     p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
     f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
     sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
+    m8gte: { acc: 1.18, top: 1.18, grip: 1.25, yaw: 1.10, stab: 1.45 },
+    roadster: { acc: 1.30, top: 1.17, grip: 1.16, yaw: 1.07, stab: 1.36 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

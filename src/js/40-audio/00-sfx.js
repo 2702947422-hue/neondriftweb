@@ -71,49 +71,6 @@
       this.comp = comp;
       this.master.connect(comp); comp.connect(ctx.destination);
 
-      // 引擎
-      this.engGain = ctx.createGain();
-      this.engGain.gain.value = 0;
-      this.engGain.connect(this.master);
-      this.filter = ctx.createBiquadFilter();
-      this.filter.type = 'lowpass';
-      this.filter.frequency.value = 700;
-      this.filter.Q.value = 6;
-      this.filter.connect(this.engGain);
-
-      // 滤波之后先过一级软削波（做出排气的颗粒感），再走点火脉冲，再落音量
-      this.engShape = ctx.createWaveShaper();
-      const engCurve = new Float32Array(512);
-      for (let i = 0; i < 512; i++) {
-        const x = (i / 511) * 2 - 1;
-        engCurve[i] = Math.tanh(x * 1.8) * 0.95;
-      }
-      this.engShape.curve = engCurve; this.engShape.oversample = '2x';
-      // 点火脉冲：用音频速率的方波去上下搓音量，缸一个接一个爆的那股"咕噜"就从这来
-      this.engPulse = ctx.createGain(); this.engPulse.gain.value = 0.60;
-      this.engPulse.connect(this.engGain);
-      this.filter.disconnect();
-      this.filter.connect(this.engShape);
-      this.engShape.connect(this.engPulse);
-
-      this.osc1 = ctx.createOscillator(); this.osc1.type = 'sawtooth'; this.osc1.frequency.value = 70;
-      this.osc2 = ctx.createOscillator(); this.osc2.type = 'square'; this.osc2.frequency.value = 35;
-      const g2 = ctx.createGain(); g2.gain.value = 0.42;
-      this.osc2.connect(g2); g2.connect(this.filter);
-      // 同级失谐的第二条锯齿：两条锯齿微微叉开，声音才厚，不然是一片电子嗡
-      this.osc3 = ctx.createOscillator(); this.osc3.type = 'sawtooth'; this.osc3.frequency.value = 70.6;
-      const g3 = ctx.createGain(); g3.gain.value = 0.55;
-      this.osc3.connect(g3); g3.connect(this.filter);
-      // 次低音：给排气的"胸腔厚度"
-      this.sub = ctx.createOscillator(); this.sub.type = 'sine'; this.sub.frequency.value = 35;
-      const gs = ctx.createGain(); gs.gain.value = 0.62;
-      this.sub.connect(gs); gs.connect(this.filter);
-      this.osc1.connect(this.filter);
-      this.osc1.start(); this.osc2.start(); this.osc3.start(); this.sub.start();
-      this.pOsc = ctx.createOscillator(); this.pOsc.type = 'square'; this.pOsc.frequency.value = 35;
-      this.pDepth = ctx.createGain(); this.pDepth.gain.value = 0.34;
-      this.pOsc.connect(this.pDepth); this.pDepth.connect(this.engPulse.gain); this.pOsc.start();
-
       // 噪声（胎噪 / 风噪）
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = buf.getChannelData(0);
@@ -162,110 +119,29 @@
       this.noise.connect(this.inBP); this.inBP.connect(this.inGain);
       this.inGain.connect(this.master);
 
-      // ===== 性能车（限定 / 典藏）专属声浪链路 =====
-      // 六个谐波振荡器：基频、同级失谐、八度、五度、低八度方波、五倍泛音
-      const P = this.pro = {};
-      P.body = ctx.createGain(); P.body.gain.value = 0.9;
-      P.shaper = ctx.createWaveShaper();
-      const curve = new Float32Array(1024);
-      for (let i = 0; i < 1024; i++) {
-        const x = (i / 1023) * 2 - 1;
-        curve[i] = Math.tanh(x * 2.05) * 0.94;   // 2.7 太硬，泛音发炸；2.05 更接近大排量的圆润咆哮
-      }
-      P.shaper.curve = curve; P.shaper.oversample = '2x';
-      P.pre = ctx.createGain(); P.pre.gain.value = 0.5;
-      // 胸腔厚度：120Hz 低架抬一点，大排量的"轰"从这里来
-      P.lowShelf = ctx.createBiquadFilter(); P.lowShelf.type = 'lowshelf';
-      P.lowShelf.frequency.value = 130; P.lowShelf.gain.value = 4.5;
-      // 中频推头下移到 760Hz：以前的 1.5kHz 推得多，人耳对这个频段最敏感，就是"尖"的主因
-      P.peaking = ctx.createBiquadFilter(); P.peaking.type = 'peaking';
-      P.peaking.frequency.value = 760; P.peaking.Q.value = 1.1; P.peaking.gain.value = 3.6;
-      // 2.6kHz 再压一把，把锯齿泛音的毛刺削掉
-      P.deharsh = ctx.createBiquadFilter(); P.deharsh.type = 'peaking';
-      P.deharsh.frequency.value = 2600; P.deharsh.Q.value = 0.9; P.deharsh.gain.value = -4.5;
-      P.lp = ctx.createBiquadFilter(); P.lp.type = 'lowpass'; P.lp.Q.value = 1.4; P.lp.frequency.value = 900;
-      P.hp = ctx.createBiquadFilter(); P.hp.type = 'highpass'; P.hp.frequency.value = 34;
-      P.out = ctx.createGain(); P.out.gain.value = 0; P.out.connect(this.master);
-      P.body.connect(P.pre); P.pre.connect(P.shaper); P.shaper.connect(P.lowShelf);
-      P.lowShelf.connect(P.peaking); P.peaking.connect(P.deharsh);
-      P.deharsh.connect(P.lp); P.lp.connect(P.hp); P.hp.connect(P.out);
-      P.oscs = [];
-      // V12 的性格是「十二个缸、点密、但声音厚而不尖」：
-      // 低频占主导（半频方波 + 基频双路失谐），中频给到 2/3 次谐波，
-      // 高的机械质感只留一点点正弦，够味但不刺耳
-      const ORDERS = [
-        { mul: 0.50, type: 'square', gain: 0.34, det: 0, pan: 0 },
-        { mul: 1.00, type: 'sawtooth', gain: 0.36, det: 0, pan: 0 },
-        { mul: 1.00, type: 'sawtooth', gain: 0.26, det: 8, pan: -0.22 },
-        { mul: 2.00, type: 'sawtooth', gain: 0.17, det: -6, pan: 0.22 },
-        { mul: 3.00, type: 'sawtooth', gain: 0.10, det: 4, pan: 0 },
-        { mul: 6.02, type: 'sine', gain: 0.024, det: -6, pan: 0 }
-      ];
-      for (const o of ORDERS) {
-        const osc = ctx.createOscillator();
-        osc.type = o.type; osc.frequency.value = 62 * o.mul; osc.detune.value = o.det;
-        const g = ctx.createGain(); g.gain.value = o.gain;
-        if (ctx.createStereoPanner) {
-          const pn = ctx.createStereoPanner(); pn.pan.value = o.pan;
-          osc.connect(g); g.connect(pn); pn.connect(P.body);
-        } else { osc.connect(g); g.connect(P.body); }
-        osc.start();
-        P.oscs.push({ osc, gain: g, mul: o.mul, base: o.gain });
-      }
-      // 高转嘶吼层：带通的高频锯齿，只有拉高转才推上来
-      P.screamBP = ctx.createBiquadFilter(); P.screamBP.type = 'bandpass';
-      P.screamBP.frequency.value = 1550; P.screamBP.Q.value = 0.75;   // 原来是 3.2k 的口哨感，压到 1.5k 变成撕扯感
-      P.screamGain = ctx.createGain(); P.screamGain.gain.value = 0;
-      P.screamBP.connect(P.screamGain); P.screamGain.connect(P.body);
-      P.screamOsc = ctx.createOscillator(); P.screamOsc.type = 'sawtooth';
-      P.screamOsc.frequency.value = 300;
-      P.screamOsc.connect(P.screamBP); P.screamOsc.start();
-      // 转速抖动：给所有谐波加一点抖动，听上去"活着"
-      P.wob = ctx.createOscillator(); P.wob.type = 'sine'; P.wob.frequency.value = 15;
-      P.wobGain = ctx.createGain(); P.wobGain.gain.value = 4;
-      P.wob.connect(P.wobGain);
-      for (const o of P.oscs) P.wobGain.connect(o.osc.detune);
-      P.wob.start();
+      // 发动机：声线定义在 05-engine.js
+      this.eng = EngineVoice.build(ctx, () => this.noise, this.master);
 
       this.ready = true;
     },
     update() {
       if (!this.ready) return;
-      const t = this.ctx.currentTime;
-      const spd = Math.abs(carState.vLong);
-      const rpm = clamp(spd / 62, 0, 1);
-      const boosting = race.state === 'race' && input.boost && carState.boost > 0 && !carState.boostLock;
-      const firing = carState.burstT > 0;
-      const racing = race.state === 'race';
-      const thr = racing && !!input.up;
-      // 油门瞬态：踩下去那一下转速先蹿一截，松油门再落回来 —— 有这一下才有"轰"的反馈
-      const flareTgt = thr ? Math.min(1, rpm + (rpm < 0.3 ? 0.18 : 0.07)) : rpm;
-      if (this._flare == null) this._flare = rpm;
-      this._flare += (flareTgt - this._flare) * (thr ? 0.17 : 0.075);
-      const rev = this._flare;
-      this._rev = rev;
-      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr' || carState.model === 'f';
-      if (proCar) {
-        this.engGain.gain.setTargetAtTime(0, t, 0.06);
-        this.updatePro(rpm, boosting, firing);
-      } else {
-        if (this.pro) this.pro.out.gain.setTargetAtTime(0, t, 0.08);
-        // 不同车不同的嗓子：电车是高频电流声、其余居中
-        const ev = carState.model === 't';
-        const base = ev ? 168 : 50;
-        const span = ev ? 560 : 152;
-        const f1 = base + rev * span + (boosting ? 24 : 0) + (firing ? 38 : 0);
-        this.osc1.frequency.setTargetAtTime(f1, t, 0.05);
-        this.osc3.frequency.setTargetAtTime(f1 * 1.0075, t, 0.05);
-        this.osc2.frequency.setTargetAtTime(f1 * 0.5, t, 0.05);
-        this.sub.frequency.setTargetAtTime(f1 * 0.5, t, 0.06);
-        this.pOsc.frequency.setTargetAtTime(f1 * 0.5, t, 0.05);
-        this.pDepth.gain.setTargetAtTime(ev ? 0.03 : (0.26 + rev * 0.16), t, 0.1);
-        this.filter.frequency.setTargetAtTime(360 + rev * 2100 + (boosting ? 420 : 0), t, 0.08);
-        this.filter.Q.setTargetAtTime(3.2 + rev * 1.6, t, 0.12);
-        const vol = this.muted ? 0 : 0.052 + rev * 0.088 + (boosting ? 0.05 : 0) + (firing ? 0.042 : 0);
-        this.engGain.gain.setTargetAtTime(vol, t, 0.09);
-      }
+      const t = this.ctx.currentTime, dt = clamp(t - (this._t || t), 0, 0.1);
+      this._t = t;
+      const V = this.eng, racing = race.state === 'race', grid = race.state === 'countdown';
+      const boosting = racing && input.boost && carState.boost > 0 && !carState.boostLock;
+      const thr = (racing || grid) && !!input.up;
+      EngineVoice.use(V, carState.model);
+      const ev = EngineVoice.drive(V, {
+        v: Math.abs(carState.vLong), top: PHYS.maxSpeed * ((carSpec && carSpec.perf && carSpec.perf.top) || 1),
+        thr: thr ? 1 : 0, free: grid, on: !this.muted && (racing || grid || (race.state === 'finish' && Math.abs(carState.vLong) > 3)),
+        boost: boosting, fire: carState.burstT > 0, slide: carState.slide || 0
+      }, t, dt);
+      const rev = V.e.ev ? clamp(V.rev, 0, 1) : clamp((V.rev - 0.12) / 0.88, 0, 1);
+      // 收油、升挡时排气管里没烧完的油气放炮；涡轮车再加一声泄压
+      if (racing && this._prevThr && !thr) { if (rev > 0.42) this.crackle(rev); this.blowOff(V); }
+      else if (racing && ev.up && thr && rev > 0.5) this.crackle(0.35, 1);
+      this._prevThr = thr;
       // 进气层：踩油门才鼓起来，转速越高越亮
       if (this.inGain) {
         const ig = this.muted ? 0 : (thr ? 0.012 + 0.026 * rev : 0.0015);
@@ -281,7 +157,7 @@
       const slip = carState.slip || 0;
       const sp = Math.abs(carState.vLong);
       // 0.12 以下基本没声，0.46 以上拉满：临界区做得宽一点，声音才是"渐入"不是"开关"
-      const amt = (racing && (carState.drifting || input.hand)) ? clamp((slip - 0.12) / 0.34, 0, 1) : 0;
+      const amt = (racing && (carState.drifting || input.hand || carState.slide > 0.2)) ? clamp((slip - 0.12) / 0.34, 0, 1) : 0;
       const spdK = clamp(sp / 48, 0, 1);
       const lvl = this.muted ? 0 : (0.045 + 0.055 * spdK) * Math.pow(amt, 0.85);
       this.nGain.gain.setTargetAtTime(lvl, t, 0.07);
@@ -318,66 +194,42 @@
       src.connect(bp); bp.connect(g); g.connect(this.master);
       src.start(t0); src.stop(t0 + 0.24);
     },
-    // 性能车声浪：转速决定基频与谐波配比，油门/氮气决定"开度"，松油门回火放炮
-    updatePro(rpm, boosting, firing) {
-      const P = this.pro;
-      if (!P) return;
-      const t = this.ctx.currentTime;
-      const racing = race.state === 'race';
-      const thr = racing && input.up ? 1 : 0;
-      const isEvo = carState.model === 'evo' || carState.model === 'hr';
-      // EVO 是顶级车：转速抬得更快、红线更高（响应更"尖"），其余性能车沿用原来的曲线
-      const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), isEvo ? 0.74 : 0.82);
-      // 基频整体下移：怠速 68Hz、红线约 404Hz。V12 的"高"来自点密和泛音，
-      // 不是把基频推到 600Hz（那是电子蜂鸣的味道）。EVO 怠速 74Hz、红线 452Hz
-      let f1 = (isEvo ? 74 : 68) + rev * (isEvo ? 378 : 336);
-      if (thr && rpm < 0.12) f1 += 20;
-      if (boosting) f1 += 34;
-      if (firing) f1 += 58;
-      for (const o of P.oscs) o.osc.frequency.setTargetAtTime(f1 * o.mul, t, 0.045);
-      P.screamOsc.frequency.setTargetAtTime(f1 * 2.02, t, 0.05);
-      const open = clamp(rev * 1.12 + thr * 0.06, 0, 1);
-      // 低通收敛到 3.4kHz 上限：以前开到 8.8kHz，锯齿的高次泛音全出来了，又亮又尖
-      P.lp.frequency.setTargetAtTime(760 + open * 2250 + (boosting ? 620 : 0), t, 0.07);
-      P.peaking.frequency.setTargetAtTime(600 + open * 620, t, 0.1);
-      P.lowShelf.gain.setTargetAtTime((isEvo ? 4.2 : 3.4) + open * (isEvo ? 3.0 : 2.6), t, 0.12);
-      P.pre.gain.setTargetAtTime(0.42 + open * 0.38 + (boosting ? 0.16 : 0), t, 0.08);
-      // 撕扯层只在真正拉满转速时薄薄一层
-      // EVO 的撕扯层再厚一点、抖动再明显一点：高级车的"毛边感"就在这里
-      P.screamGain.gain.setTargetAtTime(this.muted || !racing ? 0
-        : open * open * (isEvo ? 0.044 : 0.030) + (boosting ? (isEvo ? 0.018 : 0.012) : 0), t, 0.08);
-      P.wobGain.gain.setTargetAtTime((isEvo ? 4.5 : 3) + open * (isEvo ? 11 : 8), t, 0.12);
-      for (const o of P.oscs) {
-        const hi = o.mul >= 2;
-        // 低次（半频 / 基频 / 二三次）随油门加厚，高次只微微抬，氮气也不再额外加亮
-        const k = hi ? 0.5 + 0.42 * open : 0.62 + 0.6 * open;
-        o.gain.gain.setTargetAtTime(o.base * k, t, 0.09);
-      }
-      const vol = racing ? (isEvo ? 0.058 : 0.050) + open * (isEvo ? 0.082 : 0.074)
-        + (boosting ? (isEvo ? 0.034 : 0.028) : 0) + (firing ? 0.026 : 0) : 0;
-      P.out.gain.setTargetAtTime(this.muted ? 0 : vol, t, 0.1);
-      if (this._prevThr === 1 && thr === 0 && rev > 0.42 && racing) this.crackle(open);
-      this._prevThr = thr;
-    },
-    // 回火放炮：几颗短促的带通噪声爆点
-    crackle(power) {
-      if (!this.ready || this.muted || !this.noise) return;
+    // 回火放炮：几颗短促的带通噪声爆点，响几下、什么音色看车
+    crackle(power, most) {
+      const pop = EngineVoice.of(carState.model).pop;
+      if (!this.ready || this.muted || !this.noise || !pop) return;
       const ctx = this.ctx, t0 = ctx.currentTime + 0.015;
-      const n = 2 + Math.floor(Math.random() * 3);
+      const n = Math.min(most || 9, 1 + Math.floor(Math.random() * pop[0]));
+      let st = t0;
       for (let i = 0; i < n; i++) {
-        const st = t0 + i * (0.045 + Math.random() * 0.055);
         const src = ctx.createBufferSource();
         src.buffer = this.noise.buffer;
         src.playbackRate.value = 0.6 + Math.random() * 0.7;
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-        bp.frequency.value = 1200 + Math.random() * 2800; bp.Q.value = 0.85;
+        bp.frequency.value = pop[1] * (0.7 + Math.random() * 0.8); bp.Q.value = 0.8;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, st);
-        g.gain.exponentialRampToValueAtTime(0.085 * (0.55 + power), st + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.085 * (0.55 + power) * (0.6 + Math.random() * 0.6), st + 0.005);
         g.gain.exponentialRampToValueAtTime(0.0001, st + 0.05 + Math.random() * 0.05);
         src.connect(bp); bp.connect(g); g.connect(this.master);
-        src.start(st); src.stop(st + 0.15);
+        src.start(st, Math.random()); src.stop(st + 0.15);
+        st += 0.045 + Math.random() * 0.07;
       }
+    },
+    // 涡轮泄压：猛收油那一声「嘶」
+    blowOff(V) {
+      if (this.muted || !V.e.turbo || V.spool < 0.45) return;
+      const ctx = this.ctx, t = ctx.currentTime, len = 0.16 + V.spool * 0.14;
+      const src = ctx.createBufferSource(); src.buffer = this.noise.buffer;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(V.e.turbo[0] * 0.85, t);
+      bp.frequency.exponentialRampToValueAtTime(V.e.turbo[0] * 0.32, t + len);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.min(0.09, V.e.turbo[1] * 3.2) * V.spool, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t, Math.random()); src.stop(t + len + 0.02);
     },
     toggle() {
       this.muted = !this.muted;
@@ -449,7 +301,7 @@
       og.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
       o.connect(og); og.connect(this.master);
       o.start(t); o.stop(t + 0.56);
-      if (carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr') this.crackle(0.85);
+      this.crackle(0.85);
     },
     whoosh(power) {
       if (!this.ready || this.muted) return;

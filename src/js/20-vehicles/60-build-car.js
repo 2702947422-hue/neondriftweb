@@ -120,7 +120,7 @@
       // 典藏兰博 SV：同一套逻辑，模型没到先用限定兰博车身顶着
       if (!LSV_GLB.ready) buildLambo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 'hr' || carState.model === 'f1' || SUPER_CARS[carState.model]) {
-      // 幻刃 / SF-26 / 五台新超跑没有自己的程序化车身：模型没到先用 EVO 概念壳顶着，加载完立刻重建
+      // 幻刃 / SF-26 / SUPER_CARS 里的车没有自己的程序化车身：模型没到先用 EVO 概念壳顶着，加载完立刻重建
       if (!thumbModelOf(carState.model).ready) buildEvo(g, paintMat, trimMat, glassMat, chromeMat, accent);
     } else if (carState.model === 't') {
       buildTesla(g, paintMat, trimMat, glassMat, chromeMat, accent);
@@ -720,10 +720,7 @@
 
     // 尾焰
     for (let i = 0; i < 2; i++) {
-      const flame = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTex || makeGlowTexture(), color: nitroPreset().mist, transparent: true,
-        opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
+      const flame = new THREE.Sprite(flameMaterial(THREE.SpriteMaterial, 0.30, { map: glowTex || makeGlowTexture(), color: nitroPreset().mist }));
       flame.scale.set(1.4, 1.4, 1);
       flame.position.set(i === 0 ? -spec.flameX : spec.flameX, spec.flameY, spec.flameZ);
       g.add(flame);
@@ -742,10 +739,7 @@
       const outerGeo = new THREE.ConeGeometry(0.175, 1.34, 18, 1, true);
       outerGeo.rotateX(-Math.PI / 2);
       outerGeo.translate(0, 0, -0.5);
-      const outer = new THREE.Mesh(outerGeo, new THREE.MeshBasicMaterial({
-        map: jetTex, color: nitroPreset().main, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-      }));
+      const outer = new THREE.Mesh(outerGeo, flameMaterial(THREE.MeshBasicMaterial, 0.88, { map: jetTex, color: nitroPreset().main, side: THREE.DoubleSide }));
       outer.renderOrder = 6;
       grp.add(outer);
 
@@ -753,29 +747,20 @@
       const softGeo = new THREE.ConeGeometry(0.32, 0.78, 18, 1, true);
       softGeo.rotateX(-Math.PI / 2);
       softGeo.translate(0, 0, -0.39);
-      const soft = new THREE.Mesh(softGeo, new THREE.MeshBasicMaterial({
-        map: jetTex, color: nitroPreset().mist, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-      }));
+      const soft = new THREE.Mesh(softGeo, flameMaterial(THREE.MeshBasicMaterial, 0.55, { map: jetTex, color: nitroPreset().mist, side: THREE.DoubleSide }));
       soft.renderOrder = 5;
       grp.add(soft);
 
       const coreGeo = new THREE.ConeGeometry(0.078, 0.84, 14, 1, true);
       coreGeo.rotateX(-Math.PI / 2);
       coreGeo.translate(0, 0, -0.42);
-      const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({
-        map: jetTex, color: nitroPreset().core, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-      }));
+      const core = new THREE.Mesh(coreGeo, flameMaterial(THREE.MeshBasicMaterial, 0.92, { map: jetTex, color: nitroPreset().core, side: THREE.DoubleSide }));
       core.position.z = -0.02;
       core.renderOrder = 7;
       grp.add(core);
 
       // 嘴口白炽光团（径向贴图，不能再用带状贴图，否则会露方形）
-      const mouth = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: mistTex, color: nitroPreset().mist, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      }));
+      const mouth = new THREE.Sprite(flameMaterial(THREE.SpriteMaterial, 0.60, { map: mistTex, color: nitroPreset().mist }));
       mouth.scale.set(0.72, 0.72, 1);
       mouth.position.z = -0.01;
       mouth.renderOrder = 8;
@@ -784,10 +769,7 @@
       // 体积气雾：沿气柱方向两颗柔光，制造“气体扩散”
       const mists = [];
       for (let m = 0; m < 2; m++) {
-        const mist = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: mistTex, color: nitroPreset().mist, transparent: true, opacity: 0,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        }));
+        const mist = new THREE.Sprite(flameMaterial(THREE.SpriteMaterial, 0.45, { map: mistTex, color: nitroPreset().mist }));
         mist.position.set(0, m === 0 ? 0 : 0.02, -(0.34 + m * 0.72));
         mist.scale.set(0.6 + m * 0.45, 0.6 + m * 0.45, 1);
         mist.renderOrder = 6;
@@ -796,19 +778,13 @@
       }
 
       // 点火冲击环：嘴口一圈向外炸开的冲击波
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.225, 30), new THREE.MeshBasicMaterial({
-        map: mistTex, color: nitroPreset().core, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-      }));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.225, 30), flameMaterial(THREE.MeshBasicMaterial, 0.50, { map: mistTex, color: nitroPreset().core, side: THREE.DoubleSide }));
       ring.position.z = -0.04;
       ring.renderOrder = 9;
       grp.add(ring);
 
       // 点火闪光：嘴口一大团白炽光，只在点火瞬间一闪
-      const flare = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: mistTex, color: nitroPreset().core, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      }));
+      const flare = new THREE.Sprite(flameMaterial(THREE.SpriteMaterial, 0.20, { map: mistTex, color: nitroPreset().core }));
       flare.scale.set(2.7, 2.7, 1);
       flare.position.z = -0.06;
       flare.renderOrder = 10;

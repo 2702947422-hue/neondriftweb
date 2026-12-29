@@ -2,6 +2,22 @@
   /* =========================================================
      7. 特效：烟尘 + 胎痕
      ========================================================= */
+  // 火焰类特效的混合方式：颜色照样往上叠亮，同时按 cover（0 ~ 1）压掉一部分背景。
+  // 纯加色只能把背景变亮，雪地、云海、沙滩这类浅色路面本来就接近白，叠上去等于看不见。
+  function flameMaterial(Kind, cover, params) {
+    const m = new Kind(Object.assign({
+      transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
+    }, params));
+    m.defines = { FLAME_COVER: cover.toFixed(2) };
+    m.onBeforeCompile = flameShader;
+    return m;
+  }
+  function flameShader(sh) {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>',
+      '#include <fog_fragment>\n  gl_FragColor.rgb *= gl_FragColor.a;\n  gl_FragColor.a *= FLAME_COVER;');
+  }
+
   function buildFX() {
     glowTex = makeGlowTexture();
 
@@ -98,7 +114,8 @@
     sGeo.setAttribute('aSize', new THREE.BufferAttribute(sSize, 1));
     sGeo.setAttribute('aKind', new THREE.BufferAttribute(sKind, 1));
     const sMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,   // 同 flameMaterial
       vertexShader: `
         attribute float aAge; attribute float aSize; attribute float aKind;
         varying float vAge; varying float vKind;
@@ -129,7 +146,7 @@
             a = core * core * (1.0 - smoothstep(0.45, 1.0, vAge));
           }
           if (a < 0.004) discard;
-          gl_FragColor = vec4(col, a);
+          gl_FragColor = vec4(col * a, a * (vKind > 0.5 ? 0.25 : 0.80));
         }
       `
     });
@@ -143,7 +160,8 @@
     spark = {
       points: sPoints, geo: sGeo, pos: sPos, age: sAge, size: sSize, kind: sKind, MAX: SMAX, idx: 0,
       life: new Float32Array(SMAX), maxLife: new Float32Array(SMAX),
-      vel: new Float32Array(SMAX * 3), baseSize: new Float32Array(SMAX)
+      vel: new Float32Array(SMAX * 3), baseSize: new Float32Array(SMAX),
+      floor: new Float32Array(SMAX * 3)    // 这颗火星下面的路面：高度 = [0] + [1]·x + [2]·z
     };
   }
 
@@ -281,13 +299,18 @@
     spark.age[i] = 0;
     spark.size[i] = size;
     spark.kind[i] = kind ? 1 : 0;
+    // 落地高度跟着路面走。各图路面从 -64 米到 +74 米都有，按固定高度算，火星会被抬到半空或漏到路面下
+    const c = carState, near = Math.hypot(x - c.pos.x, z - c.pos.z) < 14 && Math.abs(y - (c.pos.y || 0)) < 6;
+    const k = near ? (c.roadSlope || 0) : 0, gx = k * (c.roadTX || 0), gz = k * (c.roadTZ || 0);
+    spark.floor[i * 3] = near ? (c.pos.y || 0) - (c.airH || 0) - gx * c.pos.x - gz * c.pos.z : y - 1.3;
+    spark.floor[i * 3 + 1] = gx; spark.floor[i * 3 + 2] = gz;
     spark.geo.attributes.position.needsUpdate = true;
     spark.geo.attributes.aKind.needsUpdate = true;
   }
 
   function updateSparks(dt) {
     if (!spark) return;
-    const { pos, age, size, vel, life, maxLife, baseSize } = spark;
+    const { pos, age, size, vel, life, maxLife, baseSize, floor } = spark;
     for (let i = 0; i < spark.MAX; i++) {
       if (life[i] <= 0) { if (size[i] !== 0) { size[i] = 0; age[i] = 1; } continue; }
       life[i] -= dt;
@@ -299,9 +322,10 @@
       pos[i * 3] += vel[i * 3] * dt;
       pos[i * 3 + 1] += vel[i * 3 + 1] * dt;
       pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
-      if (pos[i * 3 + 1] < 0.03) {
+      const ground = floor[i * 3] + floor[i * 3 + 1] * pos[i * 3] + floor[i * 3 + 2] * pos[i * 3 + 2] + 0.03;
+      if (pos[i * 3 + 1] < ground) {
         // 落地弹一下再滚
-        pos[i * 3 + 1] = 0.03;
+        pos[i * 3 + 1] = ground;
         vel[i * 3 + 1] = Math.abs(vel[i * 3 + 1]) * 0.38;
         vel[i * 3] *= 0.72; vel[i * 3 + 2] *= 0.72;
       }

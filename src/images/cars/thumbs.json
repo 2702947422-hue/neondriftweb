@@ -11,5 +11,7 @@
   "p1gtr": "v5|file:p1gtr.glb?v=637cb7935b|p1gtr|#f2c319|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
   "p911": "v5|file:p911.glb?v=b83b056432|p911|#cf1622|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
   "f80": "v5|file:f80.glb?v=6d0b4ce937|f80|#d6111c|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
-  "sf90": "v5|file:sf90.glb?v=6eadb1d6df|sf90|#e61c24|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50"
+  "sf90": "v5|file:sf90.glb?v=6eadb1d6df|sf90|#e61c24|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "m8gte": "v5|file:m8gte.glb?v=8a152968b6|m8gte|#e9edf2|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50",
+  "roadster": "v5|file:tesla.glb?v=cc48b0021f|roadster|#b3121d|none/none/none|0|0|0|50|0|3|0|0|100,0,0,100,0,0|100|50"
 }

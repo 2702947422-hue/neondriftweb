@@ -95,6 +95,9 @@
       }
     }
 
+    // 前轮朝向：平时跟方向盘，漂移时自动反打，指着车实际滑去的方向
+    const wheelYaw = clamp(c.steer * 0.42 * (1 - 0.6 * (c.slide || 0))
+      + (c.vLong > 4 ? Math.atan2(c.vLat, c.vLong) * 0.75 * (c.slide || 0) : 0), -0.6, 0.6);
     // 高模 EVO：轮胎是模型自带的独立节点，按车速自转
     if (evoWheels.length) {
       const rr = 0.323;   // 烘焙后胎外径实测 0.323，跟地面同速，不出现"打滑跳一下"
@@ -103,13 +106,13 @@
         if (w.userData.cal && w.userData.cal.length) {
           for (const cc of w.userData.cal) cc.rotation.x = -w.rotation.x;   // 卡钳不跟着转
         }
-        if (w.userData.front) w.rotation.y = lerp(w.rotation.y, c.steer * 0.40, Math.min(1, dt * 12));
+        if (w.userData.front) w.rotation.y = lerp(w.rotation.y, wheelYaw, Math.min(1, dt * 12));
       }
     }
     // 车轮
     for (const w of wheels) {
       w.spin.rotation.x += (c.vLong * dt) / (w.r || (carSpec ? carSpec.wheelR : 0.345));
-      if (w.front) w.pivot.rotation.y = lerp(w.pivot.rotation.y, c.steer * 0.42, Math.min(1, dt * 12));
+      if (w.front) w.pivot.rotation.y = lerp(w.pivot.rotation.y, wheelYaw, Math.min(1, dt * 12));
     }
 
     // 刹车灯
@@ -158,25 +161,25 @@
         const flick = 0.86 + Math.sin(tnow * 74 + i * 2.1) * 0.09 + Math.sin(tnow * 131 + i) * 0.05;
         j.grp.visible = true;
         // 长度随拔射时间收短，同时高频抖动，像真气流
-        const len = (0.95 + 1.85 * nitroI) * flick;
-        const wide = 0.95 + 0.55 * nitroI;
+        const len = (1.10 + 2.10 * nitroI) * flick;
+        const wide = 0.95 + 0.60 * nitroI;
         j.grp.scale.set(wide, wide, len);
-        j.outer.material.opacity = Math.min(1, 0.58 * nitroI * flick);
+        j.outer.material.opacity = Math.min(1, 1.15 * nitroI * flick);
         j.soft.scale.set(wide * 1.0, wide * 1.0, len * 0.46);
-        j.soft.material.opacity = Math.min(1, 0.30 * nitroI * flick);
-        j.soft.material.color.setHex(nitroI > 0.5 ? np.main : np.mist);
-        j.outer.material.color.setHex(nitroI > 0.3 ? np.main : np.mist);
+        j.soft.material.opacity = Math.min(1, 0.55 * nitroI * flick);
+        j.soft.material.color.setHex(np.main);
+        j.outer.material.color.set(np.css);
         j.core.material.opacity = Math.min(1, 1.0 * nitroI);
         j.core.material.color.setHex(np.core);
         j.mouth.material.opacity = Math.min(1, 0.72 * nitroI * flick);
         j.mouth.material.color.setHex(np.core);
-        const ms = (0.60 + 0.46 * nitroI) * flick;
+        const ms = (0.42 + 0.34 * nitroI) * flick;
         j.mouth.scale.set(ms, ms, 1);
         for (let m = 0; m < j.mists.length; m++) {
           const mist = j.mists[m];
           const w = (0.44 + m * 0.4) * (0.58 + 0.4 * nitroI) * flick;
           mist.scale.set(w, w, 1);
-          mist.material.opacity = Math.min(1, (0.2 - m * 0.08) * nitroI * flick);
+          mist.material.opacity = Math.min(1, (0.46 - m * 0.14) * nitroI * flick);
           mist.material.color.setHex(np.main);
         }
         // 气柱随时间轻微上飘，制造“喷出去又扩散”的层次
