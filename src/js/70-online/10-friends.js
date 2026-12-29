@@ -126,7 +126,7 @@
     el.textContent = (String(name || '车').trim().slice(0, 1) || '车');
   }
 
-  // 本机榜单（3 天一刷）里找这位好友的最好名次：云端榜不可用时，这是唯一真实可查的战绩来源
+  // 本机榜单（一周一刷）里找这位好友的最好名次：云端榜不可用时，这是唯一真实可查的战绩来源
   function friBoardBest(name) {
     if (!name || typeof board === 'undefined' || !board) return null;
     let best = null;
@@ -174,7 +174,7 @@
       const b = friBoardBest(name);
       bestEl.innerHTML = b
         ? ('<u>' + (TRACK_NAME(b.track) || b.track) + '</u> · 第 ' + b.rank + ' 名 · ' + fmt(b.total) +
-          '<br><span style="opacity:.55;font-size:10.5px">本机榜单缓存 · 前 20 名 · 3 天一刷</span>')
+          '<br><span style="opacity:.55;font-size:10.5px">本机榜单缓存 · 前 20 名 · 一周一刷</span>')
         : '暂无该好友的榜单成绩<span style="opacity:.55;font-size:10.5px">（榜单只收前 20 名）</span>';
     }
 

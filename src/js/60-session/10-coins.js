@@ -630,7 +630,7 @@
   function boardList(track) {
     const sn = seasonNow();
     return (board[track] || [])
-      .filter((e) => e.season === sn && !oldLayout(track, e))   // 只显示当前这一期（3 天一期）
+      .filter((e) => e.season === sn && !oldLayout(track, e))   // 只显示当前这一期（一周一期）
       .slice()
       .sort((a, b) => a.total - b.total);
   }
@@ -694,10 +694,11 @@
     el.textContent = cloud.online ? '云 端 已 同 步' : (cloud.state === 'err' ? '云 端 离 线 · 本机榜' : '同 步 中');
   }
 
-  // 榜单 3 天一期：显示本期剩余时间
+  // 榜单 7 天一期（每周一 0 点换期）：显示本期剩余时间
   function paintSeason() {
-    const left = (cloud.seasonEndsAt || 0) - Date.now();
-    const txt = left > 0 ? '榜 单 3 天 一 期 · ' + seasonLabel(cloud.seasonEndsAt) : '榜 单 3 天 一 期';
+    const endsAt = seasonEndsAt();
+    const left = endsAt - Date.now();
+    const txt = left > 0 ? '榜 单 一 周 一 期 · ' + seasonLabel(endsAt) : '榜 单 一 周 一 期';
     ['seasonChip', 'resSeasonChip', 'rankSeason'].forEach((id) => {
       const el = $(id);
       if (!el) return;

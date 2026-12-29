@@ -94,8 +94,10 @@
     timeout: 9000
   };
   const cloud = { online: false, state: 'off', seasonEndsAt: 0, season: 0 };   // off | sync | ok | err
-  const SEASON_MS = 3 * 86400000;              // 榜单 3 天一期，跨期自动清空重排
-  function seasonNow() { return Math.floor(Date.now() / SEASON_MS); }
+  const SEASON_MS = 7 * 86400000;              // 榜单 7 天一期，跨期自动清空重排
+  const SEASON_ANCHOR = Date.UTC(1970, 0, 4, 16, 0, 0); // 1970-01-05 00:00（北京时间）为周一，换期落在每周一
+  function seasonNow() { return Math.floor((Date.now() - SEASON_ANCHOR) / SEASON_MS); }
+  function seasonEndsAt() { return SEASON_ANCHOR + (seasonNow() + 1) * SEASON_MS; }
   function seasonLabel(endsAt) {
     const left = Math.max(0, (endsAt || 0) - Date.now());
     if (!left) return '';
