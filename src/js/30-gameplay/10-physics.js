@@ -59,6 +59,8 @@
 
     // 方向键：D / → 向右转（屏幕右），A / ← 向左转
     const steerK = perf.steer || 1;          // 打舵快慢（大 G 这类高重心车调快，不然入弯总慢半拍）
+    // 速度越高打舵越慢：低速发卡弯照样跟手，极速只慢 1/4，高速轻点一下不至于冲出路肩
+    const steerSpeedK = 1 - 0.25 * clamp(Math.abs(c.vLong) / topMax, 0, 1);
     // 键盘是 -1/0/1；手机轮盘给模拟量 steerAxis（左推为正），推多少转多少
     // 轮盘推量先做一层时间平滑：拇指快速抖动不会立刻打进转向，约 0.1 秒跟到八成
     if (typeof input.steerAxisT === 'number') {
@@ -66,19 +68,21 @@
       // 打舵方向（含反向打舵）跟得紧，回正稍缓：入弯不拖，松手不甩
       const sameDir = tgt * cur > 0;
       const wantMore = sameDir && Math.abs(tgt) > Math.abs(cur);
-      const rate = ((wantMore || !sameDir) ? 24 : 15) * steerK;
+      const rate = ((wantMore || !sameDir) ? 24 * steerSpeedK : 15) * steerK;
       input.steerAxis += (tgt - cur) * Math.min(1, dt * rate);
       if (Math.abs(input.steerAxis - tgt) < 0.004) input.steerAxis = tgt;
     }
     const axIn = input.steerAxis || 0;
     const steerIn = axIn ? -axIn : ((input.right ? -1 : 0) + (input.left ? 1 : 0));
-    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)) * steerK);
+    // 打舵 14.2/s（乘车速衰减，极速约 10.7/s），回正 9.0/s：连续 S 弯回得过来，松手不甩头
+    const steerRate = Math.abs(steerIn) > 0.01 ? (9.0 + 5.2 * Math.abs(steerIn)) * steerSpeedK : 9.0;
+    c.steer += (steerIn - c.steer) * Math.min(1, dt * steerRate * steerK);
 
     const hb = input.hand && racing;
     const speed = Math.hypot(c.vel.x, c.vel.z);
 
     // --- 转向 ---
-    const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.48 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
+    const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.56 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
     let yawRate = c.steer * PHYS.maxYawRate * perf.yaw * spdFactor;
     if (hb) yawRate *= 1.35;
     if (!racing) yawRate *= 0.2;
