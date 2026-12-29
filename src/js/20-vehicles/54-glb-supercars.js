@@ -35,39 +35,24 @@
   }
   const superEnv = (mt, min) => { if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, min); };
 
-  // 有些源包把车漆件和碳纤件做进同一个材质（M8 GTE 的机盖/尾翼是漆面，前唇/侧裙/扩散器鳍是碳纤），
-  // 材质名分不开，只能在载入时按三角形重心重新分组：低位 + (外沿或前后端) 归碳纤，其余归车漆。
-  // 坐标全部按包围盒归一化，避免受 RootNode 缩放影响；改完是双材质网格（group 0 碳纤 / group 1 车漆）。
-  function superZoneSplit(mesh, paint, carbon, low, xw, zw) {
-    const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
-    if (!pos || !idx || mesh.userData.zone) return;
-    const n = idx.count / 3;
-    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      if (x < minX) minX = x; if (x > maxX) maxX = x;
-      if (y < minY) minY = y; if (y > maxY) maxY = y;
-      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
-    }
-    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, hx = (maxX - minX) / 2 || 1, hy = maxY - minY || 1, hz = (maxZ - minZ) / 2 || 1;
-    const dark = [], body = [];
-    for (let t = 0; t < n; t++) {
-      let sx = 0, sy = 0, sz = 0;
-      for (let k = 0; k < 3; k++) { const vi = idx.getX(t * 3 + k); sx += pos.getX(vi); sy += pos.getY(vi); sz += pos.getZ(vi); }
-      const ny = (sy / 3 - minY) / hy, nx = Math.abs(sx / 3 - cx) / hx, nz = Math.abs(sz / 3 - cz) / hz;
-      const arr = ny < low && (nx > xw || nz > zw) ? dark : body;
-      for (let k = 0; k < 3; k++) arr.push(idx.getX(t * 3 + k));
-    }
-    const all = new Uint32Array(dark.length + body.length);
-    all.set(dark, 0); all.set(body, dark.length);
-    const ng = g.clone();
-    ng.setIndex(new THREE.BufferAttribute(all, 1));
-    ng.clearGroups();
-    ng.addGroup(0, dark.length, 0);
-    ng.addGroup(dark.length, body.length, 1);
-    mesh.geometry = ng;
-    mesh.material = [carbon, paint];
-    mesh.userData.zone = true;
+  // 外挂原厂贴图：源包只给了 FBX + textures 目录、转换时贴图不会内嵌，这里按完整 URL 懒加载贴回。
+  // 注意：素材 URL 必须在调用处用 mediaURL 加文件名字面量生成，构建脚本靠静态扫描生成 MEDIA_FILES 清单。
+  // glTF 的 UV 不翻转（flipY=false）；同材质只加载一次，克隆车壳共享材质与贴图。
+  function superMap(mt, url, emissiveIntensity) {
+    if (!mt || mt.userData.m8tex === url) return;
+    mt.userData.m8tex = url;
+    loadMediaTexture(url, (tex) => {
+      tex.flipY = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      mt.map = tex;
+      if (emissiveIntensity) {
+        mt.emissiveMap = tex;
+        mt.emissive = new THREE.Color(0xffffff);
+        mt.emissiveIntensity = emissiveIntensity;
+      }
+      mt.needsUpdate = true;
+    }, () => {});
   }
 
   const superCar = (card, url, set) => Object.assign({ card, url, ready: null, failed: false, loading: false, tries: 0, M: null }, set);
@@ -252,44 +237,43 @@
     })
     ,
     m8gte: superCar('m8gte', mediaURL('m8gte.glb'), {
-      // 宝马 M8 GTE（2026-12-29 新增）：FBX 源包没带任何贴图（内嵌贴图在转换时全丢），
-      // 只能按 FBX 的材质名分件上色：ext 主外皮 / misc 机盖·车顶·尾盖·前后包围·侧裙·尾翼·后视镜 /
-      // chassis 底盘与轮舱内衬 / windows 玻璃 / cab 内舱 / lightsF·lightsR 前后灯（离线按三角形重心 z 拆开）/
-      // badges 车标 / rotor 四个刹车盘。
-      // 自带轮胎轮毂已离线剔掉交给游戏程序轮（刹车盘保留），so ownArches 跳过统一程序轮眉。
+      // 宝马 M8 GTE（2026-12-29 新增）：使用源包原厂 M Motorsport 涂装——ext 整车拉花（白底+M 三色+赞助商标）、
+      // misc 碳纤空力件与小细节、lights 前后灯组、badges 标贴、cab 内舱、chassis 底盘内衬、rotor 刹车盘，
+      // 贴图在 public/m8_*.jpg 按材质名懒加载（glTF UV，flipY=false）。固定涂装不吃车库车漆染色。
+      // 自带轮胎轮毂已离线剔掉交给游戏程序轮（刹车盘保留），ownArches 跳过统一程序轮眉。
       fit: [0.877, 0.877, 1.446, -1.345], seat: { center: 'x', y: 0.046 },
-      ownArches: true,
+      ownArches: true, fixedLivery: true,
       mats: () => ({
-        paint: superPhys(0xffffff, 0.30, 0.235, 0.045, 1.58), glass: superGlassDark(),
-        trim: superPhys(0x0a0b0e, 0.34, 0.30, 0.09, 1.30, { clearcoat: 0.85 }),
-        carbon: superPhys(0x0b0c10, 0.36, 0.30, 0.06, 1.45, { clearcoat: 1 }),
-        disc: superPhys(0x3a3d42, 0.85, 0.42, 0.10, 1.15, { clearcoat: 0.25 }),
-        tail: superLamp(0x1a0206, 0xff1428, 1.55, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.05, 0.12, 0.18)
+        ext: superPhys(0xffffff, 0.22, 0.30, 0.05, 1.55),
+        misc: superPhys(0xffffff, 0.34, 0.42, 0.08, 1.30, { clearcoat: 0.9 }),
+        glass: superGlassDark(),
+        trim: superPhys(0xffffff, 0.30, 0.50, 0.10, 1.10),
+        badges: superPhys(0xffffff, 0.55, 0.34, 0.06, 1.35),
+        cab: superPhys(0xffffff, 0.18, 0.72, 0.10, 0.80),
+        disc: superPhys(0xffffff, 0.85, 0.42, 0.10, 1.15, { clearcoat: 0.25 }),
+        lamp: superLamp(0xffffff, 0xffffff, 0.60, 0.10, 0.22)
       }),
       shine: {
-        paint: [0.29, 0.16, 0.060, 0.040, 1.15, 0.75], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
-        trim: [0.34, 0.13, 0.105, 0.045, 1.25, 0], carbon: [0.30, 0.12, 0.060, 0.030, 1.35, 0.25]
+        ext: [0.30, 0.16, 0.050, 0.040, 1.50, 0.70],
+        misc: [0.40, 0.12, 0.080, 0.050, 1.25, 0.30],
+        trim: [0.34, 0.13, 0.105, 0.045, 1.20, 0],
+        badges: [0.32, 0.12, 0.060, 0.040, 1.30, 0.30],
+        cab: [0.72, 0.10, 0.200, 0.050, 0.80, 0],
+        disc: [0.42, 0.10, 0.100, 0.050, 1.10, 0]
       },
       dress: (name, mt, o) => {
-        // misc 里的机盖面/车顶/尾盖/包围/尾翼/后视镜是漆面，前唇/侧裙/扩散器鳍是碳纤：
-        // 源包给了同一个材质，载入时按三角形重心位置重新分组（低位+外沿/前后端=碳纤）
-        if (/^misc$/.test(name)) {
-          if (o && o.isMesh && SUPER_CARS.m8gte.M) superZoneSplit(o, SUPER_CARS.m8gte.M.paint, SUPER_CARS.m8gte.M.carbon, 0.235, 0.733, 0.784);
-          return '';
-        }
-        if (/^ext$/.test(name)) return 'paint';
+        const M = SUPER_CARS.m8gte.M;
+        if (/^ext$/.test(name)) { superMap(M.ext, mediaURL('m8_ext.jpg')); return 'ext'; }
+        if (/^misc$/.test(name)) { superMap(M.misc, mediaURL('m8_misc.jpg')); return 'misc'; }
         if (/^windows$/.test(name)) return 'glass';
-        // 前后灯在源包里共用一个材质（lightsR），只能靠网格节点名区分（mm_lightsF / mm_lightsR）
-        const nm = String((o && o.name) || '').toLowerCase();
-        if (/lightsf/.test(nm)) return 'head';
-        if (/lightsr/.test(nm)) return 'tail';
-        if (/^rotor$/.test(name)) return 'disc';
-        if (/^chassis$/.test(name)) return 'trim';
-        if (/^badges$/.test(name)) { mt.color.set(0x2b2f36); mt.roughness = 0.30; mt.metalness = 0.9; return ''; }
-        if (/^cab$/.test(name)) {
-          mt.color.set(0x14161c); mt.roughness = 0.88; mt.metalness = 0.16;
-          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
-        }
+        // 前后灯在源包里是同一张灯组贴图（白灯/红灯区域都在图上），同时作颜色与自发光
+        if (/^lights$/.test(name)) { superMap(M.lamp, mediaURL('m8_lights.jpg'), 0.65); return 'lamp'; }
+        if (/^rotor$/.test(name)) { superMap(M.disc, mediaURL('m8_rotor.jpg')); return 'disc'; }
+        if (/^chassis$/.test(name)) { superMap(M.trim, mediaURL('m8_chassis.jpg')); return 'trim'; }
+        if (/^badges$/.test(name)) { superMap(M.badges, mediaURL('m8_badges.jpg')); return 'badges'; }
+        if (/^cab$/.test(name)) { superMap(M.cab, mediaURL('m8_cab.jpg')); return 'cab'; }
+        // 离线包已摘除轮/胎网格；万一残留也直接隐藏，交给程序轮
+        if (/^(wheel|tyre)$/.test(name) && o) { o.visible = false; return ''; }
         return '';
       }
     })
@@ -312,7 +296,8 @@
     for (const m in SUPER_CARS) {
       const { M, shine } = SUPER_CARS[m];
       if (!M) continue;
-      M.paint.color.set((carState.model === m && carState.color) || factoryColor(m));
+      // 固定原厂涂装车（如 M8 GTE）没有可染色的 paint 槽，车漆色不参与材质
+      if (M.paint) M.paint.color.set((SUPER_CARS[m].fixedLivery ? factoryColor(m) : ((carState.model === m && carState.color) || factoryColor(m))));
       for (const k in shine) {
         const s = shine[k], mt = M[k];
         mt.roughness = s[0] - s[1] * gv;

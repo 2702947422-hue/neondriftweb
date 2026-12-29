@@ -6,7 +6,7 @@
     { hex: '#ffffff', name: '原 厂 涂 装', only: ['hr', 'f1'] },
     { hex: '#ff6a00', name: '火 山 橙', only: ['p1'] }, { hex: '#f2c319', name: '原 厂 亮 黄', only: ['p1gtr'] },
     { hex: '#cf1622', name: '卫 红', only: ['p911'] }, { hex: '#d6111c', name: '罗 索 红', only: ['f80'] }, { hex: '#e61c24', name: '亮 法 拉 利 红', only: ['sf90'] }, { hex: '#cf1020', name: '概 念 标 志 红', only: ['tesla'] }, { hex: '#c9cdd2', name: '不 锈 钢 银', only: ['cybertruck'] },
- { hex: '#0d5fc4', name: '宝 马 M 蓝', only: ['m8gte'] },
+ { hex: '#e9ebef', name: '原 厂 涂 装', only: ['m8gte'] },
     { hex: '#eef1f5', name: '银 白' }, { hex: '#f6f1ff', name: '真 珠 白' },
     { hex: '#0f1114', name: '哑 光 黑' }, { hex: '#d6dbe2', name: '钢 灰' },
     { hex: '#2a2e35', name: '石 墨 灰' }, { hex: '#cc1620', name: '赛 红' },
@@ -54,7 +54,7 @@
     sf90: ['S F 9 0 X X', '法拉利 SF90 XX Stradale 是独立整壳高模', '车漆色只改车身漆面（碳纤机盖、碳纤空力件与黑色饰件保留）'],
     tesla: ['T E S L A   R O A D S T E R', '特斯拉 Roadster 是独立整壳高模', '车漆色只改车身漆面（碳纤空力件与黑色饰件保留）'],
     cybertruck: ['C Y B E R T R U C K', '特斯拉 Cybertruck 是独立整壳高模', '车漆色只改不锈钢车身板（黑色包围、玻璃与货斗内饰保留）'],
-    m8gte: ['M 8   G T E', '宝马 M8 GTE 是独立整壳高模', '车漆色只改车身漆面（底盘、玻璃与黑色饰件保留）']
+    m8gte: ['M 8   G T E', '宝马 M8 GTE 是原厂 M Motorsport 涂装整壳高模', '车身为固定原厂拉花，车漆色不参与染色；光泽、轮毂样式 / 色调 / 卡钳与氮气焰色仍可调整，改装按本车独立保存。']
   };
   function paintEvoTune() {
     const box = $('evoTuneBox');

@@ -175,7 +175,7 @@
     sf90: '#e61c24',     // 法拉利 SF90 XX Stradale · 亮法拉利红 Rosso Corsa（碳纤空力件/黑件保留）
     tesla: '#cf1020',   // 特斯拉 Roadster · 概念标志红（碳纤空力件/黑件保留）
     cybertruck: '#c9cdd2', // Cybertruck · 不锈钢原色（黑色包围与玻璃保留）
-    m8gte: '#0d5fc4',    // 宝马 M8 GTE · 宝马 M 蓝（碳纤空力件与黑色饰件保留）
+    m8gte: '#e9ebef',    // 宝马 M8 GTE · 原厂 M Motorsport 白底涂装（贴图固定，此色只用于 UI/占位壳）
   };
   // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
   const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla', 'cybertruck', 'm8gte'];
