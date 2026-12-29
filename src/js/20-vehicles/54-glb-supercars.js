@@ -1,5 +1,5 @@
-  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster / Cybertruck 皮卡 =====
-  // 七台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
+  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster / Cybertruck、宝马 M8 GTE =====
+  // 八台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
   // 加一台同类的车：在 SUPER_CARS 加一项，再补 CAR_SPEC / CAR_PERF / FACTORY_COLOR / CAR_BLURB / BAKED_CARS 和车库卡片。
   //   fit    轮位 [前轮 x, 后轮 x, 前轴 z, 后轴 z]
   //   seat   车壳摆放：center 按包围盒居中的轴，y 居中贴地后再抬多高（不居中时就是直接偏移）
@@ -209,6 +209,43 @@
         if (/^RED_lighter$/.test(name)) return 'tail';
         if (name === 'screen') return 'screen';
         if (/^interior$/.test(name)) {
+          mt.color.set(0x14161c); mt.roughness = 0.88; mt.metalness = 0.16;
+          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
+        }
+        return '';
+      }
+    })
+    ,
+    m8gte: superCar('m8gte', mediaURL('m8gte.glb'), {
+      // 宝马 M8 GTE（2026-12-29 新增）：FBX 源包没带任何贴图（内嵌贴图在转换时全丢），
+      // 只能按 FBX 的材质名分件上色：ext 主外皮 / misc 机盖·车顶·尾盖·前后包围·侧裙·尾翼·后视镜 /
+      // chassis 底盘与轮舱内衬 / windows 玻璃 / cab 内舱 / lightsF·lightsR 前后灯（离线按三角形重心 z 拆开）/
+      // badges 车标 / rotor 四个刹车盘。
+      // 自带轮胎轮毂已离线剔掉交给游戏程序轮（刹车盘保留），so ownArches 跳过统一程序轮眉。
+      fit: [0.877, 0.877, 1.446, -1.345], seat: { center: 'x', y: 0.046 },
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xffffff, 0.30, 0.235, 0.045, 1.58), glass: superGlassDark(),
+        trim: superPhys(0x0a0b0e, 0.34, 0.30, 0.09, 1.30, { clearcoat: 0.85 }),
+        carbon: superPhys(0x0b0c10, 0.36, 0.30, 0.06, 1.45, { clearcoat: 1 }),
+        disc: superPhys(0x3a3d42, 0.85, 0.42, 0.10, 1.15, { clearcoat: 0.25 }),
+        tail: superLamp(0x1a0206, 0xff1428, 1.55, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.05, 0.12, 0.18)
+      }),
+      shine: {
+        paint: [0.29, 0.16, 0.060, 0.040, 1.15, 0.75], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        trim: [0.34, 0.13, 0.105, 0.045, 1.25, 0], carbon: [0.30, 0.12, 0.060, 0.030, 1.35, 0.25]
+      },
+      dress: (name, mt, o) => {
+        if (/^(ext|misc)$/.test(name)) return 'paint';
+        if (/^windows$/.test(name)) return 'glass';
+        // 前后灯在源包里共用一个材质（lightsR），只能靠网格节点名区分（mm_lightsF / mm_lightsR）
+        const nm = String((o && o.name) || '').toLowerCase();
+        if (/lightsf/.test(nm)) return 'head';
+        if (/lightsr/.test(nm)) return 'tail';
+        if (/^rotor$/.test(name)) return 'disc';
+        if (/^chassis$/.test(name)) return 'trim';
+        if (/^badges$/.test(name)) { mt.color.set(0x2b2f36); mt.roughness = 0.30; mt.metalness = 0.9; return ''; }
+        if (/^cab$/.test(name)) {
           mt.color.set(0x14161c); mt.roughness = 0.88; mt.metalness = 0.16;
           mt.envMapIntensity = 0.55; mt.needsUpdate = true;
         }

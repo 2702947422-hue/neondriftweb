@@ -279,7 +279,7 @@
       this._flare += (flareTgt - this._flare) * (thr ? 0.17 : 0.075);
       const rev = this._flare;
       this._rev = rev;
-      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr' || carState.model === 'f';
+      const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr' || carState.model === 'f' || carState.model === 'm8gte';
       const evCar = carState.model === 'tesla' || carState.model === 'cybertruck';
       if (proCar) {
         this.engGain.gain.setTargetAtTime(0, t, 0.06);
@@ -370,11 +370,13 @@
       const racing = race.state === 'race';
       const thr = racing && input.up ? 1 : 0;
       const isEvo = carState.model === 'evo' || carState.model === 'hr';
+      // M8 GTE 是 4.0L 双涡轮 V8：缸数少、点疏，音高整体比 V12 低一档，靠低频厚度和涡轮推气
+      const isV8 = carState.model === 'm8gte';
       // EVO 是顶级车：转速抬得更快、红线更高（响应更"尖"），其余性能车沿用原来的曲线
-      const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), isEvo ? 0.74 : 0.82);
+      const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), isEvo ? 0.74 : isV8 ? 0.86 : 0.82);
       // 基频整体下移：怠速 68Hz、红线约 404Hz。V12 的"高"来自点密和泛音，
-      // 不是把基频推到 600Hz（那是电子蜂鸣的味道）。EVO 怠速 74Hz、红线 452Hz
-      let f1 = (isEvo ? 74 : 68) + rev * (isEvo ? 378 : 336);
+      // 不是把基频推到 600Hz（那是电子蜂鸣的味道）。EVO 怠速 74Hz、红线 452Hz；M8 怠速 56Hz、红线 324Hz
+      let f1 = (isV8 ? 56 : isEvo ? 74 : 68) + rev * (isV8 ? 268 : isEvo ? 378 : 336);
       if (thr && rpm < 0.12) f1 += 20;
       if (boosting) f1 += 34;
       if (firing) f1 += 58;

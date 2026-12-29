@@ -120,6 +120,18 @@
       smokeX: 1.16, smokeBack: 1.62,
       camBack: -0.30, camHeight: -0.08, lookY: 1.02, menuRad: 13.4
     },
+    // 宝马 M8 GTE（2026-12-29 新增）：FBX 转 GLB 即 Y-up、车头 +Z，源包单位极小（车长 0.0466），
+    // 离线在根节点乘 106.3 归一成米制；自带轮胎轮毂已剔、刹车盘保留、前后灯拆成两件。
+    // 车壳 2.18×1.15×4.96，轮位顶点聚类实测：前轴 z=+1.446 / 后轴 z=-1.345、轮心 x=±0.877，
+    // 胎 r=.330 / 宽 .245（前后同规格）。车壳最底 y=0.053（自带轮拱，不用再下沉）。
+    m8gte: {
+      wheelR: 0.330, wheelRF: 0.330, tireW: 0.245, tireWF: 0.245, rimR: 0.225,
+      track: 0.877, axleF: 1.446, axleR: -1.345, bodyY: 0.0,
+      contactW: 3.9, contactL: 5.4, glowW: 5.2, glowL: 6.1, poolZ: 8.8,
+      flameX: 0.34, flameY: 0.36, flameZ: -2.36,
+      smokeX: 1.02, smokeBack: 1.44,
+      camBack: -0.20, camHeight: -0.12, lookY: 0.88, menuRad: 11.6
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -206,6 +218,8 @@
     sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
     tesla: { acc: 1.26, top: 1.22, grip: 1.20, yaw: 1.09, stab: 1.41 },
     cybertruck: { acc: 1.19, top: 1.02, grip: 1.08, yaw: 0.99, stab: 1.28 },
+    // M8 GTE：GT3 规格赛车，抓地与转向响应最尖，极速被大尾翼拉住一点
+    m8gte: { acc: 1.21, top: 1.18, grip: 1.24, yaw: 1.10, stab: 1.41 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

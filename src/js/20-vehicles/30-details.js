@@ -296,6 +296,7 @@
     sf90: { w: 0.30, noFront: true, noRear: true },
     tesla: { w: 0.30, noFront: true, noRear: true },   // Roadster 概念车不挂牌照
     cybertruck: { w: 0.34, noFront: true, noRear: true },   // 车模自带尾牌，不叠游戏牌照
+    m8gte: { w: 0.30, noFront: true, noRear: true },        // M8 GTE：赛车不挂牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 
