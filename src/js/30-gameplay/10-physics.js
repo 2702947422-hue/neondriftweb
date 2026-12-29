@@ -186,7 +186,7 @@
     c.pos.x += c.vel.x * dt;
     c.pos.z += c.vel.z * dt;
 
-    // --- 赛道边界：红白减速带只减速，不硬停 ---
+    // --- 赛道边界：红白减速带不减速，只有外侧软墙拦车 ---
     const yPrev = c.pos.y || 0;
     const roadHit = projectRoad(c.pos, c.idx, yPrev);
     const idx = roadHit.i;
@@ -227,13 +227,8 @@
     if (THEME.id === 'akina') wallOut = Math.min(wallOut, AKINA.wall(idx, f.x * roadHit.lx + f.z * roadHit.lz));
     if (latAbs > curbIn && (c.airH < 0.5 || latAbs > wallOut)) {
       const sign = Math.sign(lat) || 1;
-      // 减速带：越靠外阻力越大，速度平滑衰减，保留转向与前进分量
-      const over = clamp((latAbs - curbIn) / Math.max(0.2, wallOut - curbIn), 0, 1);
-      const k = 0.5 + 0.9 * over;
-      const f2 = Math.exp(-k * dt);
-      c.vel.x *= f2; c.vel.z *= f2;
-      c.vLong *= f2; c.vLat *= f2;
-      // 压到减速带的细碎震动：只在漂移时保留，正常行驶压条只减速、车身不抖
+      // 减速带不再减速：压上红白条保留全部速度，只有外侧软墙才拦车，
+      // 抓地力 / 甩尾冲量都按沥青算（实测压条与路面同油门同时速，条带只留震动反馈）。
       c.rumbleT = (c.rumbleT || 0) + dt;
       if (shakyDrive && Math.abs(c.vLong) > 8 && c.rumbleT > 0.075) {
         c.rumbleT = 0;
