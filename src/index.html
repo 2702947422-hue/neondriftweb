@@ -173,26 +173,12 @@
 <div id="wrongWay" role="status"><b aria-hidden="true">⚠</b><span>方向错误</span><em>掉头回赛道</em></div>
 <div id="hintbar"><span class="hnormal">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · E 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</span><span class="hitem">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · E 或 SHIFT 用道具 · Q 换道具 · C 切换视角 · 漂移后按 W 喷射</span></div>
 
-<div id="touch">
-  <div id="steerZone"></div>
-  <div id="wheel">
-    <i class="warc"></i>
-    <div class="wrot">
-      <i class="wrim"></i>
-      <i class="wtick t1"></i><i class="wtick t2"></i><i class="wtick t3"></i>
-      <i class="wtick t4"></i><i class="wtick t5"></i>
-      <i class="wspk l"></i><i class="wspk r"></i><i class="wspk b"></i>
-      <i class="whub"><b>油 门</b></i>
-      <i class="wtop"></i>
-    </div>
-    <i class="warr wl">◀</i>
-    <i class="warr wr">▶</i>
-  </div>
-  <div class="tb" id="tBrake">刹车</div>
-  <div class="tb" id="tDrift">漂移</div>
-  <div class="tb" id="tBoost"><i></i><span>氮气</span></div>
-  <div class="tb" id="tCan"><span>氮气桶</span><b>0</b></div>
+<!-- 触屏驾驶：整块屏幕是操作面，没有按钮（50-ui/02-touch-drive.js） -->
+<div id="pad">
+  <div id="padRail"><i class="track"></i><i class="fill"></i><i class="cap l"></i><i class="cap r"></i><i class="dot"></i><b id="padTag"></b></div>
+  <b id="padStreak"></b>
 </div>
+<div id="coach" role="status"><i class="cg"><i></i></i><span id="coachText"></span></div>
 <button id="pauseBtn" type="button" aria-label="暂停">❚❚</button>
 
 
@@ -627,14 +613,16 @@
             <span><kbd>T</kbd>聊天</span>
           </div>
           <div class="fieldlabel touchonly" style="margin-top:22px">触 屏 操 作</div>
+          <p class="touchonly touchlead">屏幕上没有按键，车自己给油。一根手指按在哪儿都行，左手右手都一样。</p>
           <dl class="touchonly touchhelp">
-            <dt>油门</dt><dd>左下区域任意位置按住就给油，不用对准方向盘</dd>
-            <dt>转向</dt><dd>按住后左右推，推得越远转得越多</dd>
-            <dt>漂移</dt><dd>入弯时按住「漂移」，出弯松开</dd>
-            <dt>氮气</dt><dd>按住「氮气」加速，按键外圈是余量</dd>
-            <dt>氮气桶</dt><dd>氮气攒满自动存一桶，点「氮气桶」放出去</dd>
-            <dt>喷射</dt><dd>发车、落地时连点两下左侧区域</dd>
+            <dt>左右拖</dt><dd>转向，拖多少打多少，松手回正</dd>
+            <dt>拖到底</dt><dd>甩尾漂移，手指回到中间结束，车会喷出去</dd>
+            <dt>快速上滑</dt><dd>放氮气；道具赛里是用道具；飞跃落地时是喷气</dd>
+            <dt>往下拉</dt><dd>刹车，停住后继续拉着是倒车</dd>
+            <dt>轻点</dt><dd>道具赛里换另一格道具</dd>
+            <dt>起步</dt><dd>倒计时按住往下拉，亮 GO 松手，弹射出去</dd>
           </dl>
+          <button class="keyreset touchonly" id="coachAgain" type="button">重新看一遍操作引导</button>
           <div class="fieldlabel" style="margin-top:22px">兑 换 码</div>
           <div class="cdkrow">
             <input id="cdkInput" type="text" maxlength="24" placeholder="输入兑换码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="兑换码">
@@ -938,6 +926,10 @@
       <div class="volrow big">
         <span>帧 率</span>
         <b class="volval" id="pausePerf" style="min-width:112px;text-align:left">— FPS</b>
+      </div>
+      <div class="volrow big touchonly">
+        <span>视 角</span>
+        <span><i class="hlbtn on" id="pcam" role="button" style="font-style:normal">追尾</i></span>
       </div>
       <div class="volrow big">
         <span>漂移喷射</span>

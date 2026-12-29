@@ -208,7 +208,7 @@
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
     () => ({ tag: '操 控', text: document.body.classList.contains('mob')
-      ? '左下区域任意位置按住就是油门，左右推转向；氮气攒满会存成一桶，点「氮气桶」放出去。'
+      ? '一根手指开车：左右拖转向，拖到底漂移，上滑放氮气，往下拉刹车。车自己给油，屏幕上没有按键。'
       : KeyBinds.main('boost') + ' 放氮气槽，' + KeyBinds.main('can') + ' 放氮气桶；漂移后再按油门追喷，落地瞬间双击油门也能喷气。键位可在设置里改。' })
   ];
   let noticeRollTimer = 0, noticeRollIdx = 0;

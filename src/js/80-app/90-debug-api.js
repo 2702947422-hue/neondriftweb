@@ -70,7 +70,7 @@
     })),
     forceFinish: () => finishRace(),
     step(n) { for (let i = 0; i < n; i++) { ItemRace.step(1 / 120); SpeedRace.step(1 / 120); checkLap(); } },
-    items: ItemRace, speed: SpeedRace, bots: Bots, setGameMode,
+    items: ItemRace, speed: SpeedRace, bots: Bots, setGameMode, touch: TouchDrive,
     sparkLightI: () => (sparkLight ? +sparkLight.intensity.toFixed(2) : -1),
     sparkInfo() { let alive = 0; if (spark) for (let i = 0; i < spark.MAX; i++) if (spark.life[i] > 0) alive++; return { alive, max: spark ? spark.MAX : 0 }; },
     dbgSmoke(kind, back, y) {

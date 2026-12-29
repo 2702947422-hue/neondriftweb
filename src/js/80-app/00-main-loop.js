@@ -47,6 +47,8 @@
 
     if (race.state === 'countdown') updateCountdown(dt);
 
+    TouchDrive.frame(dt);
+
     const frozen = !!(window.__ND && window.__ND._freeze);
     if ((race.state === 'race' || race.state === 'finish') && !frozen) {
       physAcc += dt;

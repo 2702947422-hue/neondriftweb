@@ -1,42 +1,63 @@
   /* ================= 手机端：比赛中的触控与仪表 =================
      触屏比赛界面只在这一份里改，排在最后加载。
-     左下一整块握方向盘，右下是四个键，仪表全部收到上半屏，手指下面不放任何要看的东西 */
+     没有任何驾驶按钮：整块屏幕都是操作面（50-ui/02-touch-drive.js），要看的都在上半屏，
+     底部只留一条氮气，手指按下去才在手指上方冒出一条转向指示 */
 
-  /* ---- 触控层 ---- */
-  body.mob #touch{inset:0;height:auto;--k:1;touch-action:none;-webkit-user-select:none;user-select:none;}
-  #steerZone{position:absolute;left:0;bottom:0;width:46vw;max-width:460px;height:62vh;max-height:340px;pointer-events:auto;touch-action:none;}
-  body.mob #wheel{left:calc(14px + var(--sal));bottom:calc(12px + var(--sab));width:176px;height:176px;pointer-events:none;
-    transition:transform .18s cubic-bezier(.2,.9,.3,1);}
-  body.mob #wheel.drag{transition:none;}
-  body.mob #touch .tb{display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;
-    left:auto;top:auto;width:calc(var(--d) * var(--k));height:calc(var(--d) * var(--k));
-    right:calc(var(--x) * var(--k) + var(--sar));bottom:calc(var(--y) * var(--k) + var(--sab));font-size:14px;letter-spacing:.04em;}
-  /* 漂移用得最多，放在拇指自然落点；其余三个绕着它排 */
-  body.mob #touch #tDrift{--d:92px;--x:16px;--y:16px;font-size:17px;}
-  body.mob #touch #tBoost{--d:74px;--x:118px;--y:16px;overflow:visible;font-size:15px;}
-  body.mob #touch #tBrake{--d:68px;--x:22px;--y:118px;font-size:15px;}
-  body.mob #touch #tCan{--d:58px;--x:108px;--y:108px;overflow:visible;font-size:12px;letter-spacing:0;}
-  /* 氮气键外圈 = 氮气余量 */
-  body.mob #touch #tBoost::before{left:-8px;right:-8px;top:-8px;bottom:-8px;height:auto;border-radius:50%;
-    background:conic-gradient(#ffe27a calc(var(--b,0) * 1%),rgba(10,8,20,.5) 0);
-    -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
-    mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));}
-  body.mob #touch #tCan{color:rgba(255,255,255,.72);background:rgba(20,16,34,.72);
-    box-shadow:0 8px 18px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.2);}
-  body.mob #touch #tCan::before,body.mob #touch #tCan::after{display:none;}
-  body.mob #touch #tCan b{position:absolute;right:-3px;top:-3px;min-width:21px;height:21px;border-radius:11px;font-size:13px;line-height:21px;text-align:center;letter-spacing:0;
-    color:rgba(255,255,255,.75);background:#2b2342;text-shadow:none;}
-  body.mob #touch #tCan.has{color:#3a1f00;text-shadow:0 1px 0 rgba(255,255,255,.4);background:radial-gradient(circle at 50% 24%,#fff3c0 0%,#ffcf5a 34%,#ff9a2e 74%,#b45500 100%);
-    box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 24px rgba(255,170,50,.6),inset 0 0 0 2px rgba(255,255,255,.35);}
-  body.mob #touch #tCan.has b{color:#3a1f00;background:#fff;}
-  body.mob #touch #tCan.down{transform:scale(.9);}
-  body.itemrace.mob #touch #tCan,body.itemrace.mob #touch #tBoost::before{display:none;}
+  /* ---- 操作面：在 HUD 下面一层，小地图这类能点的仍然点得到 ---- */
+  #pad{position:fixed;inset:0;z-index:2;display:none;overflow:hidden;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+  body.mob.racing #pad{display:block;}
+  body.mob #itemDock button,body.mob #canPips{pointer-events:none;}
 
-  /* ---- 右上角：视角 + 暂停 ---- */
+  /* 转向指示：中间是满舵行程，两端粉色是漂移区，圆点是手指 */
+  #padRail{--n:0;--w:93px;--c:#fff;position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .16s;will-change:transform;}
+  #padRail.on{opacity:1;}
+  #padRail i{position:absolute;display:block;}
+  #padRail .track{left:calc(var(--w) * -1);width:calc(var(--w) * 2);top:-4px;height:8px;border-radius:4px;background:rgba(8,10,22,.6);box-shadow:0 0 0 1px rgba(255,255,255,.22);}
+  #padRail .fill{z-index:1;left:0;width:var(--w);top:-2px;height:4px;border-radius:2px;background:var(--c);transform-origin:0 50%;transform:scaleX(var(--n));}
+  #padRail .cap{top:-4px;width:calc(var(--w) * .333);height:8px;background:rgba(255,95,170,.5);}
+  #padRail .cap.l{left:calc(var(--w) * -1);border-radius:4px 0 0 4px;}
+  #padRail .cap.r{left:calc(var(--w) * .667);border-radius:0 4px 4px 0;}
+  #padRail .dot{z-index:2;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);transform:translateX(calc(var(--w) * var(--n)));box-shadow:0 2px 8px rgba(0,0,0,.55);}
+  #padRail[data-mode="drift"]{--c:#ff6fb4;}
+  #padRail[data-mode="drift"] .cap{background:#ff5faa;}
+  #padRail[data-mode="brake"]{--c:#ff5a4a;}
+  #padRail[data-mode="arm"]{--c:#ffd35a;}
+  #padRail[data-mode="arm"] .cap{opacity:0;}
+  #padTag{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--c);text-shadow:0 1px 5px rgba(0,0,0,.9);}
+
+  /* 上滑触发的名字，从手指处往上飞 */
+  #padStreak{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;opacity:0;font-size:20px;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(93,243,255,.9),0 2px 6px rgba(0,0,0,.8);}
+  #padStreak.go{animation:padGo .7s cubic-bezier(.15,.8,.3,1);}
+  #padStreak.no{font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.9);animation:padNo .7s ease-out;}
+  @keyframes padGo{0%{opacity:0;transform:translate(-50%,10px) scale(.8);}20%{opacity:1;}60%{opacity:1;}100%{opacity:0;transform:translate(-50%,-120px) scale(1.06);}}
+  @keyframes padNo{0%,70%{opacity:.85;}100%{opacity:0;}}
+
+  /* ---- 新手引导 ---- */
+  #coach{position:fixed;left:50%;top:calc(222px + var(--sat));z-index:5;width:max-content;display:none;align-items:center;gap:14px;max-width:90vw;padding:11px 18px 11px 14px;border-radius:16px;
+    transform:translate(-50%,8px);opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;background:rgba(8,10,24,.82);box-shadow:0 8px 26px rgba(0,0,0,.4);}
+  body.mob.racing #coach{display:flex;}
+  #coach.on{opacity:1;transform:translate(-50%,0);}
+  #coach span{font-size:15px;line-height:1.4;font-weight:600;color:#fff;}
+  #coach.ok{background:rgba(18,92,62,.92);}
+  .cg{position:relative;flex:none;width:52px;height:40px;}
+  .cg::before{content:'';position:absolute;left:4px;right:4px;top:19px;height:2px;border-radius:1px;background:rgba(255,255,255,.3);}
+  #coach[data-g="up"] .cg::before,#coach[data-g="down"] .cg::before{left:25px;right:auto;top:2px;width:2px;height:36px;}
+  #coach[data-g="far"] .cg::before{background:linear-gradient(90deg,#ff5faa 26%,rgba(255,255,255,.3) 26%,rgba(255,255,255,.3) 74%,#ff5faa 74%);}
+  .cg i{position:absolute;left:18px;top:12px;width:16px;height:16px;border-radius:50%;background:#5df3ff;}
+  #coach.on[data-g="x"] .cg i{animation:cgX 1.6s ease-in-out infinite;}
+  #coach.on[data-g="far"] .cg i{background:#ff6fb4;animation:cgFar 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
+  #coach.on[data-g="up"] .cg i{animation:cgUp 1s cubic-bezier(.2,.8,.3,1) infinite;}
+  #coach.on[data-g="down"] .cg i{background:#ff5a4a;animation:cgDown 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
+  @keyframes cgX{0%,100%{transform:translateX(-13px);}50%{transform:translateX(13px);}}
+  @keyframes cgFar{0%,15%{transform:none;}55%,100%{transform:translateX(18px);}}
+  @keyframes cgUp{0%{transform:translateY(13px);opacity:1;}55%{transform:translateY(-14px);opacity:1;}80%,100%{transform:translateY(-14px);opacity:0;}}
+  @keyframes cgDown{0%,15%{transform:translateY(-10px);}55%,100%{transform:translateY(13px);}}
+  @media (prefers-reduced-motion:reduce){#coach .cg i,#padStreak.go{animation-duration:3s !important;}}
+
+  /* ---- 右上角：只留暂停，视角切换在暂停页里 ---- */
   body.mob.racing #pauseBtn{right:calc(10px + var(--sar));top:calc(8px + var(--sat));width:44px;height:44px;border-radius:13px;align-items:center;justify-content:center;z-index:7;}
-  body.mob.racing #camBtn{right:calc(62px + var(--sar));top:calc(8px + var(--sat));width:44px;height:44px;padding:0;border-radius:13px;
-    flex-direction:column;justify-content:center;gap:4px;letter-spacing:0;}
-  body.mob #camBtn b{font-size:10.5px;line-height:1;font-weight:600;}
+  body.mob #camBtn{display:none !important;}
 
   /* ---- 左上角：圈数、名次、漂移分 ---- */
   body.mob #lapPanel{left:calc(10px + var(--sal));top:calc(8px + var(--sat));min-width:0;width:118px;padding:7px 10px 7px;border-radius:12px;transform:none;}
@@ -71,35 +92,36 @@
   body.mob #mapWrap:not(.expanded) #mapMeta{display:none;}
 
   /* ---- 氮气条、提示 ---- */
-  body.mob #boostWrap{left:50%;right:auto;top:auto;bottom:calc(16px + var(--sab));width:min(26vw,240px);}
+  body.mob #boostWrap{left:50%;right:auto;top:auto;bottom:calc(16px + var(--sab));width:min(52vw,280px);height:12px;}
+  body.mob #canPips i{width:8px;height:8px;border-radius:50%;}
   body.mob #burstTip,body.itemrace.mob #burstTip{bottom:calc(38px + var(--sab));font-size:12.5px;letter-spacing:.02em;padding:6px 13px;}
   body.mob #draftTip{bottom:calc(74px + var(--sab));}
   body.mob #closeTip{top:calc(104px + var(--sat));font-size:13px;}
   body.mob #netTip{top:calc(104px + var(--sat));font-size:12.5px;letter-spacing:.04em;}
   body.mob #wrongWay{top:calc(104px + var(--sat));}
-  body.mob.racing #toast{top:34%;font-size:16px;letter-spacing:.04em;max-width:86vw;}
+  body.mob.racing #toast{top:max(38%,calc(312px + var(--sat)));font-size:16px;letter-spacing:.04em;max-width:86vw;}
   body.mob #cdLabel{font-size:13px;letter-spacing:.12em;text-indent:.12em;}
   body.mob #countdown.go #cdLabel{letter-spacing:.3em;}
   body.mob.racing #achPop{top:calc(104px + var(--sat));}
 
+  /* 倒计时：正中让给红灯，还没有内容的名次条、道具栏先不出来 */
+  body.mob.counting #vpill,body.mob.counting #driftHud,body.mob.counting #itemDock{visibility:hidden;}
+  body.mob #cdLights i{width:46px;}
+  body.mob.counting #toast{top:62%;}
+
   /* ---- 道具赛 ---- */
+  body.itemrace.mob #boostWrap{display:none;}
+  body.itemrace.mob #wrongWay{top:calc(166px + var(--sat));}
   body.itemrace.mob #itemDock{left:50%;top:calc(104px + var(--sat));}
   body.itemrace.mob #itFeed{right:calc(10px + var(--sar));top:calc(156px + var(--sat));}
 
   /* ================= 竖屏 ================= */
   @media (max-width:760px) and (orientation:portrait){
-    #steerZone{width:49vw;height:52vh;}
-    body.mob #wheel{left:calc(8px + var(--sal));bottom:calc(14px + var(--sab));width:182px;height:182px;}
     body.itemrace.mob #itemDock{left:50%;}
     body.itemrace.mob #vpill{top:calc(160px + var(--sat));}      /* 让开正中的道具栏 */
     body.itemrace.mob #driftHud{top:calc(194px + var(--sat));}
-    body.mob #boostWrap{display:none;}        /* 氮气键外圈就是余量，底部不再重复一条 */
-    body.mob #burstTip,body.itemrace.mob #burstTip{bottom:calc(226px + var(--sab));}
-    body.mob #draftTip{bottom:calc(262px + var(--sab));}
   }
   @media (max-width:380px) and (orientation:portrait){
-    body.mob #touch{--k:.92;}
-    body.mob #wheel{width:162px;height:162px;}
     body.mob #lapPanel{width:112px;}
     body.mob #speedHud{width:84px;height:84px;}
     body.mob #speedVal{top:24px;font-size:26px;} body.mob #speedUnit{top:50px;}
@@ -107,24 +129,20 @@
 
   /* ================= 横屏手机 ================= */
   @media (orientation:landscape) and (max-height:540px){
-    body.mob #wheel{width:166px;height:166px;}
+    #coach{top:auto;bottom:calc(34px + var(--sab));padding:5px 16px 5px 12px;}       /* 横屏两个拇指都在两侧，正中下方是空的 */
     body.mob #mapWrap:not(.expanded){left:calc(138px + var(--sal));right:auto;top:calc(8px + var(--sat));width:78px;height:78px;}
     body.mob #vpill{top:calc(90px + var(--sat));}
     body.mob #driftHud{left:calc(228px + var(--sal));top:calc(8px + var(--sat));padding:4px 9px;}
     body.mob #driftScore{display:block;font-size:17px;}
     body.mob #combo{display:block;margin:0;font-size:12.5px;}
     body.itemrace.mob #itFeed{top:calc(60px + var(--sat));}
+    body.itemrace.mob #itemDock{left:calc(50% + 60px);top:calc(12px + var(--sat));transform:none;}   /* 挪到时速表右边，别挡着前方的路 */
+    body.itemrace.mob #wrongWay{top:calc(104px + var(--sat));}
     #countdown{padding-top:76px;}
     body.mob #cdNum{font-size:84px;} body.mob #countdown.go #cdNum{font-size:84px;}
     body.mob.racing #toast{top:40%;}
   }
-  @media (orientation:landscape) and (max-height:360px){
-    body.mob #touch{--k:.9;}
-    body.mob #wheel{width:148px;height:148px;}
-  }
   /* 平板 */
   @media (min-width:761px) and (min-height:541px){
-    body.mob #touch{--k:1.15;}
-    body.mob #wheel{width:206px;height:206px;left:calc(22px + var(--sal));bottom:calc(20px + var(--sab));}
     body.mob #lapPanel{width:132px;}
   }

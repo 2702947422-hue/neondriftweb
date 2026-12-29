@@ -474,7 +474,7 @@
     }
 
     /* ---------------- HUD ---------------- */
-    let elA, elB, elName, elAim, elWarn, elInk, elPad;
+    let elA, elB, elName, elAim, elWarn, elInk;
     function paintSlot(el, s, t) {
       // 抽奖时图标轮着跳，停下来才是真的
       const k = s ? (s.roll > 0 ? ITEM_KEYS[Math.floor(t * 14) % ITEM_KEYS.length] : s.k) : '';
@@ -484,7 +484,7 @@
     }
     function paintHud(t, me) {
       const s = slots[0], ready = s && s.roll <= 0;
-      paintSlot(elA, s, t); paintSlot(elB, slots[1], t); paintSlot(elPad, s, t);
+      paintSlot(elA, s, t); paintSlot(elB, slots[1], t);
       setText(elName, ready ? ITEMS[s.k].n : '');
       // 要瞄准的道具：提前告诉你会打到谁
       let aim = '';
@@ -555,7 +555,7 @@
         Sfx.blip(660, 0.05, 0.06, 'sine', 0);
       },
       bind() {
-        elA = $('itA'); elB = $('itB'); elName = $('itName'); elAim = $('itAim'); elWarn = $('itWarn'); elInk = $('itInk'); elPad = $('tBoost');
+        elA = $('itA'); elB = $('itB'); elName = $('itName'); elAim = $('itAim'); elWarn = $('itWarn'); elInk = $('itInk');
         const tap = (el, fn) => el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
         tap(elA, this.use); tap(elB, this.swap);
       }

@@ -10,7 +10,10 @@
   @media (pointer:coarse){
     html{touch-action:manipulation;}          /* 双击不放大页面，也不吞掉连续点击 */
     .touchonly{display:block;}
+    .volrow.touchonly{display:flex;}
     .kbonly{display:none !important;}         /* 键位设置对触屏没有意义 */
+    .touchlead{margin:0 0 10px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.7);}
+    #coachAgain{margin-top:12px;min-height:40px;}
     .touchonly.touchhelp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;margin:0;max-width:520px;font-size:13px;line-height:1.55;}
     .touchhelp dt{color:#fff;font-weight:600;white-space:nowrap;}
     .touchhelp dd{margin:0;color:rgba(255,255,255,.7);}

@@ -127,15 +127,17 @@
     const nameEl = document.getElementById('camName');
     const btn = document.getElementById('camBtn');
     if (nameEl) nameEl.textContent = v.short;
+    const pc = document.getElementById('pcam');        // 触屏没有视角按钮，放在暂停页里
+    if (pc) pc.textContent = v.short + ' · 点击切换';
     if (btn) btn.setAttribute('aria-label', '当前' + v.name + '，按 C 切换视角');
   }
   function cycleCamView() {
-    if (race.state !== 'race' && race.state !== 'countdown') return;
+    if (race.state !== 'race' && race.state !== 'countdown' && race.state !== 'pause') return;
     camView = (camView + 1) % CAM_VIEWS.length;
     camSnap = true;
     try { localStorage.setItem(CAM_VIEW_KEY, String(camView)); } catch (e) {}
     updateCamViewUI();
-    if (typeof toast === 'function') toast(currentCamView().name + '（C）');
+    if (typeof toast === 'function') toast(currentCamView().name + (document.body.classList.contains('mob') ? '' : '（C）'));
   }
   let fillLight;
   let carShadowLight;
