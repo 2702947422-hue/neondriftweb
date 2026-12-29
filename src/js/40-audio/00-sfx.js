@@ -144,9 +144,13 @@
       this._prevThr = thr;
       // 进气层：踩油门才鼓起来，转速越高越亮
       if (this.inGain) {
-        const ig = this.muted ? 0 : (thr ? 0.012 + 0.026 * rev : 0.0015);
+        const ig = this.muted ? 0
+          : V.e.ev ? (thr ? 0.009 + 0.020 * rev : 0.0012)
+          : (thr ? 0.012 + 0.026 * rev : 0.0015);
         this.inGain.gain.setTargetAtTime(ig, t, 0.1);
-        this.inBP.frequency.setTargetAtTime(380 + rev * 900 + (boosting ? 260 : 0), t, 0.12);
+        this.inBP.frequency.setTargetAtTime(
+          V.e.ev ? 620 + rev * 1750 + (boosting ? 320 : 0)
+                : 380 + rev * 900 + (boosting ? 260 : 0), t, 0.12);
       }
       this.updateSkid(t);
     },

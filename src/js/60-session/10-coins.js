@@ -282,9 +282,23 @@
     });
   }
 
-  // 性能条：以限定车为满格基准，其它车按比例显示
-  const PERF_BASE = { acc: 1.14, top: 1.12, grip: 1.10, stab: 1.35 };
+  // 性能条：每项以全车库最强的一台为满格，条长与右侧数值同源（满格 100）
+  // 每项都取全车库最高的一台当满格：条长、数值、排位共用同一把尺，以后加更强的车会自动跟上
+  const PERF_MAX = (() => {
+    const m = { acc: 0.01, top: 0.01, grip: 0.01, stab: 0.01 };
+    Object.keys(CAR_PERF).forEach((k) => Object.keys(m).forEach((r) => { m[r] = Math.max(m[r], CAR_PERF[k][r] || 0); }));
+    return m;
+  })();
+  const perfRatio = (p, k) => clamp((p[k] || 1) / PERF_MAX[k], 0, 1);
   const PERF_ROWS = [['acc', '加速'], ['top', '极速'], ['grip', '抓地'], ['stab', '稳定']];
+  // 每条悬停提示：给真实倍率和极速，鼠标停上去能看到具体数
+  function perfTip(k, p) {
+    const stab = p.stab || 1;
+    if (k === 'acc') return '加速推力 ×' + (p.acc || 1).toFixed(2) + '（基准 ×1.00）';
+    if (k === 'top') return '极速 ' + Math.round(80 * (p.top || 1) * 3.6) + ' km/h（不含氮气与喷射）';
+    if (k === 'grip') return '横向抓地 ×' + ((p.grip || 1) * (0.94 + 0.06 * stab)).toFixed(2);
+    return '车身稳定 ×' + stab.toFixed(2) + '（回正速度与被撞姿态保护）';
+  }
   function renderCarStats() {
     const el = $('carStats');
     if (!el) return;
@@ -294,17 +308,44 @@
     for (const [k, label] of PERF_ROWS) {
       const st = document.createElement('div');
       st.className = 'st' + (legend ? ' legend' : '');
+      const lb = document.createElement('div');
+      lb.className = 'lb';
       const b = document.createElement('b');
       b.textContent = label;
+      const v = document.createElement('em');
+      v.className = 'v';
+      const ratio = perfRatio(p, k);
+      v.textContent = String(Math.max(1, Math.round(ratio * 100)));
       const bar = document.createElement('div');
       bar.className = 'bar';
+      bar.title = label + ' · ' + perfTip(k, p);
       const i = document.createElement('i');
-      i.style.width = Math.round(clamp((p[k] || 1) / PERF_BASE[k], 0.1, 1) * 100) + '%';
+      i.style.width = Math.round(clamp(perfRatio(p, k), 0.1, 1) * 100) + '%';
       bar.appendChild(i);
-      st.appendChild(b);
+      lb.appendChild(b);
+      lb.appendChild(v);
+      st.appendChild(lb);
       st.appendChild(bar);
       el.appendChild(st);
     }
+  }
+
+  // 车库卡片排位：按综合性能从低到高（加速 30% + 极速 30% + 抓地 22% + 稳定 18%）
+  function carPerfScore(m) {
+    const p = CAR_PERF[m] || CAR_PERF.sports;
+    return 0.30 * perfRatio(p, 'acc') + 0.30 * perfRatio(p, 'top')
+      + 0.22 * perfRatio(p, 'grip') + 0.18 * perfRatio(p, 'stab');
+  }
+  // 只挪 DOM 节点，选中态 / 锁定态 / 事件监听都跟着节点走，重排后可原样使用
+  function sortModelCards() {
+    const wrap = $('models');
+    if (!wrap) return;
+    const cards = Array.from(wrap.children).filter((n) => n.dataset && n.dataset.model);
+    if (cards.length < 2) return;
+    cards.sort((a, b) => carPerfScore(a.dataset.model) - carPerfScore(b.dataset.model));
+    const frag = document.createDocumentFragment();
+    cards.forEach((c) => frag.appendChild(c));
+    wrap.appendChild(frag);
   }
 
   function buildTrackPicker() {
@@ -630,7 +671,7 @@
   function boardList(track) {
     const sn = seasonNow();
     return (board[track] || [])
-      .filter((e) => e.season === sn && !oldLayout(track, e))   // 只显示当前这一期（3 天一期）
+      .filter((e) => e.season === sn && !oldLayout(track, e))   // 只显示当前这一期（一周一期）
       .slice()
       .sort((a, b) => a.total - b.total);
   }
@@ -694,10 +735,11 @@
     el.textContent = cloud.online ? '云 端 已 同 步' : (cloud.state === 'err' ? '云 端 离 线 · 本机榜' : '同 步 中');
   }
 
-  // 榜单 3 天一期：显示本期剩余时间
+  // 榜单 7 天一期（每周一 0 点换期）：显示本期剩余时间
   function paintSeason() {
-    const left = (cloud.seasonEndsAt || 0) - Date.now();
-    const txt = left > 0 ? '榜 单 3 天 一 期 · ' + seasonLabel(cloud.seasonEndsAt) : '榜 单 3 天 一 期';
+    const endsAt = seasonEndsAt();
+    const left = endsAt - Date.now();
+    const txt = left > 0 ? '榜 单 一 周 一 期 · ' + seasonLabel(endsAt) : '榜 单 一 周 一 期';
     ['seasonChip', 'resSeasonChip', 'rankSeason'].forEach((id) => {
       const el = $(id);
       if (!el) return;

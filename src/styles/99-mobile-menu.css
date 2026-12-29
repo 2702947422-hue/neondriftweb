@@ -147,6 +147,7 @@
     #menu .card.menushell .mpane[data-pane="garage"] .garcol .gartime{padding:11px 13px;border-radius:13px;justify-content:flex-start;gap:2px;}
     #menu .card.menushell .mpane[data-pane="garage"] .garcol .carnote{display:block;font-size:12.5px;line-height:1.6;}
     #menu .carstats .st b{font-size:12px;letter-spacing:.02em;}
+    #menu .carstats .st .v{font-size:12.5px;}
     #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrows{gap:0 16px;margin:0;}
     #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow{gap:6px;padding:5px 0;font-size:12.5px;}
     #menu .card.menushell .mpane[data-pane="garage"] .garcol .parrow .pp{font-size:12px;letter-spacing:0;color:rgba(255,255,255,.62);}

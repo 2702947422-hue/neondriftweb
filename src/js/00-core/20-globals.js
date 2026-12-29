@@ -59,8 +59,9 @@
     airBurstCd: 0    // 腾空 / 落地喷气的冷却
   };
   // 已下架车型：旧存档、云端战绩或对战同步里仍可能带着旧 ID，统一换成在售的车。
-  // NEON GT（sports）、F8（f）、Model 3（t）2026-12-28 下架，车名资料保留给历史战绩。
-  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'evo' };
+  // NEON GT（sports）、F8（f）、Model 3（t）2026-12-28 下架；
+  // Aventador（l）、F12 Berlinetta（f12）、Cybertruck（cybertruck）2026-12-29 下架。车名/参数/模型资料保留给历史战绩与 AI 对手。
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'evo', l: 'g', f12: 'g', cybertruck: 'g' };
   function normalizeRetiredCar(m) {
     return RETIRED_CAR_MAP[m] || m;
   }
@@ -94,8 +95,10 @@
     timeout: 9000
   };
   const cloud = { online: false, state: 'off', seasonEndsAt: 0, season: 0 };   // off | sync | ok | err
-  const SEASON_MS = 3 * 86400000;              // 榜单 3 天一期，跨期自动清空重排
-  function seasonNow() { return Math.floor(Date.now() / SEASON_MS); }
+  const SEASON_MS = 7 * 86400000;              // 榜单 7 天一期，跨期自动清空重排
+  const SEASON_ANCHOR = Date.UTC(1970, 0, 4, 16, 0, 0); // 1970-01-05 00:00（北京时间）为周一，换期落在每周一
+  function seasonNow() { return Math.floor((Date.now() - SEASON_ANCHOR) / SEASON_MS); }
+  function seasonEndsAt() { return SEASON_ANCHOR + (seasonNow() + 1) * SEASON_MS; }
   function seasonLabel(endsAt) {
     const left = Math.max(0, (endsAt || 0) - Date.now());
     if (!left) return '';

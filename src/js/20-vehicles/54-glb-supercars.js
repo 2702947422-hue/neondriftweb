@@ -1,5 +1,5 @@
-  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、宝马 M8 GTE、特斯拉 Roadster =====
-  // 这些车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
+  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster / Cybertruck、宝马 M8 GTE =====
+  // 八台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
   // 加一台同类的车：在 SUPER_CARS 加一项，再补 CAR_SPEC / CAR_PERF / FACTORY_COLOR / CAR_BLURB / BAKED_CARS 和车库卡片。
   //   fit    轮位 [前轮 x, 后轮 x, 前轴 z, 后轴 z]
   //   seat   车壳摆放：center 按包围盒居中的轴，y 居中贴地后再抬多高（不居中时就是直接偏移）
@@ -33,22 +33,27 @@
       mt.alphaMap = tex; mt.visible = true; mt.needsUpdate = true;
     }, () => {});
   }
-  // 一个网格里混着两种件（前灯 + 尾灯、车窗 + 灯罩）：按三角形中心分成两组，各用各的材质
-  function superSplit(o, isFirst, first, second) {
-    const g = o.geometry, pos = g.attributes.position, src = g.index ? g.index.array : null;
-    const n = src ? src.length : pos.count, front = [], rear = [];
-    for (let i = 0; i < n; i += 3) {
-      const a = src ? src[i] : i, b = src ? src[i + 1] : i + 1, c = src ? src[i + 2] : i + 2;
-      const y = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3, z = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
-      (isFirst(y, z) ? front : rear).push(a, b, c);
-    }
-    g.setIndex(front.concat(rear));
-    g.clearGroups();
-    g.addGroup(0, front.length, 0);
-    g.addGroup(front.length, rear.length, 1);
-    o.material = [first, second];
-  }
   const superEnv = (mt, min) => { if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, min); };
+
+  // 外挂原厂贴图：源包只给了 FBX + textures 目录、转换时贴图不会内嵌，这里按完整 URL 懒加载贴回。
+  // 注意：素材 URL 必须在调用处用 mediaURL 加文件名字面量生成，构建脚本靠静态扫描生成 MEDIA_FILES 清单。
+  // glTF 的 UV 不翻转（flipY=false）；同材质只加载一次，克隆车壳共享材质与贴图。
+  function superMap(mt, url, emissiveIntensity) {
+    if (!mt || mt.userData.m8tex === url) return;
+    mt.userData.m8tex = url;
+    loadMediaTexture(url, (tex) => {
+      tex.flipY = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      mt.map = tex;
+      if (emissiveIntensity) {
+        mt.emissiveMap = tex;
+        mt.emissive = new THREE.Color(0xffffff);
+        mt.emissiveIntensity = emissiveIntensity;
+      }
+      mt.needsUpdate = true;
+    }, () => {});
+  }
 
   const superCar = (card, url, set) => Object.assign({ card, url, ready: null, failed: false, loading: false, tries: 0, M: null }, set);
   const SUPER_CARS = {
@@ -153,51 +158,123 @@
         }
         return 'trim';                                                                     // 格栅与底架
       }
-    }),
-    m8gte: superCar('m8gte', mediaURL('m8gte.glb'), {
-      fit: [0.835, 0.830, 1.444, -1.346], seat: { center: '', y: 0 },
+    })
+    ,
+    tesla: superCar('tesla', mediaURL('tesla.glb'), {
+      // 特斯拉 Roadster 概念车（2026-12-29 新增）：FBX 原模自带轮子是四轮合并的一整块，逐轮转不了，
+      // 所以离线把 Rims/Brake Disc/Thread/Sidewall/calipers 六个网格剔掉、减面到 31 万面，改用游戏程序轮。
+      // 轮位由顶点聚类实测：前轴 z=+1.534 / x=±0.779，后轴 z=-1.387 / x=-0.770 / +0.804；
+      // 前胎 r=.325 / 宽 .268，后胎 r=.344 / 宽 .317。底盘最低点 y=+0.089，z 前后悬不等长不居中。
+      // 模型底盘最低点 y=+0.089（剔轮后包围盒 min），y 是它落地后的高度；填 0 会把车壳压沉 9cm 导致轮眉错位
+      fit: [0.779, 0.787, 1.534, -1.387], seat: { center: 'x', y: 0.089 },
+      // 车模自带完整翼子板与黑色轮舱，不要再叠程序化轮眉（seat 偏移后程序轮眉会错位鼓成红块）
+      ownArches: true,
       mats: () => ({
-        paint: superPhys(0xffffff, 0.30, 0.24, 0.045, 1.55), glass: superGlassDark(),
-        trim: superPhys(0x0c0d11, 0.36, 0.36, 0.12, 1.20, { clearcoat: 0.70 }),
-        cabin: superPhys(0x121318, 0.10, 0.82, 0.30, 0.60, { clearcoat: 0 }),
-        badge: superPhys(0xc9d1db, 0.85, 0.26, 0, 1.40, { clearcoat: 0 }),
-        lens: superPhys(0x0c1016, 0.30, 0.08, 0, 1.70, { clearcoat: 0, transparent: true, opacity: 0.30, depthWrite: false }),
-        tail: superLamp(0x1a0206, 0xff1428, 1.45, 0.20, 0.22), head: superLamp(0xdfeaf2, 0xd8f0ff, 1.35, 0.20, 0.18)
+        paint: superPhys(0xffffff, 0.28, 0.235, 0.045, 1.58), glass: superGlassDark(),
+        trim: superPhys(0x0a0b0e, 0.34, 0.30, 0.09, 1.30, { clearcoat: 0.85 }),
+        carbon: superPhys(0x0b0c10, 0.36, 0.30, 0.06, 1.45, { clearcoat: 1 }),
+        tail: superLamp(0x1a0206, 0xff1428, 1.45, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.05, 0.12, 0.18),
+        amber: superLamp(0x5a2400, 0xffa632, 1.05, 0.22, 0.26),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.5, { clearcoat: 0 })
       }),
-      shine: { paint: [0.30, 0.16, 0.060, 0.040, 1.15, 0.75], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45], trim: [0.40, 0.12, 0.130, 0.045, 1.20, 0] },
-      dress: (name, mt, o, M) => {
-        if (name === 'ext') return 'paint';
-        if (name === 'windows') { superSplit(o, (y, z) => y > 0.80 || Math.abs(z) < 1.5, M.glass, M.lens); return ''; }
-        if (name === 'lights') { superSplit(o, (y, z) => z > 0, M.head, M.tail); return ''; }
-        if (name === 'badges') return 'badge';
-        if (name === 'cab') return 'cabin';
-        return 'trim';                                                                     // 前后包围、尾翼、底盘、刹车盘
+      shine: {
+        paint: [0.29, 0.16, 0.060, 0.040, 1.15, 0.75], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        trim: [0.34, 0.13, 0.105, 0.045, 1.25, 0], carbon: [0.30, 0.12, 0.060, 0.030, 1.35, 0.25]
+      },
+      dress: (name, mt) => {
+        if (/^car main paint/.test(name)) return 'paint';
+        if (/^glass (mid tint|clear|tint max)$/i.test(name)) return 'glass';
+        if (/^(ior 1|licence plate light)$/.test(name)) return 'glass';
+        if (/^glass rear lights/.test(name)) return 'tail';
+        if (/^headlights/.test(name)) return 'head';
+        if (/^(glass amber|indicator right)$/.test(name)) return 'amber';
+        if (/^carbon fibre$/.test(name)) return 'carbon';
+        if (/^(metal - black rough|grill|non lustrous metal)$/.test(name)) return 'trim';
+        if (/^(mirror|chrome)$/.test(name)) return 'chrome';
+        // 内饰与座椅：原模没贴图，压成深色哑光，免得一片灰白漏光
+        if (/^(interior|seats)$/.test(name)) {
+          mt.color.set(0x121419); mt.roughness = 0.88; mt.metalness = 0.16;
+          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
+        }
+        return '';
       }
-    }),
-    roadster: superCar('roadster', mediaURL('tesla.glb'), {
-      fit: [0.780, 0.765, 1.530, -1.375], seat: { center: '', y: 0 },
+    })
+    ,
+    cybertruck: superCar('cybertruck', mediaURL('cybertruck.glb'), {
+      // 特斯拉 Cybertruck 皮卡（2026-12-29 新增）：原 FBX 的四个轮胎是合并成两大块的网格（逐轮转不了），
+      // 连轮辋一起剔掉交给游戏程序轮；另外原模有一个飘在车外 4 米处的 LOGO 平面和几根传动轴残片，一并清掉。
+      // 轮位实测：前轴 z=+1.982 / 后轴 z=-1.858 / x=±1.015；胎 r=.468（37 寸）宽 .323。
+      // 原模以轮心平面为 y=0（胎底 -0.431），所以车壳整体抬 0.431 让轮胎落地；z 前后悬不等长不居中。
+      fit: [1.015, 1.015, 1.982, -1.858], seat: { center: 'x', y: 0.362 },
+      // Cybertruck 的多边形黑轮眉是车壳的一部分，跳过统一的程序化圆弧轮眉，避免两套轮眉叠加
+      ownArches: true,
       mats: () => ({
-        paint: superPhys(0xffffff, 0.34, 0.235, 0.040, 1.60), glass: superGlassDark(),
-        trim: superPhys(0x0a0b0e, 0.36, 0.32, 0.10, 1.25, { clearcoat: 0.80 }),
-        carbon: superPhys(0x14161b, 0.42, 0.34, 0.06, 1.40),
-        cabin: superPhys(0x17181d, 0.10, 0.80, 0.30, 0.60, { clearcoat: 0 }),
-        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.5, { clearcoat: 0 }),
-        lens: superPhys(0x0c1016, 0.30, 0.08, 0, 1.70, { clearcoat: 0, transparent: true, opacity: 0.42, depthWrite: false }),
-        amber: superLamp(0x3a1400, 0xff7a14, 0.55, 0.20, 0.28),
-        tail: superLamp(0x1a0206, 0xff1428, 2.60, 0.20, 0.22), head: superLamp(0xe6f0f6, 0xd8f0ff, 1.35, 0.20, 0.16)
+        paint: superPhys(0xffffff, 0.82, 0.30, 0.06, 1.45, { clearcoat: 0.35 }),
+        glass: superGlassDark(),
+        black: superPhys(0x0b0d10, 0.30, 0.42, 0.10, 1.10),
+        tail: superLamp(0x1a0206, 0xff1428, 1.55, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.25, 0.12, 0.18),
+        amber: superLamp(0x5a2400, 0xffa632, 1.05, 0.22, 0.26),
+        screen: superLamp(0x05121a, 0x66e6ff, 1.10, 0.10, 0.20)
       }),
-      shine: { paint: [0.29, 0.16, 0.055, 0.038, 1.20, 0.80], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45], trim: [0.36, 0.13, 0.105, 0.045, 1.25, 0] },
-      dress: (name) => {
-        if (/car.?main.?paint/.test(name)) return 'paint';
-        if (/rear.?lights/.test(name)) return 'tail';
-        if (/headlights/.test(name)) return 'head';
-        if (/amber|indicator/.test(name)) return 'amber';
-        if (/glass.?clear/.test(name)) return 'lens';
-        if (/glass/.test(name)) return 'glass';
-        if (/chrome|mirror/.test(name)) return 'chrome';
-        if (/carbon/.test(name)) return 'carbon';
-        if (/interior|seats/.test(name)) return 'cabin';
-        return 'trim';
+      shine: {
+        paint: [0.34, 0.16, 0.070, 0.040, 1.05, 0.55], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        black: [0.42, 0.20, 0.100, 0.060, 1.10, 0.25]
+      },
+      dress: (name, mt) => {
+        if (/^METAL/.test(name)) return 'paint';                 // 折面车身板
+        if (/^WINDOW/.test(name)) return 'glass';                // 前风挡 / 侧窗 / 车顶
+        if (/^(BOT|BUMBERS|ramkatyl|Material\.004)$/.test(name)) return 'black';
+        if (name === 'light') return 'head';
+        if (/^(BumberLight|KIERUNKI)$/.test(name)) return 'amber';
+        if (/^RED_lighter$/.test(name)) return 'tail';
+        if (name === 'screen') return 'screen';
+        if (/^interior$/.test(name)) {
+          mt.color.set(0x14161c); mt.roughness = 0.88; mt.metalness = 0.16;
+          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
+        }
+        return '';
+      }
+    })
+    ,
+    m8gte: superCar('m8gte', mediaURL('m8gte.glb'), {
+      // 宝马 M8 GTE（2026-12-29 新增）：使用源包原厂 M Motorsport 涂装——ext 整车拉花（白底+M 三色+赞助商标）、
+      // misc 碳纤空力件与小细节、lights 前后灯组、badges 标贴、cab 内舱、chassis 底盘内衬、rotor 刹车盘，
+      // 贴图在 public/m8_*.jpg 按材质名懒加载（glTF UV，flipY=false）。固定涂装不吃车库车漆染色。
+      // 自带轮胎轮毂已离线剔掉交给游戏程序轮（刹车盘保留），ownArches 跳过统一程序轮眉。
+      fit: [0.877, 0.877, 1.446, -1.345], seat: { center: 'x', y: 0.046 },
+      ownArches: true, fixedLivery: true,
+      mats: () => ({
+        ext: superPhys(0xffffff, 0.22, 0.30, 0.05, 1.55),
+        misc: superPhys(0xffffff, 0.34, 0.42, 0.08, 1.30, { clearcoat: 0.9 }),
+        glass: superGlassDark(),
+        trim: superPhys(0xffffff, 0.30, 0.50, 0.10, 1.10),
+        badges: superPhys(0xffffff, 0.55, 0.34, 0.06, 1.35),
+        cab: superPhys(0xffffff, 0.18, 0.72, 0.10, 0.80),
+        disc: superPhys(0xffffff, 0.85, 0.42, 0.10, 1.15, { clearcoat: 0.25 }),
+        lamp: superLamp(0xffffff, 0xffffff, 0.60, 0.10, 0.22)
+      }),
+      shine: {
+        ext: [0.30, 0.16, 0.050, 0.040, 1.50, 0.70],
+        misc: [0.40, 0.12, 0.080, 0.050, 1.25, 0.30],
+        trim: [0.34, 0.13, 0.105, 0.045, 1.20, 0],
+        badges: [0.32, 0.12, 0.060, 0.040, 1.30, 0.30],
+        cab: [0.72, 0.10, 0.200, 0.050, 0.80, 0],
+        disc: [0.42, 0.10, 0.100, 0.050, 1.10, 0]
+      },
+      dress: (name, mt, o) => {
+        const M = SUPER_CARS.m8gte.M;
+        if (/^ext$/.test(name)) { superMap(M.ext, mediaURL('m8_ext.jpg')); return 'ext'; }
+        if (/^misc$/.test(name)) { superMap(M.misc, mediaURL('m8_misc.jpg')); return 'misc'; }
+        if (/^windows$/.test(name)) return 'glass';
+        // 前后灯在源包里是同一张灯组贴图（白灯/红灯区域都在图上），同时作颜色与自发光
+        if (/^lights$/.test(name)) { superMap(M.lamp, mediaURL('m8_lights.jpg'), 0.65); return 'lamp'; }
+        if (/^rotor$/.test(name)) { superMap(M.disc, mediaURL('m8_rotor.jpg')); return 'disc'; }
+        if (/^chassis$/.test(name)) { superMap(M.trim, mediaURL('m8_chassis.jpg')); return 'trim'; }
+        if (/^badges$/.test(name)) { superMap(M.badges, mediaURL('m8_badges.jpg')); return 'badges'; }
+        if (/^cab$/.test(name)) { superMap(M.cab, mediaURL('m8_cab.jpg')); return 'cab'; }
+        // 离线包已摘除轮/胎网格；万一残留也直接隐藏，交给程序轮
+        if (/^(wheel|tyre)$/.test(name) && o) { o.visible = false; return ''; }
+        return '';
       }
     })
   };
@@ -206,8 +283,9 @@
     if (!obj.M) obj.M = obj.mats();
     loadBodyGLB(obj, (o, name, M) => {
       o.castShadow = false;
-      const use = obj.dress(name, o.material, o, M);
-      if (use) o.material = M[use]; else o.material.needsUpdate = true;
+      const use = obj.dress(name, o.material, o);
+      if (use) o.material = M[use];
+      else if (!Array.isArray(o.material)) o.material.needsUpdate = true;
       return true;
     }, obj.M);
   }
@@ -218,7 +296,8 @@
     for (const m in SUPER_CARS) {
       const { M, shine } = SUPER_CARS[m];
       if (!M) continue;
-      M.paint.color.set((carState.model === m && carState.color) || factoryColor(m));
+      // 固定原厂涂装车（如 M8 GTE）没有可染色的 paint 槽，车漆色不参与材质
+      if (M.paint) M.paint.color.set((SUPER_CARS[m].fixedLivery ? factoryColor(m) : ((carState.model === m && carState.color) || factoryColor(m))));
       for (const k in shine) {
         const s = shine[k], mt = M[k];
         mt.roughness = s[0] - s[1] * gv;

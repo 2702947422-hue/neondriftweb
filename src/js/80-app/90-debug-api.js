@@ -63,6 +63,7 @@
     SOCIAL, socialTick, paintSocial, paintInviteBar, inviteFriends, addFriend, acceptInvite,
     ghostCount: () => Object.keys(ghosts).length,
     updateGhosts,
+    hideRacers: () => hideRacers, toggleHideRacers, setHideRacers,
     ghostInfo: () => Object.keys(ghosts).map((k) => ({
       pid: k, name: ghosts[k].name,
       x: +ghosts[k].g.position.x.toFixed(1), z: +ghosts[k].g.position.z.toFixed(1),
@@ -70,6 +71,12 @@
     })),
     forceFinish: () => finishRace(),
     step(n) { for (let i = 0; i < n; i++) { ItemRace.step(1 / 120); SpeedRace.step(1 / 120); checkLap(); } },
+    // 只推车辆物理、不渲染：无头环境里调手感（压条抓地 / 甩尾冲量）用，比 __ND.frame 快几十倍
+    stepPhys(n, dtMs) {
+      const k = n == null ? 1 : n, dt = (dtMs == null ? 1000 / 120 : dtMs) / 1000;
+      for (let i = 0; i < k; i++) stepCar(dt);
+      return { vLong: +carState.vLong.toFixed(2), vLat: +carState.vLat.toFixed(2), slide: +(carState.slide || 0).toFixed(2) };
+    },
     items: ItemRace, speed: SpeedRace, bots: Bots, setGameMode, touch: TouchDrive,
     sparkLightI: () => (sparkLight ? +sparkLight.intensity.toFixed(2) : -1),
     sparkInfo() { let alive = 0; if (spark) for (let i = 0; i < spark.MAX; i++) if (spark.life[i] > 0) alive++; return { alive, max: spark ? spark.MAX : 0 }; },

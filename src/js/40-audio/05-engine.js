@@ -35,7 +35,8 @@
     sf90: { fire: 'v8flat', split: 0.14, idle: 900, red: 8000, gears: 8, body: [165, 11], bite: [600, 7], open: [700, 3300], drive: 2.3, rasp: 0.16, turbo: [4800, 0.012], motor: [1800, 0.055], pop: [3, 1600], vol: 0.5 },
     // M8 GTE：赛用双涡轮 V8，低吼 + 直齿箱啸叫
     m8gte: { fire: 'v8cross', split: 0.48, idle: 1300, red: 7200, gears: 6, body: [145, 9], bite: [720, 10], open: [740, 3500], drive: 3.0, rasp: 0.40, turbo: [3400, 0.012], whine: [1450, 0.036], pop: [5, 1100], vol: 0.54 },
-    roadster: { ev: true, tones: [[1, 0.50], [2.02, 0.20], [2.98, 0.07]], low: 95, high: 980, hum: 0.34, inv: 0.010, vol: 0.96 },
+    tesla: { ev: true, tones: [[1, 0.50], [2.02, 0.20], [2.98, 0.07]], low: 95, high: 980, hum: 0.34, inv: 0.010, vol: 0.96 },
+    cybertruck: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 70, high: 490, hum: 0.40, inv: 0.006, vol: 1.02 },
     t: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 80, high: 640, hum: 0.38, inv: 0.007, vol: 1.02 },
     // Aventador：6.5 自吸 V12，厚、宽，单离合换挡顿一下、放炮凶
     l: { fire: 'v12', split: 0.52, idle: 820, red: 8400, gears: 7, body: [125, 12], bite: [520, 8], open: [770, 3850], drive: 2.9, rasp: 0.30, shift: 0.15, pop: [6, 1200], vol: 0.56 },

@@ -105,9 +105,48 @@ async function buildStyles() {
   return emit('game', 'css', css);
 }
 
+/** 清空 dist。Windows 上上一版 dist 里的音频可能还被浏览器占着（句柄没放），
+ *  整目录 rm 会抛 EPERM/EBUSY。这些文件每次都是从 public/ 原样复制过来的，
+ *  删不掉就跳过：后面 cp 覆盖同名文件，内容一致，不影响产物。 */
+async function cleanDist() {
+  try { await rm(dist, { recursive: true, force: true }); return; }
+  catch (e) { if (e.code !== 'EPERM' && e.code !== 'EBUSY' && e.code !== 'EACCES') throw e; }
+  const walk = async (dir) => {
+    let ents;
+    try { ents = await readdir(dir, { withFileTypes: true }); } catch { return; }
+    for (const d of ents) {
+      const p = path.join(dir, d.name);
+      if (d.isDirectory()) { await walk(p); try { await rm(p, { recursive: true, force: true }); } catch {} }
+      else { try { await rm(p, { force: true }); } catch {} }
+    }
+  };
+  await walk(dist);
+}
+
+/** 把 public/ 铺到 dist/。浏览器占着的文件（Windows 句柄）覆写会 EPERM：
+ *  同名文件内容本来一致，跳过即可，不因为一个音频把整次构建打死。 */
+async function copyPublic() {
+  try { await cp(path.join(root, 'public'), dist, { recursive: true }); return; }
+  catch (e) { if (e.code !== 'EPERM' && e.code !== 'EBUSY' && e.code !== 'EACCES') throw e; }
+  const srcPub = path.join(root, 'public');
+  const walk = async (rel) => {
+    let ents;
+    try { ents = await readdir(path.join(srcPub, rel), { withFileTypes: true }); } catch { return; }
+    for (const d of ents) {
+      const r = rel ? path.join(rel, d.name) : d.name;
+      if (d.isDirectory()) { await mkdir(path.join(dist, r), { recursive: true }); await walk(r); }
+      else { try { await cp(path.join(srcPub, r), path.join(dist, r), { force: true }); } catch (e2) {
+        if (e2.code !== 'EPERM' && e2.code !== 'EBUSY' && e2.code !== 'EACCES') throw e2;
+        console.warn(`[build] 跳过被占用的文件：${r}`);
+      } }
+    }
+  };
+  await walk('');
+}
+
 async function buildAll() {
   const t0 = performance.now();
-  if (!dev || !flags.has('--watch')) await rm(dist, { recursive: true, force: true });
+  if (!dev || !flags.has('--watch')) await cleanDist();
   await mkdir(path.join(dist, 'assets'), { recursive: true });
 
   const [css, vendor, game] = await Promise.all([
@@ -117,7 +156,7 @@ async function buildAll() {
       .then(([three, gltf]) => minify(`${three.replace(/^console\.warn\('[^']*'\),/, 'void 0,')}\n${gltf}`, 'vendor.js'))
       .then((r) => emit('vendor', 'js', r.code)),
     bundleGame().then((code) => minify(code, 'game.js')).then((r) => emit('game', 'js', r.code, r.map)),
-    cp(path.join(root, 'public'), dist, { recursive: true }),
+    copyPublic(),
   ]);
 
   const html = (await read('index.html'))

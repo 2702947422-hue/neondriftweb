@@ -68,6 +68,8 @@
 
     // 方向键：D / → 向右转（屏幕右），A / ← 向左转
     const steerK = perf.steer || 1;          // 打舵快慢（大 G 这类高重心车调快，不然入弯总慢半拍）
+    // 速度越高打舵越慢：低速发卡弯照样跟手，极速只慢 1/4，高速轻点一下不至于冲出路肩
+    const steerSpeedK = 1 - 0.25 * clamp(Math.abs(c.vLong) / topMax, 0, 1);
     // 键盘是 -1/0/1；手机轮盘给模拟量 steerAxis（左推为正），推多少转多少
     // 轮盘推量先做一层时间平滑：拇指快速抖动不会立刻打进转向，约 0.1 秒跟到八成
     if (typeof input.steerAxisT === 'number') {
@@ -75,19 +77,21 @@
       // 打舵方向（含反向打舵）跟得紧，回正稍缓：入弯不拖，松手不甩
       const sameDir = tgt * cur > 0;
       const wantMore = sameDir && Math.abs(tgt) > Math.abs(cur);
-      const rate = ((wantMore || !sameDir) ? 24 : 15) * steerK;
+      const rate = ((wantMore || !sameDir) ? 24 * steerSpeedK : 15) * steerK;
       input.steerAxis += (tgt - cur) * Math.min(1, dt * rate);
       if (Math.abs(input.steerAxis - tgt) < 0.004) input.steerAxis = tgt;
     }
     const axIn = input.steerAxis || 0;
     const steerIn = axIn ? -axIn : ((input.right ? -1 : 0) + (input.left ? 1 : 0));
-    c.steer += (steerIn - c.steer) * Math.min(1, dt * (7.4 + 6.8 * Math.abs(steerIn)) * steerK);
+    // 打舵 14.2/s（乘车速衰减，极速约 10.7/s），回正 9.0/s：连续 S 弯回得过来，松手不甩头
+    const steerRate = Math.abs(steerIn) > 0.01 ? (9.0 + 5.2 * Math.abs(steerIn)) * steerSpeedK : 9.0;
+    c.steer += (steerIn - c.steer) * Math.min(1, dt * steerRate * steerK);
 
     const hb = input.hand && racing;
     const speed = Math.hypot(c.vel.x, c.vel.z);
 
     // --- 转向 ---
-    const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.48 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
+    const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.56 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
     let yawRate = c.steer * PHYS.maxYawRate * perf.yaw * spdFactor;
     // slide：0 = 四轮咬地，1 = 完全滑开。漂移键只决定它往哪边走，抓地和转向都跟着它渐变
     const slide = c.slide = (c.slide || 0) + ((hb ? 1 : 0) - (c.slide || 0)) * Math.min(1, dt * (hb ? DRIFT.in : DRIFT.out));
@@ -206,7 +210,7 @@
     c.pos.x += c.vel.x * dt;
     c.pos.z += c.vel.z * dt;
 
-    // --- 赛道边界：红白减速带只减速，不硬停 ---
+    // --- 赛道边界：红白减速带不减速，只有外侧软墙拦车 ---
     const yPrev = c.pos.y || 0;
     const roadHit = projectRoad(c.pos, c.idx, yPrev);
     const idx = roadHit.i;
@@ -247,13 +251,8 @@
     if (THEME.id === 'akina') wallOut = Math.min(wallOut, AKINA.wall(idx, f.x * roadHit.lx + f.z * roadHit.lz));
     if (latAbs > curbIn && (c.airH < 0.5 || latAbs > wallOut)) {
       const sign = Math.sign(lat) || 1;
-      // 减速带：越靠外阻力越大，速度平滑衰减，保留转向与前进分量
-      const over = clamp((latAbs - curbIn) / Math.max(0.2, wallOut - curbIn), 0, 1);
-      const k = 0.5 + 0.9 * over;
-      const f2 = Math.exp(-k * dt);
-      c.vel.x *= f2; c.vel.z *= f2;
-      c.vLong *= f2; c.vLat *= f2;
-      // 压到减速带的细碎震动：只在漂移时保留，正常行驶压条只减速、车身不抖
+      // 减速带不再减速：压上红白条保留全部速度，只有外侧软墙才拦车，
+      // 抓地力 / 甩尾冲量都按沥青算（实测压条与路面同油门同时速，条带只留震动反馈）。
       c.rumbleT = (c.rumbleT || 0) + dt;
       if (shakyDrive && Math.abs(c.vLong) > 8 && c.rumbleT > 0.075) {
         c.rumbleT = 0;

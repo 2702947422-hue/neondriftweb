@@ -346,14 +346,12 @@
         </section>
 
         <section class="mpane" data-pane="garage">
-          <div class="panehead"><b>车 库</b><span>15 台车 · 轻点选车 · 左右滑动换车</span></div>
+          <div class="panehead"><b>车 库</b><span>13 台车 · 轻点选车 · 左右滑动换车</span></div>
           <div class="gargrid">
             <div>
               <div class="models" id="models">
                 <div class="md sel" data-model="g"><span>G 63</span><small>AMG · 豪华 SUV</small></div>
                 <div class="md" data-model="f488"><span>488 PISTA</span><small>法 拉 利 · 赛 道</small></div>
-                <div class="md lock" data-model="l"><span>AVENTADOR</span><small>限 定 · 兰 博</small></div>
-                <div class="md lock" data-model="f12"><span>F12 BERLINETTA</span><small>限 定 · 法 拉 利</small></div>
                 <div class="md lock" data-model="lsv"><span>REVUELTO SV</span><small>典 藏 · 兰 博 SV</small></div>
                 <div class="md" data-model="evo"><span>ALFA EVO</span><small>典 藏 · 已 解 锁</small></div>
                 <div class="md" data-model="hr"><span>幻 刃</span><small>概 念 · 新 车</small></div>
@@ -363,8 +361,8 @@
                 <div class="md" data-model="p911"><span>911 GT3 RS</span><small>保 时 捷 · 赛 道</small></div>
                 <div class="md" data-model="f80"><span>F80</span><small>法 拉 利 · 旗 舰</small></div>
                 <div class="md" data-model="sf90"><span>SF90 XX</span><small>法 拉 利 · 混 动 旗 舰</small></div>
-                <div class="md" data-model="m8gte"><span>M8 GTE</span><small>宝 马 · 耐 力 赛</small></div>
-                <div class="md" data-model="roadster"><span>ROADSTER</span><small>特 斯 拉 · 纯 电</small></div>
+                <div class="md" data-model="tesla"><span>ROADSTER</span><small>特 斯 拉 · 纯 电</small></div>
+                <div class="md" data-model="m8gte"><span>M8 GTE</span><small>宝 马 · G T E 赛 车</small></div>
               </div>
               <div class="crsl" id="carSlider" hidden><div class="crsl-t"><div class="crsl-th"></div></div></div>
               <div class="unlocktip" id="unlockTip">限定车 · 通关全部 4 张地图解锁（0/4）</div>
@@ -448,6 +446,7 @@
               <button type="button" class="sopt rimos" data-rim="1">多 辐</button>
               <button type="button" class="sopt rimos" data-rim="2">五 辐</button>
               <button type="button" class="sopt rimos" data-rim="3">原 厂 涡 轮</button>
+              <button type="button" class="sopt rimos" data-rim="4">原 厂</button>
             </div>
             <div class="fieldlabel" style="margin-top:11px">轮 毂 涂 装 <i class="pickname" id="rimToneName">亮 银</i></div>
             <div class="swatches wingsw" id="rimToneSwatches"></div>
@@ -547,14 +546,14 @@
         </section>
 
         <section class="mpane" data-pane="rank">
-          <div class="panehead"><b>排 行 榜</b><span>三天一期 · 总耗时榜</span></div>
+          <div class="panehead"><b>排 行 榜</b><span>一周一期 · 总耗时榜</span></div>
           <div class="rankhead">
             <div class="chips" id="rankTracks"></div>
             <span class="cloudchip sea" id="rankSeason" style="display:none"></span>
           </div>
           <ol class="board ranklist" id="rankBoard"></ol>
           <div class="pgrid two rankstats" id="rankStats"></div>
-          <p class="panehint">只统计当前这一期（每 3 天清零重排）：跑完 3 圈即入榜，按总耗时从快到慢排。云同步开启时会合并各端成绩。</p>
+          <p class="panehint">只统计当前这一期（每周一 0 点清零重排，一星期一刷）：跑完 3 圈即入榜，按总耗时从快到慢排。云同步开启时会合并各端成绩。</p>
         </section>
 
         <section class="mpane" data-pane="ach">

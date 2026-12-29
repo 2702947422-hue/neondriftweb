@@ -9,6 +9,18 @@
   const ghosts = {};              // pid -> 对手车（小地图也读它）
   let rivalBuildAt = 0;
 
+  // 局内一键隐藏其他赛车（联网玩家 / AI / 影子共用 rivalGroup）。只藏模型和名牌，
+  // 位置模拟、小地图、道具判定照常，恢复时不会跳位。偏好存本机。
+  let hideRacers = false;
+  try { hideRacers = localStorage.getItem('neondrift.hideRacers') === '1'; } catch (e) {}
+  function setHideRacers(on) {
+    hideRacers = !!on;
+    try { localStorage.setItem('neondrift.hideRacers', hideRacers ? '1' : '0'); } catch (e) {}
+    // 实际显隐由 updateGhosts 每帧按比赛状态统一写入，避免大厅里误显示
+    return hideRacers;
+  }
+  function toggleHideRacers() { return setHideRacers(!hideRacers); }
+
   function makeNameSprite(text, color) {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 64;
@@ -231,7 +243,7 @@
     if (NET.room || Bots.list.length) prepareRivals();
     if (!rivalGroup) return;
     const show = fieldOn() && (inRace() || race.state === 'finish');
-    rivalGroup.visible = show;
+    rivalGroup.visible = show && !hideRacers;
     if (!show) return;
     const laps = race.totalLaps, now = serverTime(), alive = {};
     for (const p of fieldPlayers()) {

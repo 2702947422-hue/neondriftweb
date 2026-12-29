@@ -97,25 +97,40 @@
       smokeX: 0.98, smokeBack: 1.40,
       camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.3
     },
-    // 宝马 M8 GTE（2026-12-29 新增）：源 GLB 为 Y-up、车头 +Z、四轮已剥离，全车没有贴图，外观全靠材质分配。
-    // 车壳 2.17（含后视镜）×1.15×4.96，最低点 y=.053。轴位取自模型保留的刹车盘：前 z=+1.444 / 后 z=-1.346，轴高 .328。
-    m8gte: {
-      wheelR: 0.345, wheelRF: 0.340, tireW: 0.330, tireWF: 0.315, rimR: 0.250,
-      track: 0.835, axleF: 1.444, axleR: -1.346, bodyY: 0.0,
-      contactW: 3.8, contactL: 5.5, glowW: 5.1, glowL: 6.2, poolZ: 8.8,
-      flameX: 0.34, flameY: 0.36, flameZ: -2.52,
-      smokeX: 1.00, smokeBack: 1.40,
-      camBack: 0.02, camHeight: -0.04, lookY: 0.90, menuRad: 11.8, hoodZ: 2.60
+    // 特斯拉 Roadster 概念车（2026-12-29 新增）：源 FBX 转 GLB 后即 Y-up、车头 +Z、米制；
+    // 原模自带轮子是四轮合并的整块网格，离线剔轮 + 减面（tools 同目录 tesla_1229/prep.cjs + gltf-transform），
+    // 车壳 1.86（含后视镜）×1.08×4.63，底盘最低点 y=+0.089。轮位顶点聚类实测：
+    // 前轴 z=+1.534 / x=±.779，后轴 z=-1.387 / x=-.770 / +.804；前胎 r=.325 / 宽 .268，后胎 r=.344 / 宽 .317。
+    tesla: {
+      wheelR: 0.344, wheelRF: 0.325, tireW: 0.317, tireWF: 0.268, rimR: 0.250,
+      track: 0.787, axleF: 1.534, axleR: -1.387, bodyY: 0.0,
+      contactW: 3.7, contactL: 5.2, glowW: 5.0, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.24, flameY: 0.34, flameZ: -2.24,
+      smokeX: 0.95, smokeBack: 1.34,
+      camBack: -0.16, camHeight: -0.10, lookY: 0.84, menuRad: 11.2
     },
-    // 特斯拉 Roadster（2026-12-29 新增）：源 GLB 为 Y-up、车头 +Z、四轮已剥离，车壳 1.86×1.08×4.63，最低点 y=.089。
-    // 没有刹车盘可参照，轴位由轮拱侧面轮廓实测：前 z=+1.530 / 后 z=-1.375，后轮拱比前轮拱大一圈。
-    roadster: {
-      wheelR: 0.365, wheelRF: 0.345, tireW: 0.310, tireWF: 0.265, rimR: 0.268,
-      track: 0.765, axleF: 1.530, axleR: -1.375, bodyY: 0.0,
-      contactW: 3.5, contactL: 5.2, glowW: 4.8, glowL: 5.9, poolZ: 8.5,
-      flameX: 0.30, flameY: 0.36, flameZ: -2.28,
-      smokeX: 0.94, smokeBack: 1.40,
-      camBack: -0.16, camHeight: -0.12, lookY: 0.84, menuRad: 11.2, hoodZ: 2.46
+    // 特斯拉 Cybertruck 皮卡（2026-12-29 新增）：FBX 转 GLB 即 Y-up、车头 +Z、米制；
+    // 原模四轮是合并网格、带一个飘在车外 4 米的 LOGO 平面，离线剔轮 + 清传动轴残片后 4.3 万面。
+    // 车壳 2.31×1.68×5.99，轮位实测 前轴 z=+1.982 / 后轴 z=-1.858 / x=±1.015，胎 r=.468 宽 .323。
+    cybertruck: {
+      wheelR: 0.468, wheelRF: 0.468, tireW: 0.323, tireWF: 0.323, rimR: 0.300,
+      track: 1.015, axleF: 1.982, axleR: -1.858, bodyY: 0.0,
+      contactW: 4.6, contactL: 6.5, glowW: 6.0, glowL: 7.2, poolZ: 10.4,
+      flameX: 0.44, flameY: 0.42, flameZ: -3.06,
+      smokeX: 1.16, smokeBack: 1.62,
+      camBack: -0.30, camHeight: -0.08, lookY: 1.02, menuRad: 13.4
+    },
+    // 宝马 M8 GTE（2026-12-29 新增）：FBX 转 GLB 即 Y-up、车头 +Z，源包单位极小（车长 0.0466），
+    // 离线在根节点乘 106.3 归一成米制；自带轮胎轮毂已剔、刹车盘保留、前后灯拆成两件。
+    // 车壳 2.18×1.15×4.96，轮位顶点聚类实测：前轴 z=+1.446 / 后轴 z=-1.345、轮心 x=±0.877，
+    // 胎 r=.330 / 宽 .245（前后同规格）。车壳最底 y=0.053（自带轮拱，不用再下沉）。
+    m8gte: {
+      wheelR: 0.330, wheelRF: 0.330, tireW: 0.245, tireWF: 0.245, rimR: 0.225,
+      track: 0.877, axleF: 1.446, axleR: -1.345, bodyY: 0.0,
+      contactW: 3.9, contactL: 5.4, glowW: 5.2, glowL: 6.1, poolZ: 8.8,
+      flameX: 0.34, flameY: 0.36, flameZ: -2.36,
+      smokeX: 1.02, smokeBack: 1.44,
+      camBack: -0.20, camHeight: -0.12, lookY: 0.88, menuRad: 11.6
     },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
@@ -201,8 +216,10 @@
     p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
     f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
     sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
-    m8gte: { acc: 1.18, top: 1.18, grip: 1.25, yaw: 1.10, stab: 1.45 },
-    roadster: { acc: 1.30, top: 1.17, grip: 1.16, yaw: 1.07, stab: 1.36 },
+    tesla: { acc: 1.26, top: 1.22, grip: 1.20, yaw: 1.09, stab: 1.41 },
+    cybertruck: { acc: 1.19, top: 1.02, grip: 1.08, yaw: 0.99, stab: 1.28 },
+    // M8 GTE：GT3 规格赛车，抓地与转向响应最尖，极速被大尾翼拉住一点
+    m8gte: { acc: 1.21, top: 1.18, grip: 1.24, yaw: 1.10, stab: 1.41 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
