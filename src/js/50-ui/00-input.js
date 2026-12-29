@@ -111,21 +111,25 @@
       document.body.classList.add('mob');
     }
     const PAD = $('touch');
-    const PAD_KEY = { tBrake: 'down', tDrift: 'hand', tBoost: 'boost' };
+    const PAD_KEY = { tBrake: 'down', tDrift: 'hand', tBoost: 'boost', tCan: 'can' };   // can 是点一下，其余按住
     const TBS = Array.from(document.querySelectorAll('#touch .tb')).map((el) => ({ el, key: PAD_KEY[el.id] })).filter((b) => b.key);
     const padHold = { down: 0, hand: 0, boost: 0 };
+    let gasOn = false;                // 左手正握着方向盘
     const padPtr = new Map();
     const syncPad = () => {
       for (const k of Object.keys(padHold)) input[k] = padHold[k] > 0 && !(k === 'boost' && ItemRace.on);
+      if (gasOn) input.up = !padHold.down;      // 握着方向盘踩刹车：油门让位，舵照样打
       TBS.forEach((b) => b.el.classList.toggle('down', padHold[b.key] > 0));
     };
-    const padKeyAt = (x, y) => {
+    // 按键有大有小，按「离圆心几个半径」比远近，小键不会被旁边的大键抢走
+    const padKeyAt = (x, y, sliding) => {
       let best = null, bestD = 1e9;
       for (const b of TBS) {
+        if (sliding && b.key === 'can') continue;
         const r = b.el.getBoundingClientRect();
         if (!r.width || !r.height) continue;
-        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
-        if (d <= Math.max(r.width, r.height) * 0.78 && d < bestD) { bestD = d; best = b.key; }
+        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / (Math.max(r.width, r.height) / 2);
+        if (d <= 1.5 && d < bestD) { bestD = d; best = b.key; }
       }
       return best;
     };
@@ -141,6 +145,14 @@
         if (!document.body.classList.contains('racing')) return false;
         const k = padKeyAt(x, y);
         if (!k) return false;
+        if (k === 'can') {
+          useNitroCan();
+          const el = $('tCan');
+          el.classList.add('down');
+          setTimeout(() => el.classList.remove('down'), 140);
+          if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+          return true;
+        }
         if (padPtr.has(id)) padRelease(id);
         padPtr.set(id, k);
         padHold[k]++;
@@ -152,7 +164,7 @@
       const padMove = (id, x, y) => {
         if (!padPtr.has(id)) return;
         const old = padPtr.get(id);
-        const k = padKeyAt(x, y);
+        const k = padKeyAt(x, y, true);
         if (k === old) return;
         padHold[old] = Math.max(0, padHold[old] - 1);
         if (k) { padHold[k]++; padPtr.set(id, k); } else padPtr.delete(id);
@@ -190,7 +202,8 @@
       window.addEventListener('blur', () => { padPtr.clear(); Object.keys(padHold).forEach((k) => { padHold[k] = 0; }); syncPad(); });
     }
     // ---- 方向盘：按住即油门；拇指左右推，盘面跟着转，推多少给多少舵 ----
-    const WHEEL = $('wheel');
+    //      左下一整块都能握：按在盘外时，方向盘自己挪到手指下面，松手归位
+    const WHEEL = $('wheel'), GRIP = $('steerZone') || WHEEL;
     let wheelEnd = () => {};
     if (WHEEL) {
       const rotEl = WHEEL.querySelector('.wrot');
@@ -229,13 +242,21 @@
           const t = Math.min(1, (ad - 4) / (span - 4));
           deg = (dx > 0 ? 1 : -1) * t * LOCK_DEG;
         }
-        input.up = true;
+        gasOn = true;
+        input.up = !padHold.down;
         paint();
       };
       const begin = (x, y, kind, id) => {
         if (!racingNow()) return;
-        const b = WHEEL.getBoundingClientRect();
-        const r = b.width / 2;
+        // 用布局位置，不用 getBoundingClientRect：连点时方向盘可能还在归位的动画里
+        const r = WHEEL.offsetWidth / 2;
+        const cx = WHEEL.offsetLeft + r, cy = WHEEL.offsetTop + r;
+        if (Math.hypot(x - cx, y - cy) > r) {
+          const z = GRIP.getBoundingClientRect();
+          const tx = clamp(x, z.left + r, Math.max(z.left + r, z.right - r));
+          const ty = clamp(y, z.top + r, Math.max(z.top + r, z.bottom - r));
+          WHEEL.style.transform = 'translate(' + (tx - cx).toFixed(0) + 'px,' + (ty - cy).toFixed(0) + 'px)';
+        }
         WHEEL.style.setProperty('--wrad', (r - 20).toFixed(0) + 'px');   // 刻度贴着内圈走
         wp = { id, kind, fx: x, fy: y, r };
         tickAt = 0;
@@ -246,7 +267,9 @@
       const end = () => {
         if (!wp) return;
         wp = null;
+        gasOn = false;
         deg = 0;
+        WHEEL.style.transform = '';
         input.up = false; input.steerAxis = 0; input.steerAxisT = 0;
         tickAt = 0;
         WHEEL.classList.remove('on', 'drag', 'go-l', 'go-r');
@@ -256,7 +279,7 @@
       };
       wheelEnd = end;
       // 鼠标（桌面上试玩）
-      WHEEL.addEventListener('pointerdown', (e) => {
+      GRIP.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch') return;
         e.preventDefault();
         begin(e.clientX, e.clientY, 'mouse', 'm');
@@ -269,7 +292,7 @@
       window.addEventListener('pointerup', () => { if (wp && wp.kind === 'mouse') end(); }, { passive: true });
       window.addEventListener('pointercancel', () => { if (wp && wp.kind === 'mouse') end(); }, { passive: true });
       // 触屏：只用 touch 事件（各类 WebView 都稳），同时吃掉 Safari 的默认滚动
-      WHEEL.addEventListener('touchstart', (e) => {
+      GRIP.addEventListener('touchstart', (e) => {
         if (!racingNow()) return;
         const t = e.changedTouches[0];
         if (!t) return;
@@ -277,7 +300,7 @@
         if (wp) end();
         begin(t.clientX, t.clientY, 'touch', t.identifier);
       }, { passive: false });
-      WHEEL.addEventListener('touchmove', (e) => {
+      GRIP.addEventListener('touchmove', (e) => {
         if (!wp || wp.kind !== 'touch') return;
         e.preventDefault();
         for (const t of e.changedTouches) { if (t.identifier === wp.id) { apply(t.clientX, t.clientY); break; } }
@@ -286,12 +309,13 @@
         if (!wp || wp.kind !== 'touch') return;
         for (const t of e.changedTouches) { if (t.identifier === wp.id) { end(); break; } }
       };
-      WHEEL.addEventListener('touchend', off, { passive: true });
-      WHEEL.addEventListener('touchcancel', off, { passive: true });
-      WHEEL.addEventListener('contextmenu', (e) => e.preventDefault());
+      GRIP.addEventListener('touchend', off, { passive: true });
+      GRIP.addEventListener('touchcancel', off, { passive: true });
+      GRIP.addEventListener('contextmenu', (e) => e.preventDefault());
       window.addEventListener('blur', end);
       document.addEventListener('visibilitychange', () => { if (document.hidden) end(); });
-    }    // 触屏层只在真正比赛（倒计时 / 比赛中）出现，菜单、暂停、结算都不留按钮，避免误触
+    }
+    // 触屏层只在真正比赛（倒计时 / 比赛中）出现，菜单、暂停、结算都不留按钮，避免误触
     setInterval(() => {
       const racing = race.state === 'countdown' || race.state === 'race';
       if (document.body.classList.contains('racing') !== racing) {
@@ -318,12 +342,24 @@
     // 手机上避免双指缩放 / 双击放大把游戏画面搞乱
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+    // 菜单里不拦：连着点两个按钮时，第二下会被吃掉（菜单的双击缩放由 touch-action 关掉）
     let lastTap = 0;
     document.addEventListener('touchend', (e) => {
+      if (!onTrack()) return;
       const now = Date.now();
       if (now - lastTap < 280 && e.touches.length === 0) e.preventDefault();
       lastTap = now;
     }, { passive: false });
+
+    // 手机横屏可用高度本来就少，能全屏的浏览器给一个全屏键（iPhone 不支持，就不显示）
+    const fsChip = $('fsChip');
+    if (fsChip && document.fullscreenEnabled && document.body.classList.contains('mob')) {
+      $('menu').classList.add('canfs');
+      fsChip.addEventListener('click', () => {
+        const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      });
+    }
 
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', () => setTimeout(onResize, 260));
@@ -348,11 +384,14 @@
     fitMenuCard();
   }
 
+  // 手机版式（与 99-mobile-menu.css 的条件一致）：「开始比赛」不浮在内容上，不用留空
+  const PHONE_MQ = '(max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px)';
   // 菜单内容超出视口时，为吸底「开始比赛」按钮预留空间
   function fitMenuCard() {
     const card = document.querySelector('#menu .card');
     if (!card) return;
     card.style.paddingBottom = '';
+    if (matchMedia(PHONE_MQ).matches) return;
     const over = card.scrollHeight > card.clientHeight + 2;
     card.style.paddingBottom = over ? (parseFloat(getComputedStyle(card).paddingBottom) + 60) + 'px' : '';
   }

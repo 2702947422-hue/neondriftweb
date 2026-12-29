@@ -3,14 +3,15 @@
      ---------------------------------------------------------
      消息存在服务器，按编号增量拉（dmpoll）；本机每人缓存最近 80 条，离线也能翻。
      发出去先显示「发送中」，服务器没收下就标「未送达」，点一下重发。
+     三个接口都走 identReq 带身份凭证，见 70-online/01-identity.js。
      ========================================================= */
   const LS_DM = 'neondrift.dm.v1', DM_KEEP = 80;
-  const DM = Object.assign({ lastId: 0, conv: {}, unread: {} }, authParse(localStorage.getItem(LS_DM)), { peer: '', busy: false, at: 0 });
+  const DM = Object.assign({ me: netPid, lastId: 0, conv: {}, unread: {} }, authParse(localStorage.getItem(LS_DM)), { peer: '', busy: false, at: 0 });
   // 上次关网页时还在路上的，结果已经不知道了：先标未送达，拉到了会自己改回来
   Object.values(DM.conv).forEach((c) => c.msgs.forEach((m) => { if (m.wait) { m.wait = false; m.fail = true; } }));
 
   function dmSave() {
-    try { localStorage.setItem(LS_DM, JSON.stringify({ lastId: DM.lastId, conv: DM.conv, unread: DM.unread })); } catch (e) {}
+    try { localStorage.setItem(LS_DM, JSON.stringify({ me: DM.me, lastId: DM.lastId, conv: DM.conv, unread: DM.unread })); } catch (e) {}
   }
   const dmEsc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   const dmConv = (pid) => DM.conv[pid] || (DM.conv[pid] = { name: '', msgs: [] });
@@ -29,7 +30,16 @@
     DM.lastId = Math.max(DM.lastId, x.id);
   }
 
+  // 登录或退出后编号换了：上一个人的私信不能留在屏幕上
+  function dmOwner() {
+    if (DM.me === NET.me) return;
+    Object.assign(DM, { me: NET.me, lastId: 0, conv: {}, unread: {}, peer: '' });
+    dmSave();
+    if (CHAT.open && CHAT.ch === 'dm') chatRender(); else chatBadge();
+  }
+
   async function dmPoll(force) {
+    dmOwner();
     if (!CLOUD.enabled || !CLOUD.base || !NET.me || DM.busy) return;
     // 比赛中没开聊天框就放慢，别和对战同步抢网络
     const gap = race.state === 'race' && !CHAT.open ? 15000 : 4500;
@@ -37,7 +47,11 @@
     DM.at = Date.now();
     DM.busy = true;
     try {
-      const d = await netReq({ op: 'dmpoll', pid: NET.me, after: DM.lastId }, 8000);
+      const had = IDS.err;
+      await identReady().finally(() => { if (had !== IDS.err && CHAT.open && CHAT.ch === 'dm') chatRender(); });
+      dmOwner();
+      const d = await identReq({ op: 'dmpoll', after: DM.lastId }, 8000, true);
+      if (DM.me !== NET.me) return;
       const fresh = d.msgs.filter((x) => x.from !== NET.me && !x.read && x.from !== dmWatching());
       d.msgs.forEach(dmTake);
       const seen = dmWatching(), before = JSON.stringify(DM.unread);
@@ -54,7 +68,7 @@
   }
   function dmRead(pid) {
     delete DM.unread[pid];
-    netReq({ op: 'dmread', pid: NET.me, peer: pid }, 8000).catch(() => {});
+    identReq({ op: 'dmread', peer: pid }, 8000, true).catch(() => {});
   }
 
   function dmOpen(pid) {
@@ -64,10 +78,13 @@
     if (CHAT.open) chatGo('dm'); else chatOpen(true, 'dm');
   }
 
+  // 编号被别的设备先绑走了，或者清过浏览器数据
+  const dmBlocked = () => (IDS.err ? '<div class="mempty">' + dmEsc(IDS.err) + '，好友、私信和线上房间暂时不能用，请联系管理员处理</div>' : '');
+
   function dmRender(list) {
     if (DM.peer) {
       const c = DM.conv[DM.peer] || { msgs: [] };
-      list.innerHTML = '<div class="dmbar"><button type="button" data-dm-back>‹ 返回</button><b>' + dmEsc(dmName(DM.peer)) + '</b></div>' +
+      list.innerHTML = '<div class="dmbar"><button type="button" data-dm-back>‹ 返回</button><b>' + dmEsc(dmName(DM.peer)) + '</b></div>' + dmBlocked() +
         (c.msgs.map((m, i) => '<div class="msg' + (m.me ? ' me' : '') + (m.wait ? ' wait' : '') + (m.fail ? ' fail' : '') + '">' +
           '<span>' + dmEsc(m.m) + '</span>' + (m.fail ? '<button type="button" data-dm-again="' + i + '">未送达，点此重发</button>'
           : '<em>' + (m.wait ? '发送中…' : chatTime(m.t)) + '</em>') + '</div>').join('') || '<div class="mempty">还没聊过，打个招呼吧</div>');
@@ -77,10 +94,10 @@
     const pids = [...new Set(SOCIAL.friends.map((f) => f.pid).concat(Object.keys(DM.conv).filter((p) => DM.conv[p].msgs.length)))];
     const rows = pids.map((pid) => ({ pid, f: friOf(pid), last: (DM.conv[pid] || { msgs: [] }).msgs.slice(-1)[0], n: DM.unread[pid] || 0 }))
       .sort((a, b) => (b.last ? b.last.t : 0) - (a.last ? a.last.t : 0));
-    list.innerHTML = rows.map((r) => '<button type="button" class="dmconv' + (r.f && (r.f.online || r.f.room) ? ' on' : '') + '" data-dm-pid="' + dmEsc(r.pid) + '">' +
+    list.innerHTML = dmBlocked() + (rows.map((r) => '<button type="button" class="dmconv' + (r.f && (r.f.online || r.f.room) ? ' on' : '') + '" data-dm-pid="' + dmEsc(r.pid) + '">' +
       '<i></i><b>' + dmEsc(dmName(r.pid)) + '</b><time>' + (r.last ? friAgo(r.last.t) : '') + '</time>' +
       '<span>' + (r.last ? (r.last.me ? '我：' : '') + dmEsc(r.last.m) : '还没聊过') + '</span>' + (r.n ? '<u>' + Math.min(99, r.n) + '</u>' : '') + '</button>').join('')
-      || '<div class="mempty">还没有好友。到「对战」页用好友码加人，就能私聊了</div>';
+      || '<div class="mempty">还没有好友。到「对战」页用好友码加人，就能私聊了</div>');
     list.scrollTop = 0;
   }
 
@@ -93,7 +110,7 @@
     Object.assign(m, { t: Date.now(), wait: true, fail: false });
     dmSave(); chatRender();
     // 重发沿用同一个 cid，上次其实送到了也不会变成两条
-    netReq({ op: 'dmsend', pid: NET.me, to: pid, name: displayName(), text: m.m, cid: m.cid }, 9000)
+    identReq({ op: 'dmsend', to: pid, name: displayName(), text: m.m, cid: m.cid }, 9000, true)
       .then((d) => { m.t = d.ts; }, (e) => {
         if (m.id) return;                       // 超时了但其实已经送到（轮询先拉到了这条）
         m.fail = true;

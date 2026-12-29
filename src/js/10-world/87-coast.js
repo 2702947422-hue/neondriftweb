@@ -87,6 +87,7 @@
       // 洞内：顶上几处天光、墙边火把灯
       const lamp = []; for (let i = a + 2; i < b; i += 5) for (const sd of [-1, 1]) { const s = skAt(i), o = sd * (HALF_W + 1.9); lamp.push({ x: s.p.x + s.left.x * o, y: s.p.y, z: s.p.z + s.left.z * o, i, off: o }); }
       kitInst(kitMerge([kp(kCyl(0.07, 0.1, 3.4, 5), 0x6a4428, 0, 1.7, 0)]), kitMat(), lamp); kitInst(kitMerge([kp(kCone(0.3, 0.9, 6), 0xffb040, 0, 3.8, 0), kp(kIco(0.26, 0), 0xfff0a0, 0, 3.5, 0)]), kitMove(kitGlowMat(), 'torch', 'transformed.y += max( 0.0, transformed.y - 3.4 ) * sin( uT * 11.0 + ph * 5.0 ) * 0.4;'), lamp, { receive: false });
+      TurnSigns.avoid(lamp.map((p) => ({ x: p.x, z: p.z })));
       skPools(lamp, { color: 0xffb060, r: 8, opacity: 0.32 });
       const vm = kitMerge([kp(kBox(0.08, 1, 0.08), 0x4a9a48, 0, -0.5, 0), kp(kIco(0.3, 0), 0x62b850, 0, -0.3, 0), kp(kIco(0.26, 0), 0x84cc5a, 0.1, -0.75, 0), kp(kIco(0.16, 0), 0xff6ab0, 0, -1, 0)]), V = [];
       for (const i of [a, b]) { const s = skAt(i); for (let k = 0; k < 13; k++) { const t = 0.35 + k / 12 * 2.44, o = Math.cos(t) * W; V.push({ x: s.p.x + s.left.x * o, y: s.p.y + Math.sin(t) * 9.4 + 0.4, z: s.p.z + s.left.z * o, s: 1, sy: 1.4 + rnd() * 2.4, sx: 1.2, sz: 1.2 }); } }
@@ -157,13 +158,13 @@
       skBarrier([[-0.02, 0.2], [-0.02, 0.42]], new THREE.MeshStandardMaterial({ color: 0x1fb0b8, roughness: 0.6, side: THREE.DoubleSide }), { skip });
       skPosts(kitMerge([kp(kCyl(0.13, 0.15, 0.9, 6), 0xb0844e, 0, 1.1, 0), kp(kCyl(0.17, 0.17, 0.12, 6), 0xf4e8cc, 0, 1.5, 0)]), kitMat({ roughness: 0.9 }), 5.4, { off: 2.03, skip });
       { const rp = kitMat({ vertexColors: false, color: 0xe8d4a4, roughness: 1, side: THREE.DoubleSide }); skBarrier([[0.24, 1.22], [0.34, 1.3], [0.34, 1.18], [0.24, 1.22]], rp, { skip }); }
-      skCorners({ bg: '#0f8f98', fg: '#ffffff', line: '#ffd04a', radius: 50, back: 0xb88a5a, off: 3.4, skip });
       const fl = [-1, 1].flatMap((sd) => skAlong(850, 995, 21, sd * (HALF_W + 3.2)).filter((p) => kitClear(p.i, HALF_W + 3)));
       kitInst(kitMerge([kp(kCyl(0.05, 0.08, 5.4, 5), 0xffffff, 0, 2.7, 0)]), kitMat(), fl);
       const fs = new THREE.Shape(); fs.moveTo(0, 1); fs.quadraticCurveTo(1.7, 1.6, 1.5, 3.6); fs.quadraticCurveTo(1.2, 5.6, 0, 5.8); fs.closePath();
       kitInst(new THREE.ShapeGeometry(fs, 6), kitMove(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), 'feather', 'transformed.z += sin( uT * 3.4 + ph + transformed.y ) * 0.24 * transformed.x;'), fl.map((p, k) => ({ ...p, tint: [COR, YEL, TEAL, 0xff8ac0][k % 4] })), { shadow: true });
       skClouds(rnd, { n: 20, r: [700, 980], y: [60, 250], w: 340, color: 0xffffff, opacity: 0.92 });
       TrackFun.build({ pad: YEL, ramp: COR, side: 0xf0ebe0, pier: 0xf4efe4 });
+      TurnSigns.build({ bg: '#0f8f98', fg: '#ffffff', line: '#ffd04a', back: 0xb88a5a, tight: [[CAVE[0] - 1, CAVE[1] + 1]], narrow: [1.35, 0.6] });
     }
 
     function preview(x, W, H) {

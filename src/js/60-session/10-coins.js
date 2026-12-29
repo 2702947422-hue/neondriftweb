@@ -89,7 +89,7 @@
     });
   }
 
-  // 结算发币：评级 × 赛道星级 × 圈数 + 首通 + 新纪录 + 漂移
+  // 结算发币：评级 × 赛道星级 × 圈数 + 首通 + 新纪录 + 漂移；经验也从这里发（12-level.js）
   function awardRace(o) {
     let got = 0;
     const notes = [];
@@ -114,6 +114,7 @@
       if (dm > 0) { got += dm; notes.push('漂移 +' + dm); }
     }
     earnCoins(got);
+    awardRaceXp(o);
     const el = $('resCoin'), note = $('resCoinNote');
     if (el) el.textContent = '◆ +' + fmtCoin(got);
     if (note) note.textContent = notes.join(' · ');
@@ -130,7 +131,7 @@
     bridge:  { ms: 123000, diff: '中',  note: '悬索桥冲顶 · 贴浪堤道 · 斜拉桥俯冲' },
     park:    { ms: 127000, diff: '中',  note: '连绵起伏 · 自己跨自己的立交 · 过山车头顶过' },
     ice:     { ms: 142000, diff: '难',  note: '爬上冰宫再一路下山 · 裂谷吊桥 · 冰洞' },
-    xiangyuan: { ms: 147000, diff: '困难', note: '四座城门 · 穿鼓楼 · 黄土坡 · 漳河石桥' },
+    xiangyuan: { ms: 175000, diff: '困难', note: '瓮城鼓楼 · 开上城墙飞越漳河 · 黄土沟壑 · 山顶古塔' },
     coast:   { ms: 136000, diff: '中',  note: '沙滩直道 · 跨湾白桥 · 岩洞 · 瀑布崖路' },
     skycity: { ms: 121000, diff: '中',  note: '五座浮岛五座桥 · 两处飞跃坡' },
     akina:   { ms: 190000, diff: '极限', note: '湖畔起步 · 五连发卡下山 · 红桥隧道再爬回山顶' },
@@ -186,11 +187,11 @@
   }
   function parMs(t) { const p = TRACK_PAR[t]; return p ? p.ms : 0; }
   // 走线改过版的图：最好成绩和评级换个键另存，旧图跑出来的不算数，老数据原样留着
-  const TRACK_REV = { neon: 2, circuit: 2, bridge: 2, park: 2, ice: 2, xiangyuan: 2, coast: 2, skycity: 2, ocean: 2, factory: 2, volcano: 2, moon: 2, candy: 2 };
+  const TRACK_REV = { neon: 2, circuit: 2, bridge: 2, park: 2, ice: 2, xiangyuan: 3, coast: 2, skycity: 2, ocean: 2, factory: 2, volcano: 2, moon: 2, candy: 2 };
   const recKey = (t) => (TRACK_REV[t] ? t + '@' + TRACK_REV[t] : t);
   // 榜单上没有版本号。最早那八张是整张重画的，重画之前的成绩按时间认；其余看用时：新图长得多，快到离谱的只可能是旧图成绩
-  const REDRAWN_AT = Date.UTC(2026, 11, 27, 18), REDRAWN = new Set(['neon', 'circuit', 'bridge', 'park', 'ice', 'xiangyuan', 'coast', 'skycity']);
-  const oldLayout = (t, e) => !!TRACK_REV[t] && (e.total < parMs(t) * 0.75 || (REDRAWN.has(t) && e.ts > 0 && e.ts < REDRAWN_AT));
+  const REDRAWN_AT = Date.UTC(2026, 11, 27, 18), REDRAWN_AT_BY = { xiangyuan: Date.UTC(2026, 11, 28, 16) }, REDRAWN = new Set(['neon', 'circuit', 'bridge', 'park', 'ice', 'xiangyuan', 'coast', 'skycity']);
+  const oldLayout = (t, e) => !!TRACK_REV[t] && (e.total < parMs(t) * 0.75 || (REDRAWN.has(t) && e.ts > 0 && e.ts < (REDRAWN_AT_BY[t] || REDRAWN_AT)));
   // 榜单只留 20 条，旧图成绩排到最后，别把新成绩挤掉
   const boardSort = (t, arr) => arr.sort((a, b) => oldLayout(t, a) - oldLayout(t, b) || a.total - b.total);
   // 目标时间按实际圈数换算（线上房可能是 1~5 圈）
@@ -330,7 +331,6 @@
     if ($('trackKicker')) $('trackKicker').textContent = def.kicker;
     if ($('trackSub')) $('trackSub').textContent = (def.sub || '').replace(/\d+ 圈/, LapsCfg.n + ' 圈');
     buildWorld(key);
-    mapPath = null;
     buildMinimap();
     resetRace();
     renderBoard($('menuBoard'), key, 0);
@@ -533,6 +533,50 @@
     Sfx.blip(560, 0.06, 0.05, 'sine', 0);
   }
 
+  /* 一屏正好 3 行：滚动停下后对齐到整行，不留半截图 */
+  const TP_COLS = 3, TP_ROWS = 3;
+  let tpRow = 0;            // 当前最上面是第几行
+  let tpIdle = 0;
+  let tpTouching = false;
+  function tpStep() {
+    const c = $('tpick').children;
+    const last = Math.ceil(c.length / TP_COLS) - 1;
+    return last > 0 ? (c[last * TP_COLS].offsetTop - c[0].offsetTop) / last : 0;
+  }
+  function tpToRow(row, smooth) {
+    const wrap = $('tpick');
+    tpRow = Math.max(0, Math.min(Math.ceil(wrap.children.length / TP_COLS) - TP_ROWS, row));
+    const top = tpRow * tpStep();
+    if (Math.abs(wrap.scrollTop - top) > 1) wrap.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function tpSettle() {
+    const step = tpStep();
+    if (!step || tpTouching || sbarItems.some((it) => it.drag)) return;   // 手指或滑杆还按着，松开再对齐
+    // 顺着滚动方向对齐：滚轮拨一格就翻一行，不会被拉回原处
+    const pos = $('tpick').scrollTop / step, d = pos - tpRow;
+    tpToRow(Math.abs(d) < 0.12 ? tpRow : d > 0 ? Math.ceil(pos - 0.12) : Math.floor(pos + 0.12), true);
+  }
+  function tpSettleSoon() {
+    clearTimeout(tpIdle);
+    tpIdle = setTimeout(tpSettle, 130);
+  }
+  // 打开时让当前赛道露在画面里
+  function tpReveal(key) {
+    const row = Math.floor(Object.keys(TRACK_DEFS).indexOf(key) / TP_COLS);
+    tpToRow(row < TP_ROWS ? 0 : row - TP_ROWS + 1, false);
+  }
+  function bindTrackScroll() {
+    const wrap = $('tpick');
+    wrap.addEventListener('scroll', tpSettleSoon, { passive: true });
+    wrap.addEventListener('touchstart', () => { tpTouching = true; }, { passive: true });
+    for (const ev of ['touchend', 'touchcancel']) wrap.addEventListener(ev, () => { tpTouching = false; tpSettleSoon(); });
+    for (const ev of ['pointerup', 'pointercancel']) {
+      window.addEventListener(ev, () => { if ($('trackPick').classList.contains('on')) tpSettleSoon(); });
+    }
+    // 改窗口大小、切到道具赛多出说明时，行高会变，重新对齐
+    if (window.ResizeObserver) new ResizeObserver(() => tpToRow(tpRow, false)).observe(wrap);
+  }
+
   function openTrackPick() {
     const menu = $('menu');
     if (!menu || !menu.classList.contains('on')) return;
@@ -546,6 +590,7 @@
     tpSelect(carState.track);
     if (rankOnly(gameMode)) Bots.cast();       // 趁选图的工夫把电脑车手的车造出来
     $('trackPick').classList.add('on');
+    tpReveal(carState.track);
     AUTH.pullProgress();                       // 别的设备上新跑的成绩，趁这时候拉过来
     Sfx.blip(640, 0.08, 0.06, 'sine', 0);
   }

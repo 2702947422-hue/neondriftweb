@@ -1,0 +1,23 @@
+  /* ================= 人物等级：徽章、经验条 ================= */
+  .lvb{flex:none;display:inline-block;padding:2px 7px;border-radius:6px;font-style:normal;font-weight:800;font-size:11px;line-height:1.35;
+    letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#0b1420;background:linear-gradient(135deg,#dfe9f2,#9fb4c8);}
+  .lvb.t1{background:linear-gradient(135deg,#a5f7e2,#35c4a4);}
+  .lvb.t2{background:linear-gradient(135deg,#a8ecff,#3aa8f0);}
+  .lvb.t3{background:linear-gradient(135deg,#e2c8ff,#a06bf2);}
+  .lvb.t4{background:linear-gradient(135deg,#ffc6de,#f2558f);}
+  .lvb.t5{background:linear-gradient(135deg,#fff0bd,#f5b13a);}
+  .showbar .lvb{align-self:flex-start;}
+
+  /* 车手页的称号条：左等级、中称号、右经验，底边是进度 */
+  #menu .drvside .pinfo #driverRank{position:relative;display:flex;align-items:center;gap:8px;align-self:stretch;overflow:hidden;}
+  #driverRank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #driverRank em{flex:none;font-style:normal;font-size:.9em;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:rgba(255,226,180,.72);}
+  #driverRank::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--xp,0%);
+    background:linear-gradient(90deg,#ffc65a,#ff8fc8);transition:width .5s ease;}
+
+  #result .xpline{display:flex;align-items:center;gap:10px;margin-top:8px;font-variant-numeric:tabular-nums;}
+  #result .xpbar{position:relative;flex:1;min-width:40px;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12);}
+  #result .xpbar::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--xp,0%);border-radius:3px;
+    background:linear-gradient(90deg,#5df3ff,#c25bff);transition:width .8s ease .2s;}
+  #result .xpline b{font-size:13px;color:#9df3ff;white-space:nowrap;}
+  #result .xpline em{font-style:normal;font-size:10px;color:rgba(255,255,255,.55);white-space:nowrap;}

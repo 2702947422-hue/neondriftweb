@@ -129,6 +129,7 @@
     // HUD 没显示时不刷新；一显示立刻补一次，不会露出旧数字
     if (hudEl.classList.contains('on')) {
       updateDial(dt);
+      drawMinimap(dt);
       hudAcc += dt;
       if (hudAcc >= 1 / 30) { updateHUD(); hudAcc = 0; }
     } else { hudAcc = 1; speedPeak = 0; }

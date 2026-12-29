@@ -5,7 +5,7 @@
        road()     路面材质            curb()   路肩材质（curbW 为宽度）
        rail       护栏参数（同 buildTrackProps 里的 cfg），自己做护栏的图填 null
        gate(g)    起点门              build()  地形与全部布景
-       build() 末尾调 TrackFun.build({...}) 摆加速带、飞跃坡和桥
+       build() 末尾调 TrackFun.build({...}) 摆加速带、飞跃坡和桥，再调 TurnSigns.build({...}) 立急弯标志
        preview()  选图卡片上的剪影
      布景用固定种子生成，每次进图长得一样。
      ========================================================= */
@@ -302,6 +302,7 @@
         out.push({ x: s.p.x + s.left.x * off * side, y: s.p.y, z: s.p.z + s.left.z * off * side, ry: Math.atan2(-s.left.x * side, -s.left.z * side) });
       }
     }
+    TurnSigns.avoid(out);
     return out;
   }
 
@@ -390,6 +391,20 @@
       const h = u + v <= 1 ? Y(0) + (Y(1) - Y(0)) * u + (Y(n) - Y(0)) * v : Y(n + 1) + (Y(n) - Y(n + 1)) * (1 - u) + (Y(1) - Y(n + 1)) * (1 - v);
       const over = h - s.by + 0.08;
       if (over > 0) for (const m of [0, 1, n, n + 1]) pos[(q + m) * 3 + 1] -= over;
+    }
+    // o.clear：上下两层路挨得近的图，中间的陡坡会拱到护栏和路牌跟前。路边这么宽以内只留 0.9 米高，
+    // 只压高出来的格点；上层路自己的路肩不动
+    if (o.clear) for (const s of samples) if (!s.span) for (const sd of [-1, 1]) for (let e = 2; e <= o.clear; e += 0.8) {
+      const f = sd * (HALF_W + e), x = s.p.x + s.left.x * f, z = s.p.z + s.left.z * f, q = cell(z) * n + cell(x), top = s.by + 0.9;
+      const u = (x - pos[q * 3]) / 6, v = (z - pos[q * 3 + 2]) / 6, w = u + v <= 1 ? [1 - u - v, u, v, 0] : [0, 1 - v, 1 - u, u + v - 1];
+      const at = [0, 1, n, n + 1].map((m) => (q + m) * 3);
+      for (let k = 0; k < 2; k++) {
+        const over = at.reduce((h, a, j) => h + pos[a + 1] * w[j], 0) - top;
+        if (over <= 0) break;
+        const hi = at.map((a, j) => j).filter((j) => w[j] > 0 && pos[at[j] + 1] > top && !samples.some((r) => r.by > s.by + 3 && (r.p.x - pos[at[j]]) ** 2 + (r.p.z - pos[at[j] + 2]) ** 2 < (HALF_W + 2.6) ** 2));
+        const sum = hi.reduce((h, j) => h + w[j], 0);
+        for (const j of hi) pos[at[j] + 1] -= Math.min(over / sum, pos[at[j] + 1] - top);
+      }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));

@@ -136,6 +136,7 @@
         g.add(kitMesh(p, kitMat({ roughness: 0.6 }), true));
         kitGateSign(g, texs[k], W * 1.7, 2.3, 8.6, 0.78);
         kitOnRoad(g, i);
+        TurnSigns.avoidGate(i, W, 0.7);
       });
     }
 
@@ -217,7 +218,6 @@
       const near = (i) => !(skIn(i, 850, 92) || skIn(i, 512, 552));
       skBarrier([[0.25, 0.92], [0.25, 3.5], [-0.35, 4.2]], new THREE.MeshBasicMaterial({ map: net, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), { v: 1.4, skip: near, sides: [-1] });
       skPosts(kitMerge([kp(kCyl(0.06, 0.06, 3.5, 5), 0xc8ccd2, 0, 1.75, -0.3)]), kitMat({ roughness: 0.4, metalness: 0.5 }), 7, { off: 1.8, skip: near, sides: [-1] });
-      skCorners({ bg: '#f4f4f0', fg: '#e23a34', line: '#e23a34', radius: 58, gap: 6, off: 3.2, w: 2.8, h: 1.6 });
       // 刹车距离牌
       const brake = [[150, 1], [142, 2], [134, 3], [446, 1], [438, 2], [430, 3], [92, 1], [84, 2], [76, 3]];
       for (const n of [1, 2, 3]) {
@@ -226,6 +226,7 @@
         kitInst(new THREE.PlaneGeometry(1.3, 1.75), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: 0x404040 }), l);
       }
       TrackFun.build({ pad: YEL, ramp: RED, side: 0xe4e7ea, pier: 0xc8ccd0 });
+      TurnSigns.build({ bg: '#f4f4f0', fg: '#e23a34', line: '#e23a34', paint: '#ffffff', off: 3.2 });
     }
 
     function preview(x, W, H, rnd) {

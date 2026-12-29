@@ -429,6 +429,7 @@
       for (let k = 0; k < 10; k++) tr.push(kp(kBox(0.2 + (k % 3) * 0.5, 0.16 + (k % 2) * 0.4, 2.6 - (k % 4) * 0.5), [0x7c5c44, 0x5f5a54, 0x9f7854, 0x46504f][k % 4], Math.sin(k * 2.3) * 1.7, 0.3 + k * 0.12, Math.cos(k * 1.7) * 1.4, k * 0.4, k * 0.9, k * 0.3));
       const sc = kitSpots(rnd, 34, HALF_W + 6, 56, 2).map((p) => ({ ...p, s: 0.8 + rnd() }));
       if (scrap) for (let k = 0; k < 26; k++) { const a = rnd() * 6.3, r = rnd() * 9; sc.push({ x: scrap.x + Math.cos(a) * r, z: scrap.z + Math.sin(a) * r, y: scrap.y + Math.max(0, 4.4 - r * 0.5) * rnd(), ry: rnd() * 6, rx: rnd() - 0.5, s: 1.2 + rnd() * 1.2 }); }
+      TurnSigns.avoid(sc.map((p) => ({ x: p.x, z: p.z, r: p.s * 2.4 })));
       kitInst(kitMerge(tr), M.paint, sc, { shadow: true });
 
       // 钠灯路灯，三盏里坏一盏
@@ -460,6 +461,7 @@
 
       kitParticles(rnd, { n: 900, y: [0.2, 18], speed: 0.35, sway: 1.8, size: 0.17, color: 0xffdca8, opacity: 0.6, spread: 34 });
       TrackFun.build({ pad: 0xffc02e, ramp: 0xffb02e, side: 0x7a746a, pier: 0x8d877e });
+      TurnSigns.build({ bg: '#f2b01e', fg: '#1c1814', line: '#1c1814', back: 0x5e493b });
     }
 
     function preview(x, W, H, rnd) {

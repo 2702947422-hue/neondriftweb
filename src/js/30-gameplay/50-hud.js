@@ -24,7 +24,7 @@
   const speedValEl = $('speedVal'), gearEl = $('gearVal'), speedArcEl = $('speedArc');
   const speedHudEl = $('speedHud'), speedGhostEl = $('speedGhost'), dialTipEl = $('dialTip');
   const pipsEl = $('lapPips'), rushEl = $('rush'), nflashEl = $('nflash');
-  let lastKmhTxt = -1, lastGear = '', speedPeak = 0;
+  let lastKmhTxt = -1, lastGear = '', speedPeak = 0, lastPadBoost = -1;
   (function buildDialTicks() {
     const g = $('dialTicks');
     if (!g) return;
@@ -41,6 +41,7 @@
       g.appendChild(ln);
     }
   })();
+  const tBoostEl = $('tBoost'), tCanEl = $('tCan'), tCanNumEl = document.querySelector('#tCan b');
   const boostBarEl = $('boostBar'), boostWrapEl = $('boostWrap');
   const canPipsEl = $('canPips');
   const canPipEls = canPipsEl ? Array.from(canPipsEl.children) : [];
@@ -52,10 +53,13 @@
   const burstTipEl = $('burstTip');
   const mapCanvas = $('minimap'), mctx = mapCanvas.getContext('2d');
   const mapWrapEl = $('mapWrap'), mapZoomGlyphEl = $('mapZoomGlyph');
-  let mapPath = null, mapBox = null, mapBase = null, mapRingGrad = null;
+  // 两张底图：near 给左下角的小圆（车在中间、车头朝上，跟着转），full 给放大后的整张赛道（北朝上，箭头转）
+  const NEAR_R = 150;            // 小圆从中心到边缘看多少米
+  let mapNear = null, mapFull = null, mapRingGrad = null, mapArrow = null, mapYaw = null;
   function setMapExpanded(on) {
     if (!mapWrapEl) return;
     mapWrapEl.classList.toggle('expanded', !!on);
+    mapYaw = null;
     if (mapZoomGlyphEl) mapZoomGlyphEl.textContent = on ? '⤡' : '⤢';
     mapWrapEl.setAttribute('aria-label', on ? '点击收起小地图' : '点击放大或收起小地图');
   }
@@ -84,62 +88,84 @@
   const groupDigits = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 
   function buildMinimap() {
+    const size = mapCanvas.width;
     let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
     samples.forEach((s) => {
       minX = Math.min(minX, s.p.x); maxX = Math.max(maxX, s.p.x);
       minZ = Math.min(minZ, s.p.z); maxZ = Math.max(maxZ, s.p.z);
     });
-    const size = mapCanvas.width;
-    const pad = size * 0.14;
-    const scale = (size - pad * 2) / Math.max(maxX - minX, maxZ - minZ);
-    mapBox = { minX, minZ, scale, size, pad, w: (maxX - minX) * scale, h: (maxZ - minZ) * scale };
-    mapPath = new Path2D();
+    const spanX = maxX - minX, spanZ = maxZ - minZ, midX = (minX + maxX) / 2, midZ = (minZ + maxZ) / 2;
+    // 一张底图：scale 像素/米，四周留 pad。只在换图时画一次，逐帧只贴图：
+    // 避免每帧对 900 点折线做三遍粗描边（Canvas2D 光栅化实测单帧可到 120ms+）
+    const sheet = (old, scale, w, h) => {
+      const m = old || { cv: document.createElement('canvas') };
+      m.cv.width = Math.ceil(w); m.cv.height = Math.ceil(h);
+      m.at = (x, z) => ({ x: (x - midX) * scale + m.cv.width / 2, y: (z - midZ) * scale + m.cv.height / 2 });
+      return m;
+    };
+    const kNear = size / 2 / NEAR_R;
+    mapNear = sheet(mapNear, kNear, spanX * kNear + 60, spanZ * kNear + 60);
+    drawTrackLine(mapNear, 1.25);
+    mapFull = sheet(mapFull, size * 0.72 / Math.max(spanX, spanZ), size, size);
+    drawTrackLine(mapFull, 1);
+    // 四等分节点：一眼看出自己跑到赛道的哪一段
+    const bc = mapFull.cv.getContext('2d');
+    for (let k = 1; k < 4; k++) {
+      const p = samples[Math.floor(N_SAMPLES * k / 4)].p, q = mapFull.at(p.x, p.z);
+      bc.beginPath();
+      bc.arc(q.x, q.y, 2.3, 0, Math.PI * 2);
+      bc.fillStyle = 'rgba(238,252,255,.62)';
+      bc.fill();
+    }
+    mapYaw = null;
+  }
+
+  // 走线和起终点；k 为线条粗细倍数
+  function drawTrackLine(m, k) {
+    const bc = m.cv.getContext('2d'), path = new Path2D();
     samples.forEach((s, i) => {
-      const p = worldToMap(s.p.x, s.p.z);
-      if (i === 0) mapPath.moveTo(p.x, p.y); else mapPath.lineTo(p.x, p.y);
+      const p = m.at(s.p.x, s.p.z);
+      if (i === 0) path.moveTo(p.x, p.y); else path.lineTo(p.x, p.y);
     });
-    mapPath.closePath();
-    // 轨道底图只在换图时画一次，逐帧只贴图：避免每帧对 900 点折线做三遍粗描边（Canvas2D 光栅化实测单帧可到 120ms+）
-    if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = size; mapBase.height = size; }
-    const bc = mapBase.getContext('2d');
-    bc.setTransform(1, 0, 0, 1, 0, 0);
-    bc.clearRect(0, 0, size, size);
+    path.closePath();
     bc.lineJoin = 'round';
     bc.lineCap = 'round';
+    const line = (w, col) => { bc.lineWidth = w * k; bc.strokeStyle = col; bc.stroke(path); };
     // 三层路缘：暗底拖影 → 主题雾 → 亮路芯，缩到 60px 的手机上也还能看出走线
-    bc.strokeStyle = 'rgba(4,2,10,.94)';
-    bc.lineWidth = 21;
-    bc.stroke(mapPath);
-    bc.strokeStyle = THEME.id === 'akina2' ? 'rgba(255,150,196,.17)' : THEME.id === 'akina' ? 'rgba(255,178,122,.17)' : 'rgba(93,243,255,.17)';
-    bc.lineWidth = 15.5;
-    bc.stroke(mapPath);
-    bc.strokeStyle = 'rgba(178,242,255,.42)';
-    bc.lineWidth = 10.5;
-    bc.stroke(mapPath);
+    line(21, 'rgba(4,2,10,.94)');
+    line(15.5, THEME.id === 'akina2' ? 'rgba(255,150,196,.17)' : THEME.id === 'akina' ? 'rgba(255,178,122,.17)' : 'rgba(93,243,255,.17)');
+    line(10.5, 'rgba(178,242,255,.42)');
     // 霓虹外发光：两条叠着描，让这条线像发光的赛道路由，而不是一根铅笔线
     const glowCol = THEME.id === 'akina2' ? 'rgba(255,132,186,.6)' : THEME.id === 'akina' ? 'rgba(255,168,110,.55)' : 'rgba(93,243,255,.55)';
     bc.save();
     bc.shadowColor = glowCol;
     bc.shadowBlur = 16;
-    bc.strokeStyle = glowCol;
-    bc.lineWidth = 5.6;
-    bc.stroke(mapPath);
-    bc.stroke(mapPath);
+    line(5.6, glowCol);
+    line(5.6, glowCol);
     bc.restore();
-    bc.strokeStyle = 'rgba(240,253,255,.98)';
-    bc.lineWidth = 4.4;
-    bc.stroke(mapPath);
+    line(4.4, 'rgba(240,253,255,.98)');
     // 路心里再加一条极淡的暗线：读出"这是一条双向路"，但不要像串珠子
-    bc.save();
-    bc.strokeStyle = 'rgba(12,10,26,.28)';
-    bc.lineWidth = 2.2;
-    bc.stroke(mapPath);
-    bc.restore();
+    line(2.2, 'rgba(12,10,26,.28)');
     // 起终点：横向格纹条，替代原来的粉点（粉点太像氮气桶，跑起来分不清）
-    const s0b = worldToMap(samples[0].p.x, samples[0].p.z);
-    const t0 = samples[0].t;
-    const nx = -t0.z, nz = t0.x;
-    const L = 21, half = 2.2;
+    const s0 = m.at(samples[0].p.x, samples[0].p.z), t0 = samples[0].t, L = 21 * k, half = 2.2 * k;
+    bc.save();
+    bc.translate(s0.x, s0.y);
+    bc.rotate(Math.atan2(t0.x, -t0.z));
+    bc.shadowColor = 'rgba(255,255,255,.55)';
+    bc.shadowBlur = 6;
+    for (let i = 0; i < 4; i++) {
+      bc.fillStyle = i % 2 ? 'rgba(20,16,34,.95)' : '#ffffff';
+      bc.fillRect(-L / 2 + i * L / 4, -half, L / 4, half * 2);
+    }
+    bc.restore();
+  }
+
+  // 不随地图转的一层：边缘压暗、进度圈底环和 12 点方向的起点刻度
+  let mapFrame = null;
+  function buildMapFrame(size) {
+    mapFrame = document.createElement('canvas');
+    mapFrame.width = mapFrame.height = size;
+    const bc = mapFrame.getContext('2d');
     // 边缘压暗：让中间的发光线更跳出来
     bc.save();
     bc.beginPath();
@@ -151,35 +177,6 @@
     bc.fillStyle = vg;
     bc.fillRect(0, 0, size, size);
     bc.restore();
-    bc.save();
-    bc.translate(s0b.x, s0b.y);
-    bc.rotate(Math.atan2(nz, nx));
-    bc.shadowColor = 'rgba(255,255,255,.55)';
-    bc.shadowBlur = 6;
-    for (let i = 0; i < 4; i++) {
-      bc.fillStyle = i % 2 ? 'rgba(20,16,34,.95)' : '#ffffff';
-      bc.fillRect(-L / 2 + i * L / 4, -half, L / 4, half * 2);
-    }
-    bc.restore();
-
-    // 北向标记：地图保持北向上，玩家箭头自己旋转；放大后也能快速判断山道走向。
-    bc.save();
-    bc.textAlign = 'center';
-    bc.textBaseline = 'middle';
-    bc.font = '800 ' + Math.round(size * 0.064) + 'px system-ui, sans-serif';
-    bc.shadowColor = 'rgba(0,0,0,.8)';
-    bc.shadowBlur = 5;
-    bc.fillStyle = 'rgba(232,250,255,.72)';
-    bc.fillText('N', size / 2, size * 0.075);
-    bc.restore();
-    // 四等分节点：一眼看出自己跑到赛道的哪一段
-    for (let k = 1; k < 4; k++) {
-      const q = worldToMap(samples[Math.floor(N_SAMPLES * k / 4)].p.x, samples[Math.floor(N_SAMPLES * k / 4)].p.z);
-      bc.beginPath();
-      bc.arc(q.x, q.y, 2.3, 0, Math.PI * 2);
-      bc.fillStyle = 'rgba(238,252,255,.62)';
-      bc.fill();
-    }
     // 进度圈底环 + 起点刻度（12 点方向一小段白，永远标着发车线）
     const ringR = size / 2 - 4.5;
     bc.save();
@@ -198,22 +195,77 @@
     mapRingGrad.addColorStop(0, 'rgba(93,243,255,.96)');
     mapRingGrad.addColorStop(0.6, 'rgba(150,200,255,.96)');
     mapRingGrad.addColorStop(1, 'rgba(255,63,164,.96)');
+
+    // 玩家箭头：外圈光晕 + 白底深色描边，压在任何颜色的路面上都能看清朝向
+    mapArrow = document.createElement('canvas');
+    mapArrow.width = mapArrow.height = 60;
+    const a = mapArrow.getContext('2d');
+    a.translate(30, 30);
+    a.beginPath();
+    a.arc(0, 0, 13.5, 0, Math.PI * 2);
+    a.fillStyle = 'rgba(93,243,255,.14)';
+    a.fill();
+    a.beginPath();
+    a.moveTo(0, -16); a.lineTo(10.5, 11); a.lineTo(0, 5.6); a.lineTo(-10.5, 11);
+    a.closePath();
+    a.shadowColor = 'rgba(93,243,255,.95)';
+    a.shadowBlur = 12;
+    a.fillStyle = '#ffffff';
+    a.fill();
+    a.shadowBlur = 0;
+    a.strokeStyle = 'rgba(16,10,28,.85)';
+    a.lineWidth = 2.2;
+    a.lineJoin = 'round';
+    a.stroke();
   }
 
-  function worldToMap(x, z) {
-    const b = mapBox;
-    return {
-      x: (x - b.minX) * b.scale + (b.size - b.w) / 2,
-      y: (z - b.minZ) * b.scale + (b.size - b.h) / 2
+  // 每帧都画：地图跟着车头转，掉到 30Hz 会一格一格地跳
+  function drawMinimap(dt) {
+    if (!mapNear) return;
+    const size = mapCanvas.width, half = size / 2, full = mapWrapEl.classList.contains('expanded');
+    if (!mapFrame) buildMapFrame(size);
+    const car = carState.pos, m = full ? mapFull : mapNear;
+    // 地图转角：车头方向转到正上方。稍微滞后一点，漂移甩尾时不会跟着抖
+    if (mapYaw == null) mapYaw = carState.yaw;
+    const turn = carState.yaw - mapYaw;
+    mapYaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-(dt || 0.016) * 10));
+    const rot = full ? 0 : mapYaw - Math.PI, cs = Math.cos(rot), sn = Math.sin(rot);
+    // 小圆里车放在中心偏下，前方多看一点
+    const cy = full ? half : size * 0.6, o = full ? null : m.at(car.x, car.z);
+    const toMap = (x, z) => {
+      const p = m.at(x, z);
+      if (full) return p;
+      const dx = p.x - o.x, dy = p.y - o.y;
+      return { x: half + dx * cs - dy * sn, y: cy + dx * sn + dy * cs };
     };
-  }
-
-  function drawMinimap() {
-    if (!mapBase) return;
-    const size = mapCanvas.width;
     mctx.setTransform(1, 0, 0, 1, 0, 0);
     mctx.clearRect(0, 0, size, size);
-    mctx.drawImage(mapBase, 0, 0);
+    mctx.save();
+    mctx.beginPath();
+    mctx.arc(half, half, size * 0.488, 0, Math.PI * 2);
+    mctx.clip();
+    if (full) mctx.drawImage(m.cv, 0, 0);
+    else {
+      mctx.translate(half, cy);
+      mctx.rotate(rot);
+      mctx.drawImage(m.cv, -o.x, -o.y);
+      mctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    drawMapMarks(toMap);
+    mctx.restore();
+    mctx.drawImage(mapFrame, 0, 0);
+
+    // 北标：小圆里沿边缘跟着转，一眼看出地图转到了哪个方向
+    const nr = half * 0.85, nx = half + sn * nr, ny = half - cs * nr;
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    mctx.font = '800 ' + Math.round(size * 0.064) + 'px system-ui, sans-serif';
+    mctx.lineWidth = 4;
+    mctx.lineJoin = 'round';
+    mctx.strokeStyle = 'rgba(4,2,10,.8)';
+    mctx.strokeText('N', nx, ny);
+    mctx.fillStyle = 'rgba(232,250,255,.8)';
+    mctx.fillText('N', nx, ny);
 
     // 外圈进度：这一圈跑到哪了，直接沿地图边缘标出来（青 → 粉，跟 HUD 配色一致）
     const lapN = Math.max(1, race.totalLaps || 3);
@@ -227,12 +279,13 @@
       mctx.beginPath();
       mctx.arc(0, 0, ringR, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
       mctx.strokeStyle = mapRingGrad;
-      mctx.lineWidth = 3;
       mctx.lineCap = 'round';
-      mctx.shadowColor = 'rgba(93,243,255,.65)';
-      mctx.shadowBlur = 8;
+      mctx.globalAlpha = 0.22;       // 底下垫一条粗的当光晕，比逐帧算阴影模糊省得多
+      mctx.lineWidth = 7;
       mctx.stroke();
-      mctx.shadowBlur = 0;
+      mctx.globalAlpha = 1;
+      mctx.lineWidth = 3;
+      mctx.stroke();
       // 进度头一点亮光
       const ang = -Math.PI / 2 + frac * Math.PI * 2;
       mctx.beginPath();
@@ -242,10 +295,19 @@
     }
     mctx.restore();
 
+    const p = toMap(car.x, car.z);
+    mctx.save();
+    mctx.translate(p.x, p.y);
+    mctx.rotate(-carState.yaw + Math.PI + rot);
+    mctx.drawImage(mapArrow, -30, -30);
+    mctx.restore();
+  }
+
+  function drawMapMarks(toMap) {
     // 氮气桶：金点 + 外圈，跑图时能提前知道走哪条线
     for (const b of NitroCan.cans) {
       if (!b.on) continue;
-      const q = worldToMap(b.x, b.z);
+      const q = toMap(b.x, b.z);
       mctx.beginPath();
       mctx.arc(q.x, q.y, 3.4, 0, Math.PI * 2);
       mctx.fillStyle = 'rgba(255,213,79,.95)';
@@ -263,7 +325,7 @@
       if (!go || !go.g || go.g.visible === false) continue;
       const gp3 = go.g.position;
       if (!isFinite(gp3.x) || !isFinite(gp3.z)) continue;
-      const q = worldToMap(gp3.x, gp3.z);
+      const q = toMap(gp3.x, gp3.z);
       mctx.beginPath();
       mctx.arc(q.x, q.y, 4.2, 0, Math.PI * 2);
       mctx.fillStyle = go.color || '#5df3ff';
@@ -274,41 +336,22 @@
       mctx.strokeStyle = 'rgba(10,8,20,.8)';
       mctx.stroke();
     }
-
-    // 车辆：外圈光晕 + 描边箭头，白色实心，夜间地图上第一眼能找到自己
-    const p = worldToMap(carState.pos.x, carState.pos.z);
-    mctx.save();
-    mctx.translate(p.x, p.y);
-    mctx.rotate(-carState.yaw + Math.PI);
-    mctx.beginPath();
-    mctx.arc(0, 0, 13.5, 0, Math.PI * 2);
-    mctx.fillStyle = 'rgba(93,243,255,.14)';
-    mctx.fill();
-    // 箭头：白底 + 深色描边，压在任何颜色的路面上都能看清朝向
-    mctx.beginPath();
-    mctx.moveTo(0, -16); mctx.lineTo(10.5, 11); mctx.lineTo(0, 5.6); mctx.lineTo(-10.5, 11);
-    mctx.closePath();
-    mctx.shadowColor = 'rgba(93,243,255,.95)';
-    mctx.shadowBlur = 12;
-    mctx.fillStyle = '#ffffff';
-    mctx.fill();
-    mctx.shadowBlur = 0;
-    mctx.strokeStyle = 'rgba(16,10,28,.85)';
-    mctx.lineWidth = 2.2;
-    mctx.lineJoin = 'round';
-    mctx.stroke();
-    mctx.restore();
-
-    paintMapInfo();
   }
 
   /* 前方第一个弯：从当前位置沿赛道往前看 170 米，返回 { at: 距弯多少米, deg: 总转角, left }。
-     转角从入弯处累计到方向回正或反打为止，所以连续弯会分开报。 */
+     转角从入弯处累计到方向回正或反打为止，所以连续弯会分开报。
+     100 米内有急弯（或正在弯里）就先报它，和路边的急弯标志同一份数据，从预告牌一直报到出弯。 */
   function nextBend() {
     const n = samples.length;
     if (!n) return null;
     const per = trackLength / n, step = Math.max(1, Math.round(5 / per));
     const i0 = ((carState.idx | 0) % n + n) % n;
+    let sharp = null;
+    for (const b of TurnSigns.bends) {
+      const at = (i0 - b.i0 + n * 2) % n <= b.i1 - b.i0 ? 0 : ((b.i0 - i0 + n * 2) % n) * per;
+      if (at <= 100 && (!sharp || at < sharp.at)) sharp = { at, deg: Math.max(b.deg, 61), left: b.dir < 0 };
+    }
+    if (sharp) return sharp;
     const heading = (k) => { const t = samples[(i0 + k) % n].t; return Math.atan2(t.x, t.z); };
     let prev = heading(0), at = -1, sum = 0;
     for (let k = step; k * per <= 170 || at >= 0; k += step) {
@@ -325,7 +368,19 @@
         at = -1; sum = 0;
       } else sum += d;
     }
-    return at >= 0 && Math.abs(sum) >= 10 ? { at, deg: Math.abs(sum), left: sum > 0 } : null;
+    if (at < 0 || Math.abs(sum) < 10) return null;
+    // 已经在弯里：把身后跑过的那段转角补回来，提示一路保持同一个弯型直到出弯
+    if (at === 0) {
+      let h1 = heading(0);
+      for (let k = step; k < n; k += step) {
+        const h = heading(n - k);
+        let d = (h1 - h) * 180 / Math.PI;
+        if (d > 180) d -= 360; else if (d < -180) d += 360;
+        if (Math.abs(d / (step * per)) < 0.25 || (d > 0) !== (sum > 0)) break;
+        h1 = h; sum += d;
+      }
+    }
+    return { at, deg: Math.abs(sum), left: sum > 0 };
   }
 
   /* 地图信息层：前方弯道提示 + 赛道名 / 圈数（放大态再补目标、本圈、氮气桶） */
@@ -344,7 +399,7 @@
           turnEl.className = '';
           bEl.textContent = '↑';
           spanEl.textContent = '待 发 车';
-        } else if (!bend || bend.at > 60) {
+        } else if (!bend || bend.at > 100) {      // 和路边的 100 米预告牌同时出现
           // 直道：告诉玩家下个弯还有多远，空着不如给信息
           turnEl.className = 'on';
           bEl.textContent = '↑';
@@ -471,19 +526,27 @@
     boostWrapEl.classList.toggle('canpick', c.canFlash > 0);
     for (let i = 0; i < canPipEls.length; i++) canPipEls[i].classList.toggle('on', i < c.cans);
 
+    // 触屏键：氮气键外圈是余量，氮气桶键带库存数
+    if (tBoostEl) {
+      const lv = Math.round(c.boost);
+      if (lv !== lastPadBoost) { lastPadBoost = lv; tBoostEl.style.setProperty('--b', lv); }
+      tCanEl.classList.toggle('has', c.cans > 0);
+      setText(tCanNumEl, c.cans);
+    }
+
     // 漂移喷射提示
     const firing = c.burstT > 0;
     // 有库存时也常驻一条提示，玩家一眼知道桶能放（没桶就自动消失，不占画面）
     const airTip = airBurstReady(c);
-    const showTip = firing || c.burstReady > 0 || c.cans > 0 || airTip;
+    const mobTip = document.body.classList.contains('mob');   // 触屏有单独的氮气桶键，不用常驻提示
+    const showTip = firing || c.burstReady > 0 || (c.cans > 0 && !mobTip) || c.canFlash > 0 || airTip;
     burstTipEl.classList.toggle('on', showTip);
     burstTipEl.classList.toggle('fire', firing);
-    const mobTip = document.body.classList.contains('mob');
     // 窄竖屏底部只留了一条窄缝，文案跟着收短，避免压到车尾
     const narrowTip = window.innerWidth <= 420 && window.innerHeight > window.innerWidth;
     // 手动模式下，如果玩家正按着前进不放（按不出喷射），提示改成"松开再按"
     const holdNotPress = !BurstCfg.auto && c.burstReady > 0 && input.up && (c.burstHold || 0) > 0.3;
-    const canTip = mobTip ? '点小罐释放' : '按 ' + KeyBinds.main('can') + ' 释放';
+    const canTip = mobTip ? '点「氮气桶」' : '按 ' + KeyBinds.main('can') + ' 释放';
     const tipTxt = c.canFlash > 0 ? '氮气桶 +1 · ' + canTip
       : firing ? 'BURST!'
       : airTip ? '落地 · 双击油门 喷气'
@@ -493,5 +556,5 @@
           : (mobTip ? '漂移喷射 · 手动' : '漂移喷射 · 手动，再按一次前进')));
     setText(burstTipEl, tipTxt);
 
-    drawMinimap();
+    paintMapInfo();
   }

@@ -184,10 +184,10 @@
       skBarrier([[0, -0.3], [0.02, 1], [0.34, 1.1], [0.42, -0.7]], new THREE.MeshStandardMaterial({ map: rain, roughness: 0.25, emissive: 0xffffff, emissiveMap: rain, emissiveIntensity: 0.25, side: THREE.DoubleSide }), { skip: (i) => !sp(i), v: 26 });
       skPosts(kitMerge([kp(kCyl(0.24, 0.3, 1.4, 8), WHT, 0, 0.5, 0), kp(kSph(0.3, 8, 6), GLD, 0, 1.4, 0)]), kitMat({ roughness: 0.4 }), 7.4, { off: 1.98 });
       skLamps({ step: 36, both: true, off: 2.7, reach: 1.4, skip: sp, r: 7, opacity: 0.1, pool: 0xffe4a0, parts: [kp(kCyl(0.1, 0.18, 4.6, 6), WHT, 0, 2.3, 0), kp(kTor(0.62, 0.08, 5, 14), GLD, 0, 5.1, 0), kp(kCyl(0.34, 0.4, 0.4, 8), GLD, 0, 0.2, 0)], head: [kp(kIco(0.36, 0), 0xfff0b0, 0, 5.1, 0)] });
-      skCorners({ bg: '#3a66b4', fg: '#ffffff', line: '#ffc648', radius: 48, back: 0xe8d8b0, off: 3.2, skip: sp });
       skClouds(rnd, { n: 22, r: [620, 960], y: [-30, 190], w: 380, color: 0xffffff, opacity: 0.9 });
       kitParticles(rnd, { n: 220, y: [0, 20], speed: 0.5, sway: 2, size: 0.4, colors: [0xffffff, 0xffe9a0, 0xc8f0ff], opacity: 0.8, spread: 48, rel: true, add: true });
       TrackFun.build({ pad: SKY, ramp: PNK, side: 0xf0e8f4, pier: 0xe8e0f0 });
+      TurnSigns.build({ bg: '#3a66b4', fg: '#ffffff', line: '#ffc648', back: 0xe8d8b0, off: 3.2 });
     }
 
     function preview(x, W, H) {

@@ -167,10 +167,10 @@
         parts: [kp(kCyl(0.09, 0.15, 7.6, 6), WHT, 0, 3.8, 0), kp(kTor(1.5, 0.08, 5, 10, Math.PI / 2), WHT, 0, 7.6, 1.5, 0, Math.PI / 2, 0), kp(kBox(0.4, 0.14, 1.2), WHT, 0, 9.1, 1.9)],
         head: [kp(kBox(0.3, 0.06, 1), 0xfff0c8, 0, 9, 1.9)]
       });
-      skCorners({ bg: '#fff4e4', fg: '#d9542e', line: '#d9542e', radius: 72, gap: 7, off: 3.4 });
       skClouds(rnd, { n: 20, r: [700, 980], y: [40, 230], w: 340, color: 0xffd8c4, opacity: 0.75 });
       kitRidge(1120, -8, 80, 0xc89088, 0xb07c8c, 4.1);
       TrackFun.build({ pad: 0xffb35a, ramp: ORG, side: 0xd8cfc6, pier: 0xc9c0b6 });
+      TurnSigns.build({ bg: '#fff4e4', fg: '#d9542e', line: '#d9542e' });
     }
 
     function preview(x, W, H) {

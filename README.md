@@ -25,7 +25,8 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 
 1. `00-core/10-track-data.js` 登记走线、光照（`ground: 'kit'`；要有起伏就加 `elev: [[采样序号, 高度], …]`，地形由该图自己铺）。
 2. 在 `10-world/` 新建一份 `MAP_KIT.<id>`，写路面、起点门、布景和选图剪影；共用工具与字段说明见 `71-map-kit.js`，完整例子看 72 ~ 77、79 和 81 ~ 88（后一批的公共布景在 `80-scene-kit.js`）。
-   想加机关，在走线数据里写：`spans` 桥、`jumps` 飞跃坡、`pads` 加速带，再写 `air`（腾空时的重力，写了车才会飞起来）；样子由 `build()` 末尾的 `TrackFun.build({...})` 决定，见 `78-track-fun.js`。
+   想加机关，在走线数据里写：`spans` 桥（第四项写 `'own'` 表示桥身由该图自己搭）、`jumps` 飞跃坡、`pads` 加速带，再写 `air`（腾空时的重力，写了车才会飞起来）；样子由 `build()` 末尾的 `TrackFun.build({...})` 决定，见 `78-track-fun.js`。
+   急弯标志紧接着调 `TurnSigns.build({...})`，只用给配色，牌子按走线自动摆；自己做的路灯、门架要用 `TurnSigns.avoid` / `avoidGate` 报位置，免得挡住牌子。见 `78-turn-signs.js`。
 3. `60-session/10-coins.js` 补目标时间与星级，`40-audio/20-bgm.js` 补曲子，`src/index.html` 的 `#tracks` 加一张卡。已上线的图改了走线，就在 `TRACK_REV` 里把版本加一，旧成绩不会混进来。
 
 地图数变化后，通关类成就和限定车条件会自动按新的总数计算。
@@ -40,11 +41,19 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 ### 键位与兑换码
 
 - 键位在 `50-ui/01-keybinds.js`。界面上写按键名的地方加 `data-bind="动作"` 或调 `KeyBinds.main()`，改键后会一起变。不允许绑 Ctrl、Alt：Ctrl+W 会直接关掉网页。
+- 人物等级在 `60-session/12-level.js`：每级所需经验、升级奖励、各项经验来源都在文件开头。调试用 `__ND.level(500)` 直接加经验。
 - 兑换码在 `60-session/11-redeem.js`。码表在前端，懂技术的人能从网页源码里看到；每台设备各记各的使用记录。
 
 ### 好友与私信
 
-顶栏「好友」和聊天窗「私信」在 `70-online/10-friends.js`、`80-app/21-dm.js`，菜单里每 5 秒、比赛中每 15 秒收一次。后端要先建 `lb_dms` 表。
+顶栏「好友」和聊天窗「私信」在 `70-online/10-friends.js`、`80-app/21-dm.js`，菜单里每 5 秒、比赛中每 15 秒收一次。后端要先建 `lb_dms` 和 `lb_player_keys` 表。
+
+车手编号会发给别人，不能当凭证，所以凡是带编号的请求都要带凭证：房间接口用 `roomReq`，好友和私信用 `70-online/01-identity.js` 的 `identReq`，不要直接用 `netReq`。
+
+- 游客用本机随机密钥，存在 `ndIdent.v1`，不进云存档。清掉浏览器数据就等于换了一个新车手。
+- 登录后编号跟着账号走，换设备登录能看到原来的好友和私信；退出登录换回这台设备的游客。
+- 账号第一次登录时，会把这台设备的游客编号（连同好友和私信）收归账号。之后在别的设备登录，那边游客的好友不会自动合并，可在账号页手动并入。
+- 同一账号在两台设备上进同一间房，以后进的为准。
 
 ### 比赛模式
 
@@ -138,4 +147,4 @@ OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
 
 大部分模型只在 OSS 上，内容登记在 `src/media-remote.json`，网站自带的文件里没有它们，OSS 不通就加载不了。换模型时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
 如果仍然只想放在 OSS，就更新登记里的 `size` 和 `md5`。
-`f80.glb`、`p911.glb`、`sf90.glb` 和两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。
+两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。

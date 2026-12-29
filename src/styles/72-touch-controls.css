@@ -1,43 +1,3 @@
-  /* ===== 手机底部右侧三个动作键：加大、贴身、排成拇指弧，氮气/漂移不再远到够不着 ===== */
-  body.mob #touch .tb{width:88px;height:88px;}
-  body.mob #touch #tBrake{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
-    width:88px;height:88px;font-size:14px;letter-spacing:.1em;
-    border-color:rgba(255,150,120,.5);color:#ffe6dd;
-    background:linear-gradient(180deg,rgba(46,24,26,.72),rgba(14,8,10,.84));}
-  body.mob #touch #tBoost{right:calc(112px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));
-    width:76px;height:76px;font-size:12.5px;letter-spacing:.06em;
-    border-color:rgba(93,243,255,.62);color:#d6fbff;
-    background:linear-gradient(180deg,rgba(20,42,54,.74),rgba(6,14,22,.86));
-    box-shadow:0 8px 22px rgba(0,0,0,.42),0 0 18px rgba(93,243,255,.18),inset 0 1px 0 rgba(255,255,255,.10);}
-  body.mob #touch #tDrift{right:calc(24px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));
-    width:70px;height:70px;font-size:12.5px;letter-spacing:.06em;
-    border-color:rgba(255,206,120,.55);color:#ffe9c6;
-    background:linear-gradient(180deg,rgba(46,34,18,.74),rgba(16,10,6,.86));}
-  body.mob #touch #tBoost.down,body.mob #touch #tDrift.down{transform:scale(.94);}
-  /* 矮横屏整体略缩，保证三键不顶到暂停键 */
-  @media (max-height:430px){
-    body.mob #touch #tBrake{width:78px;height:78px;font-size:12.5px;}
-    body.mob #touch #tBoost{right:calc(102px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));
-      width:68px;height:68px;font-size:11.5px;}
-    body.mob #touch #tDrift{right:calc(22px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));
-      width:64px;height:64px;font-size:11.5px;}
-    #boostWrap{right:calc(186px + env(safe-area-inset-right)) !important;}
-  }
-  /* 窄屏竖机（≤400）：右侧三键沿右边竖排，把底部左侧的空档留给氮气进度条 */
-  @media (max-width:400px) and (orientation:portrait){
-    body.mob #touch #tBrake{right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));
-      width:70px;height:70px;font-size:12px;}
-    body.mob #touch #tDrift{right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));
-      width:64px;height:64px;font-size:11.5px;}
-    body.mob #touch #tBoost{right:calc(12px + env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom));
-      width:60px;height:60px;font-size:11px;}
-    #boostWrap{left:calc(200px + env(safe-area-inset-left)) !important;right:calc(92px + env(safe-area-inset-right)) !important;}
-    #burstTip{left:calc(200px + env(safe-area-inset-left));right:calc(92px + env(safe-area-inset-right));
-      max-width:none;font-size:9px;letter-spacing:.08em;padding:3px 6px;bottom:calc(28px + env(safe-area-inset-bottom));
-      transform:translate(0,8px) scale(.94);}
-    #burstTip.on{transform:translate(0,0) scale(1);}
-  }
-
   /* ===== 手机方向盘：可抓盘面转动的真实手感（覆盖旧轮盘皮肤） ===== */
   #wheel{background:none;border:none;box-shadow:none;}
   #wheel.on{box-shadow:none;}
@@ -98,26 +58,6 @@
     #wheel{--wrad:68px;}
     #wheel .wrim{border-width:14px;}
     #wheel .whub{width:58px;height:58px;margin:-29px 0 0 -29px;}
-  }
-
-  /* ===== 手机横屏：面板自己成为滚动容器（高度受限、能下拉），并给出可见滑杆 ===== */
-  @media (orientation:landscape) and (max-height:540px){
-    #menu .mpanes{display:flex;flex-direction:column;flex:1 1 auto;height:100%;min-height:0;overflow:hidden;padding-right:0;}
-    #menu .mpane.on{flex:1 1 auto;min-height:0;height:auto;max-height:100%;
-      overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;
-      overscroll-behavior:contain;padding-right:12px;padding-bottom:8px;}
-    #menu .mpane.on[data-pane="driver"]{overflow:hidden;padding-right:0;padding-bottom:0;}
-    /* 车库：车辆横带与车卡整体在一页里纵向滚，不再被裁 */
-    #menu .mpane.on[data-pane="garage"]{display:flex;flex-direction:column;}
-  }
-  /* 手机上也要看得见、能拖的滑杆（原生滚动条被系统藏了） */
-  @media (pointer:coarse){
-    body.mob .sbx{display:block;width:7px;border-radius:99px;background:rgba(255,255,255,.13);
-      box-shadow:0 0 0 1px rgba(0,0,0,.35);}
-    body.mob .sbx::after{content:'';position:absolute;left:-10px;right:-10px;top:-6px;bottom:-6px;border-radius:99px;}
-    body.mob .sbx.on{opacity:.92;pointer-events:auto;}
-    body.mob .sbx i{width:7px;min-height:34px;border-radius:99px;}
-    body.mob .sbx.touch{opacity:.55;pointer-events:none;}
   }
 
   /* ===== 手机动作键 3D 立体皮肤：氮气＝黄，漂移＝蓝，刹车＝红 ===== */

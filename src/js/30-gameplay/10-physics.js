@@ -220,10 +220,11 @@
     }
     if (!isFinite(c.roadSlope)) c.roadSlope = 0;
     const lat = (c.pos.x - roadHit.x) * roadHit.lx + (c.pos.z - roadHit.z) * roadHit.lz;
-    const latAbs = Math.abs(lat);
+    const latAbs = Math.hypot(c.pos.x - roadHit.x, c.pos.z - roadHit.z);
     const hwHere = HALF_W;
     const curbIn = hwHere;                                   // 沥青边缘
-    const wallOut = hwHere + 1.6; // 外侧软墙（贴着红白条外沿）
+    let wallOut = hwHere + 1.6; // 外侧软墙（贴着红白条外沿）
+    if (THEME.id === 'akina') wallOut = Math.min(wallOut, AKINA.wall(idx, f.x * roadHit.lx + f.z * roadHit.lz));
     if (latAbs > curbIn && (c.airH < 0.5 || latAbs > wallOut)) {
       const sign = Math.sign(lat) || 1;
       // 减速带：越靠外阻力越大，速度平滑衰减，保留转向与前进分量
@@ -239,8 +240,10 @@
         bump(0.03 + Math.min(0.04, Math.abs(c.vLong) / 1800));
       }
       if (latAbs > wallOut) {
-        c.pos.x = s.p.x + s.left.x * wallOut * sign;
-        c.pos.z = s.p.z + s.left.z * wallOut * sign;
+        // 沿“路中心 → 车”的方向推回来，不动前后位置；按采样点或单段法线放，车会被往回拽，贴墙一顿一顿
+        const pull = wallOut / latAbs;
+        c.pos.x = roadHit.x + (c.pos.x - roadHit.x) * pull;
+        c.pos.z = roadHit.z + (c.pos.z - roadHit.z) * pull;
         const nx = roadHit.lx * sign, nz = roadHit.lz * sign;
         const vn = c.vel.x * nx + c.vel.z * nz;
         if (vn > 0) {

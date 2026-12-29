@@ -198,6 +198,7 @@
       }
       const ag = kitMerge(arch), rockMat = kitMat({ roughness: 0.92, flatShading: true });
       kitInst(ag, rockMat, [100, 224, 402, 640, 776].map((i) => { const s = samples[i]; return { x: s.p.x, y: s.p.y - 0.4, z: s.p.z, ry: kitYaw(s), sx: 1, sy: 1, sz: 1.5 }; }), { shadow: true });
+      [100, 224, 402, 640, 776].forEach((i) => TurnSigns.avoidGate(i, W, 4));
 
       /* ---- 玄武岩柱、黑曜石尖、焦树 ---- */
       const dry = (list, m) => list.filter((p) => p.e > (m == null ? -1 : m));
@@ -239,6 +240,7 @@
       kitParticles(rnd, { n: 1100, rel: true, y: [0, 30], speed: 2.6, sway: 1.5, size: 0.3, color: 0xff8a30, opacity: 0.95, add: true, spread: 52 });
       kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.1, sway: 1.8, size: 0.24, color: 0x9a8c88, opacity: 0.6, spread: 46 });
       TrackFun.build({ pad: 0xffa02a, ramp: 0xff6a1e, side: 0x3c3134, pier: 0x4a3e40 });
+      TurnSigns.build({ bg: '#1c0f0d', fg: '#ffb23a', line: '#ff5a1e', lit: true, back: 0x2e2526 });
     }
 
     function preview(x, W, H, rnd) {

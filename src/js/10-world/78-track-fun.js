@@ -75,6 +75,7 @@
       const uv = out.uv;
       for (let i = 0; i < uv.length; i += 2) uv[i] = uv[i] * 3;       // 横向排三列箭头
       patchMesh(out, decal(chevron('rgba(0,0,0,0)', css), { opacity: 0.8 }));
+      TurnSigns.avoid(posts.map((p) => ({ x: p.x, z: p.z, r: 0.3 })));
       kitInst(kitMerge([kp(kCyl(0.16, 0.2, 4.6, 6), 0x3a3a40, 0, 2.3, 0), kp(kBox(0.24, 1.5, 0.9), o.ramp, 0, 3.6, 0)]), kitMat({ roughness: 0.6 }), posts);
       kitInst(kSph(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: o.ramp }), lamps, { receive: false });
     }
@@ -82,7 +83,8 @@
     // 桥：箱梁贴着路面走，桥墩落到地形上；下面有路、或底下是空的（浮岛之间）不立墩
     function buildSpans(o) {
       const deck = kitMat({ vertexColors: false, color: o.side, roughness: 0.75, side: THREE.DoubleSide }), W = HALF_W + 2.3, piers = [], caps = [];
-      for (const [a, b] of THEME.spans || []) {
+      for (const [a, b, , own] of THEME.spans || []) {
+        if (own) continue;       // 第四项写 'own'：桥身由该图自己搭
         const m = kitSweep([[-W, -0.03], [-W, -0.8], [-W + 2.6, -1.5], [W - 2.6, -1.5], [W, -0.8], [W, -0.03]], a - 1, b - a + 2, deck);
         m.castShadow = true;
         const n = Math.max(1, Math.round((b - a) * trackLength / N_SAMPLES / 17));
@@ -102,6 +104,7 @@
     }
 
     return {
+      fresh, patch, patchMesh, decal,        // 贴路面的画法，急弯箭头也用
       // 物理和机关只认数据，画面由各图传颜色进来
       build(o) {
         pads = [];

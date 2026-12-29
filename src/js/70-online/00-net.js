@@ -15,6 +15,7 @@
     room: null,
     players: [],
     me: netPid,
+    page: Math.random().toString(36).slice(2, 12),   // 同一账号开在两台设备上时，房间靠它认出是哪一页
     epoch: 0,          // 进房 / 离房各加一：上一个房间迟到的回包一律作废
     snapAt: 0,         // 最近一份快照的服务器时间，乱序到达的旧快照不用
     offset: 0,         // 服务器时间 - 本机时间
@@ -80,9 +81,10 @@
   }
 
   // 房间接口：顺便用往返时间对时。取延迟最小的那次最准，偶尔的慢请求不会把时钟带偏
-  function roomReq(payload, timeout, keepalive) {
+  async function roomReq(payload, timeout, keepalive) {
+    const cred = await identCred();       // 第一次可能要先绑定编号，不能算进往返时间
     const t0 = Date.now();
-    return netReq(Object.assign({ pid: NET.me }, payload), timeout, keepalive).then((d) => {
+    return netReq(Object.assign(cred, { page: NET.page }, payload), timeout, keepalive).catch(identDenied).then((d) => {
       const t1 = Date.now(), rtt = t1 - t0;
       if (d.now && rtt <= NET.bestRtt * 1.15 + 4) {
         NET.bestRtt = Math.min(NET.bestRtt, rtt);
@@ -97,7 +99,7 @@
   function carInfo() {
     const model = garagePreview ? (garagePrevModel || 'g') : carState.model;
     return { name: displayName(), model, color: garagePreview ? lookResolved(model).color : carState.color,
-      look: lookCode(), title: driverTitle(), busy: inRoomGarage() };
+      look: lookCode(), title: lvText() + ' ' + driverTitle(), busy: inRoomGarage() };
   }
 
   // 本局进度（圈）：倒车越过起跑线时会变小，不会被当成快跑完一圈
@@ -138,7 +140,8 @@
       .then((d) => { if (epoch === NET.epoch) applySnap(d); })
       .catch((e) => {
         if (epoch !== NET.epoch) return;
-        if (e.status === 404 || e.status === 403) { roomGone(e.message); return; }
+        // 401：游客会自动重新绑定，账号登录过期就只能退出
+        if (e.status === 404 || e.status === 403 || (e.status === 401 && identByAccount())) { roomGone(e.message); return; }
         NET.errors++;
         paintNetState();
       })

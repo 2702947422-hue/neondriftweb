@@ -104,7 +104,7 @@
       padGain: 0.048, padCut: 1180, padAttack: 0.46, padWave: 'sawtooth',
       kickGain: 0.86, snareGain: 0.28, hatGain: 0.1, snareType: 'noise'
     },
-    // 秋名山 2：都节音阶的拨弦高音 + 四拍重鼓，夜里的祭典一路敲上山
+    // 夜樱山：都节音阶的拨弦高音 + 四拍重鼓，夜里的祭典一路敲上山
     akina2: {
       bpm: 132, level: 0.32, root: 52,
       chords: [[0, 5, 7], [1, 5, 8], [-4, 0, 5], [-2, 1, 5]],
@@ -387,7 +387,7 @@
     }
   };
 
-  /* ------- 山风 + 虫鸣：程序化生成，只在两张秋名山播放 ------- */
+  /* ------- 山风 + 虫鸣：程序化生成，只在秋名山和夜樱山播放 ------- */
   const Breeze = {
     node: null, gain: null, on: false,
     build(ctx) {

@@ -182,7 +182,7 @@
         const g = new THREE.Group(), m = kitMesh(donutGeo(HALF_W + 7.6, 4.2, c, 0xe0a45e), dn, true);
         m.position.y = 3.2;
         g.add(m);
-        kitOnRoad(g, i);
+        kitOnRoad(g, i); TurnSigns.avoidGate(i, HALF_W + 7.6, 2.8);
       });
       // 拐杖糖长廊
       const path = [], W = HALF_W + 3.4;
@@ -190,7 +190,7 @@
       for (let k = 1; k < 16; k++) { const a = Math.PI * (1 - k / 16); path.push([Math.cos(a) * W, 7.2 + Math.sin(a) * 5.4]); }
       for (let k = 6; k >= 0; k--) path.push([W, k * 1.2]);
       const arcs = [];
-      for (let k = 0; k <= 5; k++) { const s = samples[cw.i0 + Math.round(cw.seg * k / 5)]; arcs.push({ x: s.p.x, y: s.p.y - 0.2, z: s.p.z, ry: kitYaw(s), tint: [0xffffff, 0xd8f4ff, 0xfff4c8][k % 3] }); }
+      for (let k = 0; k <= 5; k++) { const i = cw.i0 + Math.round(cw.seg * k / 5), s = samples[i]; TurnSigns.avoidGate(i, W, 0.7); arcs.push({ x: s.p.x, y: s.p.y - 0.2, z: s.p.z, ry: kitYaw(s), tint: [0xffffff, 0xd8f4ff, 0xfff4c8][k % 3] }); }
       kitInst(kitMerge(cane(path, 0.62, 0xf0305a, 0xffffff)), dn, arcs, { shadow: true });
 
       /* ---- 棒棒糖 ---- */
@@ -242,6 +242,9 @@
 
       kitParticles(rnd, { n: 700, rel: true, y: [0, 34], speed: -1.7, sway: 1.1, size: 0.3, colors: SPR, opacity: 0.95, spread: 46, tex: kitCanvas(32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#fff'; x.translate(16, 16); x.rotate(0.7); x.beginPath(); x.ellipse(0, 0, 13, 4.5, 0, 0, 6.3); x.fill(); }) });
       TrackFun.build({ pad: 0xff5aa8, ramp: 0xffffff, side: 0xf2a6c8, pier: 0xfff0e0 });
+      TurnSigns.build({ bg: '#ff5aa8', fg: '#ffffff', line: '#fff3b0', paint: '#ffffff', back: 0xfff0e0,
+        // 刚出拐杖糖长廊的左侧会被廊柱挡住，预告牌换到右侧
+        skip: (i, sd) => sd < 0 && skIn(i, cw.i0 + cw.seg + 1, cw.i0 + cw.seg + 14) });
     }
 
     function preview(x, W, H, rnd) {

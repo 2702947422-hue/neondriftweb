@@ -108,6 +108,11 @@
         lookX = c.pos.x + f.x * 5.5;
         lookZ = c.pos.z + f.z * 5.5;
         lookY = (c.pos.y || 0);
+        if (THEME.id === 'akina' && AKINA.inTunnel(c.idx)) {      // 隧道里没有俯视的高度，改成贴着洞顶往前看
+          desiredX = c.pos.x - f.x * 9;
+          desiredZ = c.pos.z - f.z * 9;
+          desiredY = (c.pos.y || 0) + 6.4;
+        }
         viewK = camSnap ? 1 : 1 - Math.exp(-dt * 5.2);
         targetFov = 53 + spdRatio * 5 + (camera.aspect < 1 ? 18 : 0);
       }
@@ -123,6 +128,7 @@
         camLook.y = lerp(camLook.y, lookY, viewK);
         camLook.z = lerp(camLook.z, lookZ, viewK);
       }
+      if (THEME.id === 'akina') AKINA.cave(camera.position, c.idx);
       camera.lookAt(camLook.x, camLook.y, camLook.z);
       const nfov = lerp(camera.fov, targetFov, 1 - Math.exp(-dt * 5));
       if (Math.abs(nfov - camera.fov) > 0.005) {
@@ -146,6 +152,7 @@
     const lookZ = c.pos.z + f.z * lookAhead + r.z * lean * 0.55;
     // 山道：相机不许钻进山坡里（发卡弯内侧坡会挡住机位）
     if (THEME.elev) {
+      if (THEME.id === 'akina') AKINA.cave(camera.position, c.idx);
       const gy = (THEME.id === 'akina' ? akinaHeight : KIT.h)(camera.position.x, camera.position.z) + 1.55;
       if (camera.position.y < gy) {
         // 机位被内侧山坡挡到时：先往车尾方向拉近一点，再抬高，避免俯视整台车

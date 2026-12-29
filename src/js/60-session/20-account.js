@@ -9,6 +9,7 @@
     grade: 'neondrift.grade.v2',
     board: 'neondrift.board.v2',
     unlock: 'neondrift.lambo.v2',
+    xp: 'neondrift.xp.v1',
     carlook: 'neondrift.carlooks.v1',
     look: 'nd_look_v1',
     name: 'neondrift.name.v1',
@@ -26,7 +27,7 @@
     'nd_gate_v1',
     'nd_offline_v1',
     'neondrift.chatpos.v1',
-    'neondrift.dm.v1',       // 私信跟着这台设备的车手编号走，正文从服务器拉
+    'neondrift.dm.v1',       // 私信跟着车手编号走，正文从服务器拉
     'neondrift.cdk.v1',      // 兑换记录各设备各记各的
     'neondrift.cp.v1',
     'neondrift.cp.orders.v1',
@@ -80,7 +81,7 @@
     });
     return out;
   }
-  // 合并规则：通关 / 成绩 / 评级取更优的并集；形象、改装、设置以云端为准（云端没有就保留本机）
+  // 合并规则：通关 / 成绩 / 评级 / 经验取更优的；形象、改装、设置以云端为准（云端没有就保留本机）
   function authMergeKeys(lk, ck) {
     const out = {}, names = {};
     Object.keys(lk || {}).forEach(function (k) { names[k] = 1; });
@@ -98,6 +99,7 @@
       if (k === AK.par) { out[k] = JSON.stringify(authMergeNum(a, b, 'min')); return; }
       if (k === AK.grade) { out[k] = JSON.stringify(authMergeNum(a, b, 'max')); return; }
       if (k === AK.board) { out[k] = JSON.stringify(authMergeBoard(a, b)); return; }
+      if (k === AK.xp) { out[k] = String(Math.max(Number(a) || 0, Number(b) || 0)); return; }
       if (k === AK.unlock) { out[k] = (a === '1' || b === '1') ? '1' : b; return; }
       if (k === AK.carlook) {
         const o = {}, pa = authParse(a) || {}, pb = authParse(b) || {};
@@ -285,7 +287,7 @@
       try { this.touch(); } catch (e) {}
       return true;
     },
-    // 只把地图进度拉回来合并（通关、最快圈、评级、榜单、解锁）：这几样都是取更好的，
+    // 只把地图进度和经验拉回来合并（通关、最快圈、评级、榜单、解锁、经验）：这几样都是取更好的，
     // 不会像整份恢复那样，拿旧存档盖掉刚赚的游戏币和刚改的涂装。15 秒内不重复拉
     async pullProgress() {
       if (!this.token || Date.now() - this.pulledAt < 15000) return;
@@ -293,7 +295,7 @@
       const r = await this.req({ op: 'authload', token: this.token }, 8000);
       const cloud = r && r.ok && r.save && r.save.keys, mine = authLocalKeys(), got = {};
       if (!cloud) return;
-      for (const k of [AK.done, AK.par, AK.grade, AK.board, AK.unlock]) {
+      for (const k of [AK.done, AK.par, AK.grade, AK.board, AK.unlock, AK.xp]) {
         const v = authMergeKeys({ [k]: mine[k] }, { [k]: cloud[k] })[k];
         if (v != null && v !== mine[k]) got[k] = v;
       }

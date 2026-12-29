@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>霓虹漂移 · NEON DRIFT</title>
 <link rel="preconnect" href="https://dirtrally.wuxianhuanjing.com" crossorigin>
 <script src="./nd-config.js"></script>
@@ -174,6 +174,7 @@
 <div id="hintbar"><span class="hnormal">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · SHIFT 氮气 · E 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</span><span class="hitem">W 加速 · S 刹车 · A D 转向 · 空格 手刹漂移 · E 或 SHIFT 用道具 · Q 换道具 · C 切换视角 · 漂移后按 W 喷射</span></div>
 
 <div id="touch">
+  <div id="steerZone"></div>
   <div id="wheel">
     <i class="warc"></i>
     <div class="wrot">
@@ -190,6 +191,7 @@
   <div class="tb" id="tBrake">刹车</div>
   <div class="tb" id="tDrift">漂移</div>
   <div class="tb" id="tBoost"><i></i><span>氮气</span></div>
+  <div class="tb" id="tCan"><span>氮气桶</span><b>0</b></div>
 </div>
 <button id="pauseBtn" type="button" aria-label="暂停">❚❚</button>
 
@@ -289,6 +291,7 @@
         <button class="cloudchip hl" id="friChip" type="button" title="我的好友">好友 <b id="friChipN">0</b></button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
         <span class="cloudchip sea" id="seasonChip" style="display:none"></span>
+        <button class="cloudchip" id="fsChip" type="button" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
     </div>
 
@@ -313,7 +316,7 @@
             <div class="showstage">
               <canvas id="showCanvas"></canvas>
               <div class="showhint" id="showDragHint">按住拖动看形象 · 滚轮缩放 · 双击复位</div>
-              <div class="showbar"><b id="showName">车 手</b><span id="showMeta">G 63 AMG</span></div>
+              <div class="showbar"><i class="lvb" id="showLv">Lv.1</i><b id="showName">车 手</b><span id="showMeta">G 63 AMG</span></div>
                                         </div>
             <div class="drvside">
               <div class="drvview" id="drvView">
@@ -321,7 +324,7 @@
                 <div class="lkrow"><b>当 前 形 象</b><span id="lookSummary">帅哥 · 街头</span></div>
               </div>
               <div class="pinfo">
-                <div class="prank" id="driverRank">街头新星 · 初露锋芒</div>
+                <div class="prank" id="driverRank"><i class="lvb" id="rankLv">Lv.1</i><span id="rankTitle">街头新星 · 初露锋芒</span><em id="rankXp"></em></div>
                 <div class="noticecard">
                   <div class="nthead"><b>公 告 栏</b><span id="ntStamp">更 新</span></div>
                   <div class="ntlist" id="ntList"></div>
@@ -525,11 +528,11 @@
             <div class="md tk" data-track="bridge"><span>海 上 大 桥</span><small>日出跨海</small></div>
             <div class="md tk" data-track="park"><span>游 乐 场</span><small>黄昏嘉年华</small></div>
             <div class="md tk" data-track="ice"><span>冰 雪 世 界</span><small>极光雪山</small></div>
-            <div class="md tk" data-track="xiangyuan"><span>古 城 襄 垣</span><small>金秋古城</small></div>
+            <div class="md tk" data-track="xiangyuan"><span>古 城 襄 垣</span><small>灯火古城</small></div>
             <div class="md tk" data-track="coast"><span>黄 金 海 岸</span><small>热带正午</small></div>
             <div class="md tk" data-track="skycity"><span>天 空 之 城</span><small>云端浮岛</small></div>
             <div class="md tk" data-track="akina"><span>秋 名 山</span><small>山道发卡弯</small></div>
-            <div class="md tk" data-track="akina2"><span>秋 名 山 2</span><small>月下夜樱</small></div>
+            <div class="md tk" data-track="akina2"><span>夜 樱 山</span><small>千本鸟居</small></div>
             <div class="md tk" data-track="ocean"><span>海 底 世 界</span><small>海床隧道</small></div>
             <div class="md tk" data-track="factory"><span>废 旧 工 厂</span><small>锈带厂区</small></div>
             <div class="md tk" data-track="volcano"><span>熔 岩 火 山</span><small>火山环道</small></div>
@@ -606,13 +609,13 @@
             <div class="hlbtn" id="burstManual">手动</div>
             <em id="burstHint">自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后再按一次前进才喷</em>
           </div>
-          <div class="fieldlabel" style="margin-top:22px">按 键</div>
-          <div class="keygrid" id="keyGrid"></div>
-          <div class="keyfoot">
+          <div class="fieldlabel kbonly" style="margin-top:22px">按 键</div>
+          <div class="keygrid kbonly" id="keyGrid"></div>
+          <div class="keyfoot kbonly">
             <button class="keyreset" id="keyReset" type="button">恢复默认键位</button>
             <em id="keyTip" role="status"></em>
           </div>
-          <div class="keysline" style="margin-top:12px">
+          <div class="keysline kbonly" style="margin-top:12px">
             <span><kbd data-bind="up">W</kbd>漂移后再按一次：喷射</span>
             <span><kbd data-bind="up">W</kbd>发车、落地时双击：喷气</span>
             <span><kbd>ESC</kbd>暂停 / 关闭面板</span>
@@ -623,6 +626,15 @@
             <span><kbd>L</kbd>车灯</span>
             <span><kbd>T</kbd>聊天</span>
           </div>
+          <div class="fieldlabel touchonly" style="margin-top:22px">触 屏 操 作</div>
+          <dl class="touchonly touchhelp">
+            <dt>油门</dt><dd>左下区域任意位置按住就给油，不用对准方向盘</dd>
+            <dt>转向</dt><dd>按住后左右推，推得越远转得越多</dd>
+            <dt>漂移</dt><dd>入弯时按住「漂移」，出弯松开</dd>
+            <dt>氮气</dt><dd>按住「氮气」加速，按键外圈是余量</dd>
+            <dt>氮气桶</dt><dd>氮气攒满自动存一桶，点「氮气桶」放出去</dd>
+            <dt>喷射</dt><dd>发车、落地时连点两下左侧区域</dd>
+          </dl>
           <div class="fieldlabel" style="margin-top:22px">兑 换 码</div>
           <div class="cdkrow">
             <input id="cdkInput" type="text" maxlength="24" placeholder="输入兑换码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="兑换码">
@@ -642,7 +654,7 @@
         <span class="s1">开 始 比 赛</span>
         <span class="s2" id="startSub">3 圈计时赛 · 3 · 2 · 1 倒数发车</span>
       </button>
-      <button class="btn ghost" id="btnGoVersus">线 上 对 战 · 最 多 5 人</button>
+      <button class="btn ghost" id="btnGoVersus">线 上 对 战<small> · 最 多 5 人</small></button>
       <button class="btn start" id="btnRoomReturn">
         <span class="s1">返 回 房 间</span>
         <span class="s2" id="roomReturnSub"></span>
@@ -735,6 +747,7 @@
               <div class="accbtns">
                 <button class="btn ghost" id="accRecharge" type="button">点 券 充 值 · 1 元 = 100</button>
                 <button class="btn ghost" id="accPull" type="button">立即同步云端存档</button>
+                <button class="btn ghost" id="accMerge" type="button" hidden>并入本机游客的好友</button>
                 <button class="btn quit" id="accLogout" type="button">退 出 登 录</button>
               </div>
               <div class="acccol">
@@ -934,10 +947,10 @@
         </span>
       </div>
     </div>
-    <button class="btn" id="btnResume">继 续</button>
-    <button class="btn ghost" id="btnRestart" style="margin-left:10px">重 开</button>
-    <button class="btn ghost" id="btnForfeit" style="margin-left:10px;display:none">放 弃 本 局</button>
-    <div style="margin-top:12px">
+    <div class="pauseacts">
+      <button class="btn" id="btnResume">继 续</button>
+      <button class="btn ghost" id="btnRestart" style="margin-left:10px">重 开</button>
+      <button class="btn ghost" id="btnForfeit" style="margin-left:10px;display:none">放 弃 本 局</button>
       <button class="btn quit" id="btnQuit">退 出 本 场</button>
     </div>
   </div>
@@ -970,13 +983,16 @@
       <b id="resCoin">◆ +0</b>
       <em id="resCoinNote"></em>
     </div>
+    <div class="xpline"><i class="lvb" id="resLv">Lv.1</i><div class="xpbar" id="resXpBar"></div><b id="resXp">+0 经验</b><em id="resXpNote"></em></div>
     <div class="rankline" id="resRank"></div>
     <div id="resPar"></div>
     <div class="rescap" id="resBoardCap">本 赛 道 排 行 · 总 耗 时 <span class="cloudchip sea" id="resSeasonChip" style="display:none"></span></div>
     <ol class="board" id="resBoard"></ol>
-    <button class="btn" id="btnAgain" style="margin-top:18px">再 来 一 局</button>
-    <button class="btn ghost" id="btnAgainOnline" style="margin-top:18px;margin-left:10px;display:none">留 在 房 间</button>
-    <button class="btn ghost" id="btnBackMenu" style="margin-top:18px;margin-left:10px">返 回 菜 单</button>
+    <div class="resacts">
+      <button class="btn" id="btnAgain" style="margin-top:18px">再 来 一 局</button>
+      <button class="btn ghost" id="btnAgainOnline" style="margin-top:18px;margin-left:10px;display:none">留 在 房 间</button>
+      <button class="btn ghost" id="btnBackMenu" style="margin-top:18px;margin-left:10px">返 回 菜 单</button>
+    </div>
   </div>
 </div>
 

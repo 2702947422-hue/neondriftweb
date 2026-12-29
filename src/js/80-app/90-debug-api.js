@@ -53,6 +53,8 @@
     get coins() { return coins; }, set coins(v) { coins = Math.max(0, Math.floor(+v || 0)); saveCoins(); paintCoinChip(); },
     get owned() { return owned; },
     earn: (n) => earnCoins(n),
+    level: (add) => { if (add) gainXp(add); return Object.assign({ xp }, lvInfo()); },
+    signs: TurnSigns,
     cloud: { cfg: CLOUD, state: cloud, sync: cloudSync, submit: cloudSubmit, board: board },
     auth: AUTH,
     fw: Fireworks,

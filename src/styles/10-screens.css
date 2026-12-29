@@ -182,9 +182,7 @@
   .md:hover{transform:translateY(-2px);}
 
   /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
-  #trackPick{overflow-y:auto;align-items:flex-start;}
-  #trackPick .tpcard{width:min(1060px,100%);max-width:1060px;margin:auto 0;}
-  .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:14px;margin-top:16px;}
+  .tpick{display:grid;}   /* 版式（一屏 3×3）在 97-settings.css */
   .tpc{position:relative;display:block;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;
     background:linear-gradient(160deg, rgba(28,14,48,.92), rgba(8,5,18,.94));cursor:pointer;overflow:hidden;
     transition:transform .22s ease, border-color .22s, box-shadow .22s;text-align:left;}
@@ -208,7 +206,7 @@
   .tpfoot .btn.ghost{flex:0 0 34%;}
   .tpfoot .btn.start{flex:1;}
   #trackPrev{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:12px;}
-  @media (max-width:900px){.tpick{grid-template-columns:1fr;}}  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
+  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
   .md.sel small{color:var(--cyan);}
   /* 限定车：未解锁时压暗 + 挂锁；解锁后金边发光 */
   .md.lock{position:relative;opacity:.5;filter:saturate(.35);border-color:rgba(255,255,255,.1);}
@@ -426,21 +424,7 @@
     color:rgba(255,255,255,.34);transition:color .1s ease,text-shadow .1s ease;}
   #wheel .warr.wl{left:6px;} #wheel .warr.wr{right:6px;}
   #wheel.go-l .warr.wl,#wheel.go-r .warr.wr{color:#5df3ff;text-shadow:0 0 12px rgba(93,243,255,.85);}
-  @media (max-width:380px){
-    #wheel{width:188px;height:188px;left:6px;}
-    #wheel .wknob{width:88px;height:88px;margin:-44px 0 0 -44px;}
-    body.mob #touch #tBrake{width:80px;height:80px;}
-    body.mob #touch #tDrift{width:58px;height:58px;}
-    body.mob #touch #tBoost{width:56px;height:56px;}
-  }
-  body.mob #touch .tb{width:80px;height:80px;bottom:calc(12px + env(safe-area-inset-bottom));}
-  body.mob #touch #tBrake{right:12px;width:86px;height:86px;font-size:13px;
-    border-color:rgba(255,150,120,.46);color:#ffe6dd;}
-  body.mob #touch #tDrift{right:14px;bottom:calc(112px + env(safe-area-inset-bottom));width:64px;height:64px;font-size:10.5px;}
-  body.mob #touch #tBoost{right:96px;bottom:calc(118px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:10.5px;
-    border-color:rgba(93,243,255,.55);color:#c8f7ff;}
   body.mob #hintbar{display:none;}
-  body.mob .sbx{display:none;}
   #pauseBtn{display:none;position:fixed;right:10px;top:calc(96px + env(safe-area-inset-top));width:40px;height:40px;
     z-index:5;align-items:center;justify-content:center;border-radius:12px;font-size:12px;letter-spacing:0;
     color:#dff6ff;background:rgba(10,8,22,.55);border:1px solid rgba(122,214,255,.35);
@@ -475,3 +459,5 @@
     #menu .btn.start .s1{font-size:17px;}
     #menu .btn.start .s2{font-size:9px;}
   }
+  .pauseacts #btnQuit{display:block;margin:12px auto 0;}
+  #btnGoVersus small{font-size:inherit;}
