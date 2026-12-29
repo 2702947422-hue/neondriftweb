@@ -175,7 +175,7 @@
     if (hb && vLong > 1 && c.slip > 0.20) {
       const spd0 = Math.hypot(vLong, vLat) || 0;
       const ang = Math.atan2(vLat, vLong);
-      const bite = 2.4 * dt * clamp(c.slip / 0.35, 0, 1);
+      const bite = 1.8 * dt * clamp(c.slip / 0.35, 0, 1);
       const na = ang * Math.max(0, 1 - bite);
       vLong = Math.cos(na) * spd0;
       vLat = Math.sin(na) * spd0;
