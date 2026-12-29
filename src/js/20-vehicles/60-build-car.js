@@ -318,6 +318,8 @@
         rad: spec.wheelR + 0.042, wd: spec.tireW + 0.17, arc: Math.PI * 1.12,
         bulge: 0.078, taper: 0.18, out: 0.052
       });
+    } else if (SUPER_CARS[carState.model] && SUPER_CARS[carState.model].ownArches && SUPER_CARS[carState.model].ready) {
+      // 整壳高模（Tesla Roadster / Cybertruck）自带翼子板与轮舱：seat 偏移后再叠程序轮眉会错位鼓块，跳过
     } else if ((carState.model !== 'hr' && carState.model !== 'f1') || g.children.length) {
       // 幻刃 / SF-26 用高模时没有程序化车身，轮拱已经在模型里
       buildWheelArches(g, spec, paintMat, trimMat, carArchDeck);

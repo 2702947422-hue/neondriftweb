@@ -109,6 +109,17 @@
       smokeX: 0.95, smokeBack: 1.34,
       camBack: -0.16, camHeight: -0.10, lookY: 0.84, menuRad: 11.2
     },
+    // 特斯拉 Cybertruck 皮卡（2026-12-29 新增）：FBX 转 GLB 即 Y-up、车头 +Z、米制；
+    // 原模四轮是合并网格、带一个飘在车外 4 米的 LOGO 平面，离线剔轮 + 清传动轴残片后 4.3 万面。
+    // 车壳 2.31×1.68×5.99，轮位实测 前轴 z=+1.982 / 后轴 z=-1.858 / x=±1.015，胎 r=.468 宽 .323。
+    cybertruck: {
+      wheelR: 0.468, wheelRF: 0.468, tireW: 0.323, tireWF: 0.323, rimR: 0.300,
+      track: 1.015, axleF: 1.982, axleR: -1.858, bodyY: 0.0,
+      contactW: 4.6, contactL: 6.5, glowW: 6.0, glowL: 7.2, poolZ: 10.4,
+      flameX: 0.44, flameY: 0.42, flameZ: -3.06,
+      smokeX: 1.16, smokeBack: 1.62,
+      camBack: -0.30, camHeight: -0.08, lookY: 1.02, menuRad: 13.4
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -194,6 +205,7 @@
     f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
     sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
     tesla: { acc: 1.26, top: 1.22, grip: 1.20, yaw: 1.09, stab: 1.41 },
+    cybertruck: { acc: 1.19, top: 1.02, grip: 1.08, yaw: 0.99, stab: 1.28 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

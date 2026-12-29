@@ -1,5 +1,5 @@
-  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster =====
-  // 六台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
+  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster / Cybertruck 皮卡 =====
+  // 七台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
   // 加一台同类的车：在 SUPER_CARS 加一项，再补 CAR_SPEC / CAR_PERF / FACTORY_COLOR / CAR_BLURB / BAKED_CARS 和车库卡片。
   //   fit    轮位 [前轮 x, 后轮 x, 前轴 z, 后轴 z]
   //   seat   车壳摆放：center 按包围盒居中的轴，y 居中贴地后再抬多高（不居中时就是直接偏移）
@@ -145,7 +145,10 @@
       // 所以离线把 Rims/Brake Disc/Thread/Sidewall/calipers 六个网格剔掉、减面到 31 万面，改用游戏程序轮。
       // 轮位由顶点聚类实测：前轴 z=+1.534 / x=±0.779，后轴 z=-1.387 / x=-0.770 / +0.804；
       // 前胎 r=.325 / 宽 .268，后胎 r=.344 / 宽 .317。底盘最低点 y=+0.089，z 前后悬不等长不居中。
-      fit: [0.779, 0.787, 1.534, -1.387], seat: { center: 'x', y: 0 },
+      // 模型底盘最低点 y=+0.089（剔轮后包围盒 min），y 是它落地后的高度；填 0 会把车壳压沉 9cm 导致轮眉错位
+      fit: [0.779, 0.787, 1.534, -1.387], seat: { center: 'x', y: 0.089 },
+      // 车模自带完整翼子板与黑色轮舱，不要再叠程序化轮眉（seat 偏移后程序轮眉会错位鼓成红块）
+      ownArches: true,
       mats: () => ({
         paint: superPhys(0xffffff, 0.28, 0.235, 0.045, 1.58), glass: superGlassDark(),
         trim: superPhys(0x0a0b0e, 0.34, 0.30, 0.09, 1.30, { clearcoat: 0.85 }),
@@ -171,6 +174,42 @@
         // 内饰与座椅：原模没贴图，压成深色哑光，免得一片灰白漏光
         if (/^(interior|seats)$/.test(name)) {
           mt.color.set(0x121419); mt.roughness = 0.88; mt.metalness = 0.16;
+          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
+        }
+        return '';
+      }
+    })
+    ,
+    cybertruck: superCar('cybertruck', mediaURL('cybertruck.glb'), {
+      // 特斯拉 Cybertruck 皮卡（2026-12-29 新增）：原 FBX 的四个轮胎是合并成两大块的网格（逐轮转不了），
+      // 连轮辋一起剔掉交给游戏程序轮；另外原模有一个飘在车外 4 米处的 LOGO 平面和几根传动轴残片，一并清掉。
+      // 轮位实测：前轴 z=+1.982 / 后轴 z=-1.858 / x=±1.015；胎 r=.468（37 寸）宽 .323。
+      // 原模以轮心平面为 y=0（胎底 -0.431），所以车壳整体抬 0.431 让轮胎落地；z 前后悬不等长不居中。
+      fit: [1.015, 1.015, 1.982, -1.858], seat: { center: 'x', y: 0.362 },
+      // Cybertruck 的多边形黑轮眉是车壳的一部分，跳过统一的程序化圆弧轮眉，避免两套轮眉叠加
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xffffff, 0.82, 0.30, 0.06, 1.45, { clearcoat: 0.35 }),
+        glass: superGlassDark(),
+        black: superPhys(0x0b0d10, 0.30, 0.42, 0.10, 1.10),
+        tail: superLamp(0x1a0206, 0xff1428, 1.55, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.25, 0.12, 0.18),
+        amber: superLamp(0x5a2400, 0xffa632, 1.05, 0.22, 0.26),
+        screen: superLamp(0x05121a, 0x66e6ff, 1.10, 0.10, 0.20)
+      }),
+      shine: {
+        paint: [0.34, 0.16, 0.070, 0.040, 1.05, 0.55], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        black: [0.42, 0.20, 0.100, 0.060, 1.10, 0.25]
+      },
+      dress: (name, mt) => {
+        if (/^METAL/.test(name)) return 'paint';                 // 折面车身板
+        if (/^WINDOW/.test(name)) return 'glass';                // 前风挡 / 侧窗 / 车顶
+        if (/^(BOT|BUMBERS|ramkatyl|Material\.004)$/.test(name)) return 'black';
+        if (name === 'light') return 'head';
+        if (/^(BumberLight|KIERUNKI)$/.test(name)) return 'amber';
+        if (/^RED_lighter$/.test(name)) return 'tail';
+        if (name === 'screen') return 'screen';
+        if (/^interior$/.test(name)) {
+          mt.color.set(0x14161c); mt.roughness = 0.88; mt.metalness = 0.16;
           mt.envMapIntensity = 0.55; mt.needsUpdate = true;
         }
         return '';
