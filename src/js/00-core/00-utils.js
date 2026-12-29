@@ -85,7 +85,10 @@
     // EVO 原厂那套「涡轮刀辐」：10 根薄刀片、轮心端收得很窄、每根再绕自身径向拧一点角度
     // （twist 就是这个拧角），远看是一圈旋起来的叶片，不是直的辐条
     { key: 'oem',   label: '原 厂 涡 轮', n: 10, w: 0.030, th: 0.150, len: 0.935, taper: 0.34, twist: 0.46,
-      second: 10, secondLen: 0.46, secondTh: 0.105 }
+      second: 10, secondLen: 0.46, secondTh: 0.105 },
+    // 「本车原厂」：不锁死在某一款通用样式上，按当前这台车上架时自带的那套轮毂还原，
+    // 换过别的样式之后也能选回来（免费，不算改装消费）
+    { key: 'stock', label: '原 厂', stock: true }
   ];
   const RIM_TONES = [
     { key: 'silver', label: '亮 银', css: '#c6cfe0', hex: 0xbdc6d6, metal: 0.76, rough: 0.215, env: 1.55, cal: 0xd11a24 },
@@ -114,10 +117,19 @@
     if (p && p.hex != null) return p.hex;
     return (toneCfg && toneCfg.cal != null) ? toneCfg.cal : fallback;
   }
+  // 各车上架时自带的轮毂：烘焙车（EVO/LSV/P1 系…）出厂就是「原厂涡轮」，MODEL 3 是细密多辐，其余是标准十辐
+  const stockRimStyle = (m) => {
+    if (m === 't') return MODEL3_RIM;
+    if (BAKED_CARS.includes(m)) return RIM_STYLES[3];
+    return RIM_STYLES[0];
+  };
+  const STOCK_RIM_IDX = RIM_STYLES.findIndex((st) => st.stock);
   const rimStyleDef = () => {
     const i = carState.rimIdx | 0;
+    const st = RIM_STYLES[i];
+    if (st && st.stock) return stockRimStyle(carState.model);
     if (carState.model === 't' && i === 0) return MODEL3_RIM;
-    return RIM_STYLES[i] || RIM_STYLES[0];
+    return st || RIM_STYLES[0];
   };
   const rimToneDef = () => RIM_TONES[carState.rimTone] || RIM_TONES[0];
 
@@ -161,9 +173,10 @@
     p911: '#cf1622',    // 保时捷 911 GT3 RS · 卫红（黑色机盖/碳纤空力件保留）
     f80: '#d6111c',      // 法拉利 F80 · 罗索红（碳纤空力件/黑件保留）
     sf90: '#e61c24',     // 法拉利 SF90 XX Stradale · 亮法拉利红 Rosso Corsa（碳纤空力件/黑件保留）
+    tesla: '#cf1020',   // 特斯拉 Roadster · 概念标志红（碳纤空力件/黑件保留）
   };
   // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
-  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90'];
+  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla'];
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
   try { carLooks = JSON.parse(localStorage.getItem(LS_CARLOOK) || '{}') || {}; } catch (e) { carLooks = {}; }
@@ -215,7 +228,7 @@
     out.decalAdj = Object.assign({}, DEFAULT_DECAL_ADJ, (d && d.decalAdj) || {});
     out.bodyGloss = (d && typeof d.bodyGloss === 'number' && d.bodyGloss >= 0 && d.bodyGloss <= 1) ? d.bodyGloss : (BAKED_CARS.includes(m) ? 1 : 0.5);
     out.hoodGloss = (d && typeof d.hoodGloss === 'number' && d.hoodGloss >= 0 && d.hoodGloss <= 1) ? d.hoodGloss : 0.5;
-    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : (BAKED_CARS.includes(m) ? 3 : 0);
+    out.rimIdx = (d && d.rimIdx >= 0 && d.rimIdx < RIM_STYLES.length) ? d.rimIdx : STOCK_RIM_IDX;   // 新存档默认就是「本车原厂」
     // EVO 出厂就是亮银轮辋（跟模型原厂那套一致），不再是熏黑
     out.rimTone = (d && d.rimTone >= 0 && d.rimTone < RIM_TONES.length) ? d.rimTone : 0;
     out.caliper = (d && d.caliper >= 0 && d.caliper < CALIPER_PRESETS.length) ? d.caliper : 0;

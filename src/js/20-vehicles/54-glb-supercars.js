@@ -1,5 +1,5 @@
-  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX =====
-  // 五台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
+  // ===== 迈凯伦 P1 / P1 GTR、保时捷 911 GT3 RS、法拉利 F80 / SF90 XX、特斯拉 Roadster =====
+  // 六台车都是离线处理好的车壳（Y-up、车头 +Z、不带轮子和内饰）：车轮用游戏统一的程序轮，按各车实测轮位摆放。
   // 加一台同类的车：在 SUPER_CARS 加一项，再补 CAR_SPEC / CAR_PERF / FACTORY_COLOR / CAR_BLURB / BAKED_CARS 和车库卡片。
   //   fit    轮位 [前轮 x, 后轮 x, 前轴 z, 后轴 z]
   //   seat   车壳摆放：center 按包围盒居中的轴，y 居中贴地后再抬多高（不居中时就是直接偏移）
@@ -137,6 +137,43 @@
           return '';
         }
         return 'trim';                                                                     // 格栅与底架
+      }
+    })
+    ,
+    tesla: superCar('tesla', mediaURL('tesla.glb'), {
+      // 特斯拉 Roadster 概念车（2026-12-29 新增）：FBX 原模自带轮子是四轮合并的一整块，逐轮转不了，
+      // 所以离线把 Rims/Brake Disc/Thread/Sidewall/calipers 六个网格剔掉、减面到 31 万面，改用游戏程序轮。
+      // 轮位由顶点聚类实测：前轴 z=+1.534 / x=±0.779，后轴 z=-1.387 / x=-0.770 / +0.804；
+      // 前胎 r=.325 / 宽 .268，后胎 r=.344 / 宽 .317。底盘最低点 y=+0.089，z 前后悬不等长不居中。
+      fit: [0.779, 0.787, 1.534, -1.387], seat: { center: 'x', y: 0 },
+      mats: () => ({
+        paint: superPhys(0xffffff, 0.28, 0.235, 0.045, 1.58), glass: superGlassDark(),
+        trim: superPhys(0x0a0b0e, 0.34, 0.30, 0.09, 1.30, { clearcoat: 0.85 }),
+        carbon: superPhys(0x0b0c10, 0.36, 0.30, 0.06, 1.45, { clearcoat: 1 }),
+        tail: superLamp(0x1a0206, 0xff1428, 1.45, 0.20, 0.22), head: superLamp(0xeaf8ff, 0xc8ecff, 1.05, 0.12, 0.18),
+        amber: superLamp(0x5a2400, 0xffa632, 1.05, 0.22, 0.26),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.5, { clearcoat: 0 })
+      }),
+      shine: {
+        paint: [0.29, 0.16, 0.060, 0.040, 1.15, 0.75], glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        trim: [0.34, 0.13, 0.105, 0.045, 1.25, 0], carbon: [0.30, 0.12, 0.060, 0.030, 1.35, 0.25]
+      },
+      dress: (name, mt) => {
+        if (/^car main paint/.test(name)) return 'paint';
+        if (/^glass (mid tint|clear|tint max)$/i.test(name)) return 'glass';
+        if (/^(ior 1|licence plate light)$/.test(name)) return 'glass';
+        if (/^glass rear lights/.test(name)) return 'tail';
+        if (/^headlights/.test(name)) return 'head';
+        if (/^(glass amber|indicator right)$/.test(name)) return 'amber';
+        if (/^carbon fibre$/.test(name)) return 'carbon';
+        if (/^(metal - black rough|grill|non lustrous metal)$/.test(name)) return 'trim';
+        if (/^(mirror|chrome)$/.test(name)) return 'chrome';
+        // 内饰与座椅：原模没贴图，压成深色哑光，免得一片灰白漏光
+        if (/^(interior|seats)$/.test(name)) {
+          mt.color.set(0x121419); mt.roughness = 0.88; mt.metalness = 0.16;
+          mt.envMapIntensity = 0.55; mt.needsUpdate = true;
+        }
+        return '';
       }
     })
   };

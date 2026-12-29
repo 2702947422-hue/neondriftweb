@@ -294,6 +294,7 @@
     p911: { w: 0.30, noFront: true, noRear: true },
     f80: { w: 0.30, noFront: true, noRear: true },
     sf90: { w: 0.30, noFront: true, noRear: true },
+    tesla: { w: 0.30, noFront: true, noRear: true },   // Roadster 概念车不挂牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

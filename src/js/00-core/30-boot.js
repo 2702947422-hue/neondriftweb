@@ -95,6 +95,7 @@
     }
     bindDecalAdj();
     bindGloss();
+    sortModelCards();
     buildModelPicker();
     buildTrackPicker();
     refreshLamboCard();

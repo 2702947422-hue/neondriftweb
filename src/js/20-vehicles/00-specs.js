@@ -97,6 +97,18 @@
       smokeX: 0.98, smokeBack: 1.40,
       camBack: -0.18, camHeight: -0.11, lookY: 0.86, menuRad: 11.3
     },
+    // 特斯拉 Roadster 概念车（2026-12-29 新增）：源 FBX 转 GLB 后即 Y-up、车头 +Z、米制；
+    // 原模自带轮子是四轮合并的整块网格，离线剔轮 + 减面（tools 同目录 tesla_1229/prep.cjs + gltf-transform），
+    // 车壳 1.86（含后视镜）×1.08×4.63，底盘最低点 y=+0.089。轮位顶点聚类实测：
+    // 前轴 z=+1.534 / x=±.779，后轴 z=-1.387 / x=-.770 / +.804；前胎 r=.325 / 宽 .268，后胎 r=.344 / 宽 .317。
+    tesla: {
+      wheelR: 0.344, wheelRF: 0.325, tireW: 0.317, tireWF: 0.268, rimR: 0.250,
+      track: 0.787, axleF: 1.534, axleR: -1.387, bodyY: 0.0,
+      contactW: 3.7, contactL: 5.2, glowW: 5.0, glowL: 5.9, poolZ: 8.5,
+      flameX: 0.24, flameY: 0.34, flameZ: -2.24,
+      smokeX: 0.95, smokeBack: 1.34,
+      camBack: -0.16, camHeight: -0.10, lookY: 0.84, menuRad: 11.2
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -181,6 +193,7 @@
     p911: { acc: 1.20, top: 1.17, grip: 1.23, yaw: 1.11, stab: 1.39 },
     f80: { acc: 1.23, top: 1.20, grip: 1.21, yaw: 1.09, stab: 1.42 },
     sf90: { acc: 1.22, top: 1.19, grip: 1.22, yaw: 1.09, stab: 1.40 },
+    tesla: { acc: 1.26, top: 1.22, grip: 1.20, yaw: 1.09, stab: 1.41 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

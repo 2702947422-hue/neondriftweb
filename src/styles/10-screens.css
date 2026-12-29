@@ -276,6 +276,11 @@
   .carstats{display:flex;gap:13px;margin-top:8px;}
   .carstats .st{display:flex;flex-direction:column;gap:3px;min-width:50px;}
   .carstats .st b{font-size:9px;font-weight:500;letter-spacing:.16em;color:rgba(255,255,255,.42);}
+  /* 标签右侧的性能数值：跟条长同源，满格 100 */
+  .carstats .st .lb{display:flex;align-items:baseline;justify-content:space-between;gap:4px;}
+  .carstats .st .v{font-style:normal;font-size:10px;line-height:1.1;color:rgba(255,255,255,.92);
+    font-variant-numeric:tabular-nums;letter-spacing:0;}
+  .carstats .st.legend .v{color:#ffd88a;}
   .carstats .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;}
   .carstats .bar i{display:block;height:100%;border-radius:2px;
     background:linear-gradient(90deg,#5df3ff,#b6f7ff 60%,#ff7fc4);transition:width .3s ease;}

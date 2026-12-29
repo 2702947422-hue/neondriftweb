@@ -5,7 +5,7 @@
   const EVO_TINTS = [
     { hex: '#ffffff', name: '原 厂 涂 装', only: ['hr', 'f1'] },
     { hex: '#ff6a00', name: '火 山 橙', only: ['p1'] }, { hex: '#f2c319', name: '原 厂 亮 黄', only: ['p1gtr'] },
-    { hex: '#cf1622', name: '卫 红', only: ['p911'] }, { hex: '#d6111c', name: '罗 索 红', only: ['f80'] }, { hex: '#e61c24', name: '亮 法 拉 利 红', only: ['sf90'] },
+    { hex: '#cf1622', name: '卫 红', only: ['p911'] }, { hex: '#d6111c', name: '罗 索 红', only: ['f80'] }, { hex: '#e61c24', name: '亮 法 拉 利 红', only: ['sf90'] }, { hex: '#cf1020', name: '概 念 标 志 红', only: ['tesla'] },
     { hex: '#eef1f5', name: '银 白' }, { hex: '#f6f1ff', name: '真 珠 白' },
     { hex: '#0f1114', name: '哑 光 黑' }, { hex: '#d6dbe2', name: '钢 灰' },
     { hex: '#2a2e35', name: '石 墨 灰' }, { hex: '#cc1620', name: '赛 红' },
@@ -50,7 +50,8 @@
     p1gtr: ['迈 凯 伦 P 1 G T R', '迈凯伦 P1 GTR 是独立整壳高模', '车漆色只改底漆（原厂赛道涂装贴花会保留）'],
     p911: ['9 1 1 G T 3 R S', '911 GT3 RS 是独立整壳高模', '车漆色只改红色底漆（黑色机盖、碳纤空力件和原厂贴花会保留）'],
     f80: ['F 8 0', '法拉利 F80 是独立整壳高模', '车漆色只改罗索红底漆（碳纤空力件与黑色饰件保留）'],
-    sf90: ['S F 9 0 X X', '法拉利 SF90 XX Stradale 是独立整壳高模', '车漆色只改车身漆面（碳纤机盖、碳纤空力件与黑色饰件保留）']
+    sf90: ['S F 9 0 X X', '法拉利 SF90 XX Stradale 是独立整壳高模', '车漆色只改车身漆面（碳纤机盖、碳纤空力件与黑色饰件保留）'],
+    tesla: ['T E S L A   R O A D S T E R', '特斯拉 Roadster 是独立整壳高模', '车漆色只改车身漆面（碳纤空力件与黑色饰件保留）']
   };
   function paintEvoTune() {
     const box = $('evoTuneBox');
@@ -148,7 +149,7 @@
     carState.wingGloss = 0.5;
     carState.hoodGloss = 0.5;
     carState.bodyGloss = top ? 1 : 0.5;
-    carState.rimIdx = top ? 3 : 0;
+    carState.rimIdx = STOCK_RIM_IDX;   // 换回「本车原厂」轮毂
     carState.rimTone = 0;   // 出厂一律亮银，和 applyLook 的默认值保持一致
     carState.caliper = 0;   // 卡钳也回原厂（跟着轮毂涂装走）
     carState.evoLight = 1;  // 灯带回默认开启
@@ -227,7 +228,13 @@
     const row = $('rimStyleRow');
     if (row) Array.from(row.querySelectorAll('[data-rim]')).forEach((x) => x.classList.toggle('sel', +x.dataset.rim === carState.rimIdx));
     const nm = $('rimName');
-    if (nm) nm.textContent = rimStyleDef().label;
+    if (nm) {
+      const cur = RIM_STYLES[carState.rimIdx | 0];
+      // 选「原厂」时把还原成哪套辐条也标出来，免得看着像没生效
+      const SHORT = { std: '十 辐', multi: '多 辐', five: '五 辐', oem: '涡 轮', m3: '多 辐' };
+      const real = rimStyleDef();
+      nm.textContent = (cur && cur.stock) ? (cur.label + ' · ' + (SHORT[real.key] || '')) : real.label;
+    }
     const wrap = $('rimToneSwatches');
     if (wrap) Array.from(wrap.children).forEach((x) => x.classList.toggle('sel', x.dataset.rimtone === String(carState.rimTone)));
     const tn = $('rimToneName');
