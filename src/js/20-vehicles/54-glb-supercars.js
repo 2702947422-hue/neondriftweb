@@ -35,6 +35,41 @@
   }
   const superEnv = (mt, min) => { if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, min); };
 
+  // 有些源包把车漆件和碳纤件做进同一个材质（M8 GTE 的机盖/尾翼是漆面，前唇/侧裙/扩散器鳍是碳纤），
+  // 材质名分不开，只能在载入时按三角形重心重新分组：低位 + (外沿或前后端) 归碳纤，其余归车漆。
+  // 坐标全部按包围盒归一化，避免受 RootNode 缩放影响；改完是双材质网格（group 0 碳纤 / group 1 车漆）。
+  function superZoneSplit(mesh, paint, carbon, low, xw, zw) {
+    const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+    if (!pos || !idx || mesh.userData.zone) return;
+    const n = idx.count / 3;
+    let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, hx = (maxX - minX) / 2 || 1, hy = maxY - minY || 1, hz = (maxZ - minZ) / 2 || 1;
+    const dark = [], body = [];
+    for (let t = 0; t < n; t++) {
+      let sx = 0, sy = 0, sz = 0;
+      for (let k = 0; k < 3; k++) { const vi = idx.getX(t * 3 + k); sx += pos.getX(vi); sy += pos.getY(vi); sz += pos.getZ(vi); }
+      const ny = (sy / 3 - minY) / hy, nx = Math.abs(sx / 3 - cx) / hx, nz = Math.abs(sz / 3 - cz) / hz;
+      const arr = ny < low && (nx > xw || nz > zw) ? dark : body;
+      for (let k = 0; k < 3; k++) arr.push(idx.getX(t * 3 + k));
+    }
+    const all = new Uint32Array(dark.length + body.length);
+    all.set(dark, 0); all.set(body, dark.length);
+    const ng = g.clone();
+    ng.setIndex(new THREE.BufferAttribute(all, 1));
+    ng.clearGroups();
+    ng.addGroup(0, dark.length, 0);
+    ng.addGroup(dark.length, body.length, 1);
+    mesh.geometry = ng;
+    mesh.material = [carbon, paint];
+    mesh.userData.zone = true;
+  }
+
   const superCar = (card, url, set) => Object.assign({ card, url, ready: null, failed: false, loading: false, tries: 0, M: null }, set);
   const SUPER_CARS = {
     p1: superCar('p1', mediaURL('p1_v2.glb'), {
@@ -236,7 +271,13 @@
         trim: [0.34, 0.13, 0.105, 0.045, 1.25, 0], carbon: [0.30, 0.12, 0.060, 0.030, 1.35, 0.25]
       },
       dress: (name, mt, o) => {
-        if (/^(ext|misc)$/.test(name)) return 'paint';
+        // misc 里的机盖面/车顶/尾盖/包围/尾翼/后视镜是漆面，前唇/侧裙/扩散器鳍是碳纤：
+        // 源包给了同一个材质，载入时按三角形重心位置重新分组（低位+外沿/前后端=碳纤）
+        if (/^misc$/.test(name)) {
+          if (o && o.isMesh && SUPER_CARS.m8gte.M) superZoneSplit(o, SUPER_CARS.m8gte.M.paint, SUPER_CARS.m8gte.M.carbon, 0.235, 0.733, 0.784);
+          return '';
+        }
+        if (/^ext$/.test(name)) return 'paint';
         if (/^windows$/.test(name)) return 'glass';
         // 前后灯在源包里共用一个材质（lightsR），只能靠网格节点名区分（mm_lightsF / mm_lightsR）
         const nm = String((o && o.name) || '').toLowerCase();
@@ -259,7 +300,8 @@
     loadBodyGLB(obj, (o, name, M) => {
       o.castShadow = false;
       const use = obj.dress(name, o.material, o);
-      if (use) o.material = M[use]; else o.material.needsUpdate = true;
+      if (use) o.material = M[use];
+      else if (!Array.isArray(o.material)) o.material.needsUpdate = true;
       return true;
     }, obj.M);
   }
