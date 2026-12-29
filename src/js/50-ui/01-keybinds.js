@@ -18,7 +18,7 @@
   // 按住生效的动作（其余是按一下触发一次）
   const HOLD_KEYS = ['up', 'down', 'left', 'right', 'hand', 'boost'];
   // 不能拿来开车的键。Ctrl / Alt / Cmd 会和油门凑成浏览器快捷键（Ctrl+W 直接关掉网页），其余是游戏自己的功能键
-  const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐' };
+  const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐', KeyH: '隐藏其他赛车' };
   const KEY_NAMES = {
     ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空格', Backspace: '退格', Delete: 'Del', CapsLock: 'Caps',
     ControlLeft: 'Ctrl', ControlRight: 'Ctrl', ShiftLeft: 'Shift', ShiftRight: 'Shift',
@@ -57,8 +57,8 @@
   function paintKeyHints() {
     const K = (id) => KeyBinds.main(id);
     const drive = K('up') + ' 加速 · ' + K('down') + ' 刹车 · ' + K('left') + ' ' + K('right') + ' 转向 · ' + K('hand') + ' 手刹漂移 · ';
-    setText($('hintbar').querySelector('.hnormal'), drive + K('boost') + ' 氮气 · ' + K('can') + ' 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 ' + K('up') + ' 喷射');
-    setText($('hintbar').querySelector('.hitem'), drive + K('can') + ' 或 ' + K('boost') + ' 用道具 · ' + K('swap') + ' 换道具 · C 切换视角 · 漂移后按 ' + K('up') + ' 喷射');
+    setText($('hintbar').querySelector('.hnormal'), drive + K('boost') + ' 氮气 · ' + K('can') + ' 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · H 隐藏其他车 · T 聊天 · 漂移后按 ' + K('up') + ' 喷射');
+    setText($('hintbar').querySelector('.hitem'), drive + K('can') + ' 或 ' + K('boost') + ' 用道具 · ' + K('swap') + ' 换道具 · C 切换视角 · H 隐藏其他车 · 漂移后按 ' + K('up') + ' 喷射');
     document.querySelectorAll('[data-bind]').forEach((el) => setText(el, K(el.dataset.bind)));
   }
 

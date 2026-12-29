@@ -227,6 +227,41 @@
       for (const o of P.oscs) P.wobGain.connect(o.osc.detune);
       P.wob.start();
 
+      // ===== 电车（特斯拉 Roadster / Cybertruck）专属电机声浪链路 =====
+      // 没有点火脉冲、没有排气放炮：减速器带着电机基频连续升降，高次正弦是逆变器啸叫，
+      // 低频正弦只给一点扭矩厚度。低次和高次分两条母线，避免低通把逆变器声一起闷掉。
+      const E = this.ev = {};
+      E.lowBus = ctx.createGain(); E.lowBus.gain.value = 0.9;
+      E.lp = ctx.createBiquadFilter(); E.lp.type = 'lowpass'; E.lp.Q.value = 0.7; E.lp.frequency.value = 1500;
+      E.lowBus.connect(E.lp); E.lp.connect(E.out = ctx.createGain());
+      E.hiBus = ctx.createGain(); E.hiBus.gain.value = 0.5;
+      E.hp = ctx.createBiquadFilter(); E.hp.type = 'highpass'; E.hp.frequency.value = 620;
+      E.hiBus.connect(E.hp); E.hp.connect(E.out);
+      E.out.gain.value = 0; E.out.connect(this.master);
+      E.oscs = [];
+      const E_ORDERS = [
+        { mul: 0.50, type: 'sine',     gain: 0.22, bus: 'low', det: 0 },
+        { mul: 1.00, type: 'triangle', gain: 0.30, bus: 'low', det: 0 },
+        { mul: 1.00, type: 'sine',     gain: 0.15, bus: 'low', det: 7 },
+        { mul: 3.02, type: 'sine',     gain: 0.070, bus: 'hi', det: 0 },
+        { mul: 5.96, type: 'sine',     gain: 0.038, bus: 'hi', det: -5 },
+        { mul: 9.04, type: 'sine',     gain: 0.013, bus: 'hi', det: 4 }
+      ];
+      for (const o of E_ORDERS) {
+        const osc = ctx.createOscillator();
+        osc.type = o.type; osc.frequency.value = 96 * o.mul; osc.detune.value = o.det;
+        const g = ctx.createGain(); g.gain.value = o.gain;
+        osc.connect(g); g.connect(o.bus === 'hi' ? E.hiBus : E.lowBus);
+        osc.start();
+        E.oscs.push({ osc, gain: g, mul: o.mul, base: o.gain });
+      }
+      // 负载抖动：油门越深、转速越高，频率轻微颤动越明显，避免纯正弦的"电子蜂鸣器"感
+      E.wob = ctx.createOscillator(); E.wob.type = 'sine'; E.wob.frequency.value = 11;
+      E.wobGain = ctx.createGain(); E.wobGain.gain.value = 1.2;
+      E.wob.connect(E.wobGain);
+      for (const o of E.oscs) E.wobGain.connect(o.osc.detune);
+      E.wob.start();
+
       this.ready = true;
     },
     update() {
@@ -245,32 +280,41 @@
       const rev = this._flare;
       this._rev = rev;
       const proCar = carState.model === 'l' || carState.model === 'f12' || carState.model === 'evo' || carState.model === 'hr' || carState.model === 'f';
+      const evCar = carState.model === 'tesla' || carState.model === 'cybertruck';
       if (proCar) {
         this.engGain.gain.setTargetAtTime(0, t, 0.06);
+        if (this.ev) this.ev.out.gain.setTargetAtTime(0, t, 0.08);
         this.updatePro(rpm, boosting, firing);
+      } else if (evCar) {
+        this.engGain.gain.setTargetAtTime(0, t, 0.06);
+        if (this.pro) this.pro.out.gain.setTargetAtTime(0, t, 0.08);
+        this.updateEV(rpm, boosting, firing, thr);
       } else {
         if (this.pro) this.pro.out.gain.setTargetAtTime(0, t, 0.08);
-        // 不同车不同的嗓子：电车是高频电流声、其余居中
-        const ev = carState.model === 't';
-        const base = ev ? 168 : 50;
-        const span = ev ? 560 : 152;
+        if (this.ev) this.ev.out.gain.setTargetAtTime(0, t, 0.08);
+        const base = 50;
+        const span = 152;
         const f1 = base + rev * span + (boosting ? 24 : 0) + (firing ? 38 : 0);
         this.osc1.frequency.setTargetAtTime(f1, t, 0.05);
         this.osc3.frequency.setTargetAtTime(f1 * 1.0075, t, 0.05);
         this.osc2.frequency.setTargetAtTime(f1 * 0.5, t, 0.05);
         this.sub.frequency.setTargetAtTime(f1 * 0.5, t, 0.06);
         this.pOsc.frequency.setTargetAtTime(f1 * 0.5, t, 0.05);
-        this.pDepth.gain.setTargetAtTime(ev ? 0.03 : (0.26 + rev * 0.16), t, 0.1);
+        this.pDepth.gain.setTargetAtTime(0.26 + rev * 0.16, t, 0.1);
         this.filter.frequency.setTargetAtTime(360 + rev * 2100 + (boosting ? 420 : 0), t, 0.08);
         this.filter.Q.setTargetAtTime(3.2 + rev * 1.6, t, 0.12);
         const vol = this.muted ? 0 : 0.052 + rev * 0.088 + (boosting ? 0.05 : 0) + (firing ? 0.042 : 0);
         this.engGain.gain.setTargetAtTime(vol, t, 0.09);
       }
-      // 进气层：踩油门才鼓起来，转速越高越亮
+      // 进气/气流层：油车是吸气声，电车做成随车速拉起的高频气流
       if (this.inGain) {
-        const ig = this.muted ? 0 : (thr ? 0.012 + 0.026 * rev : 0.0015);
+        const ig = this.muted ? 0
+          : evCar ? (thr ? 0.009 + 0.020 * rev : 0.0012)
+          : (thr ? 0.012 + 0.026 * rev : 0.0015);
         this.inGain.gain.setTargetAtTime(ig, t, 0.1);
-        this.inBP.frequency.setTargetAtTime(380 + rev * 900 + (boosting ? 260 : 0), t, 0.12);
+        this.inBP.frequency.setTargetAtTime(
+          evCar ? 620 + rev * 1750 + (boosting ? 320 : 0)
+                : 380 + rev * 900 + (boosting ? 260 : 0), t, 0.12);
       }
       this.updateSkid(t);
     },
@@ -358,6 +402,41 @@
       P.out.gain.setTargetAtTime(this.muted ? 0 : vol, t, 0.1);
       if (this._prevThr === 1 && thr === 0 && rev > 0.42 && racing) this.crackle(open);
       this._prevThr = thr;
+    },
+    // 电车声浪：单挡减速比，转速（车速）连续升降；油门给负载、松电门保留回收弱啸叫
+    updateEV(rpm, boosting, firing, thr) {
+      const E = this.ev;
+      if (!E) return;
+      const t = this.ctx.currentTime;
+      const racing = race.state === 'race';
+      const truck = carState.model === 'cybertruck';
+      // 皮卡电机转速上限低、声线厚；Roadster 高转更尖
+      const rev = Math.pow(clamp(this._rev != null ? this._rev : rpm, 0, 1), truck ? 0.92 : 0.8);
+      const f1 = (truck ? 70 : 96) + rev * (truck ? 420 : 640)
+        + (thr && rpm < 0.12 ? (truck ? 12 : 20) : 0)
+        + (boosting ? (truck ? 24 : 40) : 0)
+        + (firing ? 28 : 0);
+      for (const o of E.oscs) o.osc.frequency.setTargetAtTime(f1 * o.mul, t, 0.05);
+      // 低次母线：油门越深低通越开，电机的"劲"随转速出来
+      E.lp.frequency.setTargetAtTime(820 + rev * 2500 + (boosting ? 480 : 0), t, 0.08);
+      E.hp.frequency.setTargetAtTime(560 + rev * 520, t, 0.12);
+      E.hiBus.gain.setTargetAtTime(0.30 + rev * 0.85 + (boosting ? 0.18 : 0), t, 0.1);
+      E.wobGain.gain.setTargetAtTime(thr ? 1.6 + rev * 5.5 : 0.8 + rev * 1.2, t, 0.12);
+      for (const o of E.oscs) {
+        const k = o.bus === 'hi'
+          ? 0.55 + rev * 0.75
+          : 0.62 + rev * 0.55 * (thr ? 1 : 0.7);
+        o.gain.gain.setTargetAtTime(o.base * k, t, 0.09);
+      }
+      // 音量分三态：踩油门的负载声、高转松电门的能量回收拖音、低速几乎静音的待机
+      let vol = 0;
+      if (racing && !this.muted) {
+        if (thr) vol = (truck ? 0.030 : 0.036) + rev * (truck ? 0.050 : 0.064)
+          + (boosting ? 0.022 : 0) + (firing ? 0.016 : 0);
+        else if (rev > 0.30) vol = 0.010 + rev * 0.018;
+        else vol = 0.0035;
+      }
+      E.out.gain.setTargetAtTime(vol, t, 0.09);
     },
     // 回火放炮：几颗短促的带通噪声爆点
     crackle(power) {

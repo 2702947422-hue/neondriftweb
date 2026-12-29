@@ -63,6 +63,8 @@
     SOCIAL, socialTick, paintSocial, paintInviteBar, inviteFriends, addFriend, acceptInvite,
     ghostCount: () => Object.keys(ghosts).length,
     updateGhosts,
+    hideRacers: () => hideRacers, toggleHideRacers, setHideRacers,
+    evAudio: () => (Sfx.ev ? { out: +Sfx.ev.out.gain.value.toFixed(4), f1: +Sfx.ev.oscs[1].osc.frequency.value.toFixed(1) } : null),
     ghostInfo: () => Object.keys(ghosts).map((k) => ({
       pid: k, name: ghosts[k].name,
       x: +ghosts[k].g.position.x.toFixed(1), z: +ghosts[k].g.position.z.toFixed(1),
