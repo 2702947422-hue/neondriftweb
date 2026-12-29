@@ -172,7 +172,7 @@
 
     // 漂移中让速度方向跟着车头一起转：光靠抓地力磨侧滑，磨掉的是整车动能，漂移越滑越慢；
     // 这里只把速度"掰回"车头方向、不改速度大小，侧滑角收住、速度带走，才穿得过弯。
-    if (hb && c.slip > 0.20) {
+    if (hb && vLong > 1 && c.slip > 0.20) {
       const spd0 = Math.hypot(vLong, vLat) || 0;
       const ang = Math.atan2(vLat, vLong);
       const bite = 2.4 * dt * clamp(c.slip / 0.35, 0, 1);
