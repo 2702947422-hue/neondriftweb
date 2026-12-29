@@ -79,12 +79,18 @@
     c.steer += (steerIn - c.steer) * Math.min(1, dt * steerRate * steerK);
 
     const hb = input.hand && racing;
+    // 手刹按住多久：起漂头 0.35 秒照旧重刹（拉锁止、车头往弯心扎），
+    // 之后进入侧滑就把刹车力收掉——否则漂移一路当刹车用，37 m/s 进弯 1 秒掉到 7 m/s，弯都过不去。
+    if (hb) c.hbT = (c.hbT || 0) + dt; else c.hbT = 0;
+    const hbLock = c.hbT < 0.35;
     const speed = Math.hypot(c.vel.x, c.vel.z);
 
     // --- 转向 ---
     const spdFactor = clamp(Math.abs(c.vLong) / 11, 0, 1) * (1 - 0.56 * clamp(Math.abs(c.vLong) / topMax, 0, 1));
     let yawRate = c.steer * PHYS.maxYawRate * perf.yaw * spdFactor;
     if (hb) yawRate *= 1.35;
+    // 滑移角已经很大了就别再往里拧：车头继续转只会转成原地打转，还白费速度
+    if (hb && c.slip > 0.50) yawRate *= 1 - 0.70 * clamp((c.slip - 0.50) / 0.30, 0, 1);
     if (!racing) yawRate *= 0.2;
     if (c.airH > 0.15) yawRate *= 0.7;       // 腾空时方向盘没那么管用
     if (c.vLong < -0.5) yawRate *= -1;
@@ -137,7 +143,7 @@
     if (racing && input.up) {
       accel += (PHYS.engine * perf.acc) * (1 - clamp(vLong / topMax, 0, 1)) + 4 * perf.acc;
       if (boosting) accel += PHYS.boostAccel * perf.acc;
-      if (hb) accel -= 6;
+      if (hb) accel *= 0.35;                  // 后轮锁住，油门推不动车，靠侧滑带着走
     } else if (racing && input.down) {
       accel -= vLong > 0.3 ? PHYS.brake : PHYS.reverse;
     }
@@ -150,7 +156,7 @@
     vLong += accel * dt;
     vLong -= vLong * Math.abs(vLong) * PHYS.drag * dt;
     if (!input.up && !input.down && !bursting && !launching) vLong -= vLong * 0.55 * dt;
-    if (hb) vLong -= vLong * 1.25 * dt;
+    if (hb) vLong -= vLong * (hbLock ? 1.25 : 0.15) * dt;
     const vMax = (bursting || launching) ? PHYS.burstMax * perf.top : (boosting ? PHYS.boostMax * perf.top : topMax);
     if (vLong > vMax) vLong -= Math.min(vLong - vMax, (vLong - vMax) * 2.6 * dt + 3.4 * dt);
     vLong = Math.max(vLong, -15);
@@ -163,6 +169,17 @@
     const grip = gripBase * gripK * (1 - 0.22 * clamp(Math.abs(vLong) / topMax, 0, 1));
     vLat *= Math.exp(-(c.airH > 0.15 ? grip * 0.5 : grip) * dt);
     vLat = clamp(vLat, -32, 32);
+
+    // 漂移中让速度方向跟着车头一起转：光靠抓地力磨侧滑，磨掉的是整车动能，漂移越滑越慢；
+    // 这里只把速度"掰回"车头方向、不改速度大小，侧滑角收住、速度带走，才穿得过弯。
+    if (hb && c.slip > 0.20) {
+      const spd0 = Math.hypot(vLong, vLat) || 0;
+      const ang = Math.atan2(vLat, vLong);
+      const bite = 2.4 * dt * clamp(c.slip / 0.35, 0, 1);
+      const na = ang * Math.max(0, 1 - bite);
+      vLong = Math.cos(na) * spd0;
+      vLat = Math.sin(na) * spd0;
+    }
 
     // --- 甩尾冲量：按下漂移键起手的那一下，给车尾一点横向初速 ---
     // 只在"手刹刚按下 + 已经打舵 + 有速度"时给一次，松手再按才会再来一次
