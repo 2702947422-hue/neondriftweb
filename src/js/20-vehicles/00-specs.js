@@ -132,6 +132,17 @@
       smokeX: 1.02, smokeBack: 1.44,
       camBack: -0.20, camHeight: -0.12, lookY: 0.88, menuRad: 11.6
     },
+    // 红牛 RB22（2026-12-30 新增）：FBX 离线转 GLB（Y-up、车头 +Z、胎底 y=0），
+    // 车壳 1.91×1.185×5.40，轴距 3.40。轮位由轮胎顶点实测：前 z=+1.701/x=±.775/宽 .359，
+    // 后 z=-1.701/x=±.736/宽 .414，胎 r=.354；四轮外露，交给统一程序轮。
+    rb22: {
+      wheelR: 0.354, wheelRF: 0.354, tireW: 0.414, tireWF: 0.359, rimR: 0.250,
+      track: 0.775, trackF: 0.775, trackR: 0.736, axleF: 1.701, axleR: -1.701, uniformWidth: false,
+      contactW: 4.0, contactL: 5.5, glowW: 5.5, glowL: 6.3, poolZ: 9.0,
+      flameX: 0.14, flameY: 0.28, flameZ: -2.52,
+      smokeX: 0.82, smokeBack: 1.50,
+      camBack: -0.24, camHeight: -0.14, lookY: 0.70, menuRad: 11.9
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -220,6 +231,8 @@
     cybertruck: { acc: 1.19, top: 1.02, grip: 1.08, yaw: 0.99, stab: 1.28 },
     // M8 GTE：GT3 规格赛车，抓地与转向响应最尖，极速被大尾翼拉住一点
     m8gte: { acc: 1.21, top: 1.18, grip: 1.24, yaw: 1.10, stab: 1.41 },
+    // RB22：2026 F1 规则下的红牛赛车，下压力与转向响应拉满，极速略低于 SF-26 的长尾设定
+    rb22: { acc: 1.28, top: 1.23, grip: 1.27, yaw: 1.13, stab: 1.43 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

@@ -35,6 +35,8 @@
     sf90: { fire: 'v8flat', split: 0.14, idle: 900, red: 8000, gears: 8, body: [165, 11], bite: [600, 7], open: [700, 3300], drive: 2.3, rasp: 0.16, turbo: [4800, 0.012], motor: [1800, 0.055], pop: [3, 1600], vol: 0.5 },
     // M8 GTE：赛用双涡轮 V8，低吼 + 直齿箱啸叫
     m8gte: { fire: 'v8cross', split: 0.48, idle: 1300, red: 7200, gears: 6, body: [145, 9], bite: [720, 10], open: [740, 3500], drive: 3.0, rasp: 0.40, turbo: [3400, 0.012], whine: [1450, 0.036], pop: [5, 1100], vol: 0.54 },
+    // RB22：红牛 F1 1.6T 混动 V6，高转哨音 + 涡轮泄压 + 电机高频
+    rb22: { fire: 'v6odd', split: 0.20, idle: 3900, red: 12800, gears: 8, body: [470, 5], bite: [1700, 10], open: [1180, 5700], drive: 2.5, rasp: 0.36, turbo: [6900, 0.026], motor: [3000, 0.024], whine: [2400, 0.013], pop: [4, 2500], shift: 0.05, vol: 0.58 },
     tesla: { ev: true, tones: [[1, 0.50], [2.02, 0.20], [2.98, 0.07]], low: 95, high: 980, hum: 0.34, inv: 0.010, vol: 0.96 },
     cybertruck: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 70, high: 490, hum: 0.40, inv: 0.006, vol: 1.02 },
     t: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 80, high: 640, hum: 0.38, inv: 0.007, vol: 1.02 },

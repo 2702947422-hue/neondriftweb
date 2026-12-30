@@ -176,9 +176,10 @@
     tesla: '#cf1020',   // 特斯拉 Roadster · 概念标志红（碳纤空力件/黑件保留）
     cybertruck: '#c9cdd2', // Cybertruck · 不锈钢原色（黑色包围与玻璃保留）
     m8gte: '#e9ebef',    // 宝马 M8 GTE · 原厂 M Motorsport 白底涂装（贴图固定，此色只用于 UI/占位壳）
+    rb22: '#0b1a37',     // 红牛 RB22 F1 · 红牛深蓝底漆（源包无贴图，按近似纯色接入，可自由改色）
   };
   // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
-  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla', 'cybertruck', 'm8gte'];
+  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla', 'cybertruck', 'm8gte', 'rb22'];
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
   try { carLooks = JSON.parse(localStorage.getItem(LS_CARLOOK) || '{}') || {}; } catch (e) { carLooks = {}; }

@@ -276,6 +276,50 @@
         if (/^(wheel|tyre)$/.test(name) && o) { o.visible = false; return ''; }
         return '';
       }
+    }),
+    rb22: superCar('rb22', mediaURL('rb22.glb'), {
+      // 红牛 RB22（2026-12-30 新增）：用户给的 FBX（Assimp 转出、只有 UV 没有贴图），离线转成
+      // Y-up / 车头 +Z / 胎底 y=0 的整壳（12.5MB、24 个分件），自带四只轮子隐藏交程序轮。
+      // 没有原厂贴图，所以按分件给近似材质：深蓝漆面走 paint 槽可染色，其余碳纤/玻璃/灯组走共享材质。
+      // 前后轴 z=±1.701、前轮 x=0.775 / 后轮 x=0.736，胎径 0.354、后胎比前胎宽（0.414 / 0.359）。
+      fit: [0.775, 0.736, 1.701, -1.701], seat: { center: 'x', y: 0 },
+      ownArches: true,
+      mats: () => ({
+        // 源包没有贴图，共享槽不能用白模基色：carbon/trim 会被整片渲染成白色。按源 GLB 材质色给深色。
+        paint: superPhys(0x0b1a37, 0.24, 0.50, 0.04, 1.75, { clearcoat: 1 }),
+        carbon: superPhys(0x0a0c10, 0.42, 0.38, 0.08, 1.25, { clearcoat: 0.7 }),
+        trim: superPhys(0x14171d, 0.46, 0.32, 0.10, 1.05),
+        accent: superPhys(0xd71920, 0.30, 0.30, 0.05, 1.45, { clearcoat: 1 }),
+        glass: superGlassDark(),
+        tail: superLamp(0x2a0208, 0xff1a20, 1.70, 0.20, 0.26),
+        head: superLamp(0xeaf8ff, 0xc8ecff, 1.15, 0.12, 0.18),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.60, { clearcoat: 0 }),
+        screen: superLamp(0x05121a, 0x66e6ff, 1.05, 0.15, 0.22),
+        helmet: superPhys(0x11151f, 0.42, 0.28, 0.05, 1.50)
+      }),
+      shine: {
+        paint: [0.26, 0.14, 0.06, 0.045, 1.10, 0.75],
+        carbon: [0.40, 0.14, 0.08, 0.04, 1.25, 0.55],
+        trim: [0.46, 0.18, 0.10, 0.05, 1.05, 0.25],
+        accent: [0.28, 0.12, 0.06, 0.04, 1.30, 0.50],
+        chrome: [0.22, 0.08, 0.04, 0.02, 1.60, 0.30],
+        helmet: [0.30, 0.12, 0.06, 0.04, 1.30, 0.40]
+      },
+      dress: (name, mt, o) => {
+        // 模型自带四只轮子（胎侧 / 轮毂 / 刹车盘）全部隐藏，交给程序轮：要转、要反打、要接地
+        if (/sidewall|wheel_hub|^discs|tyre|tire|caliper/.test(name)) { if (o) o.visible = false; return ''; }
+        if (/^redbull_paint|mirror/.test(name)) return 'paint';
+        if (/^glass/.test(name)) return 'glass';
+        if (/^rear_light/.test(name)) return 'tail';
+        if (/kers_blue|clearled|gp21_LCD|lcd/.test(name)) return 'screen';
+        if (/^chrome/.test(name)) return 'chrome';
+        if (/^redbull_color/.test(name)) return 'accent';                      // 源材质为红牛红点缀件
+        if (/decals|^redbull_number|sw_decals/.test(name)) { if (o) o.visible = false; return ''; }  // 拉花层贴图缺失，实心画上去只会糊住车漆
+        if (/carbon|^redbull_detail/.test(name)) return 'carbon';
+        if (/generics|steeringwheel|gp21_cinture|black_s/.test(name)) return 'trim';
+        superEnv(mt, 1.25);
+        return '';
+      }
     })
   };
 

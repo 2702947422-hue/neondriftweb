@@ -128,8 +128,8 @@
     // 尾焰
     const boosting = race.state === 'race' && input.boost && c.boost > 0 && !c.boostLock;
     const firing = c.burstT > 0;
-    // 氮气见底（长下坡按住 SHIFT 把槽抽空）时不该"啪"一下全灭：
-    // 只要还按着 SHIFT，就留一簇低功率余焰 / 短尾焰，表示气还在烧、只是不够了
+    // 氮气见底（长下坡按住 氮气键 把槽抽空）时不该"啪"一下全灭：
+    // 只要还按着 氮气键，就留一簇低功率余焰 / 短尾焰，表示气还在烧、只是不够了
     const starving = race.state === 'race' && input.boost && c.boost <= 0.01 && !firing;
     for (let i = 0; i < boostFlames.length; i++) {
       const fl = boostFlames[i];
@@ -141,7 +141,7 @@
       fl.scale.set(s * 1.1, s * 1.1, 1);
     }
 
-    // 氮气喷射：起步弹射 / SHIFT 氮气 / 漂移喷射 都从车尾喷出（颜色取菜单选择）
+    // 氮气喷射：起步弹射 / 氮气键 氮气 / 漂移喷射 都从车尾喷出（颜色取菜单选择）
     const lk = c.launchT > 0 ? clamp(c.launchT / Math.max(0.01, c.launchDur), 0, 1) : 0;
     let nitroTarget = 0;
     if (lk > 0) nitroTarget = 0.42 + 0.58 * Math.sqrt(lk);

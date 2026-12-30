@@ -10,8 +10,8 @@
     { id: 'down',  name: '刹车 / 倒车',     def: ['KeyS', 'ArrowDown'] },
     { id: 'left',  name: '左转',            def: ['KeyA', 'ArrowLeft'] },
     { id: 'right', name: '右转',            def: ['KeyD', 'ArrowRight'] },
-    { id: 'hand',  name: '手刹漂移',        def: ['Space'] },
-    { id: 'boost', name: '氮气喷射',        def: ['ShiftLeft', 'ShiftRight'] },
+    { id: 'hand',  name: '手刹漂移',        def: ['ShiftLeft', 'ShiftRight'] },
+    { id: 'boost', name: '氮气喷射',        def: ['Space'] },
     { id: 'can',   name: '氮气桶 / 用道具', def: ['ControlLeft', 'ControlRight'] },
     { id: 'swap',  name: '换道具',          def: ['KeyQ'] }
   ];
