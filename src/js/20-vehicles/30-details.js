@@ -298,6 +298,7 @@
     cybertruck: { w: 0.34, noFront: true, noRear: true },   // 车模自带尾牌，不叠游戏牌照
     m8gte: { w: 0.30, noFront: true, noRear: true },        // M8 GTE：赛车不挂牌照
     rb22: { w: 0.30, noFront: true, noRear: true },        // RB22：F1 不挂牌照
+    koenigsegg: { w: 0.30, noFront: true, noRear: true },  // 柯尼塞格：高模自带车尾细节，不叠程序牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

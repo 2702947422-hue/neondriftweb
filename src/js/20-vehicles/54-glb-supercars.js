@@ -320,6 +320,48 @@
         superEnv(mt, 1.25);
         return '';
       }
+    }),
+    koenigsegg: superCar('koenigsegg', mediaURL('koenigsegg.glb'), {
+      // 柯尼塞格（2026-12-30 新增）：用户给的 255MB FBX（749 万顶点 / 250 万面，含大量重复面），
+      // 离线去重 + pyfqmr 减到 31 万面 / 9MB，Y-up、车头 +Z（源前灯在 -Z，已翻 Z）、胎底 y=0。
+      // 轮胎/刹车盘不导出，交统一程序轮。源包只有白漆/碳纤/玻璃等材质名，按材质槽映射，白漆可染色。
+      // 实测（车头为原 FBX +Z，已核对缩略图）：前 z=+1.284/x=.819/r=.330/宽 .311，
+      // 后 z=-1.386/x=.806/r=.346/宽 .326（后胎更宽更大）；车壳 2.19×1.06×4.59。
+      fit: [0.819, 0.806, 1.284, -1.386], seat: { center: 'x', y: 0 },
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xeef2f6, 0.22, 0.46, 0.04, 1.75, { clearcoat: 1 }),
+        carbon: superPhys(0x0a0c10, 0.40, 0.40, 0.08, 1.25, { clearcoat: 0.7 }),
+        trim: superPhys(0x14171d, 0.46, 0.34, 0.10, 1.05),
+        accent: superPhys(0xc79a3a, 0.32, 0.28, 0.06, 1.40, { clearcoat: 1 }),
+        glass: superGlassDark(),
+        tail: superLamp(0x2a0208, 0xff1a20, 1.70, 0.20, 0.26),
+        head: superLamp(0xeaf8ff, 0xc8ecff, 1.20, 0.12, 0.18),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.60, { clearcoat: 0 })
+      }),
+      shine: {
+        paint: [0.24, 0.13, 0.05, 0.04, 1.15, 0.80],
+        carbon: [0.40, 0.14, 0.08, 0.04, 1.25, 0.55],
+        trim: [0.46, 0.18, 0.10, 0.05, 1.05, 0.25],
+        accent: [0.28, 0.12, 0.06, 0.04, 1.35, 0.55],
+        chrome: [0.22, 0.08, 0.04, 0.02, 1.60, 0.30]
+      },
+      dress: (name, mt, o) => {
+        // 轮胎/刹车已在离线瘦身时删除，这里再兜底隐藏任何残留轮件
+        if (/tire|tyre|brake|disc|caliper|wheel_hub|sidewall/.test(name)) { if (o) o.visible = false; return ''; }
+        // 源模型材质名与实际位置相反（已按渲染核对）：HeadLight_Glass 那件在车尾（-Z），Lamp 那件在车头（+Z）
+        if (/headlight|headlamp|taillight/.test(name)) return 'tail';
+        if (/window|glass/.test(name)) return 'glass';
+        if (/lamp|tail|rear_light/.test(name)) return 'head';
+        if (/golden/.test(name)) return 'accent';                 // 金色碳纤饰件
+        if (/carbon/.test(name)) return 'carbon';
+        if (/chrome|brushed|silver/.test(name)) return 'chrome';
+        // 白漆车身：white / Matal_solid_paint_white / pearl / body / 大块 material_0
+        if (/white|paint|pearl|body|material_0/.test(name)) return 'paint';
+        if (/black|base|plastic|green|trim|matt|shiny/.test(name)) return 'trim';
+        superEnv(mt, 1.20);
+        return '';
+      }
     })
   };
 

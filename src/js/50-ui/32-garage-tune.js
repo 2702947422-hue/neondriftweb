@@ -8,6 +8,7 @@
     { hex: '#cf1622', name: '卫 红', only: ['p911'] }, { hex: '#d6111c', name: '罗 索 红', only: ['f80'] }, { hex: '#e61c24', name: '亮 法 拉 利 红', only: ['sf90'] }, { hex: '#cf1020', name: '概 念 标 志 红', only: ['tesla'] }, { hex: '#c9cdd2', name: '不 锈 钢 银', only: ['cybertruck'] },
  { hex: '#e9ebef', name: '原 厂 涂 装', only: ['m8gte'] },
     { hex: '#0b1a37', name: '红 牛 深 蓝', only: ['rb22'] },
+    { hex: '#eef2f6', name: '幽 灵 白', only: ['koenigsegg'] },
     { hex: '#eef1f5', name: '银 白' }, { hex: '#f6f1ff', name: '真 珠 白' },
     { hex: '#0f1114', name: '哑 光 黑' }, { hex: '#d6dbe2', name: '钢 灰' },
     { hex: '#2a2e35', name: '石 墨 灰' }, { hex: '#cc1620', name: '赛 红' },
@@ -56,7 +57,8 @@
     tesla: ['T E S L A   R O A D S T E R', '特斯拉 Roadster 是独立整壳高模', '车漆色只改车身漆面（碳纤空力件与黑色饰件保留）'],
     cybertruck: ['C Y B E R T R U C K', '特斯拉 Cybertruck 是独立整壳高模', '车漆色只改不锈钢车身板（黑色包围、玻璃与货斗内饰保留）'],
     m8gte: ['M 8   G T E', '宝马 M8 GTE 是原厂 M Motorsport 涂装整壳高模', '车身为固定原厂拉花，车漆色不参与染色；光泽、轮毂样式 / 色调 / 卡钳与氮气焰色仍可调整，改装按本车独立保存。'],
-    rb22: ['R B 2 2', '红牛 RB22 是独立 F1 整壳高模', '源模型不含原厂拉花贴图，默认红牛深蓝底漆；选任一款车漆色都会给车身漆面染色，碳纤空力件、玻璃与轮胎保持不变。']
+    rb22: ['R B 2 2', '红牛 RB22 是独立 F1 整壳高模', '源模型不含原厂拉花贴图，默认红牛深蓝底漆；选任一款车漆色都会给车身漆面染色，碳纤空力件、玻璃与轮胎保持不变。'],
+    koenigsegg: ['K O E N I G S E G G', '柯尼塞格是独立超跑整壳高模', '默认珍珠白车漆；选任一款车漆色都会给车身漆面染色，金色碳纤饰件、黑色空力件、玻璃与轮胎保持不变。']
   };
   function paintEvoTune() {
     const box = $('evoTuneBox');

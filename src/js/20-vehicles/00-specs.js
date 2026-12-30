@@ -143,6 +143,17 @@
       smokeX: 0.82, smokeBack: 1.50,
       camBack: -0.24, camHeight: -0.14, lookY: 0.70, menuRad: 11.9
     },
+    // 柯尼塞格（2026-12-30 新增）：FBX 离线去重减面转 GLB（Y-up、车头 +Z、胎底 y=0），
+    // 车壳 2.19×1.06×4.59。轮位由轮胎包围盒实测（车头为原 FBX +Z）：前 z=+1.284/x=.819/r=.330/宽 .311，
+    // 后 z=-1.386/x=.806/r=.346/宽 .326；四轮交给统一程序轮。
+    koenigsegg: {
+      wheelR: 0.346, wheelRF: 0.330, tireW: 0.326, tireWF: 0.311, rimR: 0.232,
+      track: 0.819, trackF: 0.819, trackR: 0.806, axleF: 1.284, axleR: -1.386, uniformWidth: false,
+      contactW: 3.8, contactL: 5.0, glowW: 5.0, glowL: 5.8, poolZ: 8.4,
+      flameX: 0.16, flameY: 0.30, flameZ: -2.18,
+      smokeX: 0.82, smokeBack: 1.42,
+      camBack: -0.18, camHeight: -0.10, lookY: 0.82, menuRad: 11.2
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -233,6 +244,8 @@
     m8gte: { acc: 1.21, top: 1.18, grip: 1.24, yaw: 1.10, stab: 1.41 },
     // RB22：2026 F1 规则下的红牛赛车，下压力与转向响应拉满，极速略低于 SF-26 的长尾设定
     rb22: { acc: 1.28, top: 1.23, grip: 1.27, yaw: 1.13, stab: 1.43 },
+    // 柯尼塞格：瑞典极限极速超跑，双涡轮 V8 后段极速拔尖，抓地/弯中响应略逊 F1
+    koenigsegg: { acc: 1.26, top: 1.25, grip: 1.21, yaw: 1.10, stab: 1.41 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },
