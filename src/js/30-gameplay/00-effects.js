@@ -74,6 +74,8 @@
     markGeo.setAttribute('aOpacity', markAttr);
     const markMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
+      // 贴地贴片在坡道上容易和路面共面闪烁：多边形偏移把胎痕往镜头方向抬一点
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       uniforms: { uMap: { value: makeSkidTexture() }, uTint: { value: new THREE.Color(0x090711) } },
       vertexShader: [
         'attribute float aOpacity;',
@@ -218,12 +220,52 @@
     smoke.geo.attributes.aSize.needsUpdate = true;
   }
 
+  // 胎痕朝向用的临时矩阵 / 向量，避免每段都 new
+  const skidM4 = new THREE.Matrix4();
+  function skidGroundAt(x, z) {
+    // 补段是沿位移插值出来的，不能统一用“当前车高”：坡道和坡顶处旧段会悬空或插进路面，
+    // 从高处看就像胎痕消失。每段按自己的 (x,z) 投影路面，取该点高度和纵向坡度。
+    const fallbackY = (carState.pos.y || 0) + 0.03;
+    if (typeof projectRoad !== 'function' || typeof samples === 'undefined') {
+      return { y: fallbackY, nx: 0, ny: 1, nz: 0, tx: 0, tz: 1 };
+    }
+    let hit = null;
+    try { hit = projectRoad({ x, z }, carState.idx || 0, carState.pos.y || 0); } catch (e) { hit = null; }
+    if (!hit || !isFinite(hit.y)) return { y: fallbackY, nx: 0, ny: 1, nz: 0, tx: 0, tz: 1 };
+    const a = samples[hit.i], b = samples[(hit.i + 1) % N_SAMPLES];
+    const grade = ((b.p.y || 0) - (a.p.y || 0)) / Math.max(0.001, hit.len);
+    let nx = -grade * hit.tx, ny = 1, nz = -grade * hit.tz;
+    const il = 1 / Math.hypot(nx, ny, nz);
+    return { y: hit.y + 0.03, nx: nx * il, ny: ny * il, nz: nz * il, tx: hit.tx, tz: hit.tz };
+  }
+
   function addSkidMark(x, z, ang, width, len, alpha) {
     if (!skid) return;
     const d = skid.userData;
     const dummy = d.dummy;
-    dummy.position.set(x, (carState.pos.y || 0) + 0.016, z);
-    dummy.rotation.set(0, ang, 0);
+    const g = skidGroundAt(x, z);
+    // 把胎痕长度方向（车头朝向）投影到坡面内，再用“路面法线 × 长度轴”得到宽度轴，
+    // 贴片整体贴坡，而不是水平一块板插到上坡路面里。
+    let zx = Math.sin(ang), zz = Math.cos(ang);
+    const hd = zx * g.nx + zz * g.nz;
+    zx -= g.nx * hd; zz -= g.nz * hd;
+    let zl = Math.hypot(zx, zz);
+    if (zl < 1e-4) { zx = g.tx || 0; zz = g.tz || 1; zl = Math.hypot(zx, zz); }
+    zx /= zl; zz /= zl;
+    const zy = -(g.nx * zx + g.nz * zz) / g.ny;   // 保证长度轴与法线垂直
+    const zl3 = Math.hypot(zx, zy, zz) || 1;
+    zx /= zl3; zz /= zl3;
+    const zyN = zy / zl3;
+    const xx = g.ny * zz - g.nz * zyN;
+    const xy = g.nz * zx - g.nx * zz;
+    const xz = g.nx * zyN - g.ny * zx;
+    skidM4.makeBasis(
+      new THREE.Vector3(xx, xy, xz),
+      new THREE.Vector3(g.nx, g.ny, g.nz),
+      new THREE.Vector3(zx, zyN, zz)
+    );
+    dummy.position.set(x, g.y, z);
+    dummy.quaternion.setFromRotationMatrix(skidM4);
     dummy.scale.set(width, 1, len);
     dummy.updateMatrix();
     d.idx = (d.idx + 1) % d.max;

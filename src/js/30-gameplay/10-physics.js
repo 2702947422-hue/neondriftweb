@@ -260,26 +260,38 @@
         c.pos.x = roadHit.x + (c.pos.x - roadHit.x) * pull;
         c.pos.z = roadHit.z + (c.pos.z - roadHit.z) * pull;
         const nx = roadHit.lx * sign, nz = roadHit.lz * sign;
+        const tx = roadHit.tx, tz = roadHit.tz;
         const vn = c.vel.x * nx + c.vel.z * nz;
+        // 玩家是否正主动往路中打方向：转向趋势（车头右向量 × 舵量）在内法线上的分量
+        const away = clamp(-(Math.cos(c.yaw) * nx - Math.sin(c.yaw) * nz) * c.steer, 0, 1);
         if (vn > 0) {
-          // 斜擦护栏：去掉向外分量，保留切向速度（至少留撞击速度的一半），车身顺势贴向切线
-          const tx = roadHit.tx, tz = roadHit.tz;
           const vt = c.vel.x * tx + c.vel.z * tz;
-          const fd = f.x * tx + f.z * tz;
-          const dirSign = Math.abs(vt) > 1.2 ? Math.sign(vt) : (fd >= 0 ? 1 : -1);
-          const spdNow = Math.hypot(c.vel.x, c.vel.z);
-          const keep = Math.min(Math.max(Math.abs(vt), spdNow * 0.62), 64) * Math.exp(-0.9 * dt);
-          c.vel.x = tx * dirSign * keep;
-          c.vel.z = tz * dirSign * keep;
-          const wantYaw = Math.atan2(tx * dirSign, tz * dirSign);
-          let dyaw = wantYaw - c.yaw;
-          dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-          if (spdNow > 3) {
-            // 立即偏一点车头 + 持续对齐，避免侧滑被抓地力磨成急停
-            c.yaw += clamp(dyaw, -0.16, 0.16);
-            c.yaw += dyaw * Math.min(1, dt * 5.5);
+          if (vn > 6) {
+            // 重撞护栏：去掉向外分量，保留切向速度（至少留撞击速度的一半），车身顺势贴向切线
+            const fd = f.x * tx + f.z * tz;
+            const dirSign = Math.abs(vt) > 1.2 ? Math.sign(vt) : (fd >= 0 ? 1 : -1);
+            const spdNow = Math.hypot(c.vel.x, c.vel.z);
+            const keep = Math.min(Math.max(Math.abs(vt), spdNow * 0.62), 64) * Math.exp(-0.9 * dt);
+            c.vel.x = tx * dirSign * keep;
+            c.vel.z = tz * dirSign * keep;
+            const wantYaw = Math.atan2(tx * dirSign, tz * dirSign);
+            let dyaw = wantYaw - c.yaw;
+            dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+            if (spdNow > 3 && away < 0.25) {
+              // 对齐只按 dt 给、且速率不超过玩家打舵；玩家自己往路中打方向时完全不抢，
+              // 否则贴墙持续接触时自动对齐会盖过转向，表现为黏在护栏上拐不出来。
+              c.yaw += dyaw * Math.min(1, dt * 4.5);
+            }
+            bump(clamp(vn / 46, 0.06, 0.3) * (shakyDrive ? 1 : 0.55));
+            wallPenalty(vn);
+          } else {
+            // 浅擦 / 贴着护栏走：只吸掉向外的法向速度，给一点向路中的回弹；
+            // 玩家主动往路中打方向时再帮一把脱离速度。切向速度和车头交给玩家。
+            const scrape = Math.exp(-0.35 * dt);
+            const pushIn = Math.min(3.2, 0.25 + vn * 0.35 + away * Math.min(2.2, Math.abs(vt) * 0.08));
+            c.vel.x = tx * vt * scrape - nx * pushIn;
+            c.vel.z = tz * vt * scrape - nz * pushIn;
           }
-          if (vn > 6) { bump(clamp(vn / 46, 0.06, 0.3) * (shakyDrive ? 1 : 0.55)); wallPenalty(vn); }
         }
       }
     } else {
