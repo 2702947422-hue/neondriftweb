@@ -169,7 +169,6 @@
       if (carState.launchT > 0 || carState.burstT > 0) wt -= 0.055;
       lamboWingPivot.rotation.x += (wt - lamboWingPivot.rotation.x) * Math.min(1, dt * 7);
     }
-    showNearGroup();
-    renderer.render(scene, camera);
+    renderMain();
   }
 

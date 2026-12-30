@@ -6,6 +6,7 @@
        · 天空、山影、倒影共用同一段着色器 lakeSky()，倒影和天空严格对应，不用把场景再渲染一遍；
        · 云、银河、山脊线、盐壳在启动时算成几张小贴图，之后每帧只推时间；
        · 整个场景只有 4 次绘制：天空、湖面、星星、光轨。
+     车手页的展示台（50-ui/22-showcase-stage.js）也搭在这片湖上：两块画布各建一份场景，贴图共用。
      ========================================================= */
   const STAGE_X = 5200, STAGE_Z = 5200;
   const MENU_T0 = 0.9;             // 进主页面时环绕走到哪了：决定第一眼看到湖的哪一侧
@@ -13,6 +14,9 @@
   const LAKE_SUN = new THREE.Vector3(-0.62, 0.045, -0.78).normalize();   // 和主光源同一个方位，车身受光面对着落日
   const LAKE_MOON = new THREE.Vector3(0.80, 0.335, 0.50).normalize();
   const LAKE_SKY_TOP = 0.62;       // 云图只存到这个高度（方向向量的 y），再往上镜头和倒影都看不到
+
+  let lakeTex = null;
+  const lakeTextures = () => lakeTex || (lakeTex = buildLakeTextures());
 
   function buildLakeTextures() {
     const TAU = Math.PI * 2;
@@ -205,6 +209,13 @@
       col = mix(col, mix(haze, near, 0.70 + 0.28 * smoothstep(0.0, 0.012, e)), 1.0 - smoothstep(rg.b - aw, rg.b + aw, e));
       return col;
     }
+    // 展示台台沿的灯：向着落日的一侧偏暖，背面偏冷，再有一道光绕着台沿跑
+    vec3 padGlow(vec2 q, float t) {
+      float k = 0.5 + 0.5 * dot(normalize(q + 1e-4), normalize(uSunDir.xz));
+      vec3 c = mix(mix(vec3(0.22, 0.86, 1.0), vec3(1.0, 0.30, 0.56), smoothstep(0.10, 0.62, k)), vec3(1.0, 0.62, 0.26), smoothstep(0.62, 1.0, k));
+      float run = fract(atan(q.y, q.x) * 0.15915494 - t * 0.085);
+      return c * (0.55 + 0.75 * pow(run, 7.0) * smoothstep(1.0, 0.95, run));
+    }
     // 暗部渐变很长，8 位色会出一圈圈色带，抖一下就平了
     vec3 dither(vec3 c) { return c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0; }
   `;
@@ -248,20 +259,19 @@
     return g;
   }
 
-  function buildMenuStage() {
-    if (stageGroup) return stageGroup;
-    const G = new THREE.Group();
-    G.position.set(STAGE_X, 0, STAGE_Z);
-    const T = buildLakeTextures();
-    const uTime = { value: 0 }, uPx = { value: 1 };
-    const skyU = { tRidge: { value: T.ridge }, tSky: { value: T.sky }, uSunDir: { value: LAKE_SUN }, uMoonDir: { value: LAKE_MOON }, uTime };
-    // 天空和星星只跟镜头的朝向走，不跟位置走，永远贴在最远处
-    const SKY_VERT = `
+  // 天空和星星只跟镜头的朝向走，不跟位置走，永远贴在最远处
+  const LAKE_SKY_VERT = `
       vec4 skyPos(vec3 p) {
-        vec4 q = projectionMatrix * vec4(mat3(viewMatrix) * p, 1.0);
+        vec4 q = projectionMatrix * vec4(mat3(viewMatrix) * mat3(modelMatrix) * p, 1.0);
         q.z = q.w * 0.99999;
         return q;
       }`;
+
+  // 造一片湖。湖心在 group 的原点，水面是 y = 0；转动 group 就能挑让镜头看到哪一段天。
+  function createLake() {
+    const G = new THREE.Group(), T = lakeTextures(), SKY_VERT = LAKE_SKY_VERT;
+    const uTime = { value: 0 }, uPx = { value: 1 }, uEye = { value: new THREE.Vector3() };
+    const skyU = { tRidge: { value: T.ridge }, tSky: { value: T.sky }, uSunDir: { value: LAKE_SUN }, uMoonDir: { value: LAKE_MOON }, uTime };
     const add = (o, order) => { o.frustumCulled = false; o.renderOrder = order; G.add(o); return o; };
 
     // 只要地平线以上的半个球：下半边反正会被湖面盖住，不白算一遍
@@ -277,15 +287,16 @@
     /* 湖面。不写深度：光轨的倒影画在水面以下，写了就会被挡掉 */
     const water = add(new THREE.Mesh(new THREE.CircleGeometry(2400, 64), new THREE.ShaderMaterial({
       depthWrite: false, fog: false,
-      uniforms: Object.assign({ tCrust: { value: T.crust }, uYaw: { value: new THREE.Vector2(0, 1) } }, skyU),
+      uniforms: Object.assign({ tCrust: { value: T.crust }, uEye, uCar: { value: new THREE.Vector3(0, 1, 0) }, uPad: { value: new THREE.Vector3(0, 0, 0) } }, skyU),
       vertexShader: `varying vec3 vP;
         void main() { vP = vec3(position.x, 0.0, -position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `${LAKE_SKY_GLSL}
-        uniform sampler2D tCrust; uniform vec2 uYaw;
+        uniform sampler2D tCrust; uniform vec3 uEye;
+        uniform vec3 uCar;                 // 停在湖心的车：xy 车头方向，z 有没有车
+        uniform vec3 uPad;                 // 湖面上的展示台：xy 圆心，z 半径（0 = 没有）
         varying vec3 vP;
         void main() {
-          vec3 eye = cameraPosition - vec3(${STAGE_X.toFixed(1)}, 0.0, ${STAGE_Z.toFixed(1)});
-          vec3 V = vP - eye;
+          vec3 V = vP - uEye;
           float dist = length(V); V /= dist;
           vec2 p = vP.xz;
 
@@ -310,18 +321,25 @@
           col += mix(vec3(0.010, 0.022, 0.036), vec3(0.050, 0.026, 0.040), kp) * ndv;
 
           // 车的倒影：反射光线碰到车身大小的椭球就变暗，边缘是软的
-          vec2 fw = uYaw, rt = vec2(uYaw.y, -uYaw.x);
+          vec2 fw = uCar.xy, rt = vec2(uCar.y, -uCar.x);
           vec3 ro = vec3(dot(p, rt), -0.60, dot(p, fw)) / vec3(1.16, 0.76, 2.72);
           vec3 rd = vec3(dot(R.xz, rt), R.y, dot(R.xz, fw)) / vec3(1.16, 0.76, 2.72);
           float along = max(-dot(ro, rd) / dot(rd, rd), 0.0);
-          col *= 1.0 - 0.86 * (1.0 - smoothstep(0.78, 1.06, length(ro + rd * along)));
-          col *= 1.0 - 0.55 * exp(-dot(ro.xz, ro.xz) * 1.1);         // 车底的接地暗影
+          col *= 1.0 - 0.86 * uCar.z * (1.0 - smoothstep(0.78, 1.06, length(ro + rd * along)));
+          col *= 1.0 - 0.55 * uCar.z * exp(-dot(ro.xz, ro.xz) * 1.1);         // 车底的接地暗影
 
           // 露出水面的盐：落日贴着地面扫过来，盐脊一面亮一面暗
           vec2 slope = (cr.gb - 0.5) * 2.0;
           float rake = clamp(0.42 - dot(slope, normalize(uSunDir.xz)) * 1.15, 0.0, 1.0);
           vec3 saltC = mix(vec3(0.165, 0.260, 0.380), vec3(0.38, 0.28, 0.40), k) * (0.55 + 0.45 * cr.r) + vec3(0.92, 0.44, 0.27) * rake * rake * (0.26 + 0.44 * k);
           col = mix(col, saltC, salt * 0.80);
+
+          // 展示台的台脚：贴边一圈暗影，外面是台沿灯落在水上的光
+          if (uPad.z > 0.0) {
+            float off = max(length(p - uPad.xy) - uPad.z, 0.0);
+            col *= 1.0 - 0.75 * exp(-off * 9.0);
+            col += padGlow(p - uPad.xy, uTime) * exp(-off * 2.6) * 0.34;
+          }
 
           // 湖的尽头化进天光
           col = mix(col, hazeOf(k), (1.0 - exp(-dist * 0.0011)) * 0.72);
@@ -383,15 +401,44 @@
         }`
     })), 1);
 
-    G.updateMatrixWorld(true);
-    G.userData.tick = () => {
-      uTime.value = nowSec();
-      uPx.value = renderer.domElement.height / 900;
-      water.material.uniforms.uYaw.value.set(Math.sin(carState.yaw), Math.cos(carState.yaw));
+    return {
+      group: G, skyU, uEye, tCrust: T.crust,
+      uCar: water.material.uniforms.uCar.value, uPad: water.material.uniforms.uPad.value,
+      // 每帧画之前调：cam 是要画它的镜头，height 是画布的像素高度（星星大小跟着走）
+      tick(cam, height) {
+        uTime.value = nowSec();
+        uPx.value = height / 900;
+        uEye.value.copy(cam.position);
+        G.worldToLocal(uEye.value);
+      }
     };
-    stageGroup = G;
-    THREE.Object3D.prototype.add.call(scene, G);
-    return G;
+  }
+
+  let menuLake = null;
+  function buildMenuStage() {
+    if (stageGroup) return;
+    menuLake = createLake();
+    stageGroup = menuLake.group;
+    stageGroup.position.set(STAGE_X, 0, STAGE_Z);
+    stageGroup.updateMatrixWorld(true);
+    THREE.Object3D.prototype.add.call(scene, stageGroup);
+  }
+
+  // 画主画布
+  const phoneMenu = matchMedia(PHONE_MQ);
+  let coveredFrames = 0;
+  function renderMain() {
+    const onMenu = menuScreenOn() && !GATING;
+    // 手机上菜单铺满全屏，底下的盐湖几乎看不见：隔很久更新一次就够，省电也给展示台让出性能
+    if (onMenu && phoneMenu.matches && coveredFrames++ % 30) return;
+    if (!onMenu) coveredFrames = 0;
+    showNearGroup();
+    // 主页面上湖心的车被卡片挡着，整车十几万面白画一遍；展示台里已经有这台车，这里只画湖
+    const hideCar = onMenu && carGroup && carGroup.visible;
+    menuLake.uCar.set(Math.sin(carState.yaw), Math.cos(carState.yaw), onMenu ? 0 : 1);
+    if (hideCar) carGroup.visible = false;
+    renderer.render(scene, camera);
+    if (hideCar) carGroup.visible = true;
   }
 
   // 盐湖和赛道相隔几千米，不可能同时入镜：镜头不在的那一组整组跳过，省掉几百个节点的遍历。
@@ -402,7 +449,7 @@
       if (stageGroup.visible !== atStage || !stageGroup.userData.shown) $('vignette').classList.toggle('lake', atStage);
       stageGroup.userData.shown = true;
       stageGroup.visible = atStage;
-      if (atStage) stageGroup.userData.tick();
+      if (atStage) menuLake.tick(camera, renderer.domElement.height);
     }
     if (worldGroup) worldGroup.visible = !atStage || worldGroup.userData.hasLights;
     if (window.__skyMesh) window.__skyMesh.visible = !atStage;     // 盐湖有自己的天空
