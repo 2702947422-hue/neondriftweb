@@ -116,7 +116,6 @@
       carHeadLight.target.updateMatrixWorld();
     }
     if (window.__skyMesh) window.__skyMesh.position.set(camera.position.x, roadY, camera.position.z);
-    if (stageGroup && stageGroup.userData.dust) stageGroup.userData.dust.rotation.y += dt * 0.018;
 
     achPopTick(dt);
     if (toastTimer > 0) {
@@ -170,7 +169,7 @@
       if (carState.launchT > 0 || carState.burstT > 0) wt -= 0.055;
       lamboWingPivot.rotation.x += (wt - lamboWingPivot.rotation.x) * Math.min(1, dt * 7);
     }
-    hideFarGroup();
+    showNearGroup();
     renderer.render(scene, camera);
   }
 
