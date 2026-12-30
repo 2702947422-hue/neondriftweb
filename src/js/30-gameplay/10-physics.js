@@ -291,6 +291,15 @@
             const pushIn = Math.min(3.2, 0.25 + vn * 0.35 + away * Math.min(2.2, Math.abs(vt) * 0.08));
             c.vel.x = tx * vt * scrape - nx * pushIn;
             c.vel.z = tz * vt * scrape - nz * pushIn;
+            // 车头还朝着墙时平缓摆正到切线，否则重撞之后只踩油门会一直顶着墙、几乎停住。
+            // 车头已经朝路中就不管；玩家往路中打方向时也不插手。
+            const noseOut = f.x * nx + f.z * nz;
+            if (noseOut > 0.02 && away < 0.25) {
+              const fd = f.x * tx + f.z * tz;
+              const dirSign = Math.abs(vt) > 1.2 && c.vLong > 0 ? Math.sign(vt) : (fd >= 0 ? 1 : -1);
+              const dyaw = Math.atan2(tx * dirSign, tz * dirSign) - c.yaw;
+              c.yaw += Math.atan2(Math.sin(dyaw), Math.cos(dyaw)) * Math.min(1, dt * 4.5);
+            }
           }
         }
       }
