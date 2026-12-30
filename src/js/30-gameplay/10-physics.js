@@ -11,11 +11,11 @@
   };
   // 漂移手感（离线用真实 stepCar 调过：按住 1.2 秒出弯保留约八成车速，侧滑角停在 35° 上下）
   const DRIFT = {
-    in: 13, out: 6.0,          // 抓地「松开 / 咬回」的快慢（每秒）。松手后留一小段余滑，车头不会被一把拽正
+    in: 13, out: 4.6,          // 抓地「松开 / 咬回」的快慢（每秒）。松手后留一小段余滑，车头不会被一把拽正
     soft: 0.50, max: 0.92,     // 侧滑角（弧度）到 soft 开始收，到 max 继续往里打也不再加大，不会转成打横
     yaw: 1.62, counter: 1.75,  // 往弯里打 / 反打的转向倍率：反打更灵，角度才收得住
     keep: 0.86,                // 侧滑磨掉的横向速度，有多少还给前进方向
-    drag: 0.12,                // 漂移本身的减速
+    drag: 0.22,                // 漂移本身的减速
     kickTime: 0.09, kickWin: 0.32   // 起手甩尾分多久给完；按下漂移键后多久内打方向都算数
   };
 
@@ -94,7 +94,11 @@
     if (slide > 0.01) {
       const ang = Math.atan2(c.vLat, Math.max(4, c.vLong));
       const into = -Math.sign(ang) * c.steer > 0 || Math.abs(ang) < 0.05;
-      const over = smoothstep((Math.abs(ang) - DRIFT.soft) / (DRIFT.max - DRIFT.soft));
+      // 侧滑角天花板随车速收：十几 m/s 甩到 35° 是真打横了，只有高速才给到大角度
+      const vK = clamp(Math.abs(c.vLong) / 34, 0, 1);
+      const softA = DRIFT.soft * (0.64 + 0.36 * vK);
+      const maxA = DRIFT.max * (0.60 + 0.40 * vK);
+      const over = smoothstep((Math.abs(ang) - softA) / (maxA - softA));
       yawRate *= lerp(1, into ? DRIFT.yaw * (1 - over) : DRIFT.counter, slide);
     }
     if (!racing) yawRate *= 0.2;
@@ -147,8 +151,10 @@
 
     let accel = 0;
     if (racing && input.up) {
-      accel += (PHYS.engine * perf.acc) * (1 - clamp(vLong / topMax, 0, 1)) + 4 * perf.acc;
-      if (boosting) accel += PHYS.boostAccel * perf.acc;
+      // 后轮已经滑开就吃不上劲：漂移时油门打折，车不会一边横着走一边越滑越快
+      const drive = 1 - 0.45 * slide;
+      accel += ((PHYS.engine * perf.acc) * (1 - clamp(vLong / topMax, 0, 1)) + 4 * perf.acc) * drive;
+      if (boosting) accel += PHYS.boostAccel * perf.acc * drive;
     } else if (racing && input.down) {
       accel -= vLong > 0.3 ? PHYS.brake : PHYS.reverse;
     }
