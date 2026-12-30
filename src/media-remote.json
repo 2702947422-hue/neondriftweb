@@ -11,5 +11,13 @@
   "p1_v2.glb": { "size": 10526124, "md5": "4bd889fe7598785e074fc70bafd9556f" },
   "f80.glb": { "size": 15919256, "md5": "6d0b4ce9376b1372b1dddd5c1d5a2957" },
   "p911.glb": { "size": 11209856, "md5": "b83b056432080989dfedb27b115bb2ad" },
-  "sf90.glb": { "size": 8242732, "md5": "6eadb1d6df5b1ffb68dd2219b14d1035" }
+  "sf90.glb": { "size": 8242732, "md5": "6eadb1d6df5b1ffb68dd2219b14d1035" },
+  "music/bgm1.m4a": { "size": 2922358, "md5": "a23f2a5c37c743cd9857eb8f59d73186" },
+  "music/bgm2.m4a": { "size": 4375932, "md5": "11f57590ff936c616aec9bcb8a7d98d8" },
+  "music/bgm3.m4a": { "size": 5518560, "md5": "88742905a6b41404c6ccfa87be7ace61" },
+  "music/bgm4.m4a": { "size": 3853055, "md5": "85766cf8635bee6492855d59e337cd1a" },
+  "music/bgm5.m4a": { "size": 3662505, "md5": "454033a4d1ca6e263b652cec50f776f0" },
+  "music/bgm6.m4a": { "size": 3617434, "md5": "66e3f3f51fb07da630ce1f39ee77c2dc" },
+  "music/bgm7.m4a": { "size": 3593796, "md5": "7fbd4d7b6446215395624578d0c7456d" },
+  "music/bgm8.m4a": { "size": 3772887, "md5": "b21d53ed767e4b4c810bbb12bb8ff4d4" }
 }

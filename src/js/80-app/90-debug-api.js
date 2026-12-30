@@ -46,7 +46,7 @@
     applyF488Paint, loadF488GLB,
     evoHd: () => ({ ready: !!EVO_GLB.ready, failed: !!EVO_GLB.failed, url: EVO_GLB.url }),
     superCars: SUPER_CARS,
-    menuBgm: MenuBGM, sfx: Sfx, engine: EngineVoice, engines: ENGINES, surf: Surf, sfxCtx: () => Sfx.ctx, getScene: () => scene,
+    menuBgm: MenuBGM, bgmList: BGM_LIST, bgmCfg: BgmCfg, sfx: Sfx, engine: EngineVoice, engines: ENGINES, surf: Surf, sfxCtx: () => Sfx.ctx, getScene: () => scene,
     burstCfg: BurstCfg,
     nitroCan: NitroCan,
     show: () => ({ fov: showCam ? showCam.fov : -1, asp: showCam ? showCam.aspect : -1, car: !!showCar, fig: !!showFig, pos: showCam ? [ +showCam.position.x.toFixed(2), +showCam.position.y.toFixed(2), +showCam.position.z.toFixed(2) ] : null }),

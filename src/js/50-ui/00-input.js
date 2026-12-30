@@ -8,7 +8,7 @@
      - 比赛中误碰修饰键时，能拦的组合（收藏、保存、全选、后退……）拦下来，方向和油门照常生效
      - 菜单里不拦任何组合键，也不把它们当成游戏按键；刷新、开发者工具始终放行 */
   const PAGE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];     // 会带着页面滚动的键
-  const GUARD_KEYS = ['KeyC', 'KeyL', 'KeyK', 'KeyM', 'KeyH'];
+  const GUARD_KEYS = ['KeyC', 'KeyL', 'KeyK', 'KeyM', 'KeyH', 'KeyB', 'KeyN'];
   const onTrack = () => race.state === 'race' || race.state === 'countdown';
   function releaseDriveKeys() {
     input.up = input.down = input.left = input.right = input.hand = input.boost = false;
@@ -76,6 +76,7 @@
         case 'KeyC': if (!e.repeat) cycleCamView(); break;
         case 'KeyM': Sfx.toggle(); break;
         case 'KeyK': { const on = Music.toggleMusic(); toast(on ? '音乐 开' : '音乐 关'); break; }
+        case 'KeyN': case 'KeyB': if (!e.repeat) MenuBGM.skip(e.code === 'KeyN' ? 1 : -1); break;
         case 'KeyL': { setHeadlights(!headOn); toast(headOn ? '车灯 开' : '车灯 关'); break; }
         case 'KeyH': {
           if (e.repeat) break;

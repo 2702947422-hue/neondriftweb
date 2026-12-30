@@ -221,170 +221,208 @@
     }
   };
 
-  /* ------- 主菜单独立 BGM：英文说唱 R&B 独立音轨（与赛道程序化音乐互斥） ------- */
-  // 主菜单音轨：随页面一起发布的同源静态文件（原来的外链 mp4 跨域请求会被 Chrome ORB 拦掉，
-  // net::ERR_BLOCKED_BY_ORB → 主页面彻底没声，这就是主页背景音乐不响的根因）。
-  // 线上入口路径是 /app/app_xxx（没有扩展名，也不是目录），相对路径会算错，这里按目录算法拼。
-  function menuBgmUrl(name) {
-    const p = (location.pathname || '/');
-    const dir = /\.[a-z0-9]+$/i.test(p) ? p.replace(/[^\/]*$/, '') : p.replace(/\/?$/, '/');
-    return dir + name + mediaVersion(name);
-  }
-  // 主菜单三首曲子轮播：播完一首接下一首，播到末尾再回到第一首
-  // 音轨统一按「背景歌曲N」命名，方便以后替换/增删：
-  //   背景歌曲1 = 128 BPM 说唱 R&B 原曲（808 + 四拍鼓、男声英文 rap + 女声 R&B 副歌、鼓组 drop），120 秒
-  //   背景歌曲2 = 84 BPM 慵懒 soulful R&B，180 秒
-  //   背景歌曲3 = 90 BPM boom-bap，227 秒
-  // 三首都进轮播；想临时停某首，直接把它的文件名从下面数组里删掉即可
-  // 线上文件名用 ASCII（bgm1/bgm2）：对象存储对中文名对象上传会失败，本地文件仍叫「背景歌曲N.m4a」
-  const MENU_BGM_LIST = [menuBgmUrl('bgm1.m4a'), menuBgmUrl('bgm2.m4a'), menuBgmUrl('bgm3.m4a')];
-  const MENU_BGM_SRC = MENU_BGM_LIST[0];
+  /* ------- 背景歌曲：从 OSS 的 music/ 目录边下边播，菜单和比赛共用一个播放器 ------- */
+  // 加歌：文件传到 OSS 的 music/，本地放一份进项目的 music/，执行 python tools/bgm/render.py --list 登记，再在这里加一行。
+  const MUSIC_BASE = 'https://dirtrally.wuxianhuanjing.com/';
+  const musicURL = (name) => MUSIC_BASE + name + mediaVersion(name);
+  const BGM_LIST = [
+    { id: 'bgm1', name: '街区夜话', style: '说唱 R&B', url: musicURL('music/bgm1.m4a') },
+    { id: 'bgm2', name: '慢热', style: '灵魂 R&B', url: musicURL('music/bgm2.m4a') },
+    { id: 'bgm3', name: '老派节拍', style: '嘻哈', url: musicURL('music/bgm3.m4a') },
+    { id: 'bgm4', name: '霓虹公路', style: '合成器浪潮', url: musicURL('music/bgm4.m4a') },
+    { id: 'bgm5', name: '午夜高架', style: '漂移放克', url: musicURL('music/bgm5.m4a') },
+    { id: 'bgm6', name: '破晓弯道', style: '鼓打贝斯', url: musicURL('music/bgm6.m4a') },
+    { id: 'bgm7', name: '海岸落日', style: '浩室放克', url: musicURL('music/bgm7.m4a') },
+    { id: 'bgm8', name: '燃烧山道', style: '欧陆节拍', url: musicURL('music/bgm8.m4a') }
+  ];
+  const LS_BGM = 'neondrift.bgm.v1';
+  const BgmCfg = {
+    song: BGM_LIST[0].id,
+    loop: 'list',            // list 列表循环 | one 单曲循环
+    race: 'map',             // 比赛中放什么：map 地图配乐 | list 背景歌曲
+    load() {
+      try {
+        const o = JSON.parse(localStorage.getItem(LS_BGM) || '{}') || {};
+        if (BGM_LIST.some((s) => s.id === o.song)) this.song = o.song;
+        if (o.loop === 'one') this.loop = 'one';
+        if (o.race === 'list') this.race = 'list';
+      } catch (e) {}
+    },
+    save() { try { localStorage.setItem(LS_BGM, JSON.stringify({ song: this.song, loop: this.loop, race: this.race })); } catch (e) {} }
+  };
+  BgmCfg.load();
+
+  const BGM_START_SEC = 3;                         // 起播前先攒几秒，刚开头不容易断
+  const BGM_RESUME_SEC = 10;                       // 断流暂停后，攒够这么多秒再接着放，免得放一下停一下
+  const BGM_RETRY_MS = [6000, 10000, 20000, 30000]; // 一直没有新数据时，隔多久重新连接
+  const BGM_ERROR_MS = [1000, 3000, 6000, 15000, 30000]; // 服务器报错时先快速重试：CDN 回源偶尔失败一下，再取就好
   const MenuBGM = {
-    el: null, tried: false, triedAt: 0, failed: false, ok: false, born: 0, idx: 0, bad: {},
-    blobTried: false, blobBusy: false, strikes: 0,
-    // 独立音轨是否真的能出声：解码/源出错，或 5 秒内都没拿到可播数据，都算不可用
-    owns() { return !this.failed; },
-    // 加载看门狗：一直拿不到可播数据就先改用 blob 加载（绕开服务器把 m4a 报成 audio/mpeg 的 MIME 问题），
-    // 还不行就判定这条独立音轨不可用，让程序化 BGM 接管——绝不再出现「两条音轨都不响」的静音
-    watchdog() {
-      const a = this.el;
-      if (!a) return;
-      // 有可播数据就算可用：不依赖 canplay/loadeddata 是否被派发（某些环境这两个事件不触发）
-      if (a.readyState >= 3) this.ok = true;
-      if (this.ok) { this.failed = false; return; }
-      if (this.failed) return;
-      // play() 挂起超过 3 秒还停着：把启动权让出来，下一帧重新尝试
-      if (this.tried && a.paused && performance.now() - (this.triedAt || 0) > 3000) this.tried = false;
-      if (!this.born) return;
-      if (this.blobBusy) { this.born = performance.now(); return; }   // 还在取文件，别急着判失败
-      const waited = performance.now() - this.born;
-      if (!this.blobTried) {
-        if (waited > 1500) this.tryBlob();
-        return;
-      }
-      if (waited > 12000) {
-        // 这首实在放不出来：先换下一首；连着两首都放不出，就判定整条独立音轨不可用
-        this.bad[this.idx] = true;
-        this.strikes = (this.strikes || 0) + 1;
-        const alive = MENU_BGM_LIST.filter((u, i) => !this.bad[i]);
-        if (this.strikes >= 2 || !alive.length) { this.failed = true; return; }
-        this.step(1, true);
-      }
-    },
-    tryBlob() {
-      if (this.blobTried || this.blobBusy) return;
-      const a = this.el; if (!a) return;
-      this.blobTried = true; this.blobBusy = true;
-      const url = this.srcAt();
-      fetch(url, { cache: 'force-cache' })
-        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('http ' + r.status))))
-        .then((b) => {
-          const blob = new Blob([b], { type: 'audio/mp4' });
-          if (this.blobUrl) { try { URL.revokeObjectURL(this.blobUrl); } catch (e) {} }
-          this.blobUrl = URL.createObjectURL(blob);
-          a.src = this.blobUrl;
-          a.load();
-          this.born = performance.now();
-          this.blobBusy = false;
-          this.tried = false;
-        })
-        .catch(() => {
-          this.blobBusy = false;
-          // 取不到二进制（极端网络/权限）：退回让浏览器直连原始地址再试一次
-          const a2 = this.el; if (!a2) return;
-          try { a2.src = url; a2.load(); this.born = performance.now(); this.tried = false; } catch (e) {}
-        });
-    },
+    el: null, idx: Math.max(0, BGM_LIST.findIndex((s) => s.id === BgmCfg.song)),
+    missing: {},             // OSS 上确实没有的歌，切歌时跳过
+    failed: false,           // 一首都没有：改放程序生成的配乐
+    want: false, playing: false, starting: false,
+    hold: false,             // 网络跟不上，已暂停，等缓冲
+    pos: 0, end: 0, dataAt: 0, tries: 0, errAt: 0, token: 0, onChange: null,
+
+    song() { return BGM_LIST[this.idx]; },
+    // 现在归不归它出声：菜单里总是，比赛里看设置
+    takes(inMenu) { return !this.failed && (inMenu || BgmCfg.race === 'list'); },
+    changed() { if (this.onChange) this.onChange(); },
+
     mount() {
       if (this.el) return this.el;
-      // 这条主菜单音轨其实是 mp4 容器（元数据 video/mp4），用 <audio> 跨域加载会被 Chrome 的
-      // ORB（opaque response blocking）直接拦掉：net::ERR_BLOCKED_BY_ORB → 主页没声。
-      // 改用一个不可见的 <video> 播同一条音轨，video/mp4 与元素类型匹配，不再被拦。
+      // 用 <audio> 直接播网址，不走 fetch：CDN 缓存过的文件不带跨域头，fetch 取不到
       const a = document.createElement('audio');
       a.id = 'menuBgm';
-      a.loop = false;          // 三首轮播：单曲不循环，靠 ended 切下一首
       a.preload = 'auto';
       a.volume = 0;
-      a.muted = false;
-      a.setAttribute('playsinline', '');
-      a.setAttribute('disablepictureinpicture', '');
-      a.setAttribute('aria-hidden', 'true');
-      a.tabIndex = -1;
-      a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
-      a.addEventListener('error', () => {
-        // 切 src / load() 打断上一次加载时会派发一次空 error，不能算这首歌失败
-        if (!a.error) return;
-        if (performance.now() - this.born < 900) return;
-        this.bad[this.idx] = true;
-        this.ok = false;
-        const alive = MENU_BGM_LIST.filter((u, i) => !this.bad[i]);
-        if (!alive.length) { this.failed = true; return; }   // 全挂了才放弃独立音轨
-        this.step(1, true);
-      });
-      a.addEventListener('ended', () => { this.step(1, true); });
-      a.addEventListener('canplay', () => { this.ok = true; });
-      a.addEventListener('loadeddata', () => { this.ok = true; });
-      this.born = performance.now();
-      document.addEventListener('pointerdown', () => { this.tried = false; }, { passive: true });
-      document.addEventListener('keydown', () => { this.tried = false; });
+      a.addEventListener('ended', () => { if (BgmCfg.loop === 'one') { this.playing = false; this.pos = 0; a.currentTime = 0; } else this.step(1); });
+      a.addEventListener('waiting', () => this.starve());
+      a.addEventListener('playing', () => { this.playing = true; this.tries = 0; this.changed(); });
+      a.addEventListener('loadedmetadata', () => { if (this.pos > 0.5) a.currentTime = this.pos; });
+      a.addEventListener('error', () => this.fault());
+      // 切到后台时主循环会停，缓冲够没够得靠这几个事件来看
+      for (const t of ['progress', 'canplay', 'canplaythrough']) a.addEventListener(t, () => this.check());
+      window.addEventListener('online', () => { if (this.hold || this.errAt) this.reconnect(); });
+      const retry = () => { this.starting = false; };   // 浏览器要等第一次点击才准出声
+      document.addEventListener('pointerdown', retry, { passive: true });
+      document.addEventListener('keydown', retry);
       document.body.appendChild(a);
       this.el = a;
-      // 主动走一次 blob 加载：服务器把 M4A 报成 audio/mpeg，Chrome/Safari 都会因此拒绝解码，
-      // 这条路径失败时 tryBlob 会自动退回上面的直连地址
-      this.tryBlob();
+      this.load(this.idx);
       return a;
     },
-    srcAt() { return MENU_BGM_LIST[this.idx] || MENU_BGM_LIST[0]; },
-    // 切到下一首（跳过加载失败的曲子），autoPlay 用于接续播放
-    step(dir, autoPlay) {
-      const a = this.el; if (!a) return;
-      const n = MENU_BGM_LIST.length;
-      let hit = -1;
+    load(i, pos) {
+      const a = this.mount();
+      this.token++;
+      this.idx = i;
+      this.pos = pos || 0;
+      this.end = 0; this.errAt = 0;
+      this.dataAt = performance.now();
+      this.playing = this.starting = false;
+      if (!pos) { this.hold = false; this.tries = 0; }
+      a.src = this.song().url;
+      a.load();
+      this.changed();
+    },
+    // 换歌，跳过 OSS 上没有的
+    step(dir) {
+      const n = BGM_LIST.length;
       for (let k = 1; k <= n; k++) {
-        const i = ((this.idx + k * (dir || 1)) % n + n) % n;
-        if (this.bad[i]) continue;
-        hit = i; break;
+        const i = (this.idx + k * dir + n * n) % n;
+        if (!this.missing[BGM_LIST[i].id]) { this.pick(i); return; }
       }
-      if (hit < 0) { this.failed = true; return; }
-      this.idx = hit;
-      this.blobTried = false; this.blobBusy = false;
-      this.born = performance.now();
-      this.tryBlob();
-      // 只有确实在出声时才自动接续；否则把启动权交回 tick（回到菜单时再播）
-      if (autoPlay && a.volume > 0.004) {
-        this.tried = true;
-        const p = a.play();
-        if (p && p.catch) p.catch(() => { this.tried = false; });
-      } else {
-        this.tried = false;
+      this.failed = true;
+      this.changed();
+    },
+    pick(i) {
+      BgmCfg.song = BGM_LIST[i].id;
+      BgmCfg.save();
+      this.load(i);
+      this.start();
+    },
+    // 从当前位置往后已经缓冲了多少秒
+    ahead() {
+      const a = this.el, b = a.buffered, t = a.currentTime;
+      for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.3 && b.end(i) >= t) return b.end(i) - t;
+      return 0;
+    },
+    // 缓冲够不够起播：攒够 sec 秒，或者已经到结尾，或者浏览器自己觉得够了、不再往下取
+    enough(sec) {
+      const a = this.el, ahead = this.ahead();
+      return !a.seeking && a.readyState >= 3 &&
+        (ahead >= sec || (a.readyState === 4 && a.networkState === 1) || (a.duration > 0 && a.currentTime + ahead >= a.duration - 0.5));
+    },
+    // 正放着断流了：主动暂停，记下位置
+    starve() {
+      const a = this.el;
+      if (!this.playing || !this.want || a.seeking || a.ended) return;
+      this.pos = a.currentTime;
+      this.hold = true;
+      this.playing = false;
+      this.dataAt = performance.now();
+      a.pause();
+      this.changed();
+    },
+    // 每帧和每次有新数据时看一眼：缓冲够了就接着放，太久没数据就重连
+    check() {
+      const a = this.el, now = performance.now();
+      if (!a || this.failed) return;
+      const ahead = this.ahead(), end = a.currentTime + ahead;
+      if (Math.abs(end - this.end) > 0.05) { this.end = end; this.dataAt = now; }
+      if (this.hold && !this.errAt && this.enough(BGM_RESUME_SEC)) {
+        this.hold = false;
+        this.changed();
       }
+      const stuck = this.errAt || (this.want && !this.playing && a.readyState < 3) || this.hold;
+      const waits = this.errAt ? BGM_ERROR_MS : BGM_RETRY_MS;
+      if (stuck && now - (this.errAt || this.dataAt) > waits[Math.min(this.tries, waits.length - 1)]) {
+        this.tries++;
+        this.reconnect();
+      } else if (this.want && !this.playing) this.start();
+    },
+    reconnect() {
+      const at = this.playing ? this.el.currentTime : this.pos;
+      this.hold = true;
+      this.load(this.idx, at || 0.01);
+    },
+    // 加载出错：文件不存在就换下一首；其余都当网络问题，留在这首等恢复
+    fault() {
+      const a = this.el;
+      if (!a.error) return;
+      if (this.playing) this.pos = a.currentTime;
+      this.playing = false;
+      this.hold = true;
+      this.errAt = performance.now();
+      this.changed();
+      const token = this.token;
+      fetch(this.song().url, { method: 'HEAD', cache: 'no-store' }).then((r) => {
+        if (token !== this.token || (r.status !== 404 && r.status !== 403)) return;
+        this.missing[this.song().id] = true;
+        this.step(1);
+      }).catch(() => {});
     },
     start() {
-      const a = this.mount();
-      if (!a.paused || this.tried) return;
-      this.tried = true;
-      this.triedAt = performance.now();
-      const p = a.play();
-      if (p && p.catch) p.catch(() => {});
+      const a = this.el;
+      if (!a || !this.want || this.hold || this.starting || !a.paused || !this.enough(BGM_START_SEC)) return;
+      this.starting = true;
+      const token = this.token, p = a.play();
+      // 还没有点过页面时浏览器会拒绝，等下一次点击再试
+      if (p && p.then) p.then(() => { if (token === this.token) this.starting = false; }, (e) => { if (token === this.token && e.name !== 'NotAllowedError') this.starting = false; });
     },
     tick(menuOn, dt) {
       const a = this.mount();
-      this.watchdog();
-      const want = menuOn && Music.on && this.owns() && AudioCfg.music > 0.001;
-      // 离开主菜单（开赛 / 暂停）立刻掐断这条音轨：以前是慢慢淡到 0 再暂停，
-      // 开赛头半秒会和赛道 BGM 叠在一起，听起来就是两首曲子打架
-      if (!want) {
+      this.want = Music.on && !Sfx.muted && AudioCfg.music > 0.001 && this.takes(menuOn);
+      // 不归它放时立刻掐断，不能和地图配乐叠在一起
+      if (!this.want) {
         if (a.volume !== 0) a.volume = 0;
-        if (!a.paused) { try { a.pause(); } catch (e) {} }
-        this.tried = false;
+        if (!a.paused) { this.pos = a.currentTime; a.pause(); }
+        if (this.playing) { this.playing = false; this.changed(); }
         return;
       }
-      const target = Math.min(1, AudioCfg.music * 0.82);
+      if (this.playing && a.readyState < 3) this.starve();
+      this.check();
+      const target = Math.min(1, AudioCfg.music * (menuOn ? 0.82 : 0.32));   // 比赛中和引擎声差不多响，不盖过它
       const d = typeof dt === 'number' ? Math.max(0, Math.min(0.05, dt)) : 0.016;
-      a.volume += (target - a.volume) * Math.min(1, d * 3.2);
-      if (Math.abs(a.volume - target) < 0.004) a.volume = target;
-      this.start();
-    }
+      a.volume = Math.abs(target - a.volume) < 0.004 ? target : a.volume + (target - a.volume) * Math.min(1, d * 3.2);
+    },
+    // 手动切歌（按键和界面按钮）。比赛里正放地图配乐时，切歌就等于改放背景歌曲
+    skip(dir) {
+      const a = this.mount(), inMenu = $('menu').classList.contains('on');
+      if (this.failed) { toast('背景歌曲暂时放不了'); return; }
+      if (!Music.on) Music.on = true;
+      if (!inMenu && BgmCfg.race === 'map') { this.setRace('list'); if (dir > 0) { this.start(); toast('♪ ' + this.song().name); return; } }
+      a.volume = 0;
+      this.step(dir);
+      toast('♪ ' + this.song().name);
+    },
+    choose(i) {
+      if (this.missing[BGM_LIST[i].id]) { toast('这首歌暂时放不了'); return; }
+      if (!Music.on) Music.on = true;
+      if (i !== this.idx || !this.playing) { this.mount().volume = 0; this.pick(i); }
+    },
+    setRace(v) { BgmCfg.race = v; BgmCfg.save(); this.changed(); },
+    setLoop(v) { BgmCfg.loop = v; BgmCfg.save(); this.changed(); }
   };
 
   /* ------- 山风 + 虫鸣：程序化生成，只在秋名山和夜樱山播放 ------- */
@@ -450,11 +488,11 @@
   };
 
   const Music = {
-    ctx: null, out: null, track: null, prof: null, bpm: 100, on: true, menuMode: false,
+    ctx: null, out: null, track: null, prof: null, bpm: 100, on: true, yielded: false,
     nextT: 0, step: 0, level: 0.14, switchAt: 0, volume: 1,
-    // 目标增益 = 曲目基准电平 × 用户音乐音量（关闭时静音）；主菜单交给 MenuBGM 播放
+    // 目标增益 = 曲目基准电平 × 用户音乐音量（关闭时静音）；正在放背景歌曲时让出来
     target() {
-      if (this.menuMode && !MenuBGM.failed) return 0.0001;
+      if (this.yielded) return 0.0001;
       return this.on ? this.level * this.volume : 0.0001;
     },
     applyGain(tc, smooth) {
@@ -505,17 +543,16 @@
       if (!Sfx.ready) return;
       this.init();
       if (!this.ctx) return;
-      // 主菜单优先交给 MenuBGM 独立音轨；它不可用（源失效/被拦/迟迟无数据）时回落到程序化菜单曲，
-      // 避免主页面整片静音（原来这里直接 return，程序化曲目不再排程 → 主页没声）。
+      // 背景歌曲（MenuBGM）和程序生成的配乐只响一个；歌一首都拿不到时，菜单也由程序配乐顶上，不会整片静音
       const inMenu = document.getElementById('menu').classList.contains('on');
-      const bgmOwns = inMenu && MenuBGM.owns();
-      if (inMenu !== this.menuMode) {
-        this.menuMode = inMenu;
-        this.applyGain(null, 0.35);
+      const songs = MenuBGM.takes(inMenu);
+      if (songs !== this.yielded) {
+        this.yielded = songs;
+        this.applyGain(null, songs ? 0.05 : 0.35);
       }
       Surf.tick(!inMenu && carState.track === "coast");
       Breeze.tick(!inMenu && (carState.track === "akina" || carState.track === "akina2"));
-      if (bgmOwns) { this.setTrack(carState.track); return; }
+      if (songs) { this.setTrack(carState.track); return; }
       this.setTrack(inMenu ? 'menu' : carState.track);
       const ctx = this.ctx;
       const dt16 = 60 / this.bpm / 4;

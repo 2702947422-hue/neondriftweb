@@ -154,3 +154,29 @@
   .msg.fail span{background:rgba(255,80,90,.2);}
   .msg button{font:inherit;font-size:11px;padding:0;border:0;background:none;color:#ffaaaa;text-decoration:underline;cursor:pointer;}
   .dmconv:focus-visible,.dmbar button:focus-visible,.hfbox button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;}
+
+  /* ================= 背景歌曲：设置页和暂停页共用的切歌条、歌单 ================= */
+  .bgmbar{display:flex;align-items:center;gap:10px;max-width:520px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
+  .bgmbar>div{flex:1;min-width:0;text-align:center;}
+  .bgmbar b,.bgmbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em;}
+  .bgmbar b{font-size:15px;color:#fff;}
+  .bgmbar span{margin-top:2px;font-size:12px;color:rgba(255,255,255,.66);}
+  .bgmbar span.wait{color:#ffd58a;}
+  .bgmbar button{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;color:#dff6ff;background:rgba(93,243,255,.12);cursor:pointer;}
+  .bgmbar button:hover{background:rgba(93,243,255,.24);}
+  .bgmbar svg{width:20px;height:20px;}
+  .bgmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:520px;margin-top:10px;}
+  .bgmlist button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:38px;padding:8px 12px;border-radius:11px;font:inherit;text-align:left;
+    color:rgba(255,255,255,.84);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;}
+  .bgmlist button:hover{background:rgba(255,255,255,.09);}
+  .bgmlist button.on{color:#fff;background:rgba(93,243,255,.14);border-color:rgba(93,243,255,.5);}
+  .bgmlist b{font-size:13px;font-weight:600;white-space:nowrap;}
+  .bgmlist span{font-size:12px;color:rgba(255,255,255,.62);white-space:nowrap;}
+  .bgmbar button:focus-visible,.bgmlist button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  #bgmChip b{font-weight:inherit;}
+  #pause .bgmbar{margin-bottom:8px;}
+  .pbgm{display:flex;gap:6px;}
+  .pbgm .hlbtn{padding:4px 12px;font-size:12px;letter-spacing:.02em;font-style:normal;white-space:nowrap;}
+  @media (max-width:640px){#menu .bgmbar,.bgmlist{margin-right:16px;}}
+  /* 手机顶栏放不下歌名（条件与 99-mobile-menu.css 一致），切歌去设置页或暂停页 */
+  @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){#menu .mherometa #bgmChip{display:none;}}

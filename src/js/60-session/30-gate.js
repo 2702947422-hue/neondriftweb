@@ -499,6 +499,7 @@
     window.addEventListener('keydown', unlock, { once: true });
 
     bindAudioUI();
+    bindBgmUI();
     bindBurstUI();
     bindKeyUI();
     cdkBind();

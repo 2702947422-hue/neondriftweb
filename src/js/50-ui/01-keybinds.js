@@ -18,7 +18,7 @@
   // 按住生效的动作（其余是按一下触发一次）
   const HOLD_KEYS = ['up', 'down', 'left', 'right', 'hand', 'boost'];
   // 不能拿来开车的键。Ctrl / Alt / Cmd 会和油门凑成浏览器快捷键（Ctrl+W 直接关掉网页），其余是游戏自己的功能键
-  const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐', KeyH: '隐藏其他赛车' };
+  const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐', KeyN: '下一首', KeyB: '上一首', KeyH: '隐藏其他赛车' };
   const KEY_NAMES = {
     ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空格', Backspace: '退格', Delete: 'Del', CapsLock: 'Caps',
     ControlLeft: 'Ctrl', ControlRight: 'Ctrl', ShiftLeft: 'Shift', ShiftRight: 'Shift',

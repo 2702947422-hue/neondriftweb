@@ -41,9 +41,9 @@ async function bundleGame() {
 /** 代码里用到的模型 / 贴图 / 音乐：算出内容 MD5 和大小，网址版本号由此而来，换文件不用改代码。
  *  只放在 OSS、仓库里没有的文件登记在 src/media-remote.json。 */
 async function listMedia(code) {
-  if (/(?:mediaURL|menuBgmUrl)\('[^']*\?/.test(code)) throw new Error('素材网址不要手写 ?v=，版本号由构建自动生成');
+  if (/(?:mediaURL|musicURL)\('[^']*\?/.test(code)) throw new Error('素材网址不要手写 ?v=，版本号由构建自动生成');
   const remote = JSON.parse(await read('media-remote.json'));
-  const names = new Set([...code.matchAll(/(?:mediaURL|menuBgmUrl)\('([^']+)'\)/g)].map((m) => m[1]));
+  const names = new Set([...code.matchAll(/(?:mediaURL|musicURL)\('([^']+)'\)/g)].map((m) => m[1]));
   const files = await Promise.all([...names].sort().map(async (name) => {
     const data = await readFile(path.join(root, 'public', name)).catch(() => null);
     if (data) return [name, { md5: createHash('md5').update(data).digest('hex'), size: data.length }];

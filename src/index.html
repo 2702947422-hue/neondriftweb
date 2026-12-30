@@ -276,6 +276,7 @@
         <button class="cloudchip hl" id="hlChip" type="button" title="前大灯开关（比赛中按 L）">车灯 开</button>
         <button class="cloudchip hl" id="friChip" type="button" title="我的好友">好友 <b id="friChipN">0</b></button>
         <button class="cloudchip hl" id="chatChip" type="button" title="频道聊天（比赛中按 T）">频道聊天</button>
+        <button class="cloudchip hl" id="bgmChip" type="button" data-bgmstep="1" title="换下一首背景歌曲（N）">♪ <b data-bgm="name"></b></button>
         <span class="cloudchip sea" id="seasonChip" style="display:none"></span>
         <button class="cloudchip" id="fsChip" type="button" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
@@ -569,7 +570,7 @@
         <section class="mpane" data-pane="setting">
 
 
-          <div class="panehead"><b>设 置</b><span>音量 · 按键 · 兑换码</span></div>
+          <div class="panehead"><b>设 置</b><span>音量 · 背景歌曲 · 按键 · 兑换码</span></div>
           <div class="volbox" style="max-width:360px">
             <div class="volrow">
               <span>音 乐</span>
@@ -581,6 +582,23 @@
               <input type="range" class="volrange" id="volSfx" min="0" max="100" step="1" value="100" aria-label="游戏音效音量">
               <b class="volval" id="volSfxV">100</b>
             </div>
+          </div>
+          <div class="fieldlabel" style="margin-top:22px">背 景 歌 曲</div>
+          <div class="bgmbar">
+            <button type="button" data-bgmstep="-1" aria-label="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.6v14H6zM19 5v14L9.6 12z"/></svg></button>
+            <div><b data-bgm="name"></b><span data-bgm="state" role="status"></span></div>
+            <button type="button" data-bgmstep="1" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 5H18v14h-2.6zM5 5l9.4 7L5 19z"/></svg></button>
+          </div>
+          <div class="bgmlist" id="bgmList"></div>
+          <div class="hlrow" style="margin-top:12px">
+            <span>循 环</span>
+            <div class="hlbtn" data-bgmloop="list">全部</div>
+            <div class="hlbtn" data-bgmloop="one">单曲</div>
+          </div>
+          <div class="hlrow" style="margin-top:10px">
+            <span>比 赛 中</span>
+            <div class="hlbtn" data-bgmrace="map">地图配乐</div>
+            <div class="hlbtn" data-bgmrace="list">背景歌曲</div>
           </div>
           <div class="fieldlabel" style="margin-top:22px">车 灯</div>
           <div class="hlrow">
@@ -608,7 +626,9 @@
             <span><kbd>ESC</kbd>暂停 / 关闭面板</span>
             <span><kbd>R</kbd>重开</span>
             <span><kbd>C</kbd>切换视角</span>
-            <span><kbd>K</kbd>音乐</span>
+            <span><kbd>K</kbd>音乐开关</span>
+            <span><kbd>B</kbd>上一首</span>
+            <span><kbd>N</kbd>下一首</span>
             <span><kbd>M</kbd>静音</span>
             <span><kbd>L</kbd>车灯</span>
             <span><kbd>T</kbd>聊天</span>
@@ -914,6 +934,18 @@
     <h1 style="font-size:44px">暂停</h1>
     <p class="sub" id="pauseSub" style="margin-bottom:16px">按 ESC 继续</p>
     <div class="pausemix">
+      <div class="bgmbar">
+        <button type="button" data-bgmstep="-1" aria-label="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.6v14H6zM19 5v14L9.6 12z"/></svg></button>
+        <div><b data-bgm="name"></b><span data-bgm="state" role="status"></span></div>
+        <button type="button" data-bgmstep="1" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 5H18v14h-2.6zM5 5l9.4 7L5 19z"/></svg></button>
+      </div>
+      <div class="volrow big">
+        <span>比赛音乐</span>
+        <span class="pbgm">
+          <i class="hlbtn" data-bgmrace="map">地图配乐</i>
+          <i class="hlbtn" data-bgmrace="list">背景歌曲</i>
+        </span>
+      </div>
       <div class="volrow big">
         <span>音 乐</span>
         <input type="range" class="volrange" id="pvolMusic" min="0" max="100" step="1" value="100" aria-label="背景音乐音量">

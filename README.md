@@ -11,7 +11,8 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 | `src/js/` | 游戏代码，按目录和文件名顺序拼进**同一个闭包** |
 | `src/vendor/` | three.js r158 与 GLTFLoader |
 | `src/images/` | 登录门背景图、车库预制缩略图（`cars/`）、房间里的人物图（`figures/`） |
-| `public/` | 贴图、音频、`nd-config.js` 和还没放到 OSS 的模型，原样拷进产物 |
+| `music/` | 背景歌曲原件，传到 OSS 的 `music/` 用，不进产物 |
+| `public/` | 贴图、`nd-config.js` 和还没放到 OSS 的模型，原样拷进产物 |
 | `tools/build.mjs` | 构建脚本（esbuild 压缩、内容哈希、预压缩 gzip） |
 | `tools/dev-server.mjs` | 本地静态服务，并把 `/lbapi` 转发到本机后端 |
 
@@ -124,7 +125,7 @@ window.ND_API_BASE = '/lbapi';
 
 - 只下载当前选中的车和当前性别的人物；车库卡片用 `src/images/cars/` 里的预制图，不为缩略图下载整台车模。
 - 下载过的 `.glb` 存进浏览器 IndexedDB（库名 `nd-media`），以后直接从本地读。键里带着版本号，换了模型会自动重新下载，旧的自动清掉。
-- **版本号不用手写**：构建时按文件内容（MD5）生成 `?v=`，模型、人物贴图和音乐都一样，换文件只需替换 `public/` 里的同名文件。
+- **版本号不用手写**：构建时按文件内容（MD5）生成 `?v=`，模型和人物贴图换文件只需替换 `public/` 里的同名文件；背景歌曲见下文。
 - 下载前会核对线上文件和构建时是不是同一份。CDN 返回旧包时立刻中断，换一个网址重取，还不对就用站点自带的那份。
 - 顺序是本地库 → OSS → 同源文件。连续 15 秒没有收到新数据才算超时。
 
@@ -134,7 +135,15 @@ window.ND_API_BASE = '/lbapi';
 没有重画时，程序车会现场渲染，靠高模的车会先显示旧图，等模型下载后再更新。
 房间里的人物图同理：换了人物模型或服装后执行 `await __ND.bakeFigures()`，写回 `src/images/figures/`。
 
-**CDN 缓存**：给 `/neon/*.glb` 配缓存规则（例如 30 天，保留查询参数），否则每次请求都会回源。
+**CDN 缓存**：给 `/neon/*.glb` 和 `/music/*.m4a` 配缓存规则（例如 30 天，保留查询参数），否则每次请求都会回源。
+
+## 背景歌曲
+
+- 歌曲从 `https://dirtrally.wuxianhuanjing.com/music/` 边下边播，歌单是 `40-audio/20-bgm.js` 的 `BGM_LIST`。菜单里一直放；比赛中默认放地图配乐，可在设置页或暂停页换成背景歌曲。N 下一首，B 上一首。
+- 网络跟不上时自动暂停，攒够 10 秒缓冲再从原位置接着放。OSS 上没有的歌会跳过，一首都没有时改放程序生成的配乐。
+- 加歌或换歌：文件放进 `music/`，执行 `python tools/bgm/render.py --list` 登记版本号，新歌再往 `BGM_LIST` 加一行；**先把文件传到 OSS 的 `music/`，再部署页面**。
+- 必须是索引在前的 m4a，否则要整首下完才出声：`ffmpeg -i 原文件 -c:a aac -b:a 192k -movflags +faststart music/bgmN.m4a`。
+- `bgm4` 到 `bgm8` 是 `tools/bgm/songs.py` 写的，改完执行 `python tools/bgm/render.py bgm5` 重新生成（需要 numpy、scipy、ffmpeg）。
 
 ## 上传模型到 OSS
 
