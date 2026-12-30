@@ -18,20 +18,22 @@
       // 开场门：低机位慢慢绕车的特写，车占画面主体（竖屏时把车顶到上半屏，给下面的卡片让位）
       const portrait = camera.aspect < 1;
       const gateA = menuT * 0.085 + 0.92;
-      // 环绕速度：0.28 → 0.085 rad/s（约 74 秒一圈），背景不再抢眼、车是主角
+      // 环绕速度 0.085 rad/s，约 74 秒一圈：在主页面上正好是盐湖从黄昏到深夜再回来
       const a = GATING ? gateA : menuT * 0.085 + 0.6;
+      const atMenu = race.state === 'menu';
       const rad = GATING ? (portrait ? 10.6 : 8.8)
         : (race.state === 'finish' ? 12 + Math.sin(menuT * 0.3) * 2 : (carSpec ? carSpec.menuRad : 11.5));
       const px = c.pos.x + Math.sin(a) * rad;
       const pz = c.pos.z + Math.cos(a) * rad;
       const baseY = race.state === 'finish' ? (c.pos.y || 0) : 0;   // 山路冲线后镜头要留在路面高度
       const py = baseY + (GATING ? (portrait ? 1.25 + Math.sin(menuT * 0.32) * 0.10 : 1.85 + Math.sin(menuT * 0.32) * 0.12)
-        : 4.6 + Math.sin(menuT * 0.5) * 0.6);
+        : atMenu ? 2.3 + Math.sin(menuT * 0.21) * 0.35      // 主页面机位放低：地平线落在画面中部，卡片四周才看得到天和倒影
+          : 4.6 + Math.sin(menuT * 0.5) * 0.6);
       // 把车身推向画面右侧，左侧留给菜单面板（门页：宽屏靠右让卡片，竖屏居中偏上）
-      const lookY = baseY + (GATING ? (portrait ? 0.42 : 0.98) : (carSpec ? carSpec.lookY : 0.92));
+      const lookY = baseY + (GATING ? (portrait ? 0.42 : 0.98) : atMenu ? 1.45 : (carSpec ? carSpec.lookY : 0.92));
       const dir = new THREE.Vector3(c.pos.x - px, lookY - py, c.pos.z - pz).normalize();
       const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
-      const side = GATING ? (camera.aspect < 1.25 ? 0 : -2.5) : (race.state === 'menu' ? -5.6 : 0);
+      const side = GATING ? (camera.aspect < 1.25 ? 0 : -2.5) : (atMenu ? -5.6 : 0);
       const lookX = c.pos.x + right.x * side;
       const lookZ = c.pos.z + right.z * side;
       if (race.state === 'finish') {

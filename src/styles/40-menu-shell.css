@@ -1,5 +1,9 @@
   /* ================= 主菜单：模块化外壳 ================= */
   #menu.screen{justify-content:center;padding:20px;align-items:stretch;}
+  /* 只在卡片背后压暗，四周留给盐湖。手机上卡片铺满全屏，沿用 10-screens 的深色底 */
+  @media(min-width:761px) and (min-height:541px){
+    #menu.screen{background:radial-gradient(ellipse 62% 66% at 50% 50%, rgba(6,4,16,.52) 0%, rgba(6,4,16,.34) 62%, rgba(6,4,16,.06) 100%);}
+  }
   #menu .card.menushell{box-sizing:border-box;width:min(1350px,calc(100vw - 40px));margin:auto;max-height:calc(100vh - 40px);
     display:flex;flex-direction:column;overflow:hidden;padding:26px 30px 0;}
   .mhero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;

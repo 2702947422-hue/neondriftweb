@@ -10,6 +10,7 @@
   canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;}
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
     background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 42%, rgba(5,2,12,.62) 100%);}
+  #vignette.lake{opacity:.4;}      /* 主页面的盐湖正好露在四周，暗角收轻一点 */
   #fw{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;
     opacity:0;transition:opacity .5s ease;}
   #fw.on{opacity:1;}
