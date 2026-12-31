@@ -151,7 +151,7 @@
     try { localStorage.setItem(LS_HEAD, headOn ? 'on' : 'off'); } catch (e) {}
     applyHeadlights();
     if (typeof Sfx !== 'undefined' && Sfx.blip) Sfx.blip(headOn ? 760 : 420, 0.12, 0.07, 'sine', 0);
-    const tip = headOn ? '前大灯 已打开' : '前大灯 已关闭';
+    const tip = headOn ? '车灯已打开' : '车灯已关闭';
     if (typeof toast === 'function') toast(tip);
   }
 

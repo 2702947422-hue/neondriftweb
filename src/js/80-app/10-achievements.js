@@ -41,7 +41,7 @@
     const el = $('achPop');
     if (!el) return;
     el.querySelector('.ai').textContent = def.ic;
-    el.querySelector('.an').textContent = def.head || '成 就 达 成 · ' + def.n;
+    el.querySelector('.an').textContent = def.head || '成就达成 · ' + def.n;
     el.querySelector('.ad').textContent = def.sub || def.d + ' · ◆ +' + def.w;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     achPopT = 3.2;

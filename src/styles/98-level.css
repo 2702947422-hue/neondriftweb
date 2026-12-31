@@ -1,8 +1,7 @@
-  /* ================= 人物等级：徽章、经验条 ================= */
-  .lvb{flex:none;display:inline-block;padding:2px 7px;border-radius:6px;font-style:normal;font-weight:800;font-size:11px;line-height:1.35;
-    letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#0b1420;background:linear-gradient(135deg,#dfe9f2,#9fb4c8);}
-  .lvb.t1{background:linear-gradient(135deg,#a5f7e2,#35c4a4);}
-  .lvb.t2{background:linear-gradient(135deg,#a8ecff,#3aa8f0);}
-  .lvb.t3{background:linear-gradient(135deg,#e2c8ff,#a06bf2);}
-  .lvb.t4{background:linear-gradient(135deg,#ffc6de,#f2558f);}
-  .lvb.t5{background:linear-gradient(135deg,#fff0bd,#f5b13a);}
+  /* ================= 人物等级徽章：每十级换一档颜色 ================= */
+  .lvb{flex:none;display:inline-block;padding:2px 7px;border-radius:2px;font:700 12px/1.35 var(--latin);font-variant-numeric:tabular-nums;color:var(--ink);background:#b9b1ad;}
+  .lvb.t1{background:var(--ok);}
+  .lvb.t2{background:#a9cbe6;}
+  .lvb.t3{background:#cbb4e8;}
+  .lvb.t4{background:var(--gold);}
+  .lvb.t5{background:var(--ember);}

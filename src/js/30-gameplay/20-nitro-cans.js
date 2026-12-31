@@ -195,7 +195,7 @@
     c.boost = Math.max(0, before - loss);
     if (c.boost <= 0.001) c.boostLock = true;
     bump(0.35);
-    if (loss >= 1) toast('磕 碰 · 氮 气 -' + Math.round(loss) + '%');
+    if (loss >= 1) toast('磕碰 · 氮气 -' + Math.round(loss) + '%');
     if (boostWrapEl) {
       boostWrapEl.classList.add('hit');
       clearTimeout(wallPenalty.timer);

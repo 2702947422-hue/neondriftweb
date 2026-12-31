@@ -15,96 +15,63 @@
 <div id="hud">
   <div id="nflash"></div>
   <div id="rush"></div>
-  <div id="netTip">连 接 不 稳 · 正 在 重 连</div>
-  <div id="closeTip">第一名 <i></i> 已冲线 · 关门 <b>10.0</b>s</div>
-  <div class="panel" id="lapPanel">
-    <div class="row"><span class="k">圈数 LAP</span><span class="v"><b id="lapNow">1</b><i id="lapTotal">/ 3</i></span></div>
-    <div class="num" id="lapTime">00:00.000</div>
-    <div class="pips" id="lapPips"><i class="cur"></i><i></i><i></i></div>
-    <div class="row small"><span class="k">最佳</span><span class="v num" id="bestLap">--:--.---</span></div>
-  </div>
+  <div id="netTip">连接不稳，正在重连</div>
+  <div id="closeTip"><i></i> 已冲线，<b>10.0</b> 秒后关门</div>
 
-  <div class="panel" id="vboard"></div>
+  <!-- 左上：圈速和名次 -->
+  <div id="lapPanel">
+    <div class="lap">第 <b id="lapNow">1</b> <i id="lapTotal">/ 3</i> 圈</div>
+    <div id="lapTime" class="num">00:00.000</div>
+    <div id="lapPips"><i class="cur"></i><i></i><i></i></div>
+    <div class="best">最佳 <b id="bestLap">--:--.---</b></div>
+  </div>
+  <div id="vboard"></div>
   <div id="vpill"><b></b><span></span></div>
 
-  <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）"><span class="camLens"></span><b id="camName">追尾</b><em>C</em></button>
+  <!-- 右上：视角、车灯、聊天 -->
+  <div id="hudTools">
+    <button id="camBtn" type="button" aria-label="切换赛道视角（C 键）">视角 <b id="camName">追尾</b><em>C</em></button>
+    <button id="hlBtn" type="button" aria-label="前大灯开关（L 键）"><b>车灯 开</b><em>L</em></button>
+    <button id="chatHudBtn" type="button" aria-label="打开聊天（T 键）">聊天<i id="chatDot">0</i><em>T</em></button>
+  </div>
+
+  <!-- 左下：小地图和漂移分 -->
   <div id="mapWrap" role="button" tabindex="0" aria-label="点击放大或收起小地图" title="点击放大 / 收起地图">
-    <canvas id="minimap" width="300" height="300"></canvas><i id="mapZoomGlyph">⤢</i>
+    <canvas id="minimap" width="300" height="300"></canvas>
     <div id="mapInfo">
-      <div id="mapTurn"><b>↑</b><span>直 线</span></div>
-      <div id="mapMeta"><span id="mapTrackName">霓 虹 湾</span><i id="mapLapTxt">1/3</i></div>
-      <div id="mapExtra"><span><em>目标</em><b id="mapPar">--</b></span><span><em>本圈</em><b id="mapCur">--</b></span><span><em>氮气桶</em><b id="mapCans">0</b></span></div>
+      <div id="mapMeta"><span id="mapTrackName">霓虹湾</span><i id="mapLapTxt">1/3</i></div>
+      <div id="mapTurn"><b>↑</b><span>直线</span></div>
+      <div id="mapExtra"><span>目标<b id="mapPar">--</b></span><span>本圈<b id="mapCur">--</b></span><span>氮气桶<b id="mapCans">0</b></span></div>
     </div>
   </div>
-  <button id="chatHudBtn" type="button">频道聊天<i id="chatDot">0</i></button>
-  <div id="chat">
-    <div class="chead"><b>频 道</b>
-      <div id="ctabs">
-        <button class="ctb sel" data-ch="world" type="button">世界</button>
-        <button class="ctb" data-ch="track" type="button">本图</button>
-        <button class="ctb" data-ch="team" type="button">车队</button>
-        <button class="ctb" data-ch="dm" type="button">私信</button>
-      </div>
-      <button id="cclose" type="button" aria-label="关闭聊天">×</button>
-    </div>
-    <div id="cmsg"></div>
-    <div class="cfoot">
-      <div id="cquick"><button class="qk" type="button">一起跑一把？</button><button class="qk" type="button">这条路我熟</button><button class="qk" type="button">牛</button></div>
-      <div class="crow"><input id="cinput" maxlength="80" autocomplete="off" spellcheck="false" placeholder="说点什么…（Enter 发送）"><button id="csend" type="button">发 送</button></div>
-    </div>
-  </div>
-  <div id="achPop"><div class="ai">旗</div><div><div class="an"></div><div class="ad"></div></div></div>
-
-  <button id="hlBtn" aria-label="前大灯开关（L）"><i></i><b>车灯 开</b></button>
-
   <div id="driftHud">
-    <div class="label">DRIFT SCORE</div>
+    <div class="label">漂移</div>
     <div id="driftScore" class="num">0</div>
     <div id="combo" class="num">×1.0</div>
   </div>
 
+  <!-- 右下：时速 -->
   <div id="speedHud">
-    <div id="speedGlow"></div>
     <svg id="dial" viewBox="0 0 220 220">
-      <defs>
-        <linearGradient id="gSpeed" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stop-color="#2ea8ff"/><stop offset="38%" stop-color="#5df3ff"/>
-          <stop offset="72%" stop-color="#ffe08a"/><stop offset="100%" stop-color="#ff3fa4"/>
-        </linearGradient>
-        <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ff3fa4"/><stop offset="100%" stop-color="#ff8a3d"/>
-        </linearGradient>
-      </defs>
       <g id="dialTicks"></g>
-      <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"
-        stroke-dasharray="3 7"/>
-      <circle id="dialRing" cx="110" cy="110" r="99" fill="none" stroke="rgba(255,255,255,.16)"
-        stroke-width="1.4" stroke-dasharray="2 26" stroke-linecap="round"/>
-      <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="8"
-        stroke-dasharray="405.3 540.4" transform="rotate(135 110 110)" stroke-linecap="round"/>
-      <circle cx="110" cy="110" r="86" fill="none" stroke="url(#gRed)" stroke-width="8"
-        stroke-dasharray="101.3 900" stroke-dashoffset="-304" transform="rotate(135 110 110)"
-        stroke-linecap="round" opacity=".75" style="filter:drop-shadow(0 0 8px rgba(255,63,164,.6))"/>
-      <circle id="speedGhost" cx="110" cy="110" r="86" fill="none" stroke="#ffffff" stroke-width="3"
-        stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3" transform="rotate(135 110 110)"
-        stroke-linecap="round"/>
-      <circle id="speedArc" cx="110" cy="110" r="86" fill="none" stroke="url(#gSpeed)" stroke-width="8.5"
-        stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3" transform="rotate(135 110 110)"
-        stroke-linecap="round" style="filter:drop-shadow(0 0 11px rgba(93,243,255,.8))"/>
-      <circle id="dialTip" cx="110" cy="196" r="4.6" fill="#ffffff"
-        style="filter:drop-shadow(0 0 10px rgba(255,255,255,.95));opacity:0"/>
+      <g fill="none" transform="rotate(135 110 110)">
+        <circle id="speedBase" cx="110" cy="110" r="86" stroke-dasharray="405.3 540.4"/>
+        <circle id="speedGhost" cx="110" cy="110" r="86" stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3"/>
+        <circle id="speedArc" cx="110" cy="110" r="86" stroke-dasharray="405.3 540.4" stroke-dashoffset="405.3"/>
+      </g>
+      <circle id="dialTip" cx="110" cy="196" r="6" style="opacity:0"/>
     </svg>
     <div id="speedVal" class="num">0</div>
-    <div id="speedUnit">KM / H</div>
+    <div id="speedUnit">km/h</div>
     <div id="gearVal" class="num">N</div>
   </div>
 
-  <div id="burstTip">漂移喷射就绪 · 按 ↑</div>
-  <div id="boostLabel">BOOST</div>
-  <div id="boostWrap"><div id="boostBar"></div><div id="canPips"><i></i><i></i></div></div>
-
+  <!-- 中下：氮气 -->
+  <div id="burstTip"></div>
+  <div id="boostLabel">氮气</div>
+  <div id="boostWrap"><div id="boostBar"></div><div id="canPips" title="氮气桶，点一下放一桶"><i></i><i></i></div></div>
   <!-- 竞速赛：跟上前车时的尾流提示 -->
-  <div id="draftTip">尾流加速 · 氮气 +</div>
+  <div id="draftTip">尾流加速，氮气回得更快</div>
 
   <!-- 道具赛：道具栏、来袭警告、提示、命中播报、墨云 -->
   <div id="itInk"></div>
@@ -117,6 +84,25 @@
   <div id="itNote" role="status"></div>
   <ul id="itFeed"></ul>
 </div>
+
+<!-- 聊天（世界 / 本图 / 车队 / 私信），成就和升级提示 -->
+<div id="chat" role="dialog" aria-label="聊天">
+  <div class="chead">
+    <div id="ctabs">
+      <button class="ctb sel" data-ch="world" type="button">世界</button>
+      <button class="ctb" data-ch="track" type="button">本图</button>
+      <button class="ctb" data-ch="team" type="button">车队</button>
+      <button class="ctb" data-ch="dm" type="button">私信</button>
+    </div>
+    <button id="cclose" type="button">收起</button>
+  </div>
+  <div id="cmsg"></div>
+  <div class="cfoot">
+    <div id="cquick"><button class="qk" type="button">一起跑一把？</button><button class="qk" type="button">这条路我熟</button><button class="qk" type="button">牛</button></div>
+    <div class="crow"><input id="cinput" maxlength="80" autocomplete="off" spellcheck="false" placeholder="说点什么…（Enter 发送）"><button id="csend" type="button">发送</button></div>
+  </div>
+</div>
+<div id="achPop" role="status"><div class="ai">旗</div><div><div class="an"></div><div class="ad"></div></div></div>
 
 <div id="toast"></div>
 <div class="drawer" id="friCard" aria-hidden="true">
@@ -164,11 +150,11 @@
   <div id="cdInner">
     <div id="cdLights"><i></i><i></i><i></i></div>
     <div id="cdNum">3</div>
-    <div id="cdLabel">准 备 发 车</div>
+    <div id="cdLabel">准备发车</div>
   </div>
 </div>
-<div id="wrongWay" role="status"><b aria-hidden="true">⚠</b><span>方向错误</span><em>掉头回赛道</em></div>
-<div id="hintbar"><span class="hnormal">W 加速 · S 刹车 · A D 转向 · SHIFT 手刹漂移 · 空格 氮气 · Ctrl 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · T 聊天 · 漂移后按 W 喷射</span><span class="hitem">W 加速 · S 刹车 · A D 转向 · SHIFT 手刹漂移 · Ctrl 或 空格 用道具 · Q 换道具 · C 切换视角 · 漂移后按 W 喷射</span></div>
+<div id="wrongWay" role="status"><b>方向反了</b><span>掉头回赛道</span></div>
+<div id="hintbar"><span class="hnormal"></span><span class="hitem"></span></div>
 
 <!-- 触屏驾驶：整块屏幕是操作面，没有按钮（50-ui/02-touch-drive.js） -->
 <div id="pad">
@@ -176,7 +162,7 @@
   <b id="padStreak"></b>
 </div>
 <div id="coach" role="status"><i class="cg"><i></i></i><span id="coachText"></span></div>
-<button id="pauseBtn" type="button" aria-label="暂停">❚❚</button>
+<button id="pauseBtn" type="button" aria-label="暂停"></button>
 
 
 <!-- ===== 开场门：账号登录 / 游客模式 / 创建角色 ===== -->

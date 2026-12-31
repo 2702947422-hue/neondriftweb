@@ -1,5 +1,5 @@
   /* ================= 各界面共用的控件 =================
-     配色变量在 00-base-hud.css 的 :root。实心的是主要操作，描边的是次要操作，纯文字的是退路。 */
+     配色变量在 00-base.css 的 :root。实心的是主要操作，描边的是次要操作，纯文字的是退路。 */
   [hidden]{display:none !important;}
   .btn,.mini,.lnk,.chip,.hlbtn,.rowbtn{appearance:none;margin:0;font-family:inherit;letter-spacing:0;cursor:pointer;pointer-events:auto;user-select:none;}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border:0;border-radius:3px;

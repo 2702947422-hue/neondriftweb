@@ -1,0 +1,157 @@
+  /* ================= 比赛仪表 =================
+     字直接写在画面上，四角各压一层夜色，雪地和天空里也看得清。
+     这里是桌面版式和通用外观；触屏版式在 99-mobile-race.css，道具栏在 96-item-race.css。
+     左上圈速和名次，右上三个开关，左下小地图和漂移分，右下时速，中下氮气 */
+  #hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .45s ease;color:var(--salt);
+    text-shadow:0 1px 2px rgba(var(--ink-rgb),.85),0 0 9px rgba(var(--ink-rgb),.55);}
+  #hud.on{opacity:1;}
+  #hud::before{content:'';position:absolute;inset:0;background:
+    radial-gradient(ellipse 460px 430px at 0 0,rgba(var(--ink-rgb),.76),transparent),
+    radial-gradient(ellipse 460px 210px at 100% 0,rgba(var(--ink-rgb),.62),transparent),
+    radial-gradient(ellipse 560px 400px at 0 100%,rgba(var(--ink-rgb),.76),transparent),
+    radial-gradient(ellipse 360px 340px at 100% 100%,rgba(var(--ink-rgb),.66),transparent),
+    radial-gradient(ellipse 360px 130px at 50% 100%,rgba(var(--ink-rgb),.66),transparent);}
+  #hud b{font-weight:700;}
+
+  /* 氮气点火那一下的闪光、高速时的速度线 */
+  #nflash{position:fixed;inset:0;z-index:3;opacity:0;transition:opacity .08s linear;mix-blend-mode:screen;
+    background:radial-gradient(ellipse 60% 46% at 50% 62%,rgba(255,250,242,.55) 0%,rgba(255,208,138,.3) 34%,rgba(255,138,76,0) 72%);}
+  #rush{position:absolute;left:-20%;top:-20%;width:140%;height:140%;opacity:0;transition:opacity .18s linear;mix-blend-mode:screen;will-change:transform,opacity;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,250,242,.1) 0deg .7deg,rgba(255,250,242,0) 1.5deg 4.6deg);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 26%,#000 68%);mask-image:radial-gradient(circle at 50% 50%,transparent 26%,#000 68%);}
+
+  /* ---- 左上：圈速 ---- */
+  #lapPanel{position:absolute;left:26px;top:20px;width:212px;}
+  #lapPanel .lap{font-size:15px;color:var(--salt);}
+  #lapPanel .lap b{font:700 21px/1 var(--latin);}
+  #lapPanel .lap i{font:600 15px/1 var(--latin);}
+  #lapTime{margin:3px 0 8px;font-size:42px;font-weight:600;line-height:1;}
+  #lapPips{display:flex;gap:4px;margin-bottom:9px;}
+  #lapPips i{flex:1;height:3px;background:rgba(244,236,226,.32);transition:background .3s;}
+  #lapPips i.cur{background:var(--salt);}
+  #lapPips i.done{background:var(--ember);}
+  #lapPanel .best{font-size:14px;color:rgba(244,236,226,.86);}
+  #lapPanel .best b{margin-left:5px;font:600 15px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--gold);}
+
+  /* ---- 左上：名次。自己那行反白 ---- */
+  #vboard{display:none;position:absolute;left:26px;top:142px;width:236px;}
+  #vboard.on{display:block;}
+  #vboard .vt{display:flex;justify-content:space-between;padding:0 8px 7px 0;font-size:13px;color:rgba(244,236,226,.86);}
+  #vboard .vt b{font-family:var(--latin);}
+  #vboard .vr{display:flex;align-items:center;gap:9px;height:29px;padding:0 8px 0 0;border-top:1px solid rgba(244,236,226,.22);font-size:14px;}
+  #vboard .vr .rk{flex:none;width:22px;text-align:center;font:700 15px/1 var(--latin);}
+  #vboard .vr .dot{flex:none;width:4px;height:15px;border-radius:1px;}
+  #vboard .vr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #vboard .vr .lp{font:600 13.5px/1 var(--latin);font-variant-numeric:tabular-nums;}
+  #vboard .vr.fin .lp{color:var(--ok);}
+  #vboard .vr.off{opacity:.55;}
+  #vboard .vr.me{border-color:transparent;border-radius:3px;font-weight:700;text-shadow:none;color:var(--ink);background:var(--salt);}
+  #vboard .vr.me .lp{color:inherit;}
+  #vboard .vr.me+.vr{border-color:transparent;}
+  /* 窄屏放不下整张表，换成一行：名次和前后车的差距 */
+  #vpill{display:none;position:absolute;left:26px;top:138px;align-items:baseline;gap:8px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  #vpill b{font-size:15px;}
+
+  /* ---- 右上：视角、车灯、聊天 ---- */
+  #hudTools{position:absolute;right:26px;top:14px;display:flex;gap:24px;}
+  #hudTools button{position:relative;display:flex;align-items:center;gap:7px;min-height:38px;padding:0;border:0;font:inherit;font-size:14px;text-shadow:inherit;white-space:nowrap;color:var(--salt);background:none;cursor:pointer;touch-action:manipulation;}
+  body.racing #hud.on #hudTools button{pointer-events:auto;}
+  #hudTools button:hover{color:var(--ember);}
+  #hudTools em{padding:3px 5px;border:1px solid rgba(244,236,226,.5);border-radius:2px;font:600 11px/1 var(--latin);}
+  #hlBtn.off b,#hlBtn.off em{opacity:.62;}
+  #chatHudBtn.on{color:var(--ember);}
+  #chatDot{display:none;min-width:17px;padding:3px 4px;border-radius:2px;font:700 11.5px/1 var(--latin);text-align:center;text-shadow:none;color:var(--ink);background:var(--ember);}
+  #chatDot.on{display:block;}
+
+  /* ---- 左下：小地图。上面两行是赛道名和前方的弯，点开放大后多一行数字 ---- */
+  #mapWrap{position:absolute;left:26px;bottom:26px;width:190px;height:190px;border-radius:50%;background:rgba(var(--ink-rgb),.58);cursor:zoom-in;touch-action:manipulation;outline-offset:4px;}
+  #mapWrap:focus-visible{outline:2px solid var(--ember);}
+  body.racing #mapWrap{pointer-events:auto;}
+  #minimap{display:block;width:100%;height:100%;}
+  #mapInfo{position:absolute;left:0;bottom:calc(100% + 10px);pointer-events:none;white-space:nowrap;}
+  body:not(.racing) #mapInfo{display:none;}
+  #mapMeta{display:flex;align-items:baseline;gap:7px;font-size:13px;}
+  #mapMeta i{font:600 13px/1 var(--latin);}
+  #mapTurn{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:17px;font-weight:700;opacity:0;transition:opacity .2s;}
+  #mapTurn.on{opacity:1;}
+  #mapTurn b{font-size:19px;line-height:1;}
+  #mapTurn.hair{color:var(--gold);}
+  #mapTurn.sharp{color:var(--ember);}
+  #mapExtra{display:none;gap:18px;margin-top:8px;font-size:13px;color:rgba(244,236,226,.86);}
+  #mapExtra b{margin-left:6px;font:600 14px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--salt);}
+  #mapWrap.expanded{left:50%;top:50%;right:auto;bottom:auto;width:min(72vw,330px);height:min(72vw,330px);transform:translate(-50%,-50%);z-index:9;background:rgba(var(--ink-rgb),.86);cursor:zoom-out;}
+  #mapWrap.expanded #mapInfo{left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);}
+  #mapWrap.expanded :is(#mapMeta,#mapTurn,#mapExtra){justify-content:center;}
+  #mapWrap.expanded #mapExtra{display:flex;}
+
+  /* ---- 左下：漂移分 ---- */
+  #driftHud{position:absolute;left:242px;bottom:32px;white-space:nowrap;}
+  #driftHud .label{font-size:14px;color:rgba(244,236,226,.86);}
+  #driftScore{margin-top:2px;font-size:40px;font-weight:600;line-height:1;}
+  #combo{margin-top:5px;font-size:18px;font-weight:700;line-height:1;color:rgba(244,236,226,.8);transition:color .2s;}
+  #driftHud.live #driftScore{color:var(--ember);}
+  #driftHud.live #combo{color:var(--ember);}
+  #driftHud.bank #combo{color:var(--gold);}
+
+  /* ---- 右下：时速 ---- */
+  #speedHud{position:absolute;right:22px;bottom:14px;width:214px;height:214px;}
+  #dial{display:block;width:100%;height:100%;overflow:visible;}
+  #dialTicks line{stroke:rgba(244,236,226,.5);stroke-width:1.2;}
+  #dialTicks line.maj{stroke:var(--salt);stroke-width:2;}
+  #dialTicks line.red{stroke:var(--ember);}
+  #speedBase{stroke:rgba(var(--ink-rgb),.6);stroke-width:7;}
+  #speedGhost{stroke:rgba(244,236,226,.38);stroke-width:3;transition:stroke-dashoffset .2s linear;}
+  #speedArc{stroke:var(--salt);stroke-width:4;transition:stroke .2s;}
+  #dialTip{fill:var(--salt);transition:fill .2s;}
+  #speedHud.hot #speedArc{stroke:var(--gold);}
+  #speedHud.hot #dialTip{fill:var(--gold);}
+  #speedHud.over #speedArc{stroke:var(--ember);}
+  #speedHud.over #dialTip{fill:var(--ember);}
+  #speedVal{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:66px;font-weight:600;line-height:1;transition:color .2s;}
+  #speedHud.over #speedVal{color:var(--ember);}
+  #speedUnit{position:absolute;left:0;right:0;top:63%;text-align:center;font-size:13px;color:rgba(244,236,226,.86);}
+  #gearVal{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:23px;font-weight:700;line-height:1;}
+  #gearVal.rev{color:var(--bad);}
+  #gearVal.neu{color:rgba(244,236,226,.7);}
+
+  /* ---- 中下：氮气条，左边写名字，右边两格是攒下的氮气桶（能点） ---- */
+  #boostWrap{position:absolute;left:50%;bottom:30px;width:320px;height:6px;transform:translateX(-50%);background:rgba(var(--ink-rgb),.62);box-shadow:0 0 0 1px rgba(244,236,226,.34);}
+  #boostBar{width:0;height:100%;background:var(--salt);transition:width .08s linear,background .2s;}
+  #boostWrap.ready #boostBar{background:var(--ember);}
+  #boostWrap.canpick #canPips i.on{animation:canPick .5s ease-out;}
+  @keyframes canPick{from{transform:scale(1.7);}}
+  #boostLabel{position:absolute;left:50%;bottom:44px;transform:translateX(-160px);font-size:14px;}
+  #canPips{position:absolute;right:-7px;bottom:calc(100% + 1px);display:flex;gap:5px;padding:7px;cursor:pointer;}
+  body.racing #hud.on #canPips{pointer-events:auto;}
+  #canPips i{width:9px;height:15px;border-radius:1px;background:rgba(var(--ink-rgb),.5);box-shadow:inset 0 0 0 1px rgba(244,236,226,.6);}
+  #canPips i.on{background:var(--gold);box-shadow:none;}
+
+  @media (max-height:560px){      /* 上面没有地方了，放大后的文字挪到圆的右边 */
+    #mapWrap.expanded{width:calc(100vh - 70px);height:calc(100vh - 70px);max-width:330px;max-height:330px;}
+    #mapWrap.expanded #mapInfo{left:calc(100% + 20px);bottom:50%;transform:translateY(50%);}
+    #mapWrap.expanded :is(#mapMeta,#mapTurn,#mapExtra){justify-content:start;}
+    #mapWrap.expanded #mapExtra{display:grid;gap:7px;}
+  }
+
+  /* 桌面窗口缩得很小时：地图和时速缩一号，漂移分让到地图上方，名次收成一行 */
+  @media (max-width:900px),(max-height:600px){
+    #lapPanel{width:170px;}
+    #lapTime{font-size:32px;}
+    #vboard.on{display:none;}
+    #vpill.on{display:flex;}
+    #mapWrap:not(.expanded){width:120px;height:120px;}
+    #driftHud{left:164px;}
+    #driftScore{font-size:28px;}
+    #speedHud{width:140px;height:140px;}
+    #speedVal{font-size:42px;}
+    #speedUnit{font-size:11px;}
+    #gearVal{font-size:16px;}
+    #boostWrap{width:min(200px,24vw);}
+    #boostLabel{transform:translateX(calc(max(-100px,-12vw)));}
+  }
+  @media (max-width:620px){
+    #hudTools em{display:none;}
+    #hudTools{gap:16px;}
+    #boostWrap{bottom:176px;width:46vw;}
+    #boostLabel{display:none;}
+  }

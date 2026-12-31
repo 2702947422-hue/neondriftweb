@@ -1,0 +1,36 @@
+  :root{
+    /* 全部界面的配色：夜色底、盐白字、余晖橙 */
+    --ink:#120c1a; --ink-rgb:18,12,26; --salt:#f4ece2; --dim:rgba(244,236,226,.74); --faint:rgba(244,236,226,.54);
+    --line:rgba(244,236,226,.16); --ember:#ff8a4c; --gold:#ffd08a; --ok:#9fe0b4; --bad:#ff8f7d; --edge:clamp(20px,3vw,52px);
+    --latin:"Bahnschrift","DIN Alternate","Segoe UI","PingFang SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:#fff;
+    font-family:"Inter","Segoe UI Variable Text","Segoe UI","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+    user-select:none;}
+  canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 42%, rgba(5,2,12,.62) 100%);}
+  #vignette.lake{opacity:.4;}      /* 主页面的盐湖正好露在四周，暗角收轻一点 */
+  #fw{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;
+    opacity:0;transition:opacity .5s ease;}
+  #fw.on{opacity:1;}
+  .num{font-family:var(--latin);font-variant-numeric:tabular-nums;}
+
+  /* ---------- 鼠标光标：夜色底、盐白边；能点的地方换成橙边 ---------- */
+  /* 换的是系统指针图本身（不是叠一个 DOM 圆环），所以任何时候都只有一个光标；
+     放在系统指针里还有个好处：跟随零延迟，WebGL 画布上也不会失效 */
+  :root{
+    --nd-cur-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 6 L10 27 L16 21.5 L19.2 29 L23.5 27.2 L20.2 19.5 L28.2 19.5 Z' fill='%23120c1a' stroke='%23f4ece2' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 10 6, default;
+    --nd-cur-hot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 6 L10 27 L16 21.5 L19.2 29 L23.5 27.2 L20.2 19.5 L28.2 19.5 Z' fill='%23120c1a' stroke='%23ff8a4c' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 10 6, pointer;
+    --nd-cur-grab:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 6 L10 27 L16 21.5 L19.2 29 L23.5 27.2 L20.2 19.5 L28.2 19.5 Z' fill='%23120c1a' stroke='%23f4ece2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M25.5 7.5 L30 7.5 M25.5 11.5 L30 11.5' stroke='%23f4ece2' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 10 6, grab;
+  }
+  /* 只在有真实鼠标的设备启用；触屏、触控板优先的设备保持系统光标。
+     项目里不少按钮用 ID + 类写死了 cursor:pointer，所以这里统一加 !important，
+     否则一部分按钮会退回系统箭头 */
+  @media (hover:hover) and (pointer:fine){
+    html.nd-cursor,html.nd-cursor *{cursor:var(--nd-cur-arrow) !important;}
+    html.nd-cursor button,html.nd-cursor a[href],html.nd-cursor [role="button"],html.nd-cursor label,html.nd-cursor select,html.nd-cursor summary,html.nd-cursor .chip,html.nd-cursor .btn,html.nd-cursor .tab,html.nd-cursor .nav,html.nd-cursor input[type="range"],html.nd-cursor input[type="checkbox"],html.nd-cursor input[type="radio"]{cursor:var(--nd-cur-hot) !important;}
+    html.nd-cursor textarea,html.nd-cursor input[type="text"],html.nd-cursor input[type="search"],html.nd-cursor input[type="password"],html.nd-cursor input:not([type]),html.nd-cursor [contenteditable="true"]{cursor:text !important;}
+  }

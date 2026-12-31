@@ -4,18 +4,7 @@
   .screen.on{opacity:1;pointer-events:auto;}
   /* 未激活的界面整体彻底不接收点击，避免隐藏按钮盖住底下的界面 */
   .screen:not(.on),.screen:not(.on) *{pointer-events:none !important;}
-  #hlBtn{position:absolute;right:22px;top:182px;display:flex;align-items:center;gap:7px;
-    padding:7px 12px 7px 10px;border-radius:12px;pointer-events:auto;cursor:pointer;
-    font-size:10.5px;letter-spacing:.14em;color:#fff4d8;
-    border:1px solid rgba(255,246,224,.36);background:rgba(255,246,224,.13);
-    backdrop-filter:blur(6px);transition:border-color .2s ease,color .2s ease,background .2s ease;}
-  #hlBtn i{width:8px;height:8px;border-radius:50%;background:#fff4d8;
-    box-shadow:0 0 10px rgba(255,224,138,.95);flex:0 0 auto;}
-  #hlBtn b{font-weight:600;}
-  #hlBtn:hover{border-color:rgba(255,246,224,.66);}
-  #hlBtn.off{color:rgba(255,255,255,.66);border-color:rgba(255,255,255,.26);
-    background:rgba(255,255,255,.09);}
-  #hlBtn.off i{background:rgba(255,255,255,.26);box-shadow:none;}
+
   /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
   .tpick{display:grid;}   /* 版式（一屏 3×3）在 97-settings.css */
   .tpc{position:relative;display:block;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;
@@ -41,60 +30,3 @@
   .tpfoot .btn.ghost{flex:0 0 34%;}
   .tpfoot .btn.start{flex:1;}
   .btn.start{flex-direction:column;gap:3px;}
-
-  #countdown{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
-    pointer-events:none;opacity:0;transition:opacity .3s ease;
-    background:radial-gradient(circle at 50% 50%, rgba(10,4,20,.34), rgba(6,2,12,.06) 45%, rgba(0,0,0,0) 72%);}
-  #countdown.on{opacity:1;}
-  #cdInner{display:flex;flex-direction:column;align-items:center;gap:16px;
-    transform:translateY(-13vh);}
-  #cdLights{display:flex;gap:14px;margin-bottom:2px;}
-  #cdLights i{display:block;width:64px;height:9px;border-radius:6px;
-    background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
-    transition:background .1s, box-shadow .12s, transform .12s;}
-  #cdLights i.on{background:linear-gradient(90deg,#ff5aa8,#ff3d6e);
-    box-shadow:0 0 26px rgba(255,63,110,.9),0 0 60px rgba(255,63,110,.45);transform:scaleY(1.5);}
-  #countdown.go #cdLights i.on{background:linear-gradient(90deg,#8dffb0,#25e07a);
-    box-shadow:0 0 30px rgba(64,255,150,.95),0 0 70px rgba(64,255,150,.5);}
-  #cdNum{font-family:"Bahnschrift","DIN Alternate","Impact",system-ui,sans-serif;
-    font-size:clamp(96px,17vw,210px);line-height:.92;letter-spacing:.02em;
-    background:linear-gradient(180deg,#ffffff,#7ce8ff 42%,#ff7cc6);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 3px 10px rgba(0,0,0,.8)) drop-shadow(0 0 54px rgba(93,243,255,.6));transform:scale(.72);transform-origin:50% 50%;}
-  #countdown.go #cdNum{font-size:clamp(76px,12vw,152px);
-    background-image:linear-gradient(180deg,#fff,#ffe9a8 40%,#4dffa6);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 3px 10px rgba(0,0,0,.8)) drop-shadow(0 0 60px rgba(120,255,180,.7));}
-  #cdLabel{font-size:12px;letter-spacing:.5em;color:rgba(255,255,255,.72);text-indent:.5em;
-    text-shadow:0 2px 12px rgba(0,0,0,.8);transition:.2s;}
-  #countdown.go #cdLabel{color:#9dffc8;letter-spacing:.6em;}
-  #cdFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:#eafff5;
-    mix-blend-mode:screen;}
-  #cdFlash.on{animation:cdFlash .5s ease-out;}
-  @keyframes cdFlash{0%{opacity:.5}100%{opacity:0}}
-
-  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);z-index:5;
-    font-family:"Bahnschrift","DIN Alternate",system-ui,sans-serif;font-size:34px;letter-spacing:.2em;
-    color:#fff;text-shadow:0 0 30px rgba(255,63,164,.8);opacity:0;pointer-events:none;
-    transition:opacity .25s, transform .35s;}
-
-  #hintbar{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:3;font-size:11px;
-    letter-spacing:.2em;color:rgba(255,255,255,.34);pointer-events:none;opacity:0;transition:opacity .4s;}
-  #hintbar.on{opacity:1;}
-
-  /* 联网对战关门计时：第一名冲线后 10 秒 */
-  #closeTip{position:fixed;left:50%;top:118px;transform:translate(-50%,-8px);z-index:5;
-    padding:8px 16px;border-radius:999px;font-size:12px;letter-spacing:.14em;
-    color:#ffe6a8;background:rgba(24,8,14,.72);border:1px solid rgba(255,196,110,.42);
-    box-shadow:0 6px 22px rgba(0,0,0,.45), 0 0 22px rgba(255,140,60,.22);
-    backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .22s, transform .22s;}
-  #closeTip.on{opacity:1;transform:translate(-50%,0);}
-  #closeTip b{color:#ff9a3d;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
-  #closeTip i{font-style:normal;color:#fff;}
-
-  body.mob #hintbar{display:none;}
-  #pauseBtn{display:none;position:fixed;right:10px;top:calc(96px + env(safe-area-inset-top));width:40px;height:40px;
-    z-index:5;align-items:center;justify-content:center;border-radius:12px;font-size:12px;letter-spacing:0;
-    color:#dff6ff;background:rgba(10,8,22,.55);border:1px solid rgba(122,214,255,.35);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
-  body.mob.racing #pauseBtn{display:flex;}

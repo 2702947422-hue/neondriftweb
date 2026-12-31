@@ -84,7 +84,7 @@
   function dmRender(list) {
     if (DM.peer) {
       const c = DM.conv[DM.peer] || { msgs: [] };
-      list.innerHTML = '<div class="dmbar"><button type="button" data-dm-back>‹ 返回</button><b>' + dmEsc(dmName(DM.peer)) + '</b></div>' + dmBlocked() +
+      list.innerHTML = '<div class="dmbar"><button type="button" data-dm-back>返回</button><b>' + dmEsc(dmName(DM.peer)) + '</b></div>' + dmBlocked() +
         (c.msgs.map((m, i) => '<div class="msg' + (m.me ? ' me' : '') + (m.wait ? ' wait' : '') + (m.fail ? ' fail' : '') + '">' +
           '<span>' + dmEsc(m.m) + '</span>' + (m.fail ? '<button type="button" data-dm-again="' + i + '">未送达，点此重发</button>'
           : '<em>' + (m.wait ? '发送中…' : chatTime(m.t)) + '</em>') + '</div>').join('') || '<div class="mempty">还没聊过，打个招呼吧</div>');

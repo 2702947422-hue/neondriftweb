@@ -205,12 +205,6 @@
     document.body.classList.add('racing');
     $('hud').classList.add('on');
     $('hintbar').classList.add('on');
-    // 高速(hot)/极速(over)配色首次生效时浏览器要整块重新光栅化，实测单帧 120~150ms，
-    // 表现就是冲刺时一卡一卡。趁倒计时先把这套样式跑一遍，比赛中再切换就不会顿。
-    if (speedHudEl) {
-      speedHudEl.classList.add('hot', 'over');
-      requestAnimationFrame(() => { speedHudEl.classList.remove('hot', 'over'); });
-    }
     setTimeout(() => $('hintbar').classList.remove('on'), 5000);
     lastCountLabel = '';
     speedPeak = 0;
@@ -242,8 +236,8 @@
       num.textContent = txt;
       el.classList.toggle('go', txt === 'GO!');
       const gas = KeyBinds.main('up');
-      label.textContent = txt === 'GO!' ? '全 速 出 发'
-        : TouchDrive.on ? '按住往下拉 · 亮 GO 松手弹射' : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 落地双击 喷气' : '');
+      label.textContent = txt === 'GO!' ? '全速出发'
+        : TouchDrive.on ? '按住往下拉 · 亮 GO 松手弹射' : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 落地再双击喷气' : '');
       const lit = txt === 'GO!' ? 3 : (4 - Number(txt)); // 3→1灯 2→2灯 1→3灯 GO→全绿
       cdLights().forEach((d, i) => d.classList.toggle('on', txt === 'GO!' || i < lit));
       num.style.transition = 'none';
@@ -578,7 +572,7 @@
       race.best = Math.min(race.best, lapMs);
       race.lapStart = performance.now();
       race.lap++;
-      toast('LAP ' + Math.min(race.lap, race.totalLaps) + ' / ' + race.totalLaps);
+      if (race.lap <= race.totalLaps) toast(race.lap === race.totalLaps ? '最后一圈' : '第 ' + race.lap + ' / ' + race.totalLaps + ' 圈');
       if (race.lap > race.totalLaps) finishRace();
     }
     prevIdx = idx;
