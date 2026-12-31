@@ -536,6 +536,13 @@
       if (sb) { sb.addEventListener('click', goPick); sb.addEventListener('pointerup', goPick); }
     }
     bindTrackScroll();
+    // 左上「赛道」页的「进入比赛」：选中的图就是当前图，直接进比赛
+    if ($('btnTrackGo')) {
+      $('btnTrackGo').addEventListener('click', (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        startRaceFlow();
+      });
+    }
     $('tpBack').addEventListener('click', closeTrackPick);
     $('tpGo').addEventListener('click', tpGo);
     window.addEventListener('keydown', (ev) => {

@@ -58,6 +58,7 @@
   #menu .trk-art{display:block;width:100%;aspect-ratio:2.2;object-fit:cover;border-radius:3px;margin-bottom:18px;}
   #menu .trk .spec-name{font-size:clamp(32px,3vw,48px);margin-bottom:8px;}
   #menu .trk .facts{grid-template-columns:repeat(2,1fr);gap:14px 24px;margin:18px 0 24px;}
+  #menu .pane[data-pane="track"] #btnTrackGo{margin:-4px 0 28px;}
   #menu .trk-list{padding-right:18px;}
   #menu .pane .tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:18px 14px;margin:0;}
   #menu .tracks .tk{position:relative;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline;cursor:pointer;color:var(--dim);transition:color .15s;}

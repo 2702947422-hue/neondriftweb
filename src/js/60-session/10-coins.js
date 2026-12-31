@@ -352,10 +352,9 @@
     if (!wrap) return;
     Array.from(wrap.children).forEach((n) => {
       n.classList.toggle('sel', n.dataset.track === carState.track);
-      // 左上「赛道」页里点一张图 = 选中并直接进比赛，不用再走「开始比赛 → 选图 → 进入赛道」
+      // 左上「赛道」页里点图只切图、不直接开跑；开跑要点左下「进入比赛」
       n.addEventListener('click', () => {
         if (carState.track !== n.dataset.track) setTrack(n.dataset.track);
-        startRaceFlow();
       });
     });
     paintTrackStars();
