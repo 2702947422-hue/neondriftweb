@@ -72,13 +72,15 @@
   // 外挂原厂贴图：源包只给了 FBX + textures 目录、转换时贴图不会内嵌，这里按完整 URL 懒加载贴回。
   // 注意：素材 URL 必须在调用处用 mediaURL 加文件名字面量生成，构建脚本靠静态扫描生成 MEDIA_FILES 清单。
   // glTF 的 UV 不翻转（flipY=false）；同材质只加载一次，克隆车壳共享材质与贴图。
-  function superMap(mt, url, emissiveIntensity) {
+  function superMap(mt, url, emissiveIntensity, repeat) {
     if (!mt || mt.userData.m8tex === url) return;
     mt.userData.m8tex = url;
     loadMediaTexture(url, (tex) => {
       tex.flipY = false;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
+      // RB22 这类解包模型 UV 会跨整数区间（如 V∈[0.96,2.01]），clamp 会采样到黑边，必须 repeat
+      if (repeat) { tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; }
       mt.map = tex;
       if (emissiveIntensity) {
         mt.emissiveMap = tex;
@@ -87,6 +89,24 @@
       }
       mt.needsUpdate = true;
     }, () => {});
+  }
+
+  // 黑底 logo 图集（源包是 JPG/24bpp、没有 alpha 通道）：按亮度把纯黑背景抠成透明，
+  // 否则整块黑色贴花壳会盖住车漆。lo/hi 是亮度平滑区间，避免 JPEG 黑位噪点形成硬边。
+  function superKeyedMap(mt, url, lo = 0.07, hi = 0.20, repeat = false) {
+    mt.transparent = true;
+    mt.depthWrite = false;
+    mt.alphaTest = 0.02;
+    mt.polygonOffset = true;
+    mt.polygonOffsetFactor = -2;
+    mt.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\n' +
+        '  { float _dk = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b);\n' +
+        '    diffuseColor.a *= smoothstep(' + lo.toFixed(3) + ', ' + hi.toFixed(3) + ', _dk); }');
+    };
+    superMap(mt, url, undefined, repeat);
+    return mt;
   }
 
   const superCar = (card, url, set) => Object.assign({ card, url, ready: null, failed: false, loading: false, tries: 0, M: null }, set);
@@ -320,12 +340,17 @@
       ownArches: true,
       fixedLivery: true,                                  // 红蓝原厂配色固定，车漆色不参与染色
       mats: () => ({
-        // 源包没有贴图，共享槽不能用白模基色：carbon/trim 会被整片渲染成白色。按源 GLB 材质色给深色。
-        // 红牛深蓝车身 + 红色分区（见 superRb22Livery），还原源包的红蓝配色。
-        paint: superRb22Livery(superPhys(0x132a68, 0.24, 0.50, 0.04, 1.75, { clearcoat: 1 })),
-        carbon: superPhys(0x0a0c10, 0.42, 0.38, 0.08, 1.25, { clearcoat: 0.7 }),
+        // 2026-12-31 拿到原厂贴图包：paint 是深蓝红牛底+红牛标，decals 是黑底赞助商标图集（运行时按亮度抠黑），
+        // details/generic/carbon 各有颜色贴图；材质基色必须白，否则会把贴图乘暗。
+        // 槽位名用 body 而非 paint：fixedLivery 车不能被 applySuperPaint 乘上出厂色，否则贴图被染蓝。
+        body: superPhys(0xffffff, 0.24, 0.50, 0.04, 1.75, { clearcoat: 1 }),
+        carbon: superPhys(0xffffff, 0.42, 0.38, 0.08, 1.25, { clearcoat: 0.7 }),
+        details: superPhys(0xffffff, 0.38, 0.42, 0.08, 1.30, { clearcoat: 0.8 }),
+        generic: superPhys(0xffffff, 0.46, 0.34, 0.10, 1.10),
         trim: superPhys(0x14171d, 0.46, 0.32, 0.10, 1.05),
         accent: superPhys(0xd71920, 0.30, 0.30, 0.05, 1.45, { clearcoat: 1 }),
+        decal: superPhys(0xffffff, 0.30, 0.42, 0.05, 1.45, { clearcoat: 0.8 }),
+        number: superPhys(0xffffff, 0.32, 0.40, 0.05, 1.40, { clearcoat: 0.8 }),
         glass: superGlassDark(),
         tail: superLamp(0x2a0208, 0xff1a20, 1.70, 0.20, 0.26),
         head: superLamp(0xeaf8ff, 0xc8ecff, 1.15, 0.12, 0.18),
@@ -334,7 +359,7 @@
         helmet: superPhys(0x11151f, 0.42, 0.28, 0.05, 1.50)
       }),
       shine: {
-        paint: [0.26, 0.14, 0.06, 0.045, 1.10, 0.75],
+        body: [0.26, 0.14, 0.06, 0.045, 1.10, 0.75],
         carbon: [0.40, 0.14, 0.08, 0.04, 1.25, 0.55],
         trim: [0.46, 0.18, 0.10, 0.05, 1.05, 0.25],
         accent: [0.28, 0.12, 0.06, 0.04, 1.30, 0.50],
@@ -342,17 +367,23 @@
         helmet: [0.30, 0.12, 0.06, 0.04, 1.30, 0.40]
       },
       dress: (name, mt, o) => {
+        const M = SUPER_CARS.rb22.M;
         // 模型自带四只轮子（胎侧 / 轮毂 / 刹车盘）全部隐藏，交给程序轮：要转、要反打、要接地
         if (/sidewall|wheel_hub|^discs|tyre|tire|caliper/.test(name)) { if (o) o.visible = false; return ''; }
-        if (/^redbull_paint|mirror/.test(name)) return 'paint';
+        if (/^redbull_paint|mirror/.test(name)) { superMap(M.body, mediaURL('rb22_paint.png'), undefined, true); return 'body'; }
+        // 赞助商标贴花层与车手号码牌：黑底图集按亮度抠黑（superKeyedMap），UV 跨整数区间需 repeat
+        if (/^redbull_decals/.test(name)) { superKeyedMap(M.decal, mediaURL('rb22_decals.png'), 0.06, 0.18, true); return 'decal'; }
+        if (/^redbull_number/.test(name)) { superKeyedMap(M.number, mediaURL('rb22_number.png'), 0.10, 0.24, true); return 'number'; }
         if (/^glass/.test(name)) return 'glass';
-        if (/^rear_light/.test(name)) return 'tail';
-        if (/kers_blue|clearled|gp21_LCD|lcd/.test(name)) return 'screen';
+        if (/^rear_light/.test(name)) { superMap(M.tail, mediaURL('rb22_light.png'), 0.55, true); return 'tail'; }
+        if (/gp21_LCD|lcd/.test(name)) { superMap(M.screen, mediaURL('rb22_lcd.png'), 0.50, true); return 'screen'; }
+        if (/kers_blue|clearled/.test(name)) return 'screen';
         if (/^chrome/.test(name)) return 'chrome';
         if (/^redbull_color/.test(name)) return 'accent';                      // 源材质为红牛红点缀件
-        if (/decals|^redbull_number|sw_decals/.test(name)) { if (o) o.visible = false; return ''; }  // 拉花层贴图缺失，实心画上去只会糊住车漆
-        if (/carbon|^redbull_detail/.test(name)) return 'carbon';
-        if (/generics|steeringwheel|gp21_cinture|black_s/.test(name)) return 'trim';
+        if (/sw_decals/.test(name)) { if (o) o.visible = false; return ''; }  // 方向盘小贴花层，暂无独立映射，隐藏避免黑块
+        if (/redbull_detail/.test(name)) { superMap(M.details, mediaURL('rb22_details.png'), undefined, true); return 'details'; }
+        if (/carbon/.test(name)) { superMap(M.carbon, mediaURL('rb22_carbon.png'), undefined, true); return 'carbon'; }
+        if (/generics|steeringwheel|gp21_cinture|black_s/.test(name)) { superMap(M.generic, mediaURL('rb22_generic.png'), undefined, true); return 'generic'; }
         superEnv(mt, 1.25);
         return '';
       }
@@ -439,28 +470,40 @@
       // 网格按图集合并（01/03/04/05/08 外饰、09/10/11 内饰、06/windows_int 玻璃、rims/19/20 轮与底盘），
       // 轮子散在三个节点里，离线按轮心圆柱删掉 15.9 万面，交程序轮；保留件 45.5 万面 / 9.7MB。
       // 轮位由轮圈顶点聚类实测：前 z=+1.425 / 后 z=-1.218（烘焙居中后 1.281 / -1.362）、x≈±.83、r≈.35。
+      // 2026-12-31 拿到原厂 textures 包（Toyota GT300 红白拉花）：离线烘焙改为保留 UV0（bake_uv.cjs），
+      // 贴图按【源材质名】在 dress 里懒加载；固定原厂涂装，不吃车库染色。
       fit: [0.83, 0.83, 1.281, -1.362], seat: { center: 'x', y: 0.026 },
-      ownArches: true,
-      mats: () => ({
-        paint: superPhys(0xffffff, 0.30, 0.25, 0.05, 1.60),
-        trim: superPhys(0x0a0b0e, 0.36, 0.34, 0.10, 1.20),
-        inner: superPhys(0x0e1015, 0.22, 0.66, 0.12, 0.72),
-        glass: superGlassDark(),
-        screen: superLamp(0x06121c, 0x4fb8ff, 0.85, 0.10, 0.20),
-        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.55, { clearcoat: 0 }),
-        tail: superLamp(0x2a0308, 0xff2a3c, 1.45, 0.20, 0.26),
-        head: superLamp(0xeaf8ff, 0xc8ecff, 1.0, 0.12, 0.20)
-      }),
-      shine: {
-        paint: [0.29, 0.16, 0.055, 0.040, 1.18, 0.78],
-        trim: [0.36, 0.13, 0.100, 0.045, 1.20, 0],
-        glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
-        chrome: [0.22, 0.08, 0.040, 0.020, 1.55, 0.25]
+      ownArches: true, fixedLivery: true,
+      mats: () => {
+        const body = () => superPhys(0xffffff, 0.28, 0.32, 0.05, 1.55, { clearcoat: 1 });
+        return {
+          s0: body(), s1: body(), s2: body(), s3: body(), s4: body(),
+          s7: body(), s8: body(), s9: body(), s10: body(),
+          s11: superPhys(0xffffff, 0.22, 0.62, 0.10, 0.80),
+          s12: superLamp(0xffffff, 0xffffff, 0.55, 0.12, 0.20),
+          lcd: superLamp(0xffffff, 0xffffff, 0.50, 0.10, 0.20),
+          inner: superPhys(0x0e1015, 0.22, 0.66, 0.12, 0.72),
+          trim: superPhys(0x0a0b0e, 0.36, 0.34, 0.10, 1.20),
+          glass: superGlassDark()
+        };
       },
-      dress: (name, mt) => {
+      shine: {},
+      dress: (name) => {
         const M = SUPER_CARS.supra.M;
-        if (M[name]) return name;
-        superEnv(mt, 1.15);
+        if (/^05_/.test(name)) { superMap(M.s0, mediaURL('supra_0.jpg')); return 's0'; }
+        if (/rims|^19_/.test(name)) { superMap(M.s1, mediaURL('supra_1.jpg')); return 's1'; }
+        if (/^04_/.test(name)) { superMap(M.s2, mediaURL('supra_2.jpg')); return 's2'; }
+        if (/^03_|^10_/.test(name)) { superMap(M.s3, mediaURL('supra_3.jpg')); return 's3'; }
+        if (/^01_/.test(name)) { superMap(M.s4, mediaURL('supra_4.jpg')); return 's4'; }
+        if (/^20_/.test(name)) { superMap(M.s7, mediaURL('supra_7.jpg')); return 's7'; }
+        if (/^08_/.test(name)) { superMap(M.s8, mediaURL('supra_8.jpg')); return 's8'; }
+        if (/^11_/.test(name)) { superMap(M.s9, mediaURL('supra_9.jpg')); return 's9'; }
+        if (/^09_/.test(name)) { superMap(M.s10, mediaURL('supra_10.jpg')); return 's10'; }
+        if (/int_details/.test(name)) { superMap(M.s11, mediaURL('supra_11.jpg')); return 's11'; }
+        if (/int_led/.test(name)) { superMap(M.s12, mediaURL('supra_12.jpg'), 0.45); return 's12'; }
+        if (/int_lcd/.test(name)) { superMap(M.lcd, mediaURL('supra_13.jpg'), 0.55); return 'lcd'; }
+        if (/^06_|windows_int/.test(name)) return 'glass';   // 两张玻璃贴图（gltf_embedded_6/14）源包缺失，用深色玻璃
+        if (/material_0/.test(name)) return 'inner';
         return 'trim';
       }
     })
