@@ -9,13 +9,6 @@
     background:linear-gradient(155deg, rgba(30,14,54,.93), rgba(9,5,20,.95));}
   /* 未激活的面板（暂停/结算/大厅/主菜单）整体彻底不接收点击，避免隐藏按钮盖住底下的界面 */
   .screen:not(.on),.screen:not(.on) *{pointer-events:none !important;}
-  #menu.screen{justify-content:flex-start;padding-left:clamp(18px,2vw,40px);
-    background:linear-gradient(100deg, rgba(4,2,10,.95) 0%, rgba(8,4,18,.82) 40%, rgba(10,4,20,.34) 68%, rgba(10,4,20,.16) 100%);}
-  #menu .card{width:min(660px,60vw);padding-bottom:22px;}
-  @media (max-width:980px){
-    #menu.screen{justify-content:center;padding-left:24px;}
-    #menu .card{width:min(760px,100%);}
-  }
   .card{width:min(760px,100%);padding:34px 38px 30px;border-radius:22px;
     max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain;
     background:linear-gradient(155deg, rgba(30,14,54,.9), rgba(9,5,20,.92));
@@ -49,18 +42,12 @@
     background:rgba(255,255,255,.09);}
   #hlBtn.off i{background:rgba(255,255,255,.26);box-shadow:none;}
   @media (max-height:830px){
-    #menu .card{padding:20px 28px 18px;}
     h1{font-size:clamp(30px,4.4vw,42px);margin:6px 0 4px;}
     .kicker{font-size:10px;letter-spacing:.34em;}
     .sub{margin-bottom:12px;font-size:12px;}
-    .tracks{margin-bottom:12px;}
-    .tracks .tk{padding:8px 14px;}
     .rowline{margin-bottom:12px;}
     .fieldlabel{margin-bottom:6px;}
     .nameinput{padding:8px 12px;font-size:13px;}
-    .sw{width:29px;height:29px;border-radius:9px;}
-    .swatches{gap:8px;}
-    .md{padding:7px 12px;}
     .keys{margin-bottom:12px;gap:4px 16px;}
     .keys div{font-size:11.5px;}
     .keys kbd{padding:2px 6px;}
@@ -69,10 +56,6 @@
   }
   .kicker{font-size:10px;letter-spacing:.44em;font-weight:500;color:var(--cyan);opacity:.9;}
   /* 版本号：菜单左上角小字，样式必须低调，别抢标题 */
-  .ndver{margin-top:6px;font-size:10px;letter-spacing:.14em;font-weight:500;color:rgba(190,222,255,.52);
-    font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text;}
-  #menu .mhero .ndver{color:rgba(190,222,255,.46);}
-  @media (max-width:760px){ .ndver{margin-top:2px;font-size:9px;letter-spacing:.06em;} }
   h1{margin:10px 0 6px;font-size:clamp(38px,6vw,62px);line-height:1;letter-spacing:.02em;font-weight:800;
     background:linear-gradient(100deg,#fff 10%,#ffd0ec 32%,#ff3fa4 55%,#7c5cff 78%,#5df3ff 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -80,28 +63,8 @@
   .sub{margin:0 0 16px;font-size:13px;color:rgba(255,255,255,.6);letter-spacing:.1em;line-height:1.5;}
   .rowline{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:16px;}
   .fieldlabel{font-size:10px;letter-spacing:.32em;color:rgba(255,255,255,.4);margin-bottom:9px;}
-  .swatches{display:flex;gap:10px;}
-  .sw{width:34px;height:34px;border-radius:10px;cursor:pointer;position:relative;
-    border:2px solid rgba(255,255,255,.18);transition:.18s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);}
-  .sw:hover{transform:translateY(-2px);}
-  .sw.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
-  .sw.custom{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
-    background:conic-gradient(#ff3d6e,#ffb03a,#b6ff3d,#5df3ff,#c25bff,#ff3d6e);}
-  .sw.custom::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;
-    background:#12061c;box-shadow:0 0 0 2px rgba(255,255,255,.55);}
-  .sw.custom input{position:absolute;left:-20%;top:-20%;width:140%;height:140%;opacity:0;cursor:pointer;}
-  .swatches.nitros .sw{border-radius:50%;border-color:rgba(255,255,255,.22);}
-  .swatches.nitros .sw::after{content:'';position:absolute;inset:5px;border-radius:50%;
-    background:radial-gradient(circle at 50% 45%, #fff 0%, rgba(255,255,255,.85) 18%, rgba(255,255,255,0) 70%);
-    mix-blend-mode:screen;opacity:.85;}
-  .swatches.nitros .sw.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 18px currentColor;}
   .nitrotip{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.34);}
   /* 音量设置（菜单内紧凑版 / 暂停页大版） */
-  .volbox{display:flex;flex-direction:column;gap:6px;align-self:flex-end;padding-bottom:1px;}
-  /* 设置页：音量块与下方「车灯 / 漂移喷射 / 按键」同一条左边线 */
-  #menu .card.menushell .mpane[data-pane="setting"] .volbox{align-self:flex-start;max-width:340px;}
-  #menu .card.menushell .mpane[data-pane="setting"] .volrow{width:100%;}
-  #menu .card.menushell .mpane[data-pane="setting"] .volrow .volrange{flex:1 1 auto;width:auto;min-width:0;}
   .volrow{display:flex;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.18em;
     color:rgba(255,255,255,.40);white-space:nowrap;}
   .volrow .volval{min-width:22px;text-align:right;font-size:10px;font-weight:700;letter-spacing:0;
@@ -118,11 +81,6 @@
   .volrow.big{font-size:10.5px;letter-spacing:.22em;justify-content:space-between;padding:5px 0;}
   .volrow.big .volrange{width:112px;}
   .volrow.big .volval{min-width:26px;font-size:11px;}
-  .models{display:grid;grid-template-columns:repeat(3,max-content);gap:9px 10px;}
-  .tracks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-  .tracks .tk{padding:9px 11px;}
-  .tracks .tk span{font-size:11px;letter-spacing:.13em;}
-  .tracks .tk small{font-size:9px;letter-spacing:.16em;}
   .nameinput{pointer-events:auto;width:100%;max-width:260px;padding:11px 14px;border-radius:11px;
     background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);color:#fff;
     font-family:inherit;font-size:13px;letter-spacing:.08em;outline:none;transition:.18s;}
@@ -139,47 +97,8 @@
   .board .tm{font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);}
   .board li.empty{color:rgba(255,255,255,.34);}
   /* 排行榜面板 */
-  .rankhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
-  .ranklist{max-width:none;max-height:288px;overflow-y:auto;gap:6px;}
-  .ranklist li{font-size:12.5px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.045);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
-  .ranklist .rk{width:24px;font-size:12px;}
-  .ranklist li.top{background:linear-gradient(100deg,rgba(255,216,138,.16),rgba(255,255,255,.04));
-    box-shadow:inset 0 0 0 1px rgba(255,216,138,.34);}
-  .ranklist li.top .rk{color:#ffd88a;}
-  .ranklist .mdl{font-size:9.5px;letter-spacing:.12em;color:rgba(255,255,255,.34);}
-  .ranklist .tm{font-size:12.5px;}
-  .ranklist li.empty{background:none;box-shadow:none;}
-  .rankstats{margin-top:14px;}
-  #menu .board.ranklist{max-height:300px;}
-  #menu .rankstats{grid-template-columns:repeat(2,minmax(0,1fr));}
   .rankline{margin:0 0 14px;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.75);}
   .rankline b{font-size:22px;color:var(--cyan);}
-  .tk.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
-  .tk.sel small{color:var(--cyan);}
-  .md{cursor:pointer;padding:9px 15px;border-radius:11px;border:2px solid rgba(255,255,255,.16);
-    background:linear-gradient(150deg, rgba(255,255,255,.1), rgba(255,255,255,.03));
-    display:flex;flex-direction:column;gap:3px;transition:.18s;}
-  .md span{font-size:12.5px;letter-spacing:.12em;font-weight:500;color:#fff;line-height:1;}
-  .md small{font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.45);line-height:1;}
-  /* 车库卡片里的车型侧视轮廓：跟着当前涂装换色 */
-  .carart{display:block;width:100%;height:44px;margin:0 auto 2px;overflow:visible;}
-  img.carart{height:56px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));}
-  .carart .body{transition:fill .25s ease;}
-  .carart .stripe{transition:stroke .25s ease;opacity:.85;}
-  .carart .glass{fill:rgba(9,14,26,.88);}
-  .carart .tire{fill:#101119;}
-  .carart .rim{fill:rgba(232,240,255,.66);}
-  .carart .sheen{pointer-events:none;}
-  .carart .whl-sp{opacity:.92;}
-  .carart .whl-h{stroke:rgba(9,12,20,.55);stroke-width:.6;}
-  .carart .glow{opacity:.22;}
-  /* 选中态只加一圈贴边的冷光，别用大半径白雾：雾一大，车图看着就像"虚掉"了 */
-  .md.sel .carart{filter:drop-shadow(0 0 4px rgba(120,235,255,.5)) drop-shadow(0 2px 5px rgba(0,0,0,.5));}
-  .md.lock .carart{opacity:.5;}
-  #menu .carart{height:52px;}
-  #menu img.carart{height:58px;}
-  .md:hover{transform:translateY(-2px);}
 
   /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
   .tpick{display:grid;}   /* 版式（一屏 3×3）在 97-settings.css */
@@ -206,40 +125,6 @@
   .tpfoot .btn.ghost{flex:0 0 34%;}
   .tpfoot .btn.start{flex:1;}
   #trackPrev{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-bottom:12px;}
-  .md.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4);}
-  .md.sel small{color:var(--cyan);}
-  /* 限定车：未解锁时压暗 + 挂锁；解锁后金边发光 */
-  .md.lock{position:relative;opacity:.5;filter:saturate(.35);border-color:rgba(255,255,255,.1);}
-  .md.lock::after{content:'🔒 全图通关';position:absolute;right:-4px;top:-8px;font-size:8.5px;letter-spacing:.06em;
-    color:#ffe6b0;background:rgba(10,6,18,.9);border:1px solid rgba(255,206,120,.45);
-    padding:1px 5px;border-radius:6px;white-space:nowrap;}
-  .md.evolock{opacity:.62;filter:saturate(.5);}
-  .md.evolock::after{content:'🔧 打 磨 中';color:#cfe8ff;border-color:rgba(120,200,255,.45);}
-  /* 未解锁车也能点开预览：卡片恢复亮度 + 青色虚线框 + 右上角“预览”角标 */
-  .md.pv{position:relative;opacity:1;filter:none;border-color:rgba(120,235,255,.85);
-    box-shadow:0 0 0 2px rgba(120,235,255,.18), 0 10px 22px rgba(20,180,255,.22);}
-  .md.pv .carart{opacity:1;}
-  .md.pv::before{content:'预 览';position:absolute;left:-4px;top:-8px;font-size:8.5px;letter-spacing:.06em;
-    color:#0b0f18;background:linear-gradient(120deg,#9df3ff,#7ad1ff);font-weight:700;
-    padding:1px 5px;border-radius:6px;white-space:nowrap;}
-  .md.pv.lock::after{color:#ffe6b0;}
-  .unlocktip.pv{color:#9df3ff;border-color:rgba(120,235,255,.4);}
-  /* 预览标记：展台车名后缀 / 车库信息卡角标 */
-  #showMeta.pv{color:#9df3ff;}
-  .pvtag{font-style:normal;font-size:.82em;letter-spacing:.04em;color:#0d1119;
-    background:linear-gradient(120deg,#9df3ff,#7ad1ff);border-radius:5px;padding:1px 5px;margin-left:2px;}
-  .carnote .pvtag{vertical-align:1px;}
-  .md.legend{border-color:rgba(255,206,120,.55);
-    background:linear-gradient(150deg, rgba(255,206,120,.18), rgba(255,63,164,.1));
-    box-shadow:0 0 0 1px rgba(255,206,120,.12), 0 8px 22px rgba(255,150,40,.16);}
-  .md.legend small{color:#ffd88a;}
-  .md.shake{animation:mdShake .34s ease;}
-  @keyframes mdShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}50%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
-  .unlocktip{margin-top:7px;font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.42);}
-  .unlocktip.on{color:#ffd88a;text-shadow:0 0 12px rgba(255,190,90,.45);}
-  .md.tk small.ok{color:#ffd88a;}
-  .md.tk.hit{box-shadow:inset 0 0 0 1px rgba(255,200,110,.42);}
-.md.tk .tkstars{display:block;margin-top:3px;font-style:normal;font-size:7px;line-height:1;letter-spacing:.6px;color:#ffd57a;opacity:.92;text-shadow:0 0 4px rgba(255,190,90,.45);}
   #resPar{margin:-2px 0 14px;font-size:12px;letter-spacing:.07em;color:rgba(255,255,255,.6);}
   #resPar.hit{color:#ffd88a;text-shadow:0 0 12px rgba(255,190,90,.4);}
   #resPar b{color:var(--cyan);font-size:14px;letter-spacing:.04em;}
@@ -272,21 +157,7 @@
   .gcmp{font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.62);margin-top:7px;}
   .gcmp b{color:#ffd88a;}
   .gcaps2{font-variant-numeric:tabular-nums;}
-  /* 车辆性能条 */
-  .carstats{display:flex;gap:13px;margin-top:8px;}
-  .carstats .st{display:flex;flex-direction:column;gap:3px;min-width:50px;}
-  .carstats .st b{font-size:9px;font-weight:500;letter-spacing:.16em;color:rgba(255,255,255,.42);}
   /* 标签右侧的性能数值：跟条长同源，满格 100 */
-  .carstats .st .lb{display:flex;align-items:baseline;justify-content:space-between;gap:4px;}
-  .carstats .st .v{font-style:normal;font-size:10px;line-height:1.1;color:rgba(255,255,255,.92);
-    font-variant-numeric:tabular-nums;letter-spacing:0;}
-  .carstats .st.legend .v{color:#ffd88a;}
-  .carstats .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;}
-  .carstats .bar i{display:block;height:100%;border-radius:2px;
-    background:linear-gradient(90deg,#5df3ff,#b6f7ff 60%,#ff7fc4);transition:width .3s ease;}
-  .carstats .st.legend b{color:#ffd88a;}
-  .carstats .st.legend .bar i{background:linear-gradient(90deg,#ffd88a,#ff9f3d 70%,#ff4f8b);
-    box-shadow:0 0 10px rgba(255,170,70,.6);}
   .hlrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .hlrow>span{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.44);min-width:56px;}
   .hlrow em{font-style:normal;font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,.3);}
@@ -296,10 +167,6 @@
   .hlbtn:hover{border-color:rgba(255,255,255,.32);color:#fff;}
   .hlbtn.on{background:linear-gradient(135deg,rgba(93,243,255,.22),rgba(255,63,164,.2));
     border-color:rgba(93,243,255,.58);color:#fff;box-shadow:0 0 16px rgba(93,243,255,.24);}
-  .keysline{display:flex;flex-wrap:wrap;gap:6px 13px;margin-bottom:12px;
-    font-size:11px;color:rgba(255,255,255,.66);letter-spacing:.02em;}
-  .keysline span{display:flex;align-items:center;gap:5px;white-space:nowrap;}
-  .keysline kbd{min-width:20px;height:19px;padding:0 5px;font-size:9.5px;}
   .keys div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:rgba(255,255,255,.72);}
   kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;
     font-family:inherit;font-size:11px;color:#fff;border-radius:6px;
@@ -318,9 +185,6 @@
     box-shadow:none;font-size:13px;padding:11px 24px;letter-spacing:.2em;}
   .btn.quit:hover{color:#ff8fae;border-color:rgba(255,92,140,.7);background:rgba(255,63,110,.1);
     box-shadow:0 0 24px rgba(255,63,110,.22);}
-  .ctafix{position:sticky;bottom:-6px;z-index:4;margin:8px -6px -6px;padding:12px 6px 6px;
-    background:linear-gradient(to top, rgba(11,5,22,.985) 0%, rgba(11,5,22,.97) 62%, rgba(11,5,22,0) 100%);}
-  .ctafix .btn.start{position:relative;bottom:auto;margin-top:0;}
   .btn.start{position:sticky;bottom:-4px;z-index:3;display:flex;flex-direction:column;align-items:center;
     gap:3px;width:100%;margin-top:4px;padding:14px 20px 13px;border-radius:16px;overflow:hidden;
     background:linear-gradient(100deg,#5df3ff,#c9fbff 38%,#ff7fc4 100%);
@@ -398,34 +262,4 @@
     color:#dff6ff;background:rgba(10,8,22,.55);border:1px solid rgba(122,214,255,.35);
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
   body.mob.racing #pauseBtn{display:flex;}
-  @media (max-height:830px){
-    #menu .card{padding:18px 26px 14px;}
-    #menu h1{font-size:34px;margin:6px 0 2px;}
-    #menu .kicker{font-size:10px;}
-    #menu .sub{font-size:12px;margin-bottom:8px;}
-    #menu .tracks{margin-bottom:9px;}
-    #menu .tracks .tk{padding:7px 13px;}
-    #menu .rowline{margin-bottom:9px;}
-    #menu .fieldlabel{margin-bottom:5px;}
-    #menu .nameinput{padding:7px 12px;}
-    #menu .sw{width:30px;height:30px;border-radius:9px;}
-    #menu .md{padding:6px 11px;}
-    #menu .md span{font-size:11px;}
-    #menu .md small{font-size:9px;}
-    #menu .swatchrow{flex-wrap:wrap;max-width:214px;}
-    #menu .swatches{flex-wrap:wrap;gap:8px;max-width:214px;}
-    #menu .swatches.nitros{max-width:none;}
-    #menu .rowline{gap:20px;}
-    #menu .models{gap:7px 8px;}
-    #menu .board{max-height:116px;}
-    #menu .keysline{display:none;}
-    #menu .unlocktip{margin-top:4px;}
-    #menu .carstats{margin-top:5px;}
-    #menu .keysline{font-size:10.5px;gap:5px 11px;margin-bottom:8px;}
-    #menu .keysline kbd{height:17px;font-size:9px;min-width:18px;}
-    #menu .btn.start{padding:11px 18px 10px;}
-    #menu .btn.start .s1{font-size:17px;}
-    #menu .btn.start .s2{font-size:9px;}
-  }
   .pauseacts #btnQuit{display:block;margin:12px auto 0;}
-  #btnGoVersus small{font-size:inherit;}

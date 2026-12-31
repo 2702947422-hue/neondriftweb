@@ -227,10 +227,10 @@
     const ownedCar = !!(CAR_PRICE[mk] && owned.cars[mk]);
     const money = ownedCar
       ? '游戏币已付，就差全图达标'
-      : '达标 ' + fastCount() + '/' + all + ' · 通关 ' + doneCount() + '/' + all +
-        (CAR_PRICE[mk] ? ' · 购车 ◆' + fmtCoin(CAR_PRICE[mk]) : '');
+      : '达标 ' + fastCount() + '/' + all + '，通关 ' + doneCount() + '/' + all +
+        (CAR_PRICE[mk] ? '，购车 ◆' + fmtCoin(CAR_PRICE[mk]) : '');
     el.classList.add('pv');
-    el.textContent = '预览 · ' + name + '（未解锁，可看不可驾驶）· ' + money + ' · 再点一次卡片看解锁条件';
+    el.textContent = '正在预览 ' + name + '，还没解锁，只能看不能开。' + money + '。再点一次卡片看解锁条件。';
   }
 
   function paintPreviewCards() {

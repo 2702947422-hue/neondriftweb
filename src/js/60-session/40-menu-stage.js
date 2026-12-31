@@ -319,8 +319,7 @@
     if (lookEditing) setLookEditing(false);
     $('menu').classList.add('on');
     parkInStage();
-    renderBoard($('menuBoard'), carState.track, 0);
-    fitMenuCard();
+    paintPane(menuPane);                      // 刚跑完的成绩、经验马上显示出来
     Sfx.blip(520, 0.12, 0.1, 'sine', 0);
     Sfx.blip(310, 0.18, 0.09, 'sine', 0.06);
   }
@@ -343,8 +342,7 @@
     refreshLamboCard();                       // 里面会重画赛道卡上的目标时间
     paintCarPrices();
     if ($('tpick').children.length) paintTrackPick();
-    paintTrackPane();
-    paintRank();
+    paintPane(menuPane);
   });
   function gradeIdx(total, par) {
     if (!par || !isFinite(par) || par <= 0) return 2;      // 没有目标时间的赛道按 A 兜底

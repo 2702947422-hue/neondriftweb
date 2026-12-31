@@ -6,14 +6,8 @@
   .lvb.t3{background:linear-gradient(135deg,#e2c8ff,#a06bf2);}
   .lvb.t4{background:linear-gradient(135deg,#ffc6de,#f2558f);}
   .lvb.t5{background:linear-gradient(135deg,#fff0bd,#f5b13a);}
-  .showbar .lvb{align-self:flex-start;}
 
   /* 车手页的称号条：左等级、中称号、右经验，底边是进度 */
-  #menu .drvside .pinfo #driverRank{position:relative;display:flex;align-items:center;gap:8px;align-self:stretch;overflow:hidden;}
-  #driverRank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  #driverRank em{flex:none;font-style:normal;font-size:.9em;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:rgba(255,226,180,.72);}
-  #driverRank::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--xp,0%);
-    background:linear-gradient(90deg,#ffc65a,#ff8fc8);transition:width .5s ease;}
 
   #result .xpline{display:flex;align-items:center;gap:10px;margin-top:8px;font-variant-numeric:tabular-nums;}
   #result .xpbar{position:relative;flex:1;min-width:40px;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12);}

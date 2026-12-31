@@ -85,9 +85,6 @@
   }
 
   function paintAchBadge() {
-    const n = ACH_OPEN.size;
-    const b1 = $('navAchBadge');
-    if (b1) { b1.textContent = n + '/' + ACH_DEFS.length; b1.classList.toggle('full', n >= ACH_DEFS.length); }
     const b2 = $('achPts');
     if (b2) b2.textContent = fmtCoin(achTotalPts()) + ' / ' + fmtCoin(achMaxPts());
   }
@@ -97,7 +94,7 @@
     if (!box) return;
     const n = ACH_OPEN.size;
     const head = $('achCount');
-    if (head) head.textContent = '已 解 锁 ' + n + ' / ' + ACH_DEFS.length;
+    if (head) head.textContent = n + ' / ' + ACH_DEFS.length;
     paintAchBadge();
     box.innerHTML = ACH_DEFS.map((d) => {
       const on = ACH_OPEN.has(d.id);

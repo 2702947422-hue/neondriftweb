@@ -424,21 +424,13 @@
     THREE.Object3D.prototype.add.call(scene, stageGroup);
   }
 
-  // 画主画布
-  const phoneMenu = matchMedia(PHONE_MQ);
-  let coveredFrames = 0;
+  // 画主画布。主菜单铺满窗口的是另一张画布（50-ui/22-showcase.js），盖在上面，这张就不画了；
+  // 开场登录页和对战大厅用的还是这张。
   function renderMain() {
-    const onMenu = menuScreenOn() && !GATING;
-    // 手机上菜单铺满全屏，底下的盐湖几乎看不见：隔很久更新一次就够，省电也给展示台让出性能
-    if (onMenu && phoneMenu.matches && coveredFrames++ % 30) return;
-    if (!onMenu) coveredFrames = 0;
+    if (showRnd && menuScreenOn() && !GATING) return;
     showNearGroup();
-    // 主页面上湖心的车被卡片挡着，整车十几万面白画一遍；展示台里已经有这台车，这里只画湖
-    const hideCar = onMenu && carGroup && carGroup.visible;
-    menuLake.uCar.set(Math.sin(carState.yaw), Math.cos(carState.yaw), onMenu ? 0 : 1);
-    if (hideCar) carGroup.visible = false;
+    menuLake.uCar.set(Math.sin(carState.yaw), Math.cos(carState.yaw), 1);
     renderer.render(scene, camera);
-    if (hideCar) carGroup.visible = true;
   }
 
   // 盐湖和赛道相隔几千米，不可能同时入镜：镜头不在的那一组整组跳过，省掉几百个节点的遍历。

@@ -44,7 +44,6 @@
   .pubrow .code{font-size:15px;letter-spacing:.16em;color:#fff;font-variant-numeric:tabular-nums;
     text-shadow:0 0 14px rgba(93,243,255,.5);flex:none;}
   .pubrow .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
-  .pubrow .tk{font-size:11.5px;color:#dfe9f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pubrow .meta{font-size:9.5px;letter-spacing:.08em;color:rgba(255,255,255,.4);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .pubrow .pp{font-size:11px;font-variant-numeric:tabular-nums;color:rgba(143,251,224,.92);flex:none;}
@@ -152,10 +151,6 @@
     #lobbyRoom #btnRoomStart{flex:1 1 40%;}
   }
   /* 在房间里打开主菜单：只留换车 / 换形象 / 改装，出口只有「返回房间」 */
-  #btnRoomReturn{display:none !important;}
-  body.inroom #btnRoomReturn{display:flex !important;}
-  body.inroom .ctafix>*:not(#btnRoomReturn){display:none !important;}
-  body.inroom #mnav .mni:not([data-pane="driver"]):not([data-pane="garage"]):not([data-pane="tune"]){display:none;}
   #netTip{position:fixed;left:50%;top:78px;transform:translate(-50%,-8px);z-index:7;padding:8px 16px;border-radius:999px;
     font-size:12px;letter-spacing:.12em;color:#ffd0da;background:rgba(40,8,20,.8);border:1px solid rgba(255,120,150,.5);
     pointer-events:none;opacity:0;transition:opacity .22s,transform .22s;}
@@ -278,7 +273,6 @@
     #inviteBar .ib2{max-width:38vw;font-size:11.5px;}
     #inviteBar .btn{padding:8px 12px;font-size:11px;}
   }
-  #lobby .tracks .tk{padding:8px 10px;}
   .rescap{font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.4);margin:14px 0 7px;}
   #result .card{max-height:92vh;overflow:auto;}
   #lobby .card{max-height:92vh;overflow-y:auto;overflow-x:hidden;}

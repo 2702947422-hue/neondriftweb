@@ -77,7 +77,7 @@
     buildHoodSwatches();
     buildRimUI();
     {
-      document.querySelectorAll('#menu .sopt:not(.rimos)').forEach((b) => {
+      document.querySelectorAll('#decalSpots .sopt').forEach((b) => {
         b.addEventListener('click', () => setDecalSpot(+b.dataset.spot));
       });
       const wgs = $('wingGloss');
@@ -114,8 +114,6 @@
     try { Fireworks.init(); } catch (e) { }
 
     resetRace();
-    fitMenuCard();
-    requestAnimationFrame(fitMenuCard);
     animate();
   }
 

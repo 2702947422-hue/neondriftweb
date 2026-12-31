@@ -1,19 +1,14 @@
   function lookLabel() {
-    if (lookState.gender === 'f') return '美 女 · ' + (GIRL_SUIT_NAME[lookState.girlSuit || 'orig'] || '校园原色');
-    return '帅 哥 · ' + (BOY_SUIT_NAME[lookState.boySuit || BOY_SUIT_DEFAULT] || '赛车服');
+    if (lookState.gender === 'f') return '美女 ' + (GIRL_SUIT_NAME[lookState.girlSuit || 'orig'] || '校园原色');
+    return '帅哥 ' + (BOY_SUIT_NAME[lookState.boySuit || BOY_SUIT_DEFAULT] || '赛车服');
   }
 
   function setLookEditing(on) {
     lookEditing = !!on;
-    const ed = $('drvEdit'), vw = $('drvView');
-    if (ed) ed.hidden = !lookEditing;
-    if (vw) vw.hidden = lookEditing;
-    const box = document.querySelector('#menu .driverbox');
-    if (box) box.classList.toggle('lookedit', lookEditing);
-    const st = document.querySelector('#menu .showstage');
-    if (st) st.classList.toggle('editing', lookEditing);
+    $('drvEdit').hidden = !lookEditing;
+    $('drvView').hidden = lookEditing;
+    $('menu').classList.toggle('editing', lookEditing);
     if (lookEditing) { paintLookUI(); syncShowFig(); }
-    if (typeof resizeShow === 'function') setTimeout(() => { try { resizeShow(); } catch (e) {} }, 0);
   }
   function openLookEdit() {
     if (menuPane !== 'driver') showPane('driver', true);
@@ -29,25 +24,6 @@
   function paintLookUI() {
     const sum = $('lookSummary');
     if (sum) sum.textContent = lookLabel();
-    const st = $('lookStats');
-    if (st) {
-      const pre = (typeof LOOK_PRESETS !== 'undefined') ? (LOOK_PRESETS.find((x) => x.id === lookState.outfit) || LOOK_PRESETS[0] || {}) : {};
-      const cell = (k, v) => '<div class="pcell"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
-      const dot = (c) => '<span class="colordot" style="background:' + (c || '#888') + '"></span>';
-      if (lookState.gender === 'f') {
-        st.innerHTML =
-          cell('性 别', '美 女') +
-          cell('套 装', GIRL_SUIT_NAME[lookState.girlSuit || 'orig'] || '校园原色') +
-          cell('模 型', '高模自带贴图') +
-          cell('配 件', '腰包护腕');
-      } else {
-        st.innerHTML =
-          cell('性 别', '帅 哥') +
-          cell('套 装', BOY_SUIT_NAME[lookState.boySuit || BOY_SUIT_DEFAULT] || '赛车服') +
-          cell('模 型', '高模自带贴图') +
-          cell('配 件', '玫瑰花瓣');
-      }
-    }
     const skc = $('sockChips');
     if (skc) Array.from(skc.children).forEach((n) => n.classList.toggle('sel', n.dataset.sock === (lookState.sock || 'auto')));
     const gc = $('genderChips');
@@ -80,7 +56,7 @@
   function bindLookUI() {
     const gc = $('genderChips');
     if (gc && !gc.children.length) {
-      gc.innerHTML = '<button class="chip" data-g="m">帅 哥</button><button class="chip" data-g="f">美 女</button>';
+      gc.innerHTML = '<button class="chip" data-g="m">帅哥</button><button class="chip" data-g="f">美女</button>';
     }
     const oc = $('outfitChips');
     if (oc && !oc.children.length) {
@@ -88,15 +64,15 @@
     }
     const sc = $('sockChips');
     if (sc && !sc.children.length) {
-      sc.innerHTML = SOCK_OPTS.map((o) => '<button class="chip" data-sock="' + o.id + '">' + o.name + '</button>').join('');
+      sc.innerHTML = SOCK_OPTS.map((o) => '<button class="chip" data-sock="' + o.id + '">' + tight(o.name) + '</button>').join('');
     }
     const suc0 = $('girlSuitChips');
     if (suc0 && !suc0.children.length) {
-      suc0.innerHTML = GIRL_SUITS.map((o) => '<button class="chip" data-suit="' + o.id + '">' + o.name + '</button>').join('');
+      suc0.innerHTML = GIRL_SUITS.map((o) => '<button class="chip" data-suit="' + o.id + '">' + tight(o.name) + '</button>').join('');
     }
     const buc0 = $('boySuitChips');
     if (buc0 && !buc0.children.length) {
-      buc0.innerHTML = BOY_SUITS.map((o) => '<button class="chip" data-bsuit="' + o.id + '">' + o.name + '</button>').join('');
+      buc0.innerHTML = BOY_SUITS.map((o) => '<button class="chip" data-bsuit="' + o.id + '">' + tight(o.name) + '</button>').join('');
     }
     [['topSw', 'top'], ['bottomSw', 'bottom'], ['shoeSw', 'shoe'], ['hairSw', 'hair']].forEach(([id, key]) => {
       const box = $(id);
@@ -185,10 +161,9 @@
     bindShowcaseDrag();
   }
 
-  // 车手档案右栏公告栏：置顶开发声明 + 实时进度 + 本图真实成绩 + 一条自动轮播的播报
-  const NOTICE_PIN = { tag: '开 发', pin: true, text: '<em>开发阶段，不代表最终品质！</em>' };
-  // 轮播内容都用当前存档/网络的真值生成，不写死数字
+  // 主页底边那一行消息，隔几秒换一条。内容都用当前存档/网络的真值生成，不写死数字
   const NOTICE_ROLL = [
+    () => ({ tag: '开 发', text: '游戏还在开发阶段，画面和手感都不代表最终品质。' }),
     () => ({ tag: '等 级', text: '人物等级开放：跑完比赛、达成成就都有经验，最高 60 级，每升一级送游戏币。' }),
     () => ({ tag: '赛 道', text: '15 张图的急弯都立了标志：入弯前 100 米开始预告，箭头牌一路排到出弯；小地图跟着车头转。' }),
     () => ({ tag: '新 车', text: '宝马 M8 GTE 耐力赛车、特斯拉 ROADSTER 纯电超跑入库，车库里直接开。' }),
@@ -214,85 +189,33 @@
       ? '一根手指开车：左右拖转向，拖到底漂移，上滑放氮气，往下拉刹车。车自己给油，屏幕上没有按键。'
       : KeyBinds.main('boost') + ' 放氮气槽，' + KeyBinds.main('can') + ' 放氮气桶；漂移后再按油门追喷，落地瞬间双击油门也能喷气。键位可在设置里改。' })
   ];
-  let noticeRollTimer = 0, noticeRollIdx = 0;
-  const noticeItemHtml = (it) =>
-    '<div class="ntitem' + (it.hot ? ' hot' : '') + (it.pin ? ' pin' : '') + ' ntfade' +
-    '"><i>' + it.tag + '</i><span>' + it.text + '</span></div>';
-  function startNoticeRoll() {
-    if (noticeRollTimer) return;
-    noticeRollTimer = setInterval(() => {
-      const roll = $('ntRoll');
-      const menu = $('menu');
-      if (!roll || !menu || !menu.classList.contains('on')) return;
-      noticeRollIdx = (noticeRollIdx + 1) % NOTICE_ROLL.length;
-      roll.innerHTML = noticeItemHtml(NOTICE_ROLL[noticeRollIdx]());
-    }, 4500);
-  }
+  let noticeTimer = 0, noticeIdx = 0;
   function paintNotice() {
-    const box = $('ntList');
-    if (!box) return;
-    const n = trackKeys().length, d = doneCount(), f = fastCount();
-    const head = d < n
-      ? { tag: '进 度', hot: true, text: '还差 <em>' + (n - d) + '</em> 图通关、<em>' + Math.max(0, n - f) + '</em> 图达标解锁限定车。' }
-      : { tag: '全 通', hot: true, text: '地图已全部通关，限定车解锁，去刷个人最好成绩。' };
-    const t = carState.track;
-    const best = bestTotalOf(t), par = parMs(t);
-    const score = {
-      tag: '成 绩',
-      text: (best === Infinity ? '本图暂无成绩' : '本图最好 <em>' + fmtPar(best) + '</em>') +
-        ' · 目标 <em>' + fmtPar(par) + '</em>'
-    };
-    box.innerHTML = noticeItemHtml(NOTICE_PIN) + noticeItemHtml(head) + noticeItemHtml(score) +
-      '<div class="ntroll" id="ntRoll">' + noticeItemHtml(NOTICE_ROLL[noticeRollIdx]()) + '</div>';
-    startNoticeRoll();
-    const stamp = $('ntStamp');
-    if (stamp) {
-      const dd = new Date();
-      stamp.textContent = (dd.getMonth() + 1) + '/' + dd.getDate() + ' 更 新';
-    }
+    const it = NOTICE_ROLL[noticeIdx % NOTICE_ROLL.length]();
+    $('ntList').innerHTML = '<b>' + tight(it.tag) + '</b><span>' + it.text + '</span>';
+    if (noticeTimer) return;
+    noticeTimer = setInterval(() => {
+      if (!menuScreenOn() || menuPane !== 'driver') return;
+      noticeIdx++;
+      paintNotice();
+    }, 6500);
   }
 
   function paintDriver() {
-    if (typeof resizeShow === 'function') setTimeout(() => { try { resizeShow(); } catch (e) {} }, 0);
     setText($('rankTitle'), driverTitle());
     paintLevel();
     paintLookUI();
     paintNotice();
     syncShowCar();
-    const grid = $('driverGrid');
-    if (!grid) return;
-    const n = trackKeys().length;
-    const d = doneCount(), f = fastCount();
-    const car = CAR_BLURB[carState.model] || CAR_BLURB.sports;
-    const unlocked = lamboUnlocked();
-    const friends = SOCIAL;
-    const nf = (friends && friends.friends) ? friends.friends.length : 0;
-    const netOk = cloud.state === 'ok';
-    const netSync = cloud.state === 'sync';
-    const pvCar = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
-    grid.innerHTML =
-      pcellHtml('通 关 地 图', d + ' <small>/ ' + n + '</small>', d >= n ? 'gold' : '') +
-      pcellHtml('目 标 达 标', f + ' <small>/ ' + n + '</small>', f >= n ? 'gold' : '') +
-      pcellHtml('限 定 车', unlocked ? '已解锁' : '未解锁', unlocked ? 'gold' : '') +
-      pcellHtml(pvCar ? '预 览 车 型' : '当 前 战 车', car[0], 'hi', pvCar ? '未解锁 · 可看不可驾驶' : car[1]) +
-      '<div class="psep">社 交 与 云 端</div>' +
-      pcellHtml('好 友', nf + ' <small>位</small>', nf ? 'hi' : '') +
-      pcellHtml('云 端 榜 单', netOk ? '在线' : (netSync ? '同步中' : '离线'), netOk ? 'hi' : '');
-
-    const b = $('driverBest');
-    if (!b) return;
-    const t = carState.track;
-    const def = TRACK_DEFS[t] || {};
-    const par = parMs(t);
-    const best = bestTotalOf(t);
-    const tname = def.name || def.kicker || t;
-    let line = '本 图 <b>' + tname + '</b> · 目标 <b>' + fmtPar(par) + '</b> · 你的最好 <b>' +
-      (best === Infinity ? '--' : fmtPar(best)) + '</b>';
-    if (best !== Infinity) {
-      line += (best <= par)
-        ? '（已达标，快 ' + ((par - best) / 1000).toFixed(2) + 's）'
-        : '（还差 ' + ((best - par) / 1000).toFixed(2) + 's 达标）';
-    }
-    b.innerHTML = line;
+    const n = trackKeys().length, d = doneCount(), f = fastCount(), of = ' <small>/ ' + n + '</small>';
+    $('driverGrid').innerHTML =
+      factHtml('通关', d + of, d >= n ? 'gold' : '') +
+      factHtml('达标', f + of, f >= n ? 'gold' : '') +
+      factHtml('成就', ACH_OPEN.size + ' <small>/ ' + ACH_DEFS.length + '</small>');
+    // 下一场跑哪张图
+    const t = carState.track, par = parMs(t), best = bestTotalOf(t);
+    setText($('nextName'), tight((TRACK_DEFS[t] || {}).name || t));
+    setText($('driverBest'), '目标 ' + fmtPar(par) + (best === Infinity ? '' : ' 最好 ' + fmtPar(best)));
+    const art = $('nextArt');
+    if (art.dataset.track !== t) { art.dataset.track = t; drawTrackPreview(art, t); }
   }
-

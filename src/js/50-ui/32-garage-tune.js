@@ -76,12 +76,7 @@
     // 流光灯带只挂在高模这条线（EVO）上，别的车不显示这个开关
     const lightBox = $('tuneLightBox');
     if (lightBox) lightBox.style.display = (carState.model === 'evo') ? '' : 'none';
-    const lb = $('evoPaintLabel');
-    if (lb) lb.firstChild.nodeValue = (info ? info[0] : 'E V O 专 属') + ' · 车 漆 色 ';
-    const hint = $('evoTuneHint');
-    if (hint) hint.textContent = info
-      ? info[1] + '：渐变涂装 / 喷绘 / 尾翼与机盖涂装不适用；' + (info[2] || '车漆色') + '、光泽、轮毂样式 / 色调 / 卡钳与氮气焰色都在这里和下方调整，改装按本车独立保存。'
-      : 'EVO 是整壳高模 + 原厂贴图，所以它不吃通用的渐变涂装 / 喷绘 / 尾翼与机盖涂装；这里给的是真正作用在它自己身上的四项：整车车漆色、整车光泽、轮毂样式与涂装（下方）、氮气焰色（下方）。';
+    setText($('evoTuneHint'), info && info[2] ? info[2] + '。' : '');
     if (!baked) return;
     const wrap = $('evoSwatches');
     if (wrap && !wrap.__built) {
@@ -96,7 +91,7 @@
           carState.color = t.hex;
           touchLook();
           Array.from(wrap.children).forEach((n) => n.classList.toggle('sel', n.dataset.color === t.hex));
-          const nm = $('evoPaintName'); if (nm) nm.textContent = t.name;
+          const nm = $('evoPaintName'); if (nm) nm.textContent = tight(t.name);
           buildCar(carState.color);
           if (carGroup) {
             carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
@@ -133,7 +128,7 @@
     const nm = $('evoPaintName');
     if (nm) {
       const hit = EVO_TINTS.filter((t) => t.hex === carState.color && fits(t))[0];
-      nm.textContent = hit ? hit.name : '自 定 义';
+      nm.textContent = hit ? tight(hit.name) : '自定义';
     }
     const gs = $('evoGloss');
     if (gs) { gs.value = String(Math.round(glossVal(carState.bodyGloss) * 100)); const gv = $('evoGlossVal'); if (gv) gv.textContent = gs.value; }
@@ -220,7 +215,7 @@
     const on = (carState.evoLight | 0) ? 1 : 0;
     Array.from(row.querySelectorAll('[data-light]')).forEach((x) => x.classList.toggle('sel', ((+x.dataset.light ? 1 : 0) === on)));
     const nm = $('lightName');
-    if (nm) nm.textContent = on ? '开 启' : '关 闭';
+    if (nm) nm.textContent = on ? '开启' : '关闭';
   }
 
   function syncRimUI() {
@@ -240,16 +235,16 @@
       // 选「原厂」时把还原成哪套辐条也标出来，免得看着像没生效
       const SHORT = { std: '十 辐', multi: '多 辐', five: '五 辐', oem: '涡 轮', m3: '多 辐' };
       const real = rimStyleDef();
-      nm.textContent = (cur && cur.stock) ? (cur.label + ' · ' + (SHORT[real.key] || '')) : real.label;
+      nm.textContent = tight((cur && cur.stock) ? cur.label + (SHORT[real.key] || '') : real.label);
     }
     const wrap = $('rimToneSwatches');
     if (wrap) Array.from(wrap.children).forEach((x) => x.classList.toggle('sel', x.dataset.rimtone === String(carState.rimTone)));
     const tn = $('rimToneName');
-    if (tn) tn.textContent = rimToneDef().label;
+    if (tn) tn.textContent = tight(rimToneDef().label);
     const crow = $('caliperRow');
     if (crow) Array.from(crow.children).forEach((x) => x.classList.toggle('sel', +x.dataset.caliper === (carState.caliper | 0)));
     const cn = $('caliperName');
-    if (cn) cn.textContent = caliperPreset().label;
+    if (cn) cn.textContent = tight(caliperPreset().label);
     buildLightUI();
     syncLightUI();
   }
@@ -273,7 +268,7 @@
         b.className = 'sopt rimos' + (i === carState.rimIdx ? ' sel' : '');
         b.dataset.rim = String(i);
         if (!rimOwned(i) && !rimFree()) b.classList.add('locked');
-        b.textContent = (rimOwned(i) || rimFree()) ? st.label : (st.label + ' · ◆' + RIM_PRICE[i]);
+        b.textContent = tight(st.label) + (rimOwned(i) || rimFree() ? '' : ' ◆' + RIM_PRICE[i]);
         b.addEventListener('click', () => {
           if (!rimOwned(i) && !rimFree()) {
             confirmBuy('rim:' + i, RIM_PRICE[i], st.label.replace(/\s/g, ''), () => {
@@ -328,7 +323,7 @@
           carState.rimTone = i;
           touchLook();
           Array.from(wrap.children).forEach((x) => x.classList.toggle('sel', x.dataset.rimtone === String(i)));
-          const nm = $('rimToneName'); if (nm) nm.textContent = t.label;
+          const nm = $('rimToneName'); if (nm) nm.textContent = tight(t.label);
           rebuildLookCar();
           Sfx.blip(520 + i * 70, 0.13, 0.1, 'triangle', 0);
         });
@@ -355,7 +350,7 @@
         dot.style.background = p.css;
         b.appendChild(dot);
       }
-      b.appendChild(document.createTextNode(caliperOwned(i) ? p.label : (p.label + ' · ◆' + CALIPER_PRICE[i])));
+      b.appendChild(document.createTextNode(tight(p.label) + (caliperOwned(i) ? '' : ' ◆' + CALIPER_PRICE[i])));
       b.addEventListener('click', () => {
         if (!caliperOwned(i)) {
           confirmBuy('caliper:' + i, CALIPER_PRICE[i], p.label, () => {
@@ -372,7 +367,7 @@
         carState.caliper = i;
         touchLook();
         Array.from(row.children).forEach((x) => x.classList.toggle('sel', +x.dataset.caliper === i));
-        const nm = $('caliperName'); if (nm) nm.textContent = p.label;
+        const nm = $('caliperName'); if (nm) nm.textContent = tight(p.label);
         rebuildLookCar();
         Sfx.blip(560 + i * 55, 0.12, 0.09, 'triangle', 0);
       });

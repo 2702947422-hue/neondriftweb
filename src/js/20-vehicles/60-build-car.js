@@ -701,6 +701,7 @@
     bellyShadow = belly;
 
     g.userData.playerCar = true;
+    g.userData.model = carState.model;
     // 清掉历史遗留的玩家车体分组：切车型 / 高模加载完成后重建时，旧分组可能还挂在场景根上
     // （会在出生点留下一辆"看不见的旧车"，轮毂卡钳之类的小件飘在车身四周）
     for (const old of scene.children.slice()) {
@@ -793,6 +794,7 @@
       grp.add(flare);
 
       grp.visible = false;
+      grp.userData.nitroJet = true;
       g.add(grp);
       nitroJets.push({ grp, outer, soft, core, mouth, mists, ring, flare });
     }

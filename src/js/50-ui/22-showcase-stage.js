@@ -1,8 +1,8 @@
   /* =========================================================
-     车手页展示台的舞台：盐湖上的一块抛光石台
+     主菜单实景的舞台：盐湖上的一块抛光石台
      和主页面背景是同一片湖（60-session/38-menu-lake.js 的 createLake），转到落日那一侧。
        · 台面有真实倒影：隔一帧从水平面以下的镜像机位把人和车画进一张小图，台面着色器再取用；
-       · 环境反射由展示台自己的 WebGL 上下文生成。主画布那份是渲染目标贴图，跨上下文取不到，
+       · 环境反射由这块画布自己的 WebGL 上下文生成。主画布那份是渲染目标贴图，跨上下文取不到，
          拿来用的话车漆和玻璃什么都反射不出来；
        · 台沿的灯会绕着跑，水面上也有它的光。
      ========================================================= */
@@ -68,10 +68,18 @@
     sc.add(G);
     sc.environment = buildShowEnv(rnd, lake);
 
-    const light = (l, x, y, z) => { l.position.set(x, y, z); l.layers.enable(REFLECT_LAYER); sc.add(l); };
+    // 主光和补光挂在 rig 上跟着镜头绕，转到车尾也打得到光；落日和夜空的边光属于湖，不动
+    const rig = new THREE.Group();
+    sc.add(rig);
+    const light = (l, x, y, z, to) => {
+      l.position.set(x, y, z);
+      l.layers.enable(REFLECT_LAYER);
+      (to || sc).add(l);
+      if (to && l.target) to.add(l.target);
+    };
     light(new THREE.HemisphereLight(0xb4c2ea, 0x4a3038, 0.62), 0, 1, 0);
-    light(new THREE.DirectionalLight(0xfff4ea, 1.9), 2.6, 5.0, 7.6);      // 主光：正前偏右上方，脸和车头都吃得到
-    light(new THREE.DirectionalLight(0xa9c6ff, 0.55), -6.0, 2.6, 4.4);     // 左侧冷补光
+    light(new THREE.DirectionalLight(0xfff4ea, 1.9), 2.6, 5.0, 7.6, rig);      // 主光：正前偏右上方，脸和车头都吃得到
+    light(new THREE.DirectionalLight(0xa9c6ff, 0.55), -6.0, 2.6, 4.4, rig);     // 左侧冷补光
     light(new THREE.DirectionalLight(0xff8a4a, 2.6), 1.8, 2.1, -8.0);      // 落日逆光：给人和车勾一道暖边
     light(new THREE.DirectionalLight(0x6fa8ff, 0.9), -7.0, 3.4, -4.0);     // 入夜一侧的冷边
 
@@ -154,6 +162,7 @@
     G.add(side);
 
     return {
+      follow(az) { rig.rotation.y = az - SHOW_AZ; },
       // 台面倒影 + 整个舞台推进一帧，接着由调用方把场景画到屏幕上
       render(cam) {
         cam.updateMatrixWorld();

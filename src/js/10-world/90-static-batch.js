@@ -141,26 +141,11 @@
   }
 
   // 把每组网格换成一张合并后的网格，挂到 owner 下；只被它们用到的旧几何一并释放
-  // 预览取景要按「单个零件」算包围盒（剔离群件、取中位数），合并后的网格把零件盒子记在几何体上
-  function partBoxes(mesh) {
-    const g = mesh.geometry, parts = g.userData.parts;
-    if (!parts) {
-      if (!g.boundingBox) g.computeBoundingBox();
-      return [g.boundingBox.clone().applyMatrix4(mesh.matrixWorld)];
-    }
-    const m = new THREE.Matrix4();
-    return parts.map((p) => p.box.clone().applyMatrix4(m.multiplyMatrices(mesh.matrixWorld, p.rel)));
-  }
-
-  function mergeBuckets(owner, map, emptied, keepParts) {
+  function mergeBuckets(owner, map, emptied) {
     for (const items of map.values()) {
       if (items.length < 2) continue;
       const first = items[0].mesh;
       const merged = new THREE.Mesh(mergeGeometries(items), first.material);
-      if (keepParts) merged.geometry.userData.parts = items.map(({ mesh: { geometry: g }, rel }) => {
-        if (!g.boundingBox) g.computeBoundingBox();
-        return { box: g.boundingBox.clone(), rel: rel.clone() };
-      });
       merged.castShadow = first.castShadow;
       merged.receiveShadow = first.receiveShadow;
       merged.renderOrder = first.renderOrder;
@@ -192,7 +177,7 @@
         if (!map.has(key)) map.set(key, []);
         map.get(key).push({ mesh: o, rel: o.matrix });
       }
-      mergeBuckets(parent, map, new Set(), true);
+      mergeBuckets(parent, map, new Set());
     }
   }
 

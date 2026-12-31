@@ -1,0 +1,162 @@
+  /* ================= 主菜单各页 ================= */
+  #menu .spec-tag{font-size:14.5px;color:var(--ember);}
+  #menu .spec-name{margin:4px 0 12px;font:800 clamp(38px,3.9vw,64px)/1.06 var(--latin);text-wrap:balance;}
+  #menu .spec-txt{max-width:30em;font-size:14.5px;line-height:1.75;color:var(--dim);}
+
+  /* ---- 车库：左边是这台车，底下一排车 ---- */
+  #menu .pane[data-pane="garage"] .peek{left:33%;right:4%;top:5%;bottom:178px;}
+  #menu .spec{position:absolute;left:var(--edge);top:min(9vh,76px);width:min(380px,31vw);}
+  #menu .carstats{display:grid;gap:12px;margin-top:26px;}
+  #menu .carstats .lb{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--dim);}
+  #menu .carstats .lb b{font-weight:400;}
+  #menu .carstats .lb .v{font:600 17px/1 var(--latin);color:var(--salt);}
+  #menu .carstats .bar{height:3px;margin-top:6px;background:var(--line);}
+  #menu .carstats .bar i{display:block;height:100%;background:var(--salt);transition:width .35s ease;}
+  #menu .unlocktip{display:none;margin-top:18px;font-size:13.5px;line-height:1.7;color:var(--gold);}
+  #menu .unlocktip.pv{display:block;}
+  #menu .reel{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;padding:0 var(--edge) 18px;overflow-x:auto;overscroll-behavior-x:contain;}
+  #menu .reel .md{position:relative;flex:1 0 134px;display:grid;align-content:end;gap:3px;height:142px;padding:0 10px 14px;cursor:pointer;color:var(--dim);transition:color .15s;}
+  #menu .reel .md::before{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;background:var(--line);transition:background .15s;}
+  #menu .reel .md.sel::before{background:var(--ember);}
+  #menu .reel .md:hover,#menu .reel .md.sel{color:var(--salt);}
+  #menu .reel .carart{width:100%;height:74px;object-fit:contain;object-position:50% 100%;opacity:.72;transition:opacity .15s,transform .2s;}
+  #menu .reel .md:hover .carart,#menu .reel .md.sel .carart{opacity:1;}
+  #menu .reel .md:hover .carart{transform:translateY(-3px);}
+  #menu .reel .md span{font:600 14.5px/1.2 var(--latin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #menu .reel .md small{font-size:12px;line-height:1.3;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #menu .reel .md .cprice{font:600 12.5px/1.3 var(--latin);color:var(--gold);}
+  #menu .reel .md.priced small{display:none;}
+  #menu .reel .md.lock .carart{opacity:.4;}
+  #menu .reel .md.pv .carart{opacity:1;}
+  #menu .reel .md.pv::before{background:var(--gold);}
+  #menu .reel .md.pv::after,#menu .reel .md.loading::after{content:'预览';position:absolute;right:10px;top:4px;font-size:12px;color:var(--gold);}
+  #menu .reel .md.loading::after{content:attr(data-load);color:var(--salt);}
+  #menu .md.shake{animation:hubShake .34s ease;}
+  @keyframes hubShake{25%{transform:translateX(-5px);}50%{transform:translateX(5px);}75%{transform:translateX(-3px);}}
+
+  /* ---- 改装：左边是车，右边是选项 ---- */
+  #menu .pane[data-pane="tune"] .peek,#menu .pane[data-pane="driver"]:has(.look:not([hidden])) .peek{left:3%;right:calc(424px + var(--edge));top:7%;bottom:18%;}
+  #menu .tunecar{position:absolute;left:var(--edge);bottom:28px;max-width:calc(100% - 500px - var(--edge)*2);}
+  #menu .tunecar h1{font:800 clamp(28px,2.6vw,42px)/1.1 var(--latin);}
+  #menu .tunecar p{margin-top:6px;font-size:14px;color:var(--dim);}
+  #menu .tabs{flex:none;display:flex;gap:22px;border-bottom:1px solid var(--line);}
+  #menu .tabs button{position:relative;height:44px;font-size:15.5px;color:var(--dim);white-space:nowrap;}
+  #menu .tabs button:hover{color:var(--salt);}
+  #menu .tabs button.sel{color:var(--salt);font-weight:700;}
+  #menu .tabs button.sel::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ember);}
+  #menu .tbox:not(.on){display:none !important;}
+  #menu .tbox.on+.tbox.on h3:first-child{margin-top:26px;}
+  #menu .decalrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  #menu .dcard{padding:6px;border:1px solid var(--line);border-radius:3px;font-size:12.5px;text-align:center;color:var(--dim);cursor:pointer;}
+  #menu .dcard canvas{display:block;width:100%;height:auto;margin-bottom:5px;}
+  #menu .dcard:is(.sel,.on){border-color:var(--salt);color:var(--salt);}
+  #menu #decReset{margin-top:14px;}
+
+  /* ---- 赛道：左边是选中的图，右边全部的图 ---- */
+  #menu .pane[data-pane="track"].on{display:grid;grid-template-columns:minmax(330px,30fr) 70fr;gap:clamp(28px,3.4vw,60px);padding:18px var(--edge) 0;}
+  #menu .trk,#menu .trk-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;}
+  #menu .trk-art{display:block;width:100%;aspect-ratio:2.2;object-fit:cover;border-radius:3px;margin-bottom:18px;}
+  #menu .trk .spec-name{font-size:clamp(32px,3vw,48px);margin-bottom:8px;}
+  #menu .trk .facts{grid-template-columns:repeat(2,1fr);gap:14px 24px;margin:18px 0 24px;}
+  #menu .trk-list{padding-right:18px;}
+  #menu .pane .tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:18px 14px;margin:0;}
+  #menu .tracks .tk{position:relative;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline;cursor:pointer;color:var(--dim);transition:color .15s;}
+  #menu .tracks .tk canvas{grid-column:1/-1;width:100%;aspect-ratio:2.3;object-fit:cover;border-radius:2px;margin-bottom:8px;opacity:.78;transition:opacity .15s;}
+  #menu .tracks .tk span{font-size:15px;font-weight:600;white-space:nowrap;}
+  #menu .tracks .tk small{font:600 14px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--faint);}
+  #menu .tracks .tk .tkstars{grid-column:1/-1;margin-top:4px;font-style:normal;font-size:10.5px;letter-spacing:1px;color:var(--faint);}
+  #menu .tracks .tk:hover,#menu .tracks .tk.sel{color:var(--salt);}
+  #menu .tracks .tk:hover canvas,#menu .tracks .tk.sel canvas{opacity:1;}
+  #menu .tracks .tk.sel canvas{outline:3px solid var(--ember);outline-offset:-3px;}
+  #menu .tracks .tk.hit small{color:var(--gold);}
+  #menu .tracks .tk:is(.done,.hit)::after{content:'已通关';position:absolute;left:0;top:0;padding:4px 8px;border-radius:2px 0 2px 0;font-size:12px;line-height:1.2;color:var(--salt);background:rgba(var(--ink-rgb),.78);}
+  #menu .tracks .tk.hit::after{content:'已达标';color:var(--ink);background:var(--gold);font-weight:700;}
+
+  /* ---- 对战 ---- */
+  #menu .pane[data-pane="versus"] .peek{left:44%;right:5%;top:10%;bottom:16%;}
+  #menu .vs{position:absolute;left:var(--edge);top:50%;translate:0 -54%;width:min(520px,40vw);}
+  #menu .modes{margin:26px 0 !important;}
+  #menu .modes li{display:grid;grid-template-columns:6em 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;color:var(--dim);}
+  #menu .modes li:last-child{border-bottom:1px solid var(--line);}
+  #menu .modes b{font-size:15px;color:var(--salt);}
+  #menu .vs .solid{margin-top:28px;}
+
+  /* ---- 排行 ---- */
+  #menu .pane[data-pane="rank"].on{display:grid;grid-template-columns:132px minmax(0,1fr) 250px;gap:clamp(28px,3.6vw,64px);padding:18px var(--edge) 24px;}
+  #menu .rk-tracks{min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
+  #menu .rk-tracks button{flex:none;min-height:38px;padding-left:14px;border-left:3px solid transparent;font-size:15px;color:var(--dim);}
+  #menu .rk-tracks button:hover{color:var(--salt);}
+  #menu .rk-tracks button.sel{border-color:var(--ember);color:var(--salt);font-weight:700;}
+  #menu .rk-main{min-height:0;overflow-y:auto;padding-right:16px;}
+  #menu .rk-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:10px;}
+  #menu .rk-head .spec-name{margin:0;font-size:clamp(32px,3vw,48px);}
+  #menu .rk-head span{font-size:14px;color:var(--dim);}
+  #menu .ranklist li{padding:12px 0;font-size:16px;}
+  #menu .ranklist .mdl{font:400 14px/1 var(--latin);color:var(--faint);}
+  #menu .ranklist .tm{min-width:6em;text-align:right;font-size:19px;}
+  #menu .ranklist .top :is(.rk,.tm){color:var(--gold);}
+  #menu .rk-me .facts{grid-template-columns:1fr;gap:16px;}
+
+  /* ---- 成就 ---- */
+  #menu .pane:is([data-pane="ach"],[data-pane="setting"]){overflow-y:auto;overscroll-behavior:contain;padding:18px calc(var(--edge) + 16px) 28px var(--edge);}
+  #menu .achbar{display:flex;align-items:baseline;gap:24px;margin-bottom:22px;font-size:14px;color:var(--dim);}
+  #menu .achbar .spec-name{margin:0;color:var(--salt);font-size:clamp(32px,3vw,48px);}
+  #menu .achbar b{font:600 22px/1 var(--latin);color:var(--salt);}
+  #menu #achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:0 48px;}
+  #menu .ach{display:grid;grid-template-columns:30px 1fr auto;gap:14px;align-items:center;min-height:88px;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;opacity:1;filter:none;color:var(--dim);}
+  #menu .ach .ai{width:auto;height:auto;background:none;border:0;font-size:24px;text-align:center;opacity:.4;filter:grayscale(1);}
+  #menu .ach.on .ai{opacity:1;filter:none;}
+  #menu .ach .an{font-size:15px;font-weight:600;line-height:1.35;}
+  #menu .ach.on .an{color:var(--salt);}
+  #menu .ach .ad{margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--faint);}
+  #menu .ach .aw{font:600 13.5px/1.2 var(--latin);color:var(--faint);text-align:right;}
+  #menu .ach.on .aw{color:var(--gold);}
+  #menu .ach .abar{height:2px;margin-top:8px;background:var(--line);}
+  #menu .ach .abar i{display:block;height:100%;background:var(--ember);}
+
+  /* ---- 设置 ---- */
+  #menu .sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(30px,4vw,72px);max-width:1440px;}
+  #menu .sets h3{margin:32px 0 12px;font-size:19px;}
+  #menu .sets h3:first-child{margin-top:4px;}
+  #menu .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-size:14.5px;color:var(--dim);}
+  #menu .bgmbar{display:flex;align-items:center;gap:6px;max-width:none;margin:0 0 8px -12px;padding:0;border:0;background:none;}
+  #menu .bgmbar>div{text-align:left;}
+  #menu .bgmbar div{flex:1;min-width:0;display:grid;gap:3px;}
+  #menu .bgmbar b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #menu .bgmbar span{font-size:12.5px;color:var(--faint);}
+  #menu .bgmbar button{flex:none;width:42px;height:42px;display:grid;place-items:center;}
+  #menu .bgmbar button:hover{color:var(--ember);}
+  #menu .bgmbar svg{width:20px;height:20px;}
+  #menu .bgmlist{display:block;max-width:none;max-height:none;margin:0 0 8px;padding:0;border:0;background:none;}
+  #menu .bgmlist button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:34px;padding:7px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:14px;color:var(--dim);}
+  #menu .bgmlist button:hover{color:var(--salt);}
+  #menu .bgmlist button:is(.on,.sel){color:var(--ember);font-weight:700;}
+  #menu .cdkrow{display:flex;gap:10px;}
+  #menu .cdkrow input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:rgba(var(--ink-rgb),.5);color:var(--salt);font:600 15px/1 var(--latin);}
+  #menu .cdkrow input::placeholder{color:var(--faint);font-weight:400;}
+  #menu .cdkmsg.ok{color:var(--gold);}
+  #menu .cdkmsg:is(.err,.bad){color:#ff9c86;}
+  #menu .keyrow{display:flex;align-items:center;justify-content:space-between;min-height:42px;border-top:1px solid var(--line);font-size:14.5px;color:var(--dim);}
+  #menu .keycap{min-width:78px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:3px;text-align:center;font:600 14px/1 var(--latin);color:var(--salt);}
+  #menu .keycap:hover{border-color:var(--salt);}
+  #menu .keycap.listen{border-color:var(--ember);color:var(--ember);}
+  #menu .keyfoot{display:flex;align-items:center;gap:14px;padding:12px 0 18px;border-top:1px solid var(--line);}
+  #menu .keyfoot em{flex:1;font-style:normal;font-size:13px;line-height:1.5;color:var(--faint);}
+  #menu .keyfoot em.bad{color:#ff9c86;}
+  #menu .keyfoot .line{white-space:nowrap;}
+  #menu .keysline{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:var(--faint);}
+  #menu .keysline span{display:inline-flex;align-items:center;gap:6px;}
+  #menu .keysline kbd{min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:2px;background:none;box-shadow:none;font:600 12px/1 var(--latin);color:var(--dim);}
+  #menu .touchhelp{display:grid;grid-template-columns:auto 1fr;gap:0;margin:14px 0 18px;font-size:14px;line-height:1.6;}
+  #menu .touchhelp :is(dt,dd){padding:9px 0;border-top:1px solid var(--line);}
+  #menu .touchhelp dt{padding-right:18px;font-weight:700;color:var(--salt);}
+  #menu .touchhelp dd{color:var(--dim);}
+
+  /* 大厅里的模式、圈数、赛道选择 */
+  #lobby .tracks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  #lobby .md{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;color:rgba(255,255,255,.78);cursor:pointer;transition:border-color .15s;}
+  #lobby .md:hover{border-color:rgba(255,255,255,.5);}
+  #lobby .md.sel{border-color:#fff;color:#fff;background:rgba(255,255,255,.1);}
+  #lobby .tracks .tk span{font-size:13px;line-height:1.2;}
+  .pubrow .tk{font-size:13px;color:#dfe9f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html.nd-cursor #lobby .md,html.nd-cursor #lobby .md *{cursor:var(--nd-cur-hot) !important;}

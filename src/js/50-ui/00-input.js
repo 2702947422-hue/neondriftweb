@@ -190,17 +190,4 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    fitMenuCard();
-  }
-
-  // 手机版式（与 99-mobile-menu.css 的条件一致）：「开始比赛」不浮在内容上，不用留空
-  const PHONE_MQ = '(max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px)';
-  // 菜单内容超出视口时，为吸底「开始比赛」按钮预留空间
-  function fitMenuCard() {
-    const card = document.querySelector('#menu .card');
-    if (!card) return;
-    card.style.paddingBottom = '';
-    if (matchMedia(PHONE_MQ).matches) return;
-    const over = card.scrollHeight > card.clientHeight + 2;
-    card.style.paddingBottom = over ? (parseFloat(getComputedStyle(card).paddingBottom) + 60) + 'px' : '';
   }

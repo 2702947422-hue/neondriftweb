@@ -29,15 +29,8 @@
      否则一部分按钮会退回系统箭头 */
   @media (hover:hover) and (pointer:fine){
     html.nd-cursor,html.nd-cursor *{cursor:var(--nd-cur-arrow) !important;}
-    html.nd-cursor button,html.nd-cursor a[href],html.nd-cursor [role="button"],html.nd-cursor label,
-    html.nd-cursor select,html.nd-cursor summary,html.nd-cursor .chip,html.nd-cursor .btn,
-    html.nd-cursor .tab,html.nd-cursor .nav,html.nd-cursor .models .m,
-    html.nd-cursor input[type="range"],html.nd-cursor input[type="checkbox"],
-    html.nd-cursor input[type="radio"]{cursor:var(--nd-cur-hot) !important;}
-    html.nd-cursor textarea,html.nd-cursor input[type="text"],
-    html.nd-cursor input[type="search"],html.nd-cursor input[type="password"],
-    html.nd-cursor input:not([type]),html.nd-cursor [contenteditable="true"]{cursor:text !important;}
-    html.nd-cursor .showstage canvas{cursor:var(--nd-cur-grab) !important;}
+    html.nd-cursor button,html.nd-cursor a[href],html.nd-cursor [role="button"],html.nd-cursor label,html.nd-cursor select,html.nd-cursor summary,html.nd-cursor .chip,html.nd-cursor .btn,html.nd-cursor .tab,html.nd-cursor .nav,html.nd-cursor input[type="range"],html.nd-cursor input[type="checkbox"],html.nd-cursor input[type="radio"]{cursor:var(--nd-cur-hot) !important;}
+    html.nd-cursor textarea,html.nd-cursor input[type="text"],html.nd-cursor input[type="search"],html.nd-cursor input[type="password"],html.nd-cursor input:not([type]),html.nd-cursor [contenteditable="true"]{cursor:text !important;}
   }
 
   /* ---------- HUD ---------- */

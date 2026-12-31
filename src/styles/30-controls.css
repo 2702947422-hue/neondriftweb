@@ -1,0 +1,97 @@
+  /* ================= 各界面共用的控件：小标签、账号表单、自绘滑杆 ================= */
+  .chips{display:flex;gap:5px;flex-wrap:wrap;}
+  .chip{appearance:none;font-family:inherit;padding:3px 9px;border-radius:999px;font-size:10px;
+    letter-spacing:.08em;cursor:pointer;transition:.16s;
+    border:1px solid rgba(124,238,255,.2);color:rgba(205,222,240,.85);background:rgba(8,5,18,.4);}
+  .chip:hover{border-color:rgba(124,238,255,.5);color:#e6faff;}
+  .chip.sel{color:#fff;border-color:rgba(124,238,255,.72);background:linear-gradient(115deg,rgba(93,243,255,.24),rgba(255,127,196,.22));
+    box-shadow:0 0 0 1px rgba(124,238,255,.2) inset;}
+
+  [hidden]{display:none !important;}
+  .accwrap{max-width:560px;}
+  .accform{margin-top:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+  .accform .nameinput,.accform .accsel{max-width:320px;width:100%;}
+  .accform .btn{margin-top:14px;padding:11px 22px;font-size:12.5px;}
+  .accsel{pointer-events:auto;padding:11px 14px;border-radius:11px;font-family:inherit;font-size:13px;
+    color:#fff;background:rgba(10,6,24,.72);border:1px solid rgba(255,255,255,.18);outline:none;}
+  .accsel option{color:#111;background:#fff;}
+  .accmsg{margin-top:12px;font-size:11px;line-height:1.7;min-height:16px;letter-spacing:.04em;color:rgba(255,255,255,.55);}
+  .accmsg.ok{color:#8ffbe0;}
+  .accmsg.err{color:#ff9bb0;}
+  .accsecq{font-size:11.5px;color:rgba(255,255,255,.78);padding:9px 12px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);max-width:320px;width:100%;box-sizing:border-box;}
+  .accme{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;
+    border:1px solid rgba(93,243,255,.22);background:rgba(93,243,255,.06);max-width:420px;}
+  .accme b{font-size:15px;letter-spacing:.12em;}
+  .accme span{font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.04em;}
+  .accbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .accbtns .btn{padding:10px 18px;font-size:12px;}
+  .acccol{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-top:14px;}
+  .acccol .nameinput{max-width:320px;width:100%;}
+
+  /* 通用自绘滑杆：不依赖系统滚动条样式，任何滚动容器都能自动出现一根可拖的滑杆 */
+  .sbx{position:fixed;width:8px;border-radius:99px;background:rgba(255,255,255,.1);
+    opacity:0;pointer-events:none;transition:opacity .18s;z-index:40;}
+  .sbx.on{opacity:1;pointer-events:auto;}
+  .sbx i{position:absolute;left:0;top:0;width:8px;height:40px;border-radius:99px;display:block;
+    background:linear-gradient(180deg,#5df3ff,#ff7fc4);box-shadow:0 0 12px rgba(93,243,255,.55);}
+  .sbx:hover i{background:linear-gradient(180deg,#9ffaff,#ffa7d8);}
+  /* 原生滚动条统一隐藏，避免和自绘滑杆重叠 */
+  .card,.soclist,#trackPick{scrollbar-width:none;-ms-overflow-style:none;}
+  .card::-webkit-scrollbar,.soclist::-webkit-scrollbar,#trackPick::-webkit-scrollbar{width:0;height:0;}
+
+  .panehint{margin:14px 0 0;font-size:10.5px;line-height:1.85;color:rgba(255,255,255,.32);letter-spacing:.04em;}
+
+  /* 字号 */
+  .panehint{font-size:12px;line-height:1.8;color:rgba(255,255,255,.5);}
+  .chip{font-size:11.5px;padding:4px 11px;}
+  .gk{font-size:10.5px;color:rgba(255,255,255,.56);}
+  .gcaps{font-size:10px;color:rgba(255,255,255,.46);}
+  .gcmp{font-size:12.5px;color:rgba(255,255,255,.74);}
+  .hlrow>span{font-size:12.5px;color:rgba(255,255,255,.6);}
+  .hlrow em{font-size:12px;color:rgba(255,255,255,.44);}
+  .tpc .tpi b{font-size:16.5px;}
+  .tpc .tpi em{font-size:12px;color:rgba(255,255,255,.74);}
+  .tpc .tpi i{font-size:11px;color:rgba(255,255,255,.5);}
+  .tpc .tagm{font-size:11px;}
+  .keys div{font-size:13.5px;}
+  .btn.start .s1{font-size:21px;}
+  .btn.start .s2{font-size:11.5px;}
+  .rankline{font-size:14px;}
+  .stat .k{font-size:11.5px;color:rgba(255,255,255,.56);}
+  .stat .v{font-size:28px;}
+  .stat .v small{font-size:13px;}
+  .fieldlabel{font-size:11.5px;color:rgba(255,255,255,.56);}
+  .volrow{font-size:12px;}
+  .volrow .volval{font-size:12.5px;}
+  .volrow.big{font-size:13px;}
+  .volrow.big .volval{font-size:13px;}
+  .nameinput{font-size:14px;}
+  .accme b{font-size:16px;}
+  .accme span{font-size:12px;color:rgba(255,255,255,.66);}
+  .accmsg{font-size:12.5px;color:rgba(255,255,255,.68);}
+  .accsecq{font-size:13px;}
+  .accsel{font-size:13.5px;}
+  .accbtns .btn{font-size:13px;}
+  .accform .btn{font-size:13.5px;}
+  .sochead .lbl{font-size:11.5px;color:rgba(255,255,255,.54);}
+  .fri{font-size:13.5px;}
+  .fri .st{font-size:11px;color:rgba(255,255,255,.54);}
+  .socempty{font-size:12px;color:rgba(255,255,255,.46);}
+  #vboard .vt{font-size:11px;color:rgba(255,255,255,.58);}
+  #vboard .vr{font-size:13px;}
+  #vboard .vr .lp{font-size:12px;color:rgba(255,255,255,.7);}
+  .roomhint{font-size:12.5px;color:rgba(255,255,255,.58);}
+  .roomcode span{font-size:11px;}
+  .roomcode i{font-size:11.5px;color:rgba(255,255,255,.5);}
+  .mini{font-size:11.5px;}
+  .rescap{font-size:11.5px;color:rgba(255,255,255,.56);}
+  #resPar{font-size:13px;}
+  #resPar b{font-size:15px;}
+  @media (max-width:880px){
+    .btn.start .s1{font-size:18px;}
+    .btn.start .s2{font-size:10.5px;}
+    .keys div{font-size:12px;}
+  }
+  .cloudchip{font-size:10.5px;}
+  .cloudchip.hl{font-size:11px;}

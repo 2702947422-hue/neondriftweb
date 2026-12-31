@@ -352,7 +352,7 @@
       if (g) g.hidden = on;
       if (m) m.hidden = !on;
       if (chip) {
-        chip.textContent = on ? ('游玩模式 · 账号') : ('游玩模式 · 游客');
+        chip.textContent = on ? ((this.user && this.user.username) || '账号') : '登录';
         chip.title = on ? ('已登录：' + ((this.user && this.user.username) || '') + ' · 点此管理账号 / 换形象') : '游客模式 · 点此登录账号 / 换形象';
         chip.classList.toggle('off', !on);
       }

@@ -244,21 +244,20 @@
     const all = trackKeys().length;
     const n = doneCount(), f = fastCount();
     const ok = lamboUnlocked();
-    [['l', '限 定 · 兰 博'], ['f12', '限 定 · 法 拉 利'], ['lsv', '典 藏 · 兰 博 SV']].forEach(([m, name]) => {
+    [['l', '限定 兰博'], ['f12', '限定 法拉利'], ['lsv', '典藏 兰博 SV']].forEach(([m, name]) => {
       const card = document.querySelector('#models [data-model="' + m + '"]');
       if (!card) return;
       const one = carUnlocked(m);
       card.classList.toggle('lock', !one);
       card.classList.toggle('legend', one);
       const sm = card.querySelector('small');
-      if (sm) sm.textContent = one ? '限 定 · 已 解 锁'
-        : (lamboUnlocked() && CAR_PRICE[m] ? '待 购 买 · ◆' + fmtCoin(CAR_PRICE[m]) : name);
+      if (sm) sm.textContent = one ? '典藏 已解锁'
+        : (lamboUnlocked() && CAR_PRICE[m] ? '待购买 ◆' + fmtCoin(CAR_PRICE[m]) : name);
     });
     if (tip) {
       tip.textContent = ok
-        ? '限定车已解锁 · 全图冲进目标时间，性能全面超越其它车型'
-        : '限定车 · 先全图通关且每图达标（达标 ' + f + '/' + all + ' · 通关 ' + n + '/' + all + '），达成后再用游戏币购买解锁';
-      tip.classList.toggle('on', ok);
+        ? '限定车已解锁'
+        : '限定车要先把 ' + all + ' 张图全部通关并达标，再用游戏币购买。现在通关 ' + n + '，达标 ' + f + '。';
     }
     paintTrackPars();
     // 预览提示优先：别让解锁文案把“预览中”覆盖掉
@@ -272,11 +271,10 @@
       const p = TRACK_PAR[k];
       const sm = el.querySelector('small');
       if (!sm || !p) return;
-      if (sm.dataset.base == null) sm.dataset.base = sm.textContent;
       const hit = isTrackFast(k);
       el.classList.toggle('hit', hit);
-      // 卡片上只留目标时间（原来那句氛围文案压到 tooltip 里），保证 5 张图仍是一行
-      sm.innerHTML = '目 标 ' + fmtPar(p.ms) + (hit ? ' <span style="color:#ffd88a">✓</span>' : '');
+      el.classList.toggle('done', isTrackDone(k));
+      setText(sm, fmtPar(p.ms));
       el.title = (TRACK_DEFS[k] ? TRACK_DEFS[k].name : k) + ' · 难度' + p.diff + ' · ' + p.note +
         '\n目标 ' + fmt(p.ms) + '（3 圈）· 你的最好 ' + (bestTotalOf(k) === Infinity ? '暂无' : fmt(bestTotalOf(k)));
     });
@@ -517,7 +515,6 @@
     const wrap = $('tpick');
     if (!wrap) return;
     const keys = Object.keys(TRACK_DEFS);
-    if ($('tpCount')) $('tpCount').textContent = keys.length;
     if (!wrap.children.length) {
       keys.forEach((k) => {
         const def = TRACK_DEFS[k] || {};
@@ -692,7 +689,7 @@
     if (!list.length) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = '暂无成绩 · 跑完三圈即可上榜';
+      li.textContent = '还没有成绩，跑完 3 圈就能上榜。';
       el.appendChild(li);
       return;
     }
@@ -732,15 +729,15 @@
     if (!CLOUD.enabled || !CLOUD.base) { el.style.display = 'none'; return; }
     el.style.display = '';
     el.className = 'cloudchip' + (cloud.online ? ' ok' : (cloud.state === 'err' ? ' err' : ''));
-    el.textContent = cloud.online ? '云 端 已 同 步' : (cloud.state === 'err' ? '云 端 离 线 · 本机榜' : '同 步 中');
+    el.textContent = cloud.online ? '云端已同步' : (cloud.state === 'err' ? '云端离线，显示本机榜' : '同步中');
   }
 
   // 榜单 7 天一期（每周一 0 点换期）：显示本期剩余时间
   function paintSeason() {
     const endsAt = seasonEndsAt();
     const left = endsAt - Date.now();
-    const txt = left > 0 ? '榜 单 一 周 一 期 · ' + seasonLabel(endsAt) : '榜 单 一 周 一 期';
-    ['seasonChip', 'resSeasonChip', 'rankSeason'].forEach((id) => {
+    const txt = left > 0 ? '榜单一周一期，' + seasonLabel(endsAt) : '榜单一周一期';
+    ['resSeasonChip', 'rankSeason'].forEach((id) => {
       const el = $(id);
       if (!el) return;
       el.style.display = '';
@@ -863,7 +860,7 @@
     if (!nm) return;
     let saved = '';
     try { saved = (localStorage.getItem(LS_NAME) || playerName || '').trim(); } catch (e) { saved = (playerName || '').trim(); }
-    nm.textContent = saved || '车 手';
+    nm.textContent = saved || '无名车手';
   }
 
   /* ===== 改名：展示台点名字 / 游玩模式面板都能打开 =====

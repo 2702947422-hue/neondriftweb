@@ -43,7 +43,6 @@
     closeLobby();
     $('menu').classList.add('on');
     parkInStage();
-    fitMenuCard();
     if (pane) showPane(pane);
   }
 

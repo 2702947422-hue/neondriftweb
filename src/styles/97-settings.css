@@ -1,28 +1,4 @@
   /* ================= 设置页：自定义键位、兑换码 ================= */
-  .keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:520px;}
-  .keyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 12px;border-radius:11px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.84);}
-  .keyrow span{white-space:nowrap;}
-  .keycap,.keyreset{font:inherit;font-size:12px;cursor:pointer;border-radius:9px;color:#dff6ff;}
-  .keycap{min-width:84px;padding:6px 10px;white-space:nowrap;background:rgba(93,243,255,.1);border:1px solid rgba(93,243,255,.3);}
-  .keycap:hover{background:rgba(93,243,255,.2);}
-  .keycap.listen{color:#06121a;background:var(--cyan);border-color:var(--cyan);}
-  .keyfoot{display:flex;align-items:center;gap:12px;margin-top:10px;max-width:520px;}
-  .keyfoot em{font-style:normal;font-size:12px;line-height:1.5;color:rgba(255,255,255,.6);}
-  .keyfoot em.bad,.cdkmsg.bad{color:#ffaaaa;}
-  .keyreset{flex:none;padding:7px 14px;color:rgba(255,255,255,.84);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);}
-  .keyreset:hover{background:rgba(255,255,255,.14);}
-
-  .cdkrow{display:flex;gap:9px;max-width:360px;}
-  #cdkInput{flex:1;min-width:0;padding:9px 13px;border-radius:11px;font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
-    color:#eaf6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);}
-  #cdkInput::placeholder{color:rgba(255,255,255,.42);}
-  #cdkBtn{padding:9px 20px;border-radius:11px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#0b1620;background:var(--cyan);}
-  #cdkBtn:hover{background:#a9f8ff;}
-  .cdkmsg{margin:8px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.6);}
-  .cdkmsg.ok{color:#8ff0bb;}
-  .keycap:focus-visible,.keyreset:focus-visible,#cdkInput:focus-visible,#cdkBtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
-  @media (max-width:640px){.keygrid{grid-template-columns:1fr;} .keygrid,.cdkrow{margin-right:16px;}}
 
   /* ================= 比赛中：逆行提示 ================= */
   #wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-8px);visibility:hidden;z-index:6;display:flex;align-items:center;gap:10px;
@@ -117,8 +93,6 @@
   }
 
   /* ================= 主页好友名单、私信 ================= */
-  #friChip b{margin-left:3px;font-variant-numeric:tabular-nums;}
-  #friChip.has b{color:#6ef0a8;}
   #homeFri{position:fixed;inset:0;z-index:77;display:none;place-items:center;padding:20px;}
   #homeFri.on{display:grid;}
   #homeFri .fcmask{position:absolute;inset:0;background:rgba(2,1,8,.62);}
@@ -173,10 +147,7 @@
   .bgmlist b{font-size:13px;font-weight:600;white-space:nowrap;}
   .bgmlist span{font-size:12px;color:rgba(255,255,255,.62);white-space:nowrap;}
   .bgmbar button:focus-visible,.bgmlist button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
-  #bgmChip b{font-weight:inherit;}
   #pause .bgmbar{margin-bottom:8px;}
   .pbgm{display:flex;gap:6px;}
   .pbgm .hlbtn{padding:4px 12px;font-size:12px;letter-spacing:.02em;font-style:normal;white-space:nowrap;}
-  @media (max-width:640px){#menu .bgmbar,.bgmlist{margin-right:16px;}}
-  /* 手机顶栏放不下歌名（条件与 99-mobile-menu.css 一致），切歌去设置页或暂停页 */
-  @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){#menu .mherometa #bgmChip{display:none;}}
+  @media (max-width:640px){.bgmlist{margin-right:16px;}}

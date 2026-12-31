@@ -1,33 +1,11 @@
   function paintGarage() {
-    const note = $('carNote');
-    if (!note) return;
     const c = CAR_BLURB[carState.model] || CAR_BLURB.sports;
-    const perf = CAR_PERF[carState.model] || CAR_PERF.sports;
-    const tops = PERF_ROWS.slice().sort((a, b2) => (perf[b2[0]] || 0) - (perf[a[0]] || 0));
-    const strong = tops.slice(0, 2).map((r) => r[1]).join(' / ');
-    const weak = tops[tops.length - 1][1];
-    const pvNow = (typeof garagePreview !== 'undefined' && garagePreview === carState.model);
-    note.innerHTML = '<b>' + c[0] + '</b>' + (pvNow ? ' <i class="pvtag">预 览 · 未 解 锁</i>' : '') +
-      ' · ' + c[1] + '<br>' + c[2] +
-      '<br><span style="color:rgba(255,255,255,.36)">强项：' + strong + ' · 弱项：' + weak + '</span>';
+    setText($('carTitle'), tight(c[0]));
+    setText($('carTag'), tight(c[1]) + (garagePreview === carState.model ? '（预览，未解锁）' : ''));
+    setText($('carNote'), c[2].replace(/^[\d-]+ 新增[^：]*：/, ''));
     renderCarStats();
     paintCarArt();
-    if (typeof syncShowCar === 'function') syncShowCar();
-    // 解锁进度：每张图一行，通关亮青、达标描金
-    const rows = $('parRows');
-    if (rows) {
-      rows.innerHTML = '';
-      trackKeys().forEach((t) => {
-        const def = TRACK_DEFS[t] || {};
-        const done = isTrackDone(t), hit = isTrackFast(t);
-        const row = document.createElement('div');
-        row.className = 'parrow' + (hit ? ' hit' : (done ? ' done' : ''));
-        row.innerHTML = '<span class="bd"></span><span class="nm"></span><span class="pp">' +
-          (hit ? '达标' : (done ? '已通关' : '目标 ' + fmtPar(parMs(t)))) + '</span>';
-        row.querySelector('.nm').textContent = def.name || def.kicker || t;
-        rows.appendChild(row);
-      });
-    }
+    syncShowCar();
   }
 
   function decalAccentHex() {
@@ -253,7 +231,7 @@
   }
 
   function paintSpotPick() {
-    document.querySelectorAll('#menu .sopt:not(.rimos)').forEach((b) => {
+    document.querySelectorAll('#decalSpots .sopt').forEach((b) => {
       b.classList.toggle('sel', (+b.dataset.spot) === (carState.decalSpot || 0));
     });
   }
