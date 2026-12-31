@@ -473,7 +473,7 @@
 
   // 普通模式：记榜、通关、达标、评级、发奖
   function settleTimed(total, online) {
-    const tk = carState.track, parNow = parOf(tk, race.totalLaps || 3), wasFast = isTrackFast(tk);
+    const tk = carState.track, laps = race.totalLaps || 3, parNow = parOf(tk, laps), wasFast = isTrackFast(tk);
 
     // 记入排行榜
     const { rank, entry, count } = recordResult(total, race.best);
@@ -488,11 +488,11 @@
     const prevTotalBest = parBest[recKey(carState.track)] || 0;
     tracksDone.add(carState.track);
     saveTracksDone();
-    noteParBest(carState.track, total);
+    noteParBest(carState.track, total, laps);
     paintGrade(total, parNow, wasFast);
     awardRace({
-      track: carState.track, total, par: parNow, laps: race.totalLaps || 3,
-      firstClear, newRecord: !prevTotalBest || total < prevTotalBest - 1, drift: race.drift, dnf: false
+      track: carState.track, total, par: parNow, laps,
+      firstClear, newRecord: !prevTotalBest || asThreeLaps(total, laps) < prevTotalBest - 1, drift: race.drift, dnf: false
     });
     stOnRace({
       track: carState.track, total, grade: GRADES[gradeIdx(total, parNow)],

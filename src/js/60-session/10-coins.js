@@ -178,7 +178,7 @@
   }
   function doneCount() { return trackKeys().filter(isTrackDone).length; }
 
-  // 每图最快总耗时（本机记录 + 云端同名成绩取快）
+  // 每图最快总耗时（本机记录 + 云端同名成绩取快）。一律折算成 3 圈再存，跑 3 圈还是 5 圈都能和目标时间直接比
   const LS_PARBEST = 'neondrift.parbest.v1';
   let parBest = {};
   try { parBest = JSON.parse(localStorage.getItem(LS_PARBEST) || '{}') || {}; } catch (e) { parBest = {}; }
@@ -200,6 +200,7 @@
     if (!p) return Infinity;
     return Math.round(p.ms * (laps || 3) / 3);
   }
+  const asThreeLaps = (total, laps) => Math.round(total * 3 / (laps || 3));
   function bestTotalOf(t) {
     let b = parBest[recKey(t)] || Infinity;
     const nm = (playerName || '').trim();
@@ -208,8 +209,8 @@
   }
   function isTrackFast(t) { return bestTotalOf(t) <= parMs(t); }
   function fastCount() { return trackKeys().filter(isTrackFast).length; }
-  function noteParBest(t, total) {
-    const v = Math.round(total);
+  function noteParBest(t, total, laps) {
+    const v = asThreeLaps(total, laps);
     if (!(v < (parBest[recKey(t)] || Infinity))) return;
     parBest[recKey(t)] = v;
     saveParBest();
