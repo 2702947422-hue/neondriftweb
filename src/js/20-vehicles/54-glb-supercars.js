@@ -35,6 +35,30 @@
   }
   const superEnv = (mt, min) => { if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, min); };
 
+  // RB22：源包没有拉花贴图，红牛原厂是深蓝车身 + 红牛红分区。漆面按模型局部坐标分区上色
+  // （模型 Y-up、车头 +Z，车长 z≈-2.46~2.94）：鼻锥/前翼端板与尾部引擎盖/尾翼压红，中间保持深蓝。
+  // 只改漆面，碳纤空力件、玻璃、轮胎不受影响；车漆色不参与染色（fixedLivery），保证红蓝原厂配色。
+  function superRb22Livery(mt) {
+    mt.userData.rb22Livery = true;
+    mt.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying vec3 vRbP;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n  vRbP = position;');
+      sh.fragmentShader = 'varying vec3 vRbP;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\n' +
+        '  {\n' +
+        '    float lz = vRbP.z;\n' +
+        // 车头：鼻锥 1.52~1.98 渐入；车尾：引擎盖/尾翼 -1.42~-1.92 渐入
+        '    float zf = smoothstep(1.52, 1.98, lz);\n' +
+        '    float zr = smoothstep(-1.42, -1.92, lz);\n' +
+        '    float red = clamp(zf + zr, 0.0, 1.0);\n' +
+        '    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\n' +
+        '    vec3 rbRed = vec3(0.74, 0.045, 0.062) * (0.80 + 0.55 * lum);\n' +
+        '    diffuseColor.rgb = mix(diffuseColor.rgb, rbRed, red);\n' +
+        '  }');
+    };
+    return mt;
+  }
+
   // 外挂原厂贴图：源包只给了 FBX + textures 目录、转换时贴图不会内嵌，这里按完整 URL 懒加载贴回。
   // 注意：素材 URL 必须在调用处用 mediaURL 加文件名字面量生成，构建脚本靠静态扫描生成 MEDIA_FILES 清单。
   // glTF 的 UV 不翻转（flipY=false）；同材质只加载一次，克隆车壳共享材质与贴图。
@@ -284,9 +308,11 @@
       // 前后轴 z=±1.701、前轮 x=0.775 / 后轮 x=0.736，胎径 0.354、后胎比前胎宽（0.414 / 0.359）。
       fit: [0.775, 0.736, 1.701, -1.701], seat: { center: 'x', y: 0 },
       ownArches: true,
+      fixedLivery: true,                                  // 红蓝原厂配色固定，车漆色不参与染色
       mats: () => ({
         // 源包没有贴图，共享槽不能用白模基色：carbon/trim 会被整片渲染成白色。按源 GLB 材质色给深色。
-        paint: superPhys(0x0b1a37, 0.24, 0.50, 0.04, 1.75, { clearcoat: 1 }),
+        // 红牛深蓝车身 + 红色分区（见 superRb22Livery），还原源包的红蓝配色。
+        paint: superRb22Livery(superPhys(0x132a68, 0.24, 0.50, 0.04, 1.75, { clearcoat: 1 })),
         carbon: superPhys(0x0a0c10, 0.42, 0.38, 0.08, 1.25, { clearcoat: 0.7 }),
         trim: superPhys(0x14171d, 0.46, 0.32, 0.10, 1.05),
         accent: superPhys(0xd71920, 0.30, 0.30, 0.05, 1.45, { clearcoat: 1 }),

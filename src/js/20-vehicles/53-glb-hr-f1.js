@@ -31,7 +31,7 @@
   // three.js 复制材质时不带自定义着色器，幻刃的渐变要手动接上（对手的车各用一份材质，见 70-online/04-rivals.js）
   function cloneBodyMaterial(m) {
     const c = m.clone();
-    if (hrPaint.includes(m)) c.onBeforeCompile = m.onBeforeCompile;
+    if (hrPaint.includes(m) || (m.userData && m.userData.rb22Livery)) c.onBeforeCompile = m.onBeforeCompile;
     return c;
   }
 
