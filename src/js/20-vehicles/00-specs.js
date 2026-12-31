@@ -154,6 +154,17 @@
       smokeX: 0.82, smokeBack: 1.42,
       camBack: -0.18, camHeight: -0.10, lookY: 0.82, menuRad: 11.2
     },
+    // 谢尔比 GT500（2026-12-31 新增）：69MB FBX 离线精简转 GLB（Y-up、车头 +Z、米制），
+    // 车壳 2.08×1.256×4.82，轴距 2.74。轮位由轮胎顶点实测：前 z=+1.450/x=±.836/r=.363，
+    // 后 z=-1.293/x=±.808/r=.367（后胎更宽更大）；四轮交给统一程序轮。
+    mustang: {
+      wheelR: 0.367, wheelRF: 0.363, tireW: 0.330, tireWF: 0.315, rimR: 0.255,
+      track: 0.822, trackF: 0.836, trackR: 0.808, axleF: 1.450, axleR: -1.293, uniformWidth: false,
+      contactW: 4.2, contactL: 5.6, glowW: 5.6, glowL: 6.4, poolZ: 9.2,
+      flameX: 0.46, flameY: 0.40, flameZ: -2.42,
+      smokeX: 0.95, smokeBack: 1.50,
+      camBack: -0.22, camHeight: -0.12, lookY: 0.82, menuRad: 11.9
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -246,6 +257,8 @@
     rb22: { acc: 1.28, top: 1.23, grip: 1.27, yaw: 1.13, stab: 1.43 },
     // 柯尼塞格：瑞典极限极速超跑，双涡轮 V8 后段极速拔尖，抓地/弯中响应略逊 F1
     koenigsegg: { acc: 1.26, top: 1.25, grip: 1.21, yaw: 1.10, stab: 1.41 },
+    // 野马 GT500：5.2 机械增压 V8 后驱肌肉车，直线加速猛、车身重、弯中抓地一般
+    mustang: { acc: 1.22, top: 1.16, grip: 1.13, yaw: 1.05, stab: 1.36 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

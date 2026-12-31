@@ -398,6 +398,40 @@
         superEnv(mt, 1.20);
         return '';
       }
+    }),
+    mustang: superCar('mustang', mediaURL('mustang.glb'), {
+      // 谢尔比 GT500（2026-12-31 新增）：用户给的 69MB FBX（Assimp 转出、纯几何无贴图），离线精简成
+      // Y-up / 车头 +Z / 米制 / 车壳最低点贴地的整壳（5.7MB、24 万面、80 个分件）。
+      // 自带轮胎轮毂与刹车盘全部剔除交程序轮；保留外观件和底盘机械件（低机位不会看穿车底）。
+      // 离线时把每个件的材质直接改名成游戏槽位（paint / trim / inner / glass / tail / head / chrome / accent），
+      // 运行时按材质名换共享材质，所以 dress 只做查表。
+      // 轮位由轮胎顶点实测（缩放后）：前轴 z=+1.450 / x=±.836 / r=.363，后轴 z=-1.293 / x=±.808 / r=.367。
+      // 车壳 2.08×1.256×4.82；车壳最低点抬 1.4cm 后轮拱中心正好和程序轮心重合。
+      fit: [0.836, 0.808, 1.450, -1.293], seat: { center: 'x', y: 0.014 },
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xffffff, 0.32, 0.26, 0.05, 1.55),
+        trim: superPhys(0x0a0b0e, 0.34, 0.34, 0.10, 1.20),
+        inner: superPhys(0x0d0f13, 0.22, 0.66, 0.12, 0.75),
+        glass: superGlassDark(),
+        tail: superLamp(0x2a0308, 0xff2a3c, 1.55, 0.20, 0.26), head: superLamp(0xeaf8ff, 0xc8ecff, 1.05, 0.12, 0.20),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.24, 0, 1.50, { clearcoat: 0 }),
+        accent: superPhys(0xcf3a08, 0.30, 0.32, 0.05, 1.40)
+      }),
+      shine: {
+        paint: [0.30, 0.16, 0.060, 0.040, 1.15, 0.75],
+        trim: [0.36, 0.13, 0.100, 0.045, 1.20, 0],
+        inner: [0.66, 0.16, 0.120, 0.050, 0.75, 0],
+        glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        accent: [0.30, 0.12, 0.060, 0.040, 1.30, 0.45],
+        chrome: [0.24, 0.08, 0.040, 0.020, 1.55, 0.25]
+      },
+      dress: (name, mt) => {
+        const M = SUPER_CARS.mustang.M;
+        if (M[name]) return name;
+        superEnv(mt, 1.20);
+        return 'trim';
+      }
     })
   };
 

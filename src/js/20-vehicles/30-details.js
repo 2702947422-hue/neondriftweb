@@ -136,8 +136,6 @@
     const on = $('hlOn'), off = $('hlOff');
     if (on) on.classList.toggle('on', headOn);
     if (off) off.classList.toggle('on', !headOn);
-    const chip = $('hlChip');
-    if (chip) { chip.textContent = '车灯 ' + (headOn ? '开' : '关'); chip.classList.toggle('off', !headOn); }
     const hb = $('hlBtn');
     if (hb) {
       hb.classList.toggle('off', !headOn);
@@ -299,6 +297,7 @@
     m8gte: { w: 0.30, noFront: true, noRear: true },        // M8 GTE：赛车不挂牌照
     rb22: { w: 0.30, noFront: true, noRear: true },        // RB22：F1 不挂牌照
     koenigsegg: { w: 0.30, noFront: true, noRear: true },  // 柯尼塞格：高模自带车尾细节，不叠程序牌照
+    mustang: { w: 0.30, noFront: true, noRear: true },      // 野马 GT500：高模自带前后牌照框与车标，不叠程序牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

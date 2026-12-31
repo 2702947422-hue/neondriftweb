@@ -509,7 +509,6 @@
     // 前大灯开关
     if ($('hlOn')) $('hlOn').addEventListener('click', () => setHeadlights(true));
     if ($('hlOff')) $('hlOff').addEventListener('click', () => setHeadlights(false));
-    if ($('hlChip')) $('hlChip').addEventListener('click', () => setHeadlights(!headOn));
     if ($('hlBtn')) $('hlBtn').addEventListener('click', () => setHeadlights(!headOn));
     applyHeadlights();
 
