@@ -1,0 +1,90 @@
+  /* ================= 聊天：世界 / 本图 / 车队 / 私信 =================
+     桌面端贴右侧，标题栏可拖；手机竖屏贴底，横屏贴右 */
+  #chat{position:fixed;right:22px;top:66px;z-index:77;display:none;flex-direction:column;width:340px;height:min(440px,calc(100vh - 310px));min-height:300px;
+    border:1px solid var(--line);border-radius:3px;color:var(--salt);background:rgba(var(--ink-rgb),.95);}
+  body:not(.racing) #chat{top:160px;height:min(440px,calc(100vh - 380px));}       /* 菜单里让开上面的对战邀请 */
+  #chat.on{display:flex;animation:chatIn .18s ease-out;}
+  @keyframes chatIn{from{opacity:0;transform:translateY(8px);}}
+  #chat.dragging{animation:none;border-color:var(--dim);}
+  #chat button{appearance:none;margin:0;font-family:inherit;cursor:pointer;}
+  #chat button:focus-visible{outline:2px solid var(--ember);outline-offset:2px;}
+
+  .chead{display:flex;align-items:stretch;padding:0 18px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;}
+  #ctabs{display:flex;gap:20px;}
+  .ctb{position:relative;min-height:48px;padding:0;border:0;font-size:15px;color:var(--dim);background:none;transition:color .15s;}
+  .ctb:hover{color:var(--salt);}
+  .ctb.sel{color:var(--salt);font-weight:700;}
+  .ctb.sel::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ember);}
+  .ctb.has::after{content:'';position:absolute;right:-8px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--ember);}
+  #chat #cclose{margin-left:auto;padding:0;border:0;font-size:14px;color:var(--dim);background:none;}
+  #cclose:hover{color:var(--salt);}
+
+  #cmsg{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:16px 18px;overflow-y:auto;overscroll-behavior:contain;}
+  #cmsg::-webkit-scrollbar{width:4px;}
+  #cmsg::-webkit-scrollbar-thumb{border-radius:2px;background:rgba(244,236,226,.3);}
+  @supports not selector(::-webkit-scrollbar){#cmsg{scrollbar-width:thin;scrollbar-color:rgba(244,236,226,.3) transparent;}}
+  .msg{display:grid;grid-template-columns:minmax(0,auto) 1fr;align-items:baseline;gap:3px 9px;}
+  .msg b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--dim);}
+  .msg em{font:normal 12px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--faint);}
+  .msg span{grid-column:1/-1;font-size:14.5px;line-height:1.55;color:var(--salt);word-break:break-word;user-select:text;-webkit-user-select:text;}
+  .msg.me b{color:var(--ember);}
+  .msg.sys{display:block;}
+  .msg.sys :is(b,em){display:none;}
+  .msg.sys span{font-size:13px;color:var(--gold);}
+  .mempty{margin:auto;max-width:24em;font-size:14px;line-height:1.7;text-align:center;color:var(--faint);}
+
+  .cfoot{display:grid;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--line);}
+  #cquick{display:flex;flex-wrap:wrap;gap:6px 16px;}
+  .qk{min-height:26px;padding:0;border:0;font-size:13px;color:var(--dim);background:none;}
+  .qk:hover{color:var(--ember);}
+  .crow{display:flex;}
+  #cinput{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid rgba(244,236,226,.28);border-right:0;border-radius:3px 0 0 3px;outline:none;font-family:inherit;font-size:14.5px;color:var(--salt);background:none;}
+  #cinput:focus{border-color:var(--ember);}
+  #cinput::placeholder{color:var(--faint);}
+  #csend{flex:none;height:42px;padding:0 18px;border:0;border-radius:0 3px 3px 0;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--salt);}
+  #csend:hover{background:var(--ember);}
+
+  /* ---- 私信：会话列表，点进去是两个人的对话 ---- */
+  #chat.dmlist .cfoot{display:none;}
+  #chat.dmlist #cmsg{gap:0;padding-top:0;}
+  .dmconv{display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);font-size:14px;text-align:left;color:var(--salt);background:none;}
+  .dmconv i{width:6px;height:6px;border-radius:50%;background:rgba(244,236,226,.28);}
+  .dmconv.on i{background:var(--ok);}
+  .dmconv :is(b,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dmconv b{font-size:15px;font-weight:600;transition:color .15s;}
+  .dmconv:hover b{color:var(--ember);}
+  .dmconv time{font-size:12.5px;color:var(--faint);}
+  .dmconv span{grid-column:2;font-size:13.5px;color:var(--dim);}
+  .dmconv u{justify-self:end;min-width:19px;padding:3px 5px;border-radius:2px;font:700 12px/1.1 var(--latin);text-align:center;text-decoration:none;color:var(--ink);background:var(--ember);}
+  #chat.dmtalk #cmsg{gap:10px;padding-top:0;}
+  .dmbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;margin:0 -18px 4px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--ink);}
+  .dmbar b{order:-1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;}
+  .dmbar button{min-height:30px;padding:0;border:0;font-size:14px;color:var(--dim);background:none;}
+  .dmbar button:hover{color:var(--salt);}
+  .dmtalk .msg{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:84%;}
+  .dmtalk .msg span{padding:8px 12px;border:1px solid var(--line);border-radius:3px;}
+  .dmtalk .msg.me{align-self:flex-end;align-items:flex-end;}
+  .dmtalk .msg.me span{border-color:transparent;color:var(--ink);background:var(--salt);}
+  .dmtalk .msg.wait span{opacity:.55;}
+  .dmtalk .msg.fail span{border-color:var(--bad);color:var(--salt);background:none;}
+  .dmtalk .msg button{padding:0;border:0;font-size:13px;color:var(--bad);background:none;text-decoration:underline;text-underline-offset:3px;}
+
+  @media (max-width:900px){
+    #chat,body:not(.racing) #chat{left:12px;right:12px;top:auto;bottom:12px;width:auto;height:min(400px,60vh);}
+  }
+  @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){
+    #cclose{min-width:44px;text-align:right;}
+    .dmbar button{min-width:44px;min-height:36px;text-align:right;}
+    .cfoot{padding:8px 18px 12px;gap:6px;}
+    .qk{min-height:36px;}
+    #cinput,#csend{height:44px;}
+  }
+  @media (max-width:760px) and (orientation:portrait){
+    #chat,body:not(.racing) #chat{left:8px;right:8px;bottom:calc(8px + var(--sab));height:min(460px,64vh);}
+  }
+  @media (orientation:landscape) and (max-height:540px){
+    #chat,body:not(.racing) #chat{left:auto;right:calc(8px + var(--sar));top:calc(8px + var(--sat));bottom:calc(8px + var(--sab));width:min(420px,62vw);height:auto;min-height:0;}
+    .ctb{min-height:44px;}
+    #cquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+    .qk{flex:none;}
+  }

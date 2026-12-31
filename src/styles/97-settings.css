@@ -1,15 +1,3 @@
-  /* ================= 比赛中：逆行提示 ================= */
-  #wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-8px);visibility:hidden;z-index:6;display:flex;align-items:center;gap:10px;
-    padding:9px 22px 9px 16px;border-radius:12px;white-space:nowrap;color:#fff;background:rgba(176,16,32,.92);opacity:0;pointer-events:none;
-    transition:opacity .16s,transform .16s,visibility .16s;}
-  #wrongWay.on{opacity:1;visibility:visible;transform:translate(-50%,0);}
-  #wrongWay b{font-size:20px;line-height:1;}
-  #wrongWay span{font-size:17px;font-weight:700;letter-spacing:.12em;}
-  #wrongWay em{font-style:normal;font-size:13px;color:rgba(255,255,255,.86);}
-  body.mob #wrongWay{top:calc(60px + env(safe-area-inset-top));padding:7px 14px;}
-  body.mob #wrongWay span{font-size:14px;}
-  body.mob #wrongWay em{display:none;}
-
   /* ================= 选图页：一屏固定 3×3 共 9 张图，多出来的用右侧滑杆拉 ================= */
   /* 标题、模式和底栏不动，只滚动地图；卡片高度按剩余空间三等分，所以任何屏幕都正好 9 张 */
   #trackPick{overflow:hidden;align-items:center;padding:16px;}
@@ -89,23 +77,3 @@
     #trackPick .tpLaps{grid-column:1/-1;padding:6px 12px;}
     #trackPick .tpfoot{grid-row:8;grid-column:1/-1;margin:10px 0 0;}
   }
-
-  /* ================= 私信 ================= */
-  #chat.dmlist .cfoot{display:none;}
-  .dmbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);}
-  .dmbar b{font-size:14px;color:#fff;}
-  .dmbar button{font:inherit;font-size:12px;padding:5px 10px;border:0;border-radius:8px;color:#dff6ff;background:#2b2440;cursor:pointer;}
-  .dmconv{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:3px 10px;width:100%;padding:10px 12px;text-align:left;font:inherit;
-    color:#fff;border:0;border-radius:11px;background:rgba(255,255,255,.05);cursor:pointer;}
-  .dmconv:hover{background:rgba(93,243,255,.13);}
-  .dmconv i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.26);}
-  .dmconv.on i{background:#4df0a8;}
-  .dmconv b,.dmconv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .dmconv b{font-size:13.5px;font-weight:600;}
-  .dmconv time{font-size:11px;color:rgba(255,255,255,.5);}
-  .dmconv span{grid-column:2;font-size:12px;color:rgba(255,255,255,.62);}
-  .dmconv u{min-width:18px;padding:1px 5px;border-radius:9px;text-align:center;text-decoration:none;font-size:11px;font-weight:700;color:#fff;background:#e0306e;}
-  .msg.wait span{opacity:.6;}
-  .msg.fail span{background:rgba(255,80,90,.2);}
-  .msg button{font:inherit;font-size:11px;padding:0;border:0;background:none;color:#ffaaaa;text-decoration:underline;cursor:pointer;}
-  .dmconv:focus-visible,.dmbar button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;}

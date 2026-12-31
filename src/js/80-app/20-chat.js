@@ -50,6 +50,7 @@
     if (!list) return;
     // 私信没选人的时候没法说话，输入框和快捷短语先收起来
     $('chat').classList.toggle('dmlist', dm && !DM.peer);
+    $('chat').classList.toggle('dmtalk', dm && !!DM.peer);
     $('cinput').placeholder = dm && DM.peer ? '发给 ' + dmName(DM.peer) + '…（Enter 发送）' : '说点什么…（Enter 发送）';
     $('cinput').maxLength = dm ? 200 : 80;
     Array.from(document.querySelectorAll('#ctabs .ctb')).forEach((t) => t.classList.toggle('sel', t.dataset.ch === CHAT.ch));
@@ -57,12 +58,9 @@
     const arr = CHAT.msgs[CHAT.ch] || [];
     list.innerHTML = arr.length ? arr.map((m) =>
       '<div class="msg' + (m.sys ? ' sys' : (m.me ? ' me' : '')) + '">' +
-      '<b>' + (m.sys ? '系统' : m.n) + '</b><span>' + m.m.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</span>' +
-      '<em>' + chatTime(m.t) + '</em></div>').join('')
-      : '<div class="mempty">这个频道还很安静 · 说句话试试</div>';
+      '<b>' + (m.sys ? '系统' : dmEsc(m.n)) + '</b><em>' + chatTime(m.t) + '</em><span>' + dmEsc(m.m) + '</span></div>').join('')
+      : '<div class="mempty">这个频道还没人说话</div>';
     list.scrollTop = list.scrollHeight;
-    const lc = $('clapCount');
-    if (lc) lc.textContent = '';
     chatBadge();
   }
   // 换频道：私信回到会话列表
@@ -136,7 +134,6 @@
 
   setTimeout(() => {
     try {
-      (function () { var c = document.getElementById('chat'); var p = document.getElementById('achPop'); if (c) document.body.appendChild(c); if (p) document.body.appendChild(p); })();
       bindChatUI(); bindFriCard(); chatSeed(); chatRender(); paintAchBadge(); paintAch(); achTick(true);
     } catch (e) { console.warn('ach/chat init', e); }
   }, 0);
@@ -146,7 +143,7 @@
   function chatBoxEl() { return $('chat'); }
   function chatClampPos(x, y) {
     const el = chatBoxEl();
-    const w = (el && el.offsetWidth) || 326, h = (el && el.offsetHeight) || 432;
+    const w = (el && el.offsetWidth) || 340, h = (el && el.offsetHeight) || 440;
     const maxX = Math.max(8, window.innerWidth - w - 8);
     const maxY = Math.max(8, window.innerHeight - h - 8);
     return { x: Math.min(Math.max(8, x), maxX), y: Math.min(Math.max(8, y), maxY) };
@@ -243,7 +240,7 @@
         if (e.key === 'Enter') {
           e.preventDefault();
           // 回车只负责发送：发送后聊天框保持展开、清空并留在输入框，可连续说
-          // 绝不在回车时主动收起面板（含空回车），要关就按 Esc / T / 右上角 ×
+          // 绝不在回车时主动收起面板（含空回车），要关就按 Esc / T / 右上角的收起
           chatSend();
           try { inp.focus({ preventScroll: true }); } catch (err) {}
         }

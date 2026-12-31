@@ -362,14 +362,14 @@
       emitSmoke(wxp, (c.pos.y || 0) + 0.16, wzp, 0.8);
     }
 
-    toast('弹 射 起 步');
+    toast('弹射起步');
   }
 
   // 放一桶（默认 E 键）：只有赛道上、并且有库存时才动
   function useNitroCan() {
     if (race.state !== 'race') return;
     const c = carState;
-    if (c.cans <= 0) { toast('氮气桶 空 · 满槽自动攒'); return; }
+    if (c.cans <= 0) { toast('没有氮气桶了 · 满槽自动攒'); return; }
     NitroCan.use(c);
     ST.cans++; saveST();
   }

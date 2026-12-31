@@ -78,7 +78,7 @@
         case 'KeyM': Sfx.toggle(); break;
         case 'KeyK': { const on = Music.toggleMusic(); toast(on ? '音乐 开' : '音乐 关'); break; }
         case 'KeyN': case 'KeyB': if (!e.repeat) MenuBGM.skip(e.code === 'KeyN' ? 1 : -1); break;
-        case 'KeyL': { setHeadlights(!headOn); toast(headOn ? '车灯 开' : '车灯 关'); break; }
+        case 'KeyL': setHeadlights(!headOn); break;
         case 'KeyH': {
           if (e.repeat) break;
           // 只在对局相关状态下生效；菜单/大厅里 H 不抢键
@@ -107,6 +107,8 @@
       e.returnValue = '';
     });
 
+    // 点完右上角的按钮不留焦点，免得之后按空格又触发一次
+    $('hudTools').addEventListener('mousedown', (e) => e.preventDefault());
     const camBtn = $('camBtn');
     if (camBtn) {
       camBtn.addEventListener('pointerdown', (e) => {

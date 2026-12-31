@@ -56,9 +56,12 @@
   // 界面上写着按键名的地方，跟着当前键位改
   function paintKeyHints() {
     const K = (id) => KeyBinds.main(id);
-    const drive = K('up') + ' 加速 · ' + K('down') + ' 刹车 · ' + K('left') + ' ' + K('right') + ' 转向 · ' + K('hand') + ' 手刹漂移 · ';
-    setText($('hintbar').querySelector('.hnormal'), drive + K('boost') + ' 氮气 · ' + K('can') + ' 放氮气桶（满槽自动攒，最多 2 桶）· C 切换视角 · L 车灯 · H 隐藏其他车 · T 聊天 · 漂移后按 ' + K('up') + ' 喷射');
-    setText($('hintbar').querySelector('.hitem'), drive + K('can') + ' 或 ' + K('boost') + ' 用道具 · ' + K('swap') + ' 换道具 · C 切换视角 · H 隐藏其他车 · 漂移后按 ' + K('up') + ' 喷射');
+    // 开场那条按键提示：[按键, 作用]
+    const hint = (cls, rows) => { $('hintbar').querySelector(cls).innerHTML = rows.map(([k, t]) => '<span><b>' + k + '</b>' + t + '</span>').join(''); };
+    const drive = [[K('up'), '加速'], [K('down'), '刹车'], [K('left') + ' ' + K('right'), '转向'], [K('hand'), '手刹漂移']];
+    const kick = ['漂移后按 ' + K('up'), '喷射'], hide = ['H', '隐藏其他车'];
+    hint('.hnormal', [...drive, [K('boost'), '氮气'], [K('can'), '放氮气桶'], kick, hide]);
+    hint('.hitem', [...drive, [K('can') + ' / ' + K('boost'), '用道具'], [K('swap'), '换道具'], kick, hide]);
     document.querySelectorAll('[data-bind]').forEach((el) => setText(el, K(el.dataset.bind)));
   }
 

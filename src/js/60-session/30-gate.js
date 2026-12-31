@@ -560,7 +560,7 @@
     try { CP.init(); bindPaySheet(); } catch (ePay) {}
   }
 
-  // 霓虹指针：只在有真实鼠标的设备启用；形状由 CSS 里的系统光标图决定，
+  // 自定义指针：只在有真实鼠标的设备启用；形状由 CSS 里的系统光标图决定，
   // 不再另画一个跟随圆环，避免出现“系统箭头 + 圆环”双光标
   function bindNDCursor() {
     if (!window.matchMedia) return;

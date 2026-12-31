@@ -7,142 +7,161 @@
   #pad{position:fixed;inset:0;z-index:2;display:none;overflow:hidden;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   body.mob.racing #pad{display:block;}
-  body.mob #itemDock button,body.mob #canPips{pointer-events:none;}
+  body.mob #itemDock button,body.mob.racing #hud.on #canPips{pointer-events:none;}
 
-  /* 转向指示：中间是满舵行程，两端粉色是漂移区，圆点是手指 */
-  #padRail{--n:0;--w:93px;--c:#fff;position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .16s;will-change:transform;}
+  /* 转向指示：中间是满舵行程，两端橙色是漂移区，圆点是手指 */
+  #padRail{--n:0;--w:93px;--c:var(--salt);position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .16s;will-change:transform;}
   #padRail.on{opacity:1;}
   #padRail i{position:absolute;display:block;}
-  #padRail .track{left:calc(var(--w) * -1);width:calc(var(--w) * 2);top:-4px;height:8px;border-radius:4px;background:rgba(8,10,22,.6);box-shadow:0 0 0 1px rgba(255,255,255,.22);}
-  #padRail .fill{z-index:1;left:0;width:var(--w);top:-2px;height:4px;border-radius:2px;background:var(--c);transform-origin:0 50%;transform:scaleX(var(--n));}
-  #padRail .cap{top:-4px;width:calc(var(--w) * .333);height:8px;background:rgba(255,95,170,.5);}
-  #padRail .cap.l{left:calc(var(--w) * -1);border-radius:4px 0 0 4px;}
-  #padRail .cap.r{left:calc(var(--w) * .667);border-radius:0 4px 4px 0;}
-  #padRail .dot{z-index:2;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);transform:translateX(calc(var(--w) * var(--n)));box-shadow:0 2px 8px rgba(0,0,0,.55);}
-  #padRail[data-mode="drift"]{--c:#ff6fb4;}
-  #padRail[data-mode="drift"] .cap{background:#ff5faa;}
-  #padRail[data-mode="brake"]{--c:#ff5a4a;}
-  #padRail[data-mode="arm"]{--c:#ffd35a;}
+  #padRail .track{left:calc(var(--w) * -1);width:calc(var(--w) * 2);top:-4px;height:8px;background:rgba(var(--ink-rgb),.62);box-shadow:0 0 0 1px rgba(244,236,226,.3);}
+  #padRail .fill{z-index:1;left:0;width:var(--w);top:-2px;height:4px;background:var(--c);transform-origin:0 50%;transform:scaleX(var(--n));}
+  #padRail .cap{top:-4px;width:calc(var(--w) * .333);height:8px;background:rgba(255,138,76,.5);}
+  #padRail .cap.l{left:calc(var(--w) * -1);}
+  #padRail .cap.r{left:calc(var(--w) * .667);}
+  #padRail .dot{z-index:2;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--c);transform:translateX(calc(var(--w) * var(--n)));box-shadow:0 0 0 2px rgba(var(--ink-rgb),.6);}
+  #padRail[data-mode="drift"]{--c:var(--ember);}
+  #padRail[data-mode="drift"] .cap{background:var(--ember);}
+  #padRail[data-mode="brake"]{--c:var(--bad);}
+  #padRail[data-mode="arm"]{--c:var(--gold);}
   #padRail[data-mode="arm"] .cap{opacity:0;}
-  #padTag{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--c);text-shadow:0 1px 5px rgba(0,0,0,.9);}
+  #padTag{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--c);text-shadow:0 1px 3px rgba(var(--ink-rgb),.95),0 0 9px rgba(var(--ink-rgb),.7);}
 
   /* 上滑触发的名字，从手指处往上飞 */
-  #padStreak{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;opacity:0;font-size:20px;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(93,243,255,.9),0 2px 6px rgba(0,0,0,.8);}
+  #padStreak{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;opacity:0;font-size:21px;font-weight:800;color:var(--salt);text-shadow:0 1px 3px rgba(var(--ink-rgb),.95),0 0 12px rgba(var(--ink-rgb),.7);}
   #padStreak.go{animation:padGo .7s cubic-bezier(.15,.8,.3,1);}
-  #padStreak.no{font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.9);animation:padNo .7s ease-out;}
+  #padStreak.no{font-size:15px;animation:padNo .7s ease-out;}
   @keyframes padGo{0%{opacity:0;transform:translate(-50%,10px) scale(.8);}20%{opacity:1;}60%{opacity:1;}100%{opacity:0;transform:translate(-50%,-120px) scale(1.06);}}
   @keyframes padNo{0%,70%{opacity:.85;}100%{opacity:0;}}
 
   /* ---- 新手引导 ---- */
-  #coach{position:fixed;left:50%;top:calc(222px + var(--sat));z-index:5;width:max-content;display:none;align-items:center;gap:14px;max-width:90vw;padding:11px 18px 11px 14px;border-radius:16px;
-    transform:translate(-50%,8px);opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;background:rgba(8,10,24,.82);box-shadow:0 8px 26px rgba(0,0,0,.4);}
+  #coach{position:fixed;left:50%;top:calc(222px + var(--sat));z-index:5;width:max-content;display:none;align-items:center;gap:14px;max-width:90vw;padding:11px 18px 11px 14px;border-radius:3px;
+    transform:translate(-50%,8px);opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;color:var(--salt);background:rgba(var(--ink-rgb),.88);}
   body.mob.racing #coach{display:flex;}
   #coach.on{opacity:1;transform:translate(-50%,0);}
-  #coach span{font-size:15px;line-height:1.4;font-weight:600;color:#fff;}
-  #coach.ok{background:rgba(18,92,62,.92);}
+  #coach span{font-size:15px;line-height:1.4;font-weight:600;}
+  #coach.ok{color:var(--ink);background:var(--ok);}
   .cg{position:relative;flex:none;width:52px;height:40px;}
-  .cg::before{content:'';position:absolute;left:4px;right:4px;top:19px;height:2px;border-radius:1px;background:rgba(255,255,255,.3);}
+  .cg::before{content:'';position:absolute;left:4px;right:4px;top:19px;height:2px;background:rgba(244,236,226,.36);}
   #coach[data-g="up"] .cg::before,#coach[data-g="down"] .cg::before{left:25px;right:auto;top:2px;width:2px;height:36px;}
-  #coach[data-g="far"] .cg::before{background:linear-gradient(90deg,#ff5faa 26%,rgba(255,255,255,.3) 26%,rgba(255,255,255,.3) 74%,#ff5faa 74%);}
-  .cg i{position:absolute;left:18px;top:12px;width:16px;height:16px;border-radius:50%;background:#5df3ff;}
+  #coach[data-g="far"] .cg::before{background:linear-gradient(90deg,var(--ember) 26%,rgba(244,236,226,.36) 26%,rgba(244,236,226,.36) 74%,var(--ember) 74%);}
+  .cg i{position:absolute;left:18px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--salt);}
+  #coach.ok .cg i{background:var(--ink);}
   #coach.on[data-g="x"] .cg i{animation:cgX 1.6s ease-in-out infinite;}
-  #coach.on[data-g="far"] .cg i{background:#ff6fb4;animation:cgFar 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
+  #coach.on[data-g="far"] .cg i{background:var(--ember);animation:cgFar 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
   #coach.on[data-g="up"] .cg i{animation:cgUp 1s cubic-bezier(.2,.8,.3,1) infinite;}
-  #coach.on[data-g="down"] .cg i{background:#ff5a4a;animation:cgDown 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
+  #coach.on[data-g="down"] .cg i{background:var(--bad);animation:cgDown 1.5s cubic-bezier(.3,.8,.3,1) infinite;}
   @keyframes cgX{0%,100%{transform:translateX(-13px);}50%{transform:translateX(13px);}}
   @keyframes cgFar{0%,15%{transform:none;}55%,100%{transform:translateX(18px);}}
   @keyframes cgUp{0%{transform:translateY(13px);opacity:1;}55%{transform:translateY(-14px);opacity:1;}80%,100%{transform:translateY(-14px);opacity:0;}}
   @keyframes cgDown{0%,15%{transform:translateY(-10px);}55%,100%{transform:translateY(13px);}}
   @media (prefers-reduced-motion:reduce){#coach .cg i,#padStreak.go{animation-duration:3s !important;}}
 
-  /* ---- 右上角：只留暂停，视角切换在暂停页里 ---- */
-  body.mob.racing #pauseBtn{right:calc(10px + var(--sar));top:calc(8px + var(--sat));width:44px;height:44px;border-radius:13px;align-items:center;justify-content:center;z-index:7;}
-  body.mob #camBtn{display:none !important;}
+  /* ---- 仪表：上沿压一条夜色托字。右上角只留暂停，视角切换在暂停页里 ---- */
+  body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.62),transparent) top/100% calc(190px + var(--sat)) no-repeat,
+    linear-gradient(transparent,rgba(var(--ink-rgb),.5)) bottom/100% calc(80px + var(--sab)) no-repeat;}
+  body.mob #pauseBtn{right:calc(10px + var(--sar));top:calc(8px + var(--sat));}
+  body.mob :is(#hudTools,#vboard,#boostLabel){display:none;}
 
-  /* ---- 左上角：圈数、名次、漂移分 ---- */
-  body.mob #lapPanel{left:calc(10px + var(--sal));top:calc(8px + var(--sat));min-width:0;width:118px;padding:7px 10px 7px;border-radius:12px;transform:none;}
-  body.mob #lapPanel .row{gap:6px;}
-  body.mob #lapPanel .k{font-size:11px;letter-spacing:0;white-space:nowrap;overflow:hidden;max-width:23px;}
-  body.mob #lapPanel .v{font-size:13px;} body.mob #lapPanel .v b{font-size:16px;} body.mob #lapPanel .v i{font-size:12px;}
-  body.mob #lapPanel .small .v{font-size:12px;} body.mob #lapPanel .small .k{max-width:none;}
-  body.mob #lapPanel .pips{display:none;}
-  body.mob #lapTime{margin:1px 0 2px;font-size:19px;letter-spacing:0;}
-  body.mob #vpill{left:calc(10px + var(--sal));top:calc(92px + var(--sat));}
-  body.mob #driftHud{left:calc(10px + var(--sal));right:auto;top:calc(126px + var(--sat));bottom:auto;min-width:0;padding:5px 11px 6px;border-radius:11px;
-    transform:none;opacity:0;transition:opacity .25s;}
-  body.mob #driftHud.live,body.mob #driftHud.bank{opacity:1;}
+  /* 左上：圈数、名次、漂移分 */
+  body.mob #lapPanel{left:calc(14px + var(--sal));top:calc(9px + var(--sat));width:auto;}
+  body.mob #lapPanel .lap{font-size:13px;}
+  body.mob #lapPanel .lap b{font-size:17px;}
+  body.mob #lapPanel .lap i{font-size:13px;}
+  body.mob #lapPips{display:none;}
+  body.mob #lapTime{margin:3px 0 4px;font-size:23px;}
+  body.mob #lapPanel .best{font-size:12.5px;}
+  body.mob #lapPanel .best b{font-size:13px;}
+  body.mob #vpill{left:calc(14px + var(--sal));top:calc(82px + var(--sat));}
+  body.mob #vpill.on{display:flex;}
+  body.mob #driftHud{left:calc(14px + var(--sal));top:calc(110px + var(--sat));bottom:auto;opacity:0;transition:opacity .25s;}
+  body.mob #driftHud:is(.live,.bank){opacity:1;}
   body.mob #driftHud .label{display:none;}
-  body.mob #driftScore{display:inline-block;font-size:21px;line-height:1.1;}
-  body.mob #combo{margin:0 0 0 7px;font-size:14px;}
+  body.mob #driftScore{display:inline-block;margin:0;font-size:25px;}
+  body.mob #combo{display:inline-block;margin:0 0 0 7px;font-size:15px;}
 
-  /* ---- 上方正中：时速 ---- */
-  body.mob #speedHud{left:50%;right:auto;top:calc(5px + var(--sat));bottom:auto;width:92px;height:92px;transform:translateX(-50%);}
-  body.mob #speedVal{top:27px;font-size:29px;}
-  body.mob #speedUnit{top:56px;font-size:8px;letter-spacing:.06em;text-indent:.06em;}
-  body.mob #gearVal{bottom:3px;font-size:10px;min-width:20px;padding:0 5px;}
-  body.mob #hlBtn,body.mob #boostLabel{display:none;}
-  body.mob #vboard{display:none !important;}
+  /* 上方正中：时速 */
+  body.mob #speedHud{left:50%;right:auto;top:calc(6px + var(--sat));bottom:auto;width:94px;height:94px;transform:translateX(-50%);}
+  body.mob #speedVal{top:29%;font-size:32px;}
+  body.mob #speedUnit{top:62%;font-size:11px;}
+  body.mob #gearVal{bottom:4%;font-size:14px;}
+  body.mob #dialTicks line:not(.maj){display:none;}
+  body.mob :is(#speedArc,#speedBase){stroke-width:8;}
 
-  /* ---- 小地图 ---- */
-  body.mob #mapWrap:not(.expanded){left:auto;right:calc(10px + var(--sar));top:calc(60px + var(--sat));bottom:auto;width:88px;height:88px;padding:5px;}
-  body.mob #mapWrap:not(.expanded) #mapZoomGlyph{display:none;}
-  body.mob #mapWrap:not(.expanded) #mapInfo{padding-bottom:5px;}
-  body.mob #mapWrap:not(.expanded) #mapTurn{font-size:10px;padding:1px 5px;letter-spacing:0;word-spacing:-.28em;gap:2px;}
-  body.mob #mapWrap:not(.expanded) #mapTurn b{font-size:10.5px;}
+  /* 小地图：右上，弯道提示写在下沿 */
+  body.mob #mapWrap:not(.expanded){left:auto;right:calc(12px + var(--sar));top:calc(60px + var(--sat));bottom:auto;width:90px;height:90px;}
+  body.mob #mapWrap:not(.expanded) #mapInfo{left:auto;right:0;top:calc(100% + 5px);bottom:auto;}
   body.mob #mapWrap:not(.expanded) #mapMeta{display:none;}
+  body.mob #mapWrap:not(.expanded) #mapTurn{justify-content:flex-end;gap:4px;margin:0;font-size:13px;}
+  body.mob #mapWrap:not(.expanded) #mapTurn b{font-size:14px;}
 
-  /* ---- 氮气条、提示 ---- */
-  body.mob #boostWrap{left:50%;right:auto;top:auto;bottom:calc(16px + var(--sab));width:min(52vw,280px);height:12px;}
-  body.mob #canPips i{width:8px;height:8px;border-radius:50%;}
-  body.mob #burstTip,body.itemrace.mob #burstTip{bottom:calc(38px + var(--sab));font-size:12.5px;letter-spacing:.02em;padding:6px 13px;}
-  body.mob #draftTip{bottom:calc(74px + var(--sab));}
-  body.mob #closeTip{top:calc(104px + var(--sat));font-size:13px;}
-  body.mob #netTip{top:calc(104px + var(--sat));font-size:12.5px;letter-spacing:.04em;}
-  body.mob #wrongWay{top:calc(104px + var(--sat));}
-  body.mob.racing #toast{top:max(38%,calc(312px + var(--sat)));font-size:16px;letter-spacing:.04em;max-width:86vw;}
-  body.mob #cdLabel{font-size:13px;letter-spacing:.12em;text-indent:.12em;}
-  body.mob #countdown.go #cdLabel{letter-spacing:.3em;}
-  body.mob.racing #achPop{top:calc(104px + var(--sat));}
+  /* 氮气条、提示 */
+  body.mob #boostWrap{bottom:calc(18px + var(--sab));width:min(52vw,280px);height:10px;}
+  body.mob #canPips{right:-7px;}
+  body.mob #canPips i{width:9px;height:11px;}
+  body.mob #burstTip,body.itemrace.mob #burstTip{bottom:calc(50px + var(--sab));font-size:14px;padding:6px 13px;}
+  body.mob #draftTip,body.itemrace.mob #draftTip{bottom:calc(92px + var(--sab));font-size:14px;padding:6px 13px;}
+  body.mob :is(#closeTip,#netTip,#wrongWay){top:calc(108px + var(--sat));}
+  body.mob #wrongWay{padding:8px 15px;}
+  body.mob #wrongWay b{font-size:17px;}
+  body.mob #wrongWay span{font-size:13px;}
+  body.mob #closeTip{padding:7px 14px;font-size:13.5px;}
+  body.mob #closeTip b{font-size:17px;}
+  body.mob #toast{font-size:15px;padding:10px 18px;}
+  body.mob.racing #toast{top:max(38%,calc(312px + var(--sat)));padding:0;font-size:18px;max-width:86vw;}
+  body.mob #achPop{top:calc(8px + var(--sat));gap:12px;padding:10px 16px 10px 14px;}
+  body.mob #achPop .ai{font-size:22px;}
+  body.mob #achPop .an{font-size:15px;}
+  body.mob #achPop .ad{font-size:12.5px;}
+  body.mob.racing #achPop{top:calc(108px + var(--sat));}
 
   /* 倒计时：正中让给红灯，还没有内容的名次条、道具栏先不出来 */
-  body.mob.counting #vpill,body.mob.counting #driftHud,body.mob.counting #itemDock{visibility:hidden;}
-  body.mob #cdLights i{width:46px;}
+  body.mob.counting :is(#vpill,#driftHud,#itemDock){visibility:hidden;}
+  body.mob #cdLights i{width:48px;}
+  body.mob #cdLabel{font-size:15px;}
   body.mob.counting #toast{top:62%;}
 
   /* ---- 道具赛 ---- */
-  body.itemrace.mob #boostWrap{display:none;}
+  body.itemrace.mob #itemDock{top:calc(108px + var(--sat));bottom:auto;gap:7px;align-items:center;}
+  body.itemrace.mob #itA{width:48px;height:48px;}
+  body.itemrace.mob #itB{width:44px;height:44px;}
+  body.itemrace.mob :is(#itemDock em,#itText){display:none;}
+  body.itemrace.mob #itWarn{top:27%;font-size:16px;padding:7px 14px;}
+  body.itemrace.mob #itNote{top:33%;font-size:14.5px;padding:7px 14px;max-width:88vw;overflow:hidden;text-overflow:ellipsis;}
+  body.itemrace.mob #itFeed{right:calc(12px + var(--sar));top:calc(182px + var(--sat));gap:5px;}
+  body.itemrace.mob #itFeed li{font-size:12.5px;gap:6px;}
+  body.itemrace.mob #itFeed svg{width:18px;height:18px;}
   body.itemrace.mob #wrongWay{top:calc(166px + var(--sat));}
-  body.itemrace.mob #itemDock{left:50%;top:calc(104px + var(--sat));}
-  body.itemrace.mob #itFeed{right:calc(10px + var(--sar));top:calc(156px + var(--sat));}
 
   /* ================= 竖屏 ================= */
   @media (max-width:760px) and (orientation:portrait){
-    body.itemrace.mob #itemDock{left:50%;}
-    body.itemrace.mob #vpill{top:calc(160px + var(--sat));}      /* 让开正中的道具栏 */
-    body.itemrace.mob #driftHud{top:calc(194px + var(--sat));}
+    body.itemrace.mob #driftHud{top:calc(164px + var(--sat));}      /* 分数位数多了会碰到正中的道具栏 */
   }
   @media (max-width:380px) and (orientation:portrait){
-    body.mob #lapPanel{width:112px;}
+    body.mob #lapTime{font-size:20px;}
     body.mob #speedHud{width:84px;height:84px;}
-    body.mob #speedVal{top:24px;font-size:26px;} body.mob #speedUnit{top:50px;}
+    body.mob #speedVal{font-size:28px;}
+    body.mob #speedUnit{font-size:10px;}
   }
 
   /* ================= 横屏手机 ================= */
   @media (orientation:landscape) and (max-height:540px){
-    #coach{top:auto;bottom:calc(34px + var(--sab));padding:5px 16px 5px 12px;}       /* 横屏两个拇指都在两侧，正中下方是空的 */
-    body.mob #mapWrap:not(.expanded){left:calc(138px + var(--sal));right:auto;top:calc(8px + var(--sat));width:78px;height:78px;}
-    body.mob #vpill{top:calc(90px + var(--sat));}
-    body.mob #driftHud{left:calc(228px + var(--sal));top:calc(8px + var(--sat));padding:4px 9px;}
-    body.mob #driftScore{display:block;font-size:17px;}
-    body.mob #combo{display:block;margin:0;font-size:12.5px;}
-    body.itemrace.mob #itFeed{top:calc(60px + var(--sat));}
+    #coach{top:auto;bottom:calc(40px + var(--sab));padding:5px 16px 5px 12px;}       /* 横屏两个拇指都在两侧，正中下方是空的 */
+    body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.6),transparent) top/100% 130px no-repeat,
+      linear-gradient(transparent,rgba(var(--ink-rgb),.45)) bottom/100% 60px no-repeat;}
+    body.mob #mapWrap:not(.expanded){left:calc(144px + var(--sal));right:auto;top:calc(8px + var(--sat));width:80px;height:80px;}
+    body.mob #mapWrap:not(.expanded) #mapInfo{left:calc(100% + 12px);right:auto;top:auto;bottom:0;}
+    body.mob #mapWrap:not(.expanded) #mapTurn{justify-content:flex-start;}
+    body.mob #driftHud{left:calc(236px + var(--sal));top:calc(12px + var(--sat));}
+    body.mob #driftScore{display:block;font-size:21px;}
+    body.mob #combo{display:block;margin:4px 0 0;font-size:14px;}
+    body.itemrace.mob #itFeed{top:calc(62px + var(--sat));}
     body.itemrace.mob #itemDock{left:calc(50% + 60px);top:calc(12px + var(--sat));transform:none;}   /* 挪到时速表右边，别挡着前方的路 */
-    body.itemrace.mob #wrongWay{top:calc(104px + var(--sat));}
+    body.itemrace.mob #wrongWay{top:calc(108px + var(--sat));}
     #countdown{padding-top:76px;}
-    body.mob #cdNum{font-size:84px;} body.mob #countdown.go #cdNum{font-size:84px;}
+    body.mob #cdNum,body.mob #countdown.go #cdNum{font-size:84px;}
     body.mob.racing #toast{top:40%;}
   }
-  /* 平板 */
-  @media (min-width:761px) and (min-height:541px){
-    body.mob #lapPanel{width:132px;}
+  @media (orientation:landscape) and (max-height:540px) and (max-width:740px){       /* 更窄的横屏：弯道提示放回地图下面，名次条只留名次 */
+    body.mob #mapWrap:not(.expanded) #mapInfo{left:0;top:calc(100% + 3px);bottom:auto;}
+    body.mob #vpill span{display:none;}
   }

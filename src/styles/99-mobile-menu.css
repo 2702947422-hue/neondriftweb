@@ -1,5 +1,5 @@
   /* ================= 手机端：菜单与各弹层 =================
-     主菜单的手机版式在 47，大厅、完赛、登录等各自写在自己那份里；这里是触屏通用的和聊天、提示。
+     主菜单的手机版式在 47，大厅、完赛、登录等各自写在自己那份里；这里只放触屏通用的。
      约定：正文不小于 12px，能点的东西不矮于 34px，输入框 16px（再小 iOS 会自动放大页面） */
   :root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
     --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);}
@@ -16,33 +16,3 @@
     .nameinput,.accsel,#joinCode,#addCode,#cinput{font-size:16px !important;}
   }
   body.mob .sbx{margin-left:5px;}
-
-  @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){
-
-    /* ---- 聊天 ---- */
-    #chat .chead{padding:8px 8px 6px 12px;}
-    .ctb{min-height:34px;padding:0 13px;font-size:13px;}
-    #cclose{width:40px;height:36px;font-size:20px;}
-    .msg b{font-size:11.5px;letter-spacing:.02em;}
-    .msg span{font-size:13.5px;}
-    .msg.sys span{font-size:12px;}
-    .msg em{font-size:10.5px;color:rgba(255,255,255,.4);}
-    .qk{min-height:32px;padding:0 12px;font-size:12.5px;}
-    #cinput,#csend{min-height:42px;}
-    #csend{font-size:14px;}
-
-    /* 成就 / 升级提示：一张小卡，不再横贯全屏 */
-    #achPop{left:50%;right:auto;top:calc(8px + var(--sat));width:max-content;max-width:min(340px,calc(100vw - 24px));padding:8px 16px 8px 9px;transform:translate(-50%,-14px);}
-    #achPop.on{transform:translate(-50%,0);}
-    #achPop .an{font-size:13.5px;letter-spacing:.04em;}
-    #achPop .ad{font-size:12px;}
-  }
-
-  @media (max-width:760px) and (orientation:portrait){
-    #chat{left:8px;right:8px;bottom:calc(8px + var(--sab));height:min(460px,64vh);}
-  }
-  @media (orientation:landscape) and (max-height:540px){
-    #chat{left:auto;right:calc(8px + var(--sar));top:calc(8px + var(--sat));bottom:calc(8px + var(--sab));width:min(420px,62vw);height:auto;}
-    #cquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
-    .qk{flex:none;}
-  }

@@ -68,7 +68,7 @@
       el.innerHTML = '<div class="vt"><span></span><b></b></div><div class="vl"></div>';
       el.__list = el.querySelector('.vl');
     }
-    setText(el.querySelector('.vt span'), rankOnly(race.mode) ? MODE_NAME[race.mode].split('').join(' ') + ' 排 名' : '线 上 排 名');
+    setText(el.querySelector('.vt span'), rankOnly(race.mode) ? MODE_NAME[race.mode] : '对战');
     setText(el.querySelector('b'), NET.room ? NET.room.code : '');
     const laps = race.totalLaps, mine = field.find((p) => p.pid === NET.me);
     const at = (p) => (p.pid === NET.me ? myProg() : p.prog);
@@ -82,7 +82,7 @@
       setText(row.nm, p.name);
       setText(row.lp, vboardStatus(p, mine, laps));
       const col = hexOf(p.color, '#5df3ff');
-      if (row.__col !== col) { row.__col = col; row.dot.style.background = row.dot.style.color = col; }
+      if (row.__col !== col) { row.__col = col; row.dot.style.background = col; }
     });
     // 手机上的一行版：前面有人就报离前车多远，领先时报后车追到哪了
     const i = order.indexOf(mine), foe = order[i - 1] || order[i + 1], pill = $('vpill');

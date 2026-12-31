@@ -1,0 +1,70 @@
+  /* ================= 浮出来的提示 =================
+     轻的垫一层半透明夜色或者只有字；要立刻看到的压在实底上：
+     盐白 = 现在可以做，橙 = 正在喷，红 = 出问题了 */
+
+  /* ---- 倒计时：三条灯、大数字 ---- */
+  #countdown{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s ease;color:var(--salt);
+    text-shadow:0 2px 4px rgba(var(--ink-rgb),.7),0 0 26px rgba(var(--ink-rgb),.6);background:radial-gradient(ellipse 460px 340px at 50% 36%,rgba(var(--ink-rgb),.5),transparent);}
+  #countdown.on{opacity:1;}
+  #cdInner{display:flex;flex-direction:column;align-items:center;gap:16px;transform:translateY(-13vh);}
+  #cdLights{display:flex;gap:6px;}
+  #cdLights i{width:68px;height:6px;background:rgba(244,236,226,.3);box-shadow:0 0 0 1px rgba(var(--ink-rgb),.3);transition:background .1s;}
+  #cdLights i.on{background:var(--ember);}
+  #countdown.go #cdLights i.on{background:var(--ok);}
+  #cdNum{font-family:var(--latin);font-size:clamp(96px,17vw,210px);font-weight:700;line-height:.92;transform:scale(.72);}
+  #countdown.go #cdNum{font-size:clamp(76px,12vw,152px);}
+  #cdLabel{padding:7px 16px;border-radius:3px;font-size:17px;font-weight:600;background:rgba(var(--ink-rgb),.6);}
+  #cdFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:var(--salt);mix-blend-mode:screen;}
+  #cdFlash.on{animation:cdFlash .5s ease-out;}
+  @keyframes cdFlash{0%{opacity:.4}100%{opacity:0}}
+
+  /* 开场几秒的按键提示 */
+  #hintbar{position:fixed;left:50%;bottom:86px;z-index:3;width:min(620px,calc(100vw - 500px));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;padding:11px 14px;border-radius:3px;
+    font-size:14px;color:var(--salt);background:rgba(var(--ink-rgb),.6);pointer-events:none;opacity:0;transition:opacity .4s;}
+  #hintbar.on{opacity:1;}
+  #hintbar .hnormal{display:contents;}
+  #hintbar span span{white-space:nowrap;}
+  #hintbar b{margin-right:6px;padding:3px 6px;border-radius:2px;font:700 12px/1 var(--latin);text-shadow:none;color:var(--ink);background:var(--salt);}
+  body.mob #hintbar{display:none;}
+
+  /* ---- 飘字。比赛里是一行大字，菜单和弹层里垫一块底，不和下面的字搅在一起 ---- */
+  #toast{position:fixed;left:50%;top:22%;z-index:80;width:max-content;max-width:min(560px,88vw);transform:translate(-50%,-50%) scale(.9);padding:12px 22px;border-radius:3px;
+    font-size:16px;font-weight:600;line-height:1.5;text-align:center;color:var(--salt);background:rgba(var(--ink-rgb),.94);box-shadow:0 0 0 1px var(--line);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s;}
+  body.racing #toast{padding:0;font-size:27px;font-weight:700;background:none;box-shadow:none;text-shadow:0 1px 3px rgba(var(--ink-rgb),.9),0 0 16px rgba(var(--ink-rgb),.7);}
+
+  /* ---- 氮气条上方：喷射、氮气桶、尾流 ---- */
+  #burstTip,#draftTip{position:absolute;left:50%;z-index:5;transform:translate(-50%,6px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;}
+  #burstTip{bottom:78px;padding:7px 15px;border-radius:3px;font-size:14.5px;font-weight:600;background:rgba(var(--ink-rgb),.6);}
+  #draftTip{bottom:122px;padding:7px 15px;border-radius:3px;font-size:15px;font-weight:700;color:var(--gold);background:rgba(var(--ink-rgb),.6);}
+  :is(#burstTip,#draftTip).on{opacity:1;transform:translate(-50%,0);}
+  #burstTip.ready{font-weight:700;text-shadow:none;color:var(--ink);background:var(--salt);}
+  #burstTip.fire{font-size:17px;font-weight:800;text-shadow:none;color:var(--ink);background:var(--ember);}
+
+  /* ---- 屏幕上方：逆行、关门、断线 ---- */
+  #wrongWay,#closeTip,#netTip{position:fixed;left:50%;transform:translate(-50%,-8px);z-index:6;border-radius:3px;white-space:nowrap;text-shadow:none;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;}
+  :is(#wrongWay,#closeTip,#netTip).on{opacity:1;transform:translate(-50%,0);}
+  #wrongWay{top:74px;display:flex;align-items:baseline;gap:12px;padding:10px 20px;color:var(--ink);background:var(--bad);}
+  #wrongWay b{font-size:20px;font-weight:800;}
+  #wrongWay span{font-size:14.5px;}
+  #closeTip{top:22px;padding:9px 18px;font-size:14.5px;color:var(--salt);background:rgba(var(--ink-rgb),.88);}
+  #closeTip b{margin:0 2px;font:700 20px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--ember);}
+  #closeTip i{font-style:normal;font-weight:700;}
+  #netTip{top:128px;padding:8px 16px;font-size:14px;color:var(--bad);background:rgba(var(--ink-rgb),.88);}
+
+  /* ---- 成就达成、升级 ---- */
+  #achPop{position:fixed;left:50%;top:20px;z-index:79;display:flex;align-items:center;gap:16px;width:max-content;max-width:min(460px,calc(100vw - 24px));padding:13px 22px 13px 18px;border-radius:3px;
+    color:var(--salt);background:rgba(var(--ink-rgb),.94);box-shadow:0 0 0 1px var(--line);transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
+  #achPop.on{opacity:1;transform:translate(-50%,0);}
+  #achPop .ai{flex:none;font-size:26px;font-weight:800;line-height:1;color:var(--ember);}
+  #achPop .an{font-size:16px;font-weight:700;}
+  #achPop .ad{margin-top:3px;font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--dim);}
+
+  @media (max-width:900px){
+    #hintbar{display:none;}
+    body.racing #toast{font-size:21px;}
+  }
+
+  /* ---- 触屏：暂停键（位置在 99-mobile-race.css） ---- */
+  #pauseBtn{display:none;position:fixed;z-index:7;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;padding:0;border:0;border-radius:3px;background:rgba(var(--ink-rgb),.5);}
+  #pauseBtn::before,#pauseBtn::after{content:'';width:4px;height:16px;background:var(--salt);}
+  body.mob.racing #pauseBtn{display:flex;}

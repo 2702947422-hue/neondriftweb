@@ -45,7 +45,7 @@
       let gift = 0;
       for (let lv = was + 1; lv <= now; lv++) gift += LV_GIFT(lv);
       earnCoins(gift);
-      popShow({ ic: '级', head: '升 级 · Lv.' + now, sub: (now < LV_MAX ? '距下一级 ' + fmtCoin(LV_NEED(now) - lvInfo().have) + ' 经验' : '已 满 级') + ' · ◆ +' + fmtCoin(gift) });
+      popShow({ ic: '级', head: '升到 Lv.' + now, sub: (now < LV_MAX ? '距下一级 ' + fmtCoin(LV_NEED(now) - lvInfo().have) + ' 经验' : '已满级') + ' · ◆ +' + fmtCoin(gift) });
       Sfx.blip(660, 0.12, 0.09, 'triangle', 0); Sfx.blip(880, 0.12, 0.09, 'triangle', 0.09); Sfx.blip(1320, 0.24, 0.1, 'triangle', 0.18);
     }
     paintLevel();
