@@ -46,7 +46,8 @@
     boost: 40, idx: 6, drifting: false, driftTime: 0, idleDrift: 0,
     canFlash: 0,      // 攒到 / 用掉氮气桶时的提示计时
     cans: 0,          // 氮气桶库存（满槽自动打包，最多 2 个，E 释放）
-    boostWasFull: false,  // 上一帧氮气槽是否已满（满槽打包只在"刚满"那一下触发）
+    canMute: 0,       // 刚放桶的静默窗口：满槽回填那一格不再弹提示
+    boostWasFull: false,  // 上一帧氮气槽是否已满（调试接口/旧逻辑仍会读）
     slip: 0,
     burstReady: 0,   // 漂移结束后可用的喷射次数（0/1）
     burstT: 0,       // 喷射持续时间（秒）

@@ -160,7 +160,7 @@
     carState.vel.x = 0; carState.vel.z = 0;
     carState.vLong = 0; carState.vLat = 0;
     carState.steer = 0; carState.boost = 40; carState.boostLock = false;
-    carState.cans = 0; carState.canFlash = 0; carState.boostWasFull = false;
+    carState.cans = 0; carState.canFlash = 0; carState.canMute = 0; carState.boostWasFull = false;
     carState.idx = 6; carState.drifting = false; carState.driftTime = 0; carState.slip = 0;
     carState.burstReady = 0; carState.burstT = 0; carState.burstHold = 0;
     carState.burstWindow = 0; carState.burstDur = 1; carState.burstPower = 0; carState.prevUp = false;

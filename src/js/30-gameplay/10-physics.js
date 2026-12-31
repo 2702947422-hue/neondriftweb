@@ -444,10 +444,12 @@
     }
     if (c.boostLock && c.boost >= 8) c.boostLock = false;
 
-    // 槽攒满的那一下 → 自动打包成氮气桶并清空槽（最多 2 桶）
-    // 用"刚满"的上升沿判定：已经有 2 桶时槽就停在满格，等玩家放掉一桶后
-    // 这一槽不会立刻又被存成新桶（否则按 E 放桶时库存看起来没减）
-    if (race.state === 'race' && c.boost >= 99.9 && !c.boostWasFull) NitroCan.store(c);
+    // 槽攒满 → 自动打包成氮气桶并清空槽（最多 2 桶）
+    // 之前用"刚满"的上升沿判定，问题是有 2 桶时槽停在满格，玩家放掉一桶后
+    // 这一槽再也不会被打包（一直满格却不出桶）。改成按状态判定：
+    // 只要槽满、且还有空桶位就打包；放桶的瞬间槽里那一格自动变成新桶，
+    // 表现就是"按 E → 桶数不降反回 2、槽清空"，能量账目对得上。
+    if (race.state === 'race' && c.boost >= 99.9) NitroCan.store(c);
     c.boostWasFull = c.boost >= 99.9;
 
     NitroCan.tick(dt, c);
