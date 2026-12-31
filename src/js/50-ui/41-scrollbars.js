@@ -1,5 +1,5 @@
   /* ---- 通用向下滑杆：任何容器内容超过一页都会自动生成一根可以拖的滑杆 ---- */
-  const SBAR_SEL = '.pane, .pane .dockbody, .trk, .trk-list, .rk-main, .rk-tracks, .card, .soclist, #trackPick, .tpick';
+  const SBAR_SEL = '.pane, .pane .dockbody, .trk, .trk-list, .rk-main, .rk-tracks, .soclist, .lbody, .resbody, .pzdock, .drawer-box, .tpick';
   const sbarItems = [];
   let sbarTimer = 0;
   let sbarRaf = 0;

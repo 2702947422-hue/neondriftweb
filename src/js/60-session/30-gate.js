@@ -124,7 +124,7 @@
         const h = $('gateCharHint');
         if (h) h.textContent = (AUTH && AUTH.token)
           ? '账号已登录，最后一步：创建你的车手。'
-          : '游客模式：填个名字、选个性别就能开跑。';
+          : '进度保存在这台设备上。';
       }
       paintBg();
     };
@@ -171,10 +171,10 @@
       if (ch && ch.done) { closeGate(); try { bootWarm(); } catch (e) {} return; }   // 已建过角色，直接进（顺带预热）
       if (logged || (gk && gk.guest && gk.step === 'char')) {   // 已选游客/账号但还没建角色
         gender = lookGender(); paintGender();
-        if (title) title.textContent = '创 建 车 手';
+        if (title) title.textContent = '创建车手';
         if (sub) sub.textContent = logged
           ? '选一个性别、取个名字，就能进山道了。'
-          : '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+          : '进度保存在这台设备上。';
         const nm = $('gateName');
         if (nm && savedName()) nm.value = savedName();
         openGate('char');
@@ -189,8 +189,8 @@
       try { localStorage.setItem(GATE_KEY, JSON.stringify({ guest: 1, step: 'char', ts: Date.now() })); } catch (e) {}
       // 第一次进来也要先填名字：车手档案展示台、排行榜、聊天里的名字都取这里，
       // 不再允许“没名字直接进游戏”导致展示台空着。
-      if (title) title.textContent = '创 建 车 手';
-      if (sub) sub.textContent = '游客模式：填个名字、选个性别就能开跑，进度自动保存在这台设备上。';
+      if (title) title.textContent = '创建车手';
+      if (sub) sub.textContent = '进度保存在这台设备上。';
       say(msg2, '');
       showStep('char');
       paintGender();
@@ -202,7 +202,7 @@
     // ---- 账号登录：入口 ----
     const btnAcc = $('gateAcc');
     if (btnAcc) btnAcc.addEventListener('click', () => {
-      if (title) title.textContent = '账 号 登 录';
+      if (title) title.textContent = '账号登录';
       if (sub) sub.textContent = '登录后进游戏要先创建车手；注册只要一个用户名和密码。';
       say(msg, '');
       openGate('login');
@@ -210,8 +210,8 @@
     const btnBack = $('gateBack');
     if (btnBack) btnBack.addEventListener('click', () => {
       say(msg, '');
-      if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
+      if (title) title.textContent = '选择进入方式';
+      if (sub) sub.textContent = '先当游客也行，之后随时可以登录，进度会一起带过去。';
       openGate('pick');
     });
 
@@ -292,7 +292,7 @@
     if (btnLocal) btnLocal.addEventListener('click', () => {
       offlineAcc = true;
       try { localStorage.setItem('nd_offline_v1', JSON.stringify({ off: 1, ts: Date.now() })); } catch (e) {}
-      if (title) title.textContent = '创 建 车 手';
+      if (title) title.textContent = '创建车手';
       if (sub) sub.textContent = '本机账号模式：选一个性别、取个名字就能进山道，进度只存这台设备。';
       say(msg2, localHint || '云端账号暂不可用，当前为本机账号模式。', 'err');
       showStep('char');
@@ -317,8 +317,8 @@
       // 返回上一步就取消“游客建档中”的标记，刷新后回到选择方式，而不是又被拉回建档页
       try { localStorage.removeItem(GATE_KEY); } catch (e) {}
       say(msg2, '');
-      if (title) title.textContent = '选 择 进 入 方 式';
-      if (sub) sub.textContent = '账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。';
+      if (title) title.textContent = '选择进入方式';
+      if (sub) sub.textContent = '先当游客也行，之后随时可以登录，进度会一起带过去。';
       openGate('pick');
     });
 

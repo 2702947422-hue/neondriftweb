@@ -1,33 +1,25 @@
-  /* ===== 开场门：账号登录 / 游客模式 / 创建角色 ===== */
-  /* 选完游玩模式后的加载屏：盖住界面，把首帧编译/贴图上传这些硬活塞进“加载中” */
-  #bootLoad{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
-    background:radial-gradient(120% 90% at 50% 18%,#1a0f33 0%,#0a0713 55%,#050409 100%);
-    font-family:inherit;color:#eaf6ff;transition:opacity .28s ease;}
-  #bootLoad.on{display:flex;}
+  /* ================= 开场：加载屏、登录入口、创建角色 ================= */
+  /* 选完游玩模式后的加载屏：盖住界面，把首帧编译、贴图上传这些重活塞进“加载中” */
+  #bootLoad{position:fixed;inset:0;z-index:80;display:none;color:var(--salt);background:var(--ink);transition:opacity .28s ease;}
+  #bootLoad.on{display:block;}
   #bootLoad.off{opacity:0;}
-  #bootLoad .blInner{width:min(520px,78vw);display:flex;flex-direction:column;gap:14px;align-items:stretch;}
-  #bootLoad .blMark{display:flex;flex-direction:column;gap:6px;text-align:center;}
-  #bootLoad .blMark b{font-size:30px;font-weight:800;letter-spacing:.20em;color:transparent;
-    background:linear-gradient(96deg,#e6fbff,#7ceeff 38%,#b9a4ff 66%,#ff9fd0);
-    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
-    filter:drop-shadow(0 0 16px rgba(124,238,255,.35));animation:ntTitleFlow 5.5s linear infinite;}
-  @keyframes ntTitleFlow{to{background-position:200% 0;}}
-  #bootLoad .blMark span{font-size:9px;letter-spacing:.5em;color:rgba(150,190,225,.55);}
-  #bootLoad .blBar{position:relative;height:4px;border-radius:999px;overflow:hidden;
-    background:rgba(124,238,255,.12);box-shadow:inset 0 0 6px rgba(0,0,0,.5);}
-  #bootLoad .blBar i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;
-    background:linear-gradient(90deg,#5df3ff,#b9a4ff 60%,#ff7fc4);
-    box-shadow:0 0 12px rgba(124,238,255,.55);transition:width .22s ease;}
-  #bootLoad .blRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;}
-  #bootLoad .blRow span{color:rgba(210,228,244,.82);letter-spacing:.12em;}
-  #bootLoad .blRow b{font-size:11px;color:#9fe9ff;font-variant-numeric:tabular-nums;}
-  #bootLoad .blHint{font-size:9px;line-height:1.6;color:rgba(150,180,215,.42);text-align:center;letter-spacing:.04em;}
+  .blInner{position:absolute;left:calc(var(--edge) + var(--sal));right:calc(var(--edge) + var(--sar));bottom:calc(8vh + var(--sab));}
+  .blMark{font-size:clamp(44px,8vw,112px);font-weight:800;line-height:1.1;}
+  .blBar{height:3px;margin:26px 0 14px;background:var(--line);}
+  .blBar i{display:block;width:0;height:100%;background:var(--ember);transition:width .22s ease;}
+  .blRow{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);}
+  .blRow b{font:600 17px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--salt);}
+  .blHint{margin:8px 0 0;font-size:13px;color:var(--faint);}
+
+  /* 登录入口：背景照片铺满，文字和表单直接压在左边（竖屏压在下边） */
   #gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
     background-color:#07060c;padding:22px;overflow:auto;isolation:isolate;
     opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .32s ease,visibility 0s linear .32s}
   /* 背景：三层可交叉淡入的画面 + 缓慢推镜 + 流动雾气 + 尾灯呼吸 */
-  #gate .gbg{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  #gate::-webkit-scrollbar{display:none;}
+  #gate{justify-content:flex-start;align-items:stretch;padding:0;scrollbar-width:none;color:var(--salt);background:var(--ink);}
+  #gate .gbg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
     transition:transform .45s ease-out;will-change:transform}
   #gate .gl{position:absolute;inset:-7%;opacity:0;transition:opacity .62s ease;
     background-size:cover;background-position:62% 50%;background-repeat:no-repeat;
@@ -42,42 +34,12 @@
     0%{transform:translate3d(-5.5%,-1.2%,0) scale(1.04)}
     100%{transform:translate3d(5.5%,1.2%,0) scale(1.12)}
   }
-  #gate::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:
-      linear-gradient(180deg, rgba(6,5,11,.86) 0%, rgba(6,5,11,.30) 22%, rgba(6,5,11,.05) 46%, rgba(6,5,11,.34) 72%, rgba(6,5,11,.90) 100%),
-      linear-gradient(90deg, rgba(6,5,11,.80) 0%, rgba(6,5,11,.30) 42%, rgba(6,5,11,0) 66%),
-      radial-gradient(46% 40% at 66% 56%, rgba(120,180,255,.09), rgba(0,0,0,0) 72%)}
-  #gate::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:radial-gradient(26% 15% at 71% 57%, rgba(255,80,70,.28), rgba(255,60,60,0) 72%);
-    animation:gpulse 4.4s ease-in-out infinite}
-  @keyframes gpulse{
-    0%{opacity:.24}
-    50%{opacity:.42}
-    100%{opacity:.24}
-  }
   #gate .gl.fog{background-image:
     radial-gradient(38% 26% at 28% 60%, rgba(130,165,255,.20), rgba(0,0,0,0) 70%),
     radial-gradient(42% 22% at 72% 70%, rgba(255,150,120,.17), rgba(0,0,0,0) 70%),
     radial-gradient(30% 18% at 50% 84%, rgba(255,255,255,.07), rgba(0,0,0,0) 72%)}
-  /* 一道冷光缓慢横扫过车身，像路灯掠过 */
-  #gate .gsheen{display:none;position:absolute;inset:-25%;pointer-events:none;mix-blend-mode:screen;
-    background:linear-gradient(104deg,
-      rgba(0,0,0,0) 38%, rgba(180,215,255,.16) 46%, rgba(235,246,255,.55) 50%,
-      rgba(180,215,255,.16) 54%, rgba(0,0,0,0) 62%);
-    animation:gsheen 3.8s linear infinite}
-  @keyframes gsheen{
-    0%{transform:translate3d(-58%,0,0) rotate(0.001deg)}
-    100%{transform:translate3d(58%,0,0) rotate(0.001deg)}
-  }
-  /* 第二道更细更快的流光，从车身上斜掠过去 */
-  #gate .gstreak{display:none;position:absolute;left:-45%;top:38%;width:56%;height:22%;pointer-events:none;
-    mix-blend-mode:screen;filter:blur(14px);opacity:1;
-    background:linear-gradient(90deg, rgba(0,0,0,0), rgba(255,205,180,.16) 40%, rgba(255,240,232,.40) 50%, rgba(255,205,180,.16) 60%, rgba(0,0,0,0));
-    animation:gstreak 3.6s linear infinite}
-  @keyframes gstreak{
-    0%{transform:translate3d(0,0,0) rotate(-14deg)}
-    100%{transform:translate3d(250%,0,0) rotate(-14deg)}
-  }
+  #gate::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(var(--ink-rgb),.94),rgba(var(--ink-rgb),.78) 34%,rgba(var(--ink-rgb),0) 68%);}
   #gate .gl.pick{background-image:url("../images/gate/pick-landscape.jpg")}
   #gate .gl.male{background-image:url("../images/gate/male-landscape.jpg")}
   #gate .gl.female{background-image:url("../images/gate/female-landscape.jpg")}
@@ -89,121 +51,39 @@
     #gate[data-step="char"] .gl.male,#gate[data-step="char"] .gl.female{background-position:center 36%}
   }
   #gate.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease}
-  /* 门页开着的时候，菜单面板整体隐藏，背景只留展台上的车 */
-  .gatebox{margin:auto;width:min(520px,94vw);max-height:calc(100vh - 44px);overflow:auto;scrollbar-width:thin;background:linear-gradient(165deg,rgba(20,15,34,.90),rgba(12,9,22,.94));
-    border:1px solid rgba(150,120,255,.30);
-    border-radius:22px;padding:26px 24px;
-    box-shadow:0 30px 80px rgba(0,0,0,.66),0 0 0 1px rgba(120,200,255,.06),inset 0 0 0 1px rgba(255,255,255,.05);
-    backdrop-filter:blur(16px) saturate(1.15)}
-  .gatebox::-webkit-scrollbar{width:6px}
-  .gatebox::-webkit-scrollbar-thumb{background:rgba(140,120,220,.45);border-radius:3px}
-  .gatebox::-webkit-scrollbar-track{background:transparent}
-  .gkicker{font-size:11px;letter-spacing:.42em;color:#8d7bd8}
-  .gatebox h2{margin:4px 0 8px;font-size:26px;letter-spacing:.12em;color:#f4ecff}
-  .gsub{margin:0 0 18px;font-size:12.5px;line-height:1.75;color:#a99fc4}
-  .gatebox .gstep[hidden]{display:none}
-  .gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .gcard{display:flex;flex-direction:column;gap:7px;text-align:left;padding:16px;border-radius:16px;cursor:pointer;
-    border:1px solid rgba(150,120,255,.30);color:#f0e9ff;
-    background:linear-gradient(160deg,rgba(72,46,132,.55),rgba(30,20,55,.62));
-    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-  .gcard:hover{transform:translateY(-2px);border-color:rgba(120,220,255,.62);box-shadow:0 12px 32px rgba(80,180,255,.18)}
-  .gcard b{font-size:16px;letter-spacing:.08em}
-  .gcard span{font-size:11.5px;line-height:1.65;color:#b8add6}
-  .gatebox .btn{width:100%;margin-top:14px}
-  .gatebox .btn.ghost{margin-top:8px}
-  .gatebox .nameinput{width:100%;max-width:none}
-  .gbig{font-size:34px;letter-spacing:.22em;margin:6px 0 2px;color:#fff;
-    text-shadow:0 0 24px rgba(120,200,255,.35),0 0 60px rgba(180,120,255,.28)}
-  .gatebox .chips{margin-bottom:4px}
-  .gatebox .fieldlabel{margin-top:12px}
-  .gpreview{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:10px 12px;border-radius:14px;
-    border:1px solid rgba(150,120,255,.20);background:rgba(255,255,255,.03);font-size:12px;color:#b7abd4;line-height:1.6}
-  .gpreview b{color:#efe7ff}
-  @media (min-width:820px){
-    #gate{justify-content:flex-start;align-items:center;padding-left:clamp(24px,4.5vw,90px)}
-    .gatebox{margin:0}
-  }
-  @media (max-width:560px){
-    #gate{align-items:flex-end;padding:12px 12px 16px}
-    .gatebox{padding:16px 15px;border-radius:18px;width:min(520px,96vw);margin:0}
-    .gatebox h2{font-size:22px;margin:2px 0 4px}
-    .gsub{font-size:11px;line-height:1.55;margin:0 0 11px}
-    .gkicker{font-size:10px;letter-spacing:.34em}
-    .gcards{grid-template-columns:1fr 1fr;gap:9px}
-    .gcard{padding:11px 12px;gap:4px;border-radius:13px}
-    .gcard b{font-size:14px;letter-spacing:.04em}
-    .gcard span{font-size:10px;line-height:1.45}
-    .gatebox .fieldlabel{margin-top:9px}
-    .gatebox .btn{margin-top:10px}
-    #gateCharHint{display:none}
-    .gatebox{padding:20px 16px;border-radius:18px}
-    .gatebox h2{font-size:21px}
-    .gsub{font-size:12px}
-  }
+  body.gating #inviteBar{display:none;}   /* 先进游戏，再处理邀请 */
+  .gatebox{box-sizing:border-box;width:min(calc(440px + 2 * var(--edge)),100%);margin:auto 0;padding:32px var(--edge);}
+  .gmark{margin-bottom:clamp(28px,7vh,72px);font-size:clamp(46px,5.4vw,84px);font-weight:800;line-height:1.1;white-space:nowrap;}
+  .gatebox h2{margin:0;font-size:24px;line-height:1.3;}
+  .gsub{margin:8px 0 24px;font-size:14px;line-height:1.75;color:var(--dim);}
+  .gstep{animation:hubIn .32s ease both;}
+  .gopt{appearance:none;display:grid;gap:5px;width:100%;margin-top:10px;padding:16px 22px;border:1px solid rgba(244,236,226,.4);border-radius:3px;font:inherit;text-align:left;color:var(--salt);background:rgba(var(--ink-rgb),.5);cursor:pointer;transition:background .15s,border-color .15s;}
+  .gopt b{font-size:19px;font-weight:800;}
+  .gopt span{font-size:13.5px;color:var(--dim);}
+  .gopt:hover{border-color:var(--salt);}
+  .gopt.lead{border-color:var(--salt);color:var(--ink);background:var(--salt);}
+  .gopt.lead span{color:rgba(var(--ink-rgb),.78);}
+  .gopt.lead:hover{border-color:var(--ember);background:var(--ember);}
+  #gateLocal{width:100%;margin-top:14px;}
+  .gstep>.lnk{margin-top:12px;}
+  #gateGender .chip{flex:1;min-height:46px;}
+  #gateCharHint{display:none;}
 
-  /* ===== 门页：整体居中 + 玻璃化（重绘观感） ===== */
-  #gate{justify-content:center;align-items:center;padding:clamp(14px,3vh,36px) 18px}
-  #gate .gatebox{width:min(548px,92vw);margin:auto;padding:30px 30px 26px;border-radius:24px;
-    background:linear-gradient(168deg,rgba(26,20,44,.60) 0%,rgba(12,10,24,.70) 100%);
-    border:1px solid rgba(170,145,255,.20);
-    box-shadow:0 36px 96px rgba(0,0,0,.58),0 0 0 1px rgba(120,200,255,.05),
-      inset 0 1px 0 rgba(255,255,255,.11),inset 0 -34px 60px rgba(60,20,90,.16);
-    -webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);
-    animation:gateIn .52s cubic-bezier(.22,.72,.24,1) both;overscroll-behavior:contain}
-  @keyframes gateIn{from{opacity:0;transform:translate3d(0,16px,0) scale(.986)}
-    to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-  #gate .gkicker{font-size:10px;letter-spacing:.46em;color:rgba(163,146,224,.86)}
-  #gate .gbig{font-size:31px;letter-spacing:.24em;margin:8px 0 2px;
-    text-shadow:0 0 22px rgba(120,200,255,.30),0 0 58px rgba(180,120,255,.22)}
-  #gate .gatebox h2{font-size:19px;letter-spacing:.20em;font-weight:400;color:rgba(214,205,242,.92);margin:8px 0 10px;
-    position:relative;padding-bottom:12px}
-  #gate .gatebox h2::after{content:'';position:absolute;left:0;bottom:0;width:46px;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,rgba(120,225,255,.85),rgba(255,110,190,.35) 70%,rgba(255,110,190,0))}
-  #gate .gsub{margin:0 0 20px;font-size:12px;line-height:1.85;color:rgba(196,186,222,.80)}
-  #gate .gstep{animation:gateStep .36s ease both}
-  @keyframes gateStep{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
-  #gate .gcards{gap:11px}
-  #gate .gcard{padding:17px 16px;gap:8px;border-radius:16px;
-    background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
-    border:1px solid rgba(255,255,255,.11);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
-    transition:transform .2s cubic-bezier(.22,.72,.24,1),border-color .2s ease,
-      background .2s ease,box-shadow .2s ease}
-  #gate .gcard b{font-size:15px;letter-spacing:.12em;color:#fff}
-  #gate .gcard span{font-size:11px;line-height:1.7;color:rgba(198,190,222,.78)}
-  #gate .gcard:hover{transform:translate3d(0,-3px,0);
-    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
-    border-color:rgba(148,232,255,.58);
-    box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 32px rgba(90,205,255,.16),inset 0 1px 0 rgba(255,255,255,.16)}
-  #gate .gcard:active{transform:translate3d(0,-1px,0)}
-  #gate .gatebox .btn{box-shadow:0 10px 26px rgba(80,180,255,.16)}
-  #gate .gcards .gcard:nth-child(1){animation:gateStep .42s .04s both}
-  #gate .gcards .gcard:nth-child(2){animation:gateStep .42s .10s both}
-  #gate .gatebox .nameinput,#gate .gatebox .accsel{background:rgba(255,255,255,.05);
-    border-color:rgba(255,255,255,.11);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
-  #gate .gatebox .nameinput:focus,#gate .gatebox .accsel:focus{background:rgba(255,255,255,.075);
-    border-color:rgba(140,230,255,.62);box-shadow:0 0 0 3px rgba(90,200,255,.12);outline:none}
-  #gate .gatebox .btn,#gate .gatebox .btn.ghost{transition:transform .16s ease,box-shadow .2s ease,filter .2s ease}
-  #gate .gatebox .btn:active{transform:translateY(1px)}
-  #gate .gatebox .chips .chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10)}
-  #gate .gatebox .chips .chip.sel{background:linear-gradient(120deg,rgba(90,220,255,.18),rgba(255,90,170,.16));
-    border-color:rgba(140,230,255,.55)}
-  @media (max-height:600px){
-    #gate .gatebox{padding:18px 22px 16px;border-radius:20px}
-    #gate .gbig{font-size:23px;letter-spacing:.20em;margin:4px 0 0}
-    #gate .gatebox h2{font-size:18px;margin:4px 0 4px}
-    #gate .gkicker{font-size:9px;letter-spacing:.38em}
-    #gate .gsub{font-size:11px;line-height:1.6;margin:0 0 12px}
-    #gate .gcard{padding:12px 13px;gap:4px}
-    #gate .gcard span{font-size:10px;line-height:1.5}
-    #gate .gbig{text-shadow:0 0 16px rgba(120,200,255,.24)}
+  @media (max-width:760px) and (orientation:portrait){
+    #gate::before{background:linear-gradient(0deg,rgba(var(--ink-rgb),.97),rgba(var(--ink-rgb),.86) 44%,rgba(var(--ink-rgb),0) 82%);}
+    .gatebox{width:100%;margin:auto 0 0;padding:30vh 22px calc(24px + var(--sab));}
+    .gmark{margin-bottom:22px;font-size:46px;}
+    .gatebox h2{font-size:21px;}
+    .gsub{margin-bottom:16px;font-size:13.5px;}
   }
-  @media (max-width:560px){
-    #gate .gatebox{width:min(470px,94vw);padding:20px 18px 18px;
-      -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}
-    #gate .gbig{font-size:24px}
-    #gate .gatebox h2{font-size:18px}
-    #gate .gcard{padding:13px 13px}
+  @media (orientation:landscape) and (max-height:540px){
+    .gatebox{width:min(600px,100%);padding:16px calc(20px + var(--sar)) 16px calc(28px + var(--sal));}
+    .gmark{margin-bottom:10px;font-size:34px;}
+    .gatebox h2{font-size:18px;}
+    .gsub{margin:4px 0 12px;font-size:13px;line-height:1.6;}
+    #gatePick{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .gopt{margin:0;padding:12px 16px;}
+    .gatebox .form{grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;}
+    .gatebox .form>.btn{grid-column:1/-1;}
   }
-
+  @media (prefers-reduced-motion:reduce){#gate .gl{animation:none;}}

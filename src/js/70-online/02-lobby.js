@@ -69,7 +69,7 @@
       setText(li.querySelector('.meta'), r.mine ? '你在这间房里' : '房主 ' + (r.host || '车手') +
         (r.names && r.names.length > 1 ? ' · ' + r.names.slice(1).join('、') : ''));
       setText(li.pp, r.players + '/' + r.cap);
-      setText(li.go, r.mine ? '回 到' : (r.full ? '满员' : '加 入'));
+      setText(li.go, r.mine ? '回到' : (r.full ? '满员' : '加入'));
     });
   }
 
@@ -101,6 +101,7 @@
   function paintRoomMenu() {
     const r = NET.room;
     document.body.classList.toggle('inroom', !!r);
+    setText(document.querySelector('#menu [data-launch]'), r ? '返回房间' : '开始比赛');
     if (!r) return;
     const wait = NET.players.filter((p) => p.pid !== NET.me && p.pid !== r.host && !p.ready).length;
     setText($('roomReturnSub'), '房号 ' + r.code + ' · ' + MODE_NAME[roomMode(r)] + ' · ' + TRACK_NAME(r.track) + ' · ' + NET.players.length + ' 人' +
@@ -284,17 +285,17 @@
     const btn = $('btnRoomStart'), late = NET.players.filter((p) => p.pid !== r.host && !p.ready), notReady = late.length;
     let label, hint, disabled = false, soft = false;
     if (racing) {
-      label = host ? '结 束 本 局' : '本 局 进 行 中';
+      label = host ? '结束本局' : '本局进行中';
       disabled = !host;
       hint = host ? '大家跑完会自动回到这里，也可以现在就结束' : '跑完自动回到这里，下一局算你一个';
     } else if (host) {
       disabled = notReady > 0;
-      label = '开 始 对 战';
+      label = '开始对战';
       hint = NET.players.length < 2 ? '把邀请发给朋友，或者自己先跑一局'
         : (notReady ? '等 ' + late.map((p) => p.name).join('、') + ' 准备好就能开始' : '全员就位，可以发车了');
     } else {
       soft = NET.ready;
-      label = NET.ready ? '取 消 准 备' : '准 备';
+      label = NET.ready ? '取消准备' : '准备';
       hint = NET.ready ? (notReady ? '等其他人准备' : '全员就位，等房主发车') : '准备好就点一下，房主会看到';
     }
     setText(btn, label);

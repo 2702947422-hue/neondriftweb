@@ -1,10 +1,6 @@
   /* ================= 选图页的外观：和主菜单同一套（版式在 97-settings.css） ================= */
-  #trackPick{--ink-rgb:18,12,26;--salt:#f4ece2;--dim:rgba(244,236,226,.74);--line:rgba(244,236,226,.16);--ember:#ff8a4c;
-    --latin:"Bahnschrift","DIN Alternate","Segoe UI","PingFang SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
-    color:var(--salt);background:rgba(var(--ink-rgb),.72);}
-  #trackPick .tpcard{border:0;border-radius:4px;box-shadow:none;background:rgba(var(--ink-rgb),.96);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  #trackPick h1{color:var(--salt);background:none;-webkit-text-fill-color:currentColor;filter:none;letter-spacing:0;}
-  #trackPick .sub{letter-spacing:0;color:var(--dim);}
+  #trackPick .tpcard{border-radius:4px;background:rgba(var(--ink-rgb),.96);}
+  #trackPick .sub{margin:0;font-size:13px;color:var(--dim);}
   #trackPick .modepick button{border:1px solid var(--line);border-radius:3px;background:none;box-shadow:none;color:var(--salt);}
   #trackPick .modepick button:hover{border-color:var(--dim);}
   #trackPick .modepick button.sel,#trackPick .modepick button.on,#trackPick .modepick button[aria-pressed="true"]{border-color:var(--salt);background:var(--salt);color:rgb(var(--ink-rgb));}
@@ -22,13 +18,6 @@
   #trackPick .tpc .tagm.gold{color:rgb(var(--ink-rgb));background:#ffd08a;}
   #trackPick .tpLaps{border:1px solid var(--line);border-radius:3px;background:none;}
   #trackPick .tpLaps>span{font-size:13px;letter-spacing:0;color:var(--dim);}
-  #trackPick .hlbtn{border:0;border-radius:2px;letter-spacing:0;text-align:center;font-size:14px;color:var(--dim);background:none;box-shadow:none;}
-  #trackPick .hlbtn.on{background:var(--salt);color:rgb(var(--ink-rgb));font-weight:700;}
-  #trackPick .tpfoot .btn{border-radius:3px;letter-spacing:0;box-shadow:none;transform:none;transition:background .15s,border-color .15s;}
-  #trackPick .tpfoot .btn.ghost{border:1px solid rgba(244,236,226,.4);background:none;color:var(--salt);}
-  #trackPick .tpfoot .btn.ghost:hover{border-color:var(--salt);}
-  #trackPick .tpfoot .btn.start{background:var(--salt);color:rgb(var(--ink-rgb));}
-  #trackPick .tpfoot .btn.start:hover{background:var(--ember);}
-  #trackPick .tpfoot .btn.start::before,#trackPick .tpfoot .btn.start::after{display:none;}
+  #trackPick .hlbtn{border:0;border-radius:2px;font-size:14px;}
   #trackPick .tpfoot .btn.start .s1{font-weight:800;letter-spacing:0;}
   #trackPick .tpfoot .btn.start .s2{font-size:12.5px;letter-spacing:0;color:rgba(var(--ink-rgb),.78);}

@@ -279,7 +279,7 @@
       setText($('pauseSub'), online ? '对战进行中，计时不会停' : (document.body.classList.contains('mob') ? '点「继续」回到比赛' : '按 ESC 继续'));
       $('btnRestart').style.display = online ? 'none' : '';
       $('btnForfeit').style.display = online ? '' : 'none';
-      setText($('btnQuit'), online ? '离 开 房 间' : '退 出 本 场');
+      setText($('btnQuit'), online ? '离开房间' : '退出本场');
       race.state = 'pause';
       race.pauseAt = performance.now();
       document.body.classList.remove('racing');
@@ -328,7 +328,6 @@
   const LS_GRADE = 'neondrift.grade.v2';
   const GRADES = ['C', 'B', 'A', 'S', 'SS', 'SSS'];
   const GRADE_CUT = [1.16, 1.08, 1.02, 0.98, 0.94, 0.90];   // 比值 ≤ 该档就升一级
-  const GRADE_COLOR = ['#7cc4ff', '#63e8c8', '#ffe066', '#ffa552', '#ff5f9e', '#ffd88a'];
   let gradeBest = {};
   try { gradeBest = JSON.parse(localStorage.getItem(LS_GRADE) || '{}') || {}; } catch (e) { gradeBest = {}; }
   // 云存档合并进来之后，把只在启动时读一次的进度重新读一遍，选图页和榜单当场更新，不用刷新网页
@@ -358,48 +357,28 @@
     try { localStorage.setItem(LS_GRADE, JSON.stringify(gradeBest)); } catch (e) {}
     return true;
   }
-  function paintGrade(total, par) {
-    const i = gradeIdx(total, par);
-    const bd = $('resGrade');
-    if (!bd) return i;
-    bd.className = 'gbadge g' + i;
-    bd.style.fontSize = (GRADES[i].length > 2 ? 28 : (GRADES[i].length > 1 ? 34 : 42)) + 'px';
-    bd.innerHTML = '<span>' + GRADES[i] + '</span>';
-    const tier = $('resTier');
-    if (tier) {
-      tier.style.setProperty('--gc', GRADE_COLOR[i]);
-      Array.prototype.forEach.call(tier.children, (el, k) => el.classList.toggle('on', k <= i));
-    }
-    const cmp = $('resGradeCmp');
-    if (cmp) {
-      if (par && isFinite(par)) {
-        const d = Math.abs(total - par) / 1000;
-        cmp.innerHTML = '目 标 ' + fmtPar(par) + ' · ' + (total <= par
-          ? '快 <b>' + d.toFixed(2) + 's</b>'
-          : '慢 <b>' + d.toFixed(2) + 's</b>');
-      } else cmp.textContent = '本 图 未 设 目 标 时 间';
-    }
+  // 评级大字和下面的六档：i 传 -1 是没有评级（对战没跑完）
+  function showGrade(i) {
+    $('resGrade').className = 'gbadge g' + i;
+    setText($('resGrade'), GRADES[i] || '—');
+    Array.from($('resTier').children).forEach((el, k) => { el.className = k < i ? 'past' : k === i ? 'on' : ''; });
+  }
+  function paintGrade(total, par, wasFast) {
+    const i = gradeIdx(total, par), cmp = $('resGradeCmp');
+    showGrade(i);
+    if (par && isFinite(par)) {
+      const hit = total <= par;
+      cmp.innerHTML = '目标 ' + fmtPar(par) + '，' + (hit ? '快了' : '还差') + ' <b>' + (Math.abs(total - par) / 1000).toFixed(2) + ' 秒</b>' +
+        (hit && !wasFast ? '，首次达标' : '');
+      cmp.classList.toggle('hit', hit);
+    } else { cmp.textContent = '这张图没有目标时间'; cmp.classList.remove('hit'); }
     const isNew = noteGradeBest(carState.track, i);
-    const bestEl = $('resGradeBest');
-    if (bestEl) {
-      const best = gradeBest[recKey(carState.track)];
-      bestEl.innerHTML = '本 赛 道 最 高 ' + GRADES[best] + (isNew ? ' · 新 纪 录' : '');
-      bestEl.style.color = isNew ? GRADE_COLOR[i] : 'rgba(255,255,255,.44)';
-    }
-    return i;
+    setText($('resGradeBest'), (isNew ? '评级新纪录，' : '') + '本赛道最高 ' + GRADES[gradeBest[recKey(carState.track)]]);
   }
 
-  // 结算页的目标时间一行：达标金色，未达标给出差距
-  function paintParLine(total, par, wasFast) {
-    const el = $('resPar');
-    if (!el) return;
-    if (!par || par === Infinity) { el.textContent = ''; el.classList.remove('hit'); return; }
-    const hit = total <= par;
-    const d = Math.abs(total - par) / 1000;
-    el.classList.toggle('hit', hit);
-    el.innerHTML = '目 标 <b>' + fmt(par) + '</b> · ' + (hit
-      ? '达 标 ✓ 快 ' + d.toFixed(2) + 's' + (wasFast ? '' : ' · 首 次 达 标')
-      : '差 ' + d.toFixed(2) + 's，再干净一点');
+  // 标题下面一行：跑的是哪张图、几圈、什么模式
+  function paintResultSub(online) {
+    setText($('resKicker'), TRACK_NAME(carState.track) + ' · ' + (race.totalLaps || 3) + ' 圈 · ' + MODE_NAME[asMode(race.mode)] + (online ? ' · 线上对战' : ''));
   }
 
   // 关门时间到：本场判「未完成」，不记成绩、不算通关
@@ -411,32 +390,16 @@
     const tip = $('closeTip');
     if (tip) tip.classList.remove('on');
     $('result').classList.toggle('ranked', rankOnly(race.mode));
-    $('resTitle').textContent = '未 完 成';
-    $('resTotal').textContent = '未 完 成';
+    $('resTitle').textContent = '未完成';
+    $('resTotal').textContent = '未完成';
     $('resBest').textContent = fmt(race.best);
     $('resDrift').textContent = Math.floor(race.drift).toLocaleString('en-US');
     $('resCombo').textContent = '×' + race.maxCombo.toFixed(1);
-    $('resKicker').textContent = 'ONLINE VERSUS · ' + displayName();
-    const tier = $('resTier');
-    if (tier) {
-      tier.style.setProperty('--gc', 'rgba(255,255,255,.22)');
-      Array.prototype.forEach.call(tier.children, (el) => el.classList.remove('on'));
-    }
-    const gb = $('resGrade');
-    if (gb) {
-      gb.className = 'gbadge';
-      gb.style.fontSize = '34px';
-      gb.innerHTML = '<span>—</span>';
-    }
-    const cmp = $('resGradeCmp');
-    if (cmp) cmp.textContent = '第 一 名 已 冲 线 · 10 秒 关 门';
-    const bestEl = $('resGradeBest');
-    if (bestEl) {
-      bestEl.textContent = '未 完 成 · 本 场 不 计 成 绩';
-      bestEl.style.color = 'rgba(255,255,255,.44)';
-    }
-    const par = $('resPar');
-    if (par) { par.classList.remove('hit'); par.textContent = ''; }
+    paintResultSub(true);
+    showGrade(-1);
+    setText($('resGradeCmp'), '第一名冲线后 10 秒关门');
+    $('resGradeCmp').classList.remove('hit');
+    setText($('resGradeBest'), '本场不计成绩');
     const rl = $('resRank');
     if (rl) {
       rl.innerHTML = '';
@@ -474,12 +437,12 @@
     NET.finishMs = Math.round(total);
     const online = !!NET.raceId && !NET.sit;
     $('result').classList.toggle('ranked', ranked);
-    $('resTitle').textContent = '完 赛';
+    $('resTitle').textContent = '完赛';
     $('resTotal').textContent = fmt(total);
     $('resBest').textContent = fmt(race.best);
     $('resDrift').textContent = Math.floor(race.drift).toLocaleString('en-US');
     $('resCombo').textContent = '×' + race.maxCombo.toFixed(1);
-    $('resKicker').textContent = (ranked ? race.mode.toUpperCase() + ' RACE · ' : (online ? 'ONLINE VERSUS · ' : 'RACE COMPLETE · ')) + displayName();
+    paintResultSub(online);
 
     if (ranked) settleRanked(total, online, spot); else settleTimed(total, online);
 
@@ -532,8 +495,7 @@
     tracksDone.add(carState.track);
     saveTracksDone();
     noteParBest(carState.track, total);
-    paintParLine(total, parNow, wasFast);
-    paintGrade(total, parNow);
+    paintGrade(total, parNow, wasFast);
     awardRace({
       track: carState.track, total, par: parNow, laps: race.totalLaps || 3,
       firstClear, newRecord: !prevTotalBest || total < prevTotalBest - 1, drift: race.drift, dnf: false

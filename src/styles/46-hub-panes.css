@@ -151,12 +151,3 @@
   #menu .touchhelp :is(dt,dd){padding:9px 0;border-top:1px solid var(--line);}
   #menu .touchhelp dt{padding-right:18px;font-weight:700;color:var(--salt);}
   #menu .touchhelp dd{color:var(--dim);}
-
-  /* 大厅里的模式、圈数、赛道选择 */
-  #lobby .tracks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
-  #lobby .md{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;color:rgba(255,255,255,.78);cursor:pointer;transition:border-color .15s;}
-  #lobby .md:hover{border-color:rgba(255,255,255,.5);}
-  #lobby .md.sel{border-color:#fff;color:#fff;background:rgba(255,255,255,.1);}
-  #lobby .tracks .tk span{font-size:13px;line-height:1.2;}
-  .pubrow .tk{font-size:13px;color:#dfe9f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  html.nd-cursor #lobby .md,html.nd-cursor #lobby .md *{cursor:var(--nd-cur-hot) !important;}

@@ -68,7 +68,7 @@
       const m = $('payMsg');
       if (!m) return;
       m.textContent = text || '';
-      m.className = 'pay-msg' + (ok ? ' ok' : '');
+      m.className = 'accmsg' + (ok ? ' ok' : '');
     },
     fmtTime(ts) {
       const d = new Date(Number(ts) || Date.now());
@@ -78,7 +78,7 @@
     paintSubmit() {
       const btn = $('paySubmit');
       if (btn) btn.disabled = this.busy || !this.mock;
-      const tag = document.querySelector('#payChannels .pay-ch[data-ch="mock"] .tag');
+      const tag = document.querySelector('#payChannels .pay-ch[data-ch="mock"] span');
       if (tag) tag.textContent = this.mock ? '即时到账' : '已关闭';
       if (!this.mock) this.setMsg('充值暂未开放');
     },
@@ -96,7 +96,7 @@
         return '<div class="pay-order">' +
           '<div class="l">' +
             '<span class="t">¥' + this.yuanOf(o).toFixed(2) +
-              ' · <b style="color:#ffd6f0">+' + this.fmt(o.cp) + '</b> 点券</span>' +
+              ' · <b>+' + this.fmt(o.cp) + '</b> 点券</span>' +
             '<span class="no">' + no + ' · ' + this.fmtTime(o.createdAt) + '</span>' +
           '</div>' +
           '<div class="r"><div class="cp">' + (paid ? '✓' : '') + '</div>' +
@@ -224,7 +224,7 @@
       const custom = parseFloat($('payCustom').value);
       const y = (isFinite(custom) && custom > 0) ? custom : selYuan;
       const btn = $('paySubmit');
-      if (btn) btn.textContent = '立 即 充 值 · ¥' + y.toFixed(2);
+      if (btn) btn.textContent = '充值 ¥' + y.toFixed(2);
       const cpv = $('payCustomCp');
       if (cpv) cpv.textContent = CP.fmt(Math.round(y * CP_RATE));
     };

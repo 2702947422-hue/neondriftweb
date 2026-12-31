@@ -1,26 +1,41 @@
-/* ===== 顶部「游玩模式」入口 + 账号/形象弹层 ===== */
-.accsheet{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:4vh 3vw;}
-.accsheet[hidden]{display:none;}
-.accsheet-mask{position:absolute;inset:0;background:rgba(6,7,16,.72);backdrop-filter:blur(6px);}
-.accsheet-box{position:relative;width:min(560px,94vw);max-height:92vh;overflow:auto;
-  background:linear-gradient(160deg,rgba(28,20,44,.98),rgba(16,14,30,.99));
-  border:1px solid rgba(255,120,170,.32);border-radius:20px;padding:18px 20px 20px;
-  box-shadow:0 26px 70px rgba(0,0,0,.62);}
-.accsheet-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
-.accsheet-head b{font-size:15px;letter-spacing:.18em;color:#fff;}
-.accsheet-head span{font-size:10.5px;color:rgba(214,226,255,.62);}
-.accx{margin-left:auto;width:26px;height:26px;border-radius:9px;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.05);color:#fff;font-size:12px;cursor:pointer;}
-.accfig{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;cursor:pointer;
-  padding:12px 14px;margin-bottom:14px;border-radius:14px;color:#fff;
-  border:1px solid rgba(120,220,255,.34);
-  background:linear-gradient(120deg,rgba(70,200,255,.16),rgba(255,90,160,.16));}
-.accfig b{font-size:13px;letter-spacing:.14em;}
-.accfig span{font-size:10px;color:rgba(214,226,255,.66);}
-.accfig:hover{border-color:rgba(120,220,255,.6);}
+  /* ================= 账号、充值抽屉里各自的部分（抽屉和表单的底子在 30-controls.css） ================= */
+  #accSheet .rowbtn:last-of-type{border-bottom:1px solid var(--line);}
+  #accGuest,#accMember{margin-bottom:26px;}
+  #accMsg:not(:empty){margin:-10px 0 24px;}
+  .accme{display:grid;gap:5px;padding-bottom:18px;}
+  .accme b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .accme span{font-size:13.5px;line-height:1.5;color:var(--dim);}
+  .accsecq{margin:0;font-size:15px;line-height:1.5;}
+  #accLogout{margin-top:12px;}
 
-  /* 磕碰：氮气条挨撞闪一下红，扣了多少一眼看得见 */
-  #boostWrap.hit{box-shadow:0 0 0 2px rgba(255,62,96,.92),0 0 26px rgba(255,62,96,.6) !important;
-    animation:boostHitPulse .42s ease;}
-  @keyframes boostHitPulse{0%{filter:brightness(2.1) saturate(1.8);}100%{filter:none;}}
+  .pay-balance{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;}
+  .pay-balance .num{display:flex;align-items:baseline;gap:8px;font-size:22px;color:var(--ember);}
+  .pay-balance .num i{font-style:normal;}
+  .pay-balance .num b{font:700 46px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--salt);}
+  .pay-balance p{margin:0;text-align:right;font-size:13px;line-height:1.7;color:var(--faint);}
+  .pay-balance p b{font-family:var(--latin);color:var(--dim);}
+  .pay-grid,.pay-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .pay-pkg,.pay-ch{appearance:none;display:grid;gap:5px;align-content:center;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:3px;font:inherit;text-align:left;color:var(--salt);background:none;cursor:pointer;transition:border-color .15s;}
+  :is(.pay-pkg,.pay-ch):hover{border-color:var(--dim);}
+  :is(.pay-pkg,.pay-ch).sel{border-color:var(--salt);color:var(--ink);background:var(--salt);}
+  .pay-pkg .cny{font:700 19px/1 var(--latin);}
+  .pay-pkg .cp,.pay-ch span{font-size:12.5px;opacity:.74;}
+  .pay-ch b{font-size:14px;}
+  .pay-ch.disabled{color:var(--faint);}
+  .pay-custom{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:14px;white-space:nowrap;color:var(--dim);}
+  .pay-custom b{font-family:var(--latin);color:var(--salt);}
+  #paySubmit{width:100%;min-height:54px;margin-top:24px;font-size:17px;}
+  .pay-order{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;}
+  .pay-order .l{display:grid;gap:3px;min-width:0;}
+  .pay-order .no{font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pay-order .r{flex:none;font-size:13px;}
+  .pay-order .cp{display:none;}
+  .pay-order .st.paid{color:var(--ok);}
+  .pay-order .st.pending{color:var(--gold);}
+  .pay-empty{padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--faint);}
 
+  @media (max-width:760px) and (orientation:portrait){
+    .drawer-box{padding:calc(18px + var(--sat)) 20px calc(24px + var(--sab));}
+    .dhead{margin-bottom:18px;}
+    .dhead h2{font-size:26px;}
+  }

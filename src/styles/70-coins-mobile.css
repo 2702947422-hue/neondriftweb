@@ -1,71 +1,3 @@
-  /* 游戏币：顶部余额 chip、车库标价、改装付费锁定 */
-
-  /* ---------- 充值面板 ---------- */
-  .paybox{width:min(640px,95vw);}
-  .pay-head-sub{font-size:11px;letter-spacing:.12em;color:rgba(190,210,240,.75);margin-top:3px;}
-  .pay-balance{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 12px;
-    padding:14px 18px;border-radius:14px;border:1px solid rgba(190,140,255,.35);
-    background:linear-gradient(115deg,rgba(120,70,220,.32),rgba(255,63,164,.14) 70%,rgba(255,63,164,.05));}
-  .pay-balance .lb{font-size:11px;letter-spacing:.2em;color:rgba(225,210,255,.8);}
-  .pay-balance .num{display:flex;align-items:baseline;gap:8px;margin-top:2px;}
-  .pay-balance .num i{font-style:normal;color:#e3b8ff;text-shadow:0 0 10px rgba(190,120,255,.9);}
-  .pay-balance .num b{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
-    background:linear-gradient(90deg,#fff,#e7c6ff 55%,#ffb3e2);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .pay-balance .num small{font-size:11px;color:rgba(225,210,255,.7);}
-  .pay-balance .right{text-align:right;font-size:11px;line-height:1.8;color:rgba(210,220,240,.78);}
-  .pay-balance .right b{color:#ffd9a8;font-variant-numeric:tabular-nums;}
-  .pay-seclabel{font-size:11px;letter-spacing:.2em;color:rgba(180,205,235,.7);margin:14px 2px 8px;}
-  .pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
-  .pay-pkg{position:relative;text-align:left;padding:12px 13px;border-radius:13px;cursor:pointer;
-    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#eaf2ff;
-    transition:border-color .15s,background .15s,transform .1s,box-shadow .15s;}
-  .pay-pkg:hover{border-color:rgba(190,140,255,.55);transform:translateY(-1px);}
-  .pay-pkg.sel{border-color:rgba(255,120,210,.9);background:linear-gradient(150deg,rgba(155,107,255,.26),rgba(255,63,164,.16));
-    box-shadow:0 0 0 1px rgba(255,120,210,.35),0 8px 22px rgba(180,70,220,.22);}
-  .pay-pkg .cny{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
-  .pay-pkg .cp{margin-top:3px;font-size:11.5px;color:#d9c4ff;letter-spacing:.04em;}
-  .pay-pkg .cp b{color:#ffd6f0;font-weight:800;}
-  .pay-custom{display:flex;align-items:center;gap:8px;margin-top:9px;}
-  .pay-custom input{flex:1;min-width:0;}
-  .pay-custom .unit{font-size:12px;color:rgba(210,225,245,.75);white-space:nowrap;}
-  .pay-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
-  .pay-ch{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:11px;cursor:pointer;
-    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;color:#dce8ff;
-    transition:border-color .15s,background .15s;}
-  .pay-ch.sel{border-color:rgba(120,235,255,.8);background:rgba(93,243,255,.1);}
-  .pay-ch.disabled{opacity:.55;}
-  .pay-ch .tag{font-size:9px;padding:1px 6px;border-radius:999px;background:rgba(255,200,90,.18);
-    border:1px solid rgba(255,200,90,.4);color:#ffd98a;}
-  .pay-submit{width:100%;margin-top:15px;padding:14px;border:none;border-radius:13px;cursor:pointer;
-    font-size:15px;font-weight:800;letter-spacing:.18em;color:#fff;
-    background:linear-gradient(90deg,#8a5bff,#ff3fa4);box-shadow:0 10px 26px rgba(214,64,190,.32);
-    transition:filter .15s,transform .1s;}
-  .pay-submit:hover{filter:brightness(1.08);}
-  .pay-submit:active{transform:scale(.99);}
-  .pay-submit[disabled]{opacity:.6;cursor:not-allowed;}
-  .pay-msg{min-height:18px;margin-top:9px;font-size:12px;text-align:center;color:#ffb0c8;}
-  .pay-msg.ok{color:#8ff0c8;}
-  .pay-orders{margin-top:6px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;}
-  .pay-order{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;
-    border-bottom:1px dashed rgba(255,255,255,.07);font-size:11.5px;}
-  .pay-order .l{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .pay-order .no{color:rgba(170,190,220,.6);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .pay-order .t{color:rgba(210,225,245,.85);}
-  .pay-order .r{text-align:right;flex:none;}
-  .pay-order .cp{color:#ffd6f0;font-weight:800;font-variant-numeric:tabular-nums;}
-  .pay-order .st{font-size:10px;margin-top:2px;}
-  .pay-order .st.paid{color:#7fe6bd;} .pay-order .st.pending{color:#ffd98a;}
-  .pay-empty{text-align:center;color:rgba(170,190,220,.55);font-size:11.5px;padding:14px 0 6px;}
-  .pay-login-tip{margin-top:10px;font-size:11px;line-height:1.7;color:rgba(190,205,230,.62);text-align:center;}
-  #paySheet .paybox{animation:payIn .18s ease;}
-  @keyframes payIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
-  #result .coinline{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 13px;border-radius:12px;
-    background:linear-gradient(100deg,rgba(255,198,90,.16),rgba(255,198,90,.03));border:1px solid rgba(255,198,90,.3);}
-  #result .coinline .ck{font-size:10px;letter-spacing:.2em;color:rgba(255,214,150,.78);white-space:nowrap;}
-  #result .coinline b{font-size:23px;line-height:1;color:#ffd88a;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,180,70,.45);}
-  #result .coinline em{font-style:normal;font-size:9.5px;line-height:1.45;color:rgba(255,255,255,.5);}
-  @media (max-width:620px){#result .coinline{gap:7px;padding:7px 10px;}#result .coinline b{font-size:19px;}#result .coinline em{font-size:9px;}}
-
   html,body{overscroll-behavior:none;}
 
   @media (max-width:620px),(pointer:coarse) and (max-height:600px),(max-height:600px),(max-width:760px){
@@ -84,16 +16,6 @@
     #driftHud{left:10px;top:calc(150px + env(safe-area-inset-top));bottom:auto;min-width:112px;
       transform:scale(.86);transform-origin:0 0;}
     #burstTip{bottom:calc(240px + env(safe-area-inset-bottom));font-size:10px;padding:5px 12px;}
-    /* 结算卡：手机上一屏装下，按钮不再被裁 */
-    #result .card{max-height:96vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-width:none;}
-    #result h1{font-size:34px !important;}
-    #result .gradebox{padding:10px 10px 9px;}
-    #result .gbadge{width:70px;height:70px;}
-    #result .statgrid{grid-template-columns:1fr 1fr;gap:8px;}
-    #result .stat{padding:10px 10px 8px;}
-    #result .stat .v{font-size:19px;}
-    #result .btn{width:100%;margin:10px 0 0 !important;}
-    #result .board li{font-size:13px;}
     #toast{font-size:20px;letter-spacing:.08em;top:24%;}
   }
   /* 触屏设备统一：HUD 收到顶部 / 侧边，底部整片留给手指 */

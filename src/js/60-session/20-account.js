@@ -351,6 +351,9 @@
       const on = !!this.token;
       if (g) g.hidden = on;
       if (m) m.hidden = !on;
+      $('accMemberMore').hidden = !on;
+      setText($('accHint'), on ? '进度变化后自动存到云端，断网时先留在本机，恢复后补存。'
+        : '不登录也能玩，进度自动存在这台设备。登录后存到云端，换手机或电脑接着玩。');
       if (chip) {
         chip.textContent = on ? ((this.user && this.user.username) || '账号') : '登录';
         chip.title = on ? ('已登录：' + ((this.user && this.user.username) || '') + ' · 点此管理账号 / 换形象') : '游客模式 · 点此登录账号 / 换形象';

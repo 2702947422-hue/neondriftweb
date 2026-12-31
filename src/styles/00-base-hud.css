@@ -1,6 +1,9 @@
   :root{
     --cyan:#5df3ff; --pink:#ff3fa4; --amber:#ffc857; --violet:#9b6bff;
-    --ink:#07040f;
+    /* 菜单和各弹层的配色：夜色底、盐白字、余晖橙 */
+    --ink:#120c1a; --ink-rgb:18,12,26; --salt:#f4ece2; --dim:rgba(244,236,226,.74); --faint:rgba(244,236,226,.54);
+    --line:rgba(244,236,226,.16); --ember:#ff8a4c; --gold:#ffd08a; --ok:#9fe0b4; --bad:#ff8f7d; --edge:clamp(20px,3vw,52px);
+    --latin:"Bahnschrift","DIN Alternate","Segoe UI","PingFang SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:#fff;

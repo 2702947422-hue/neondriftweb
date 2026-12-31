@@ -117,16 +117,15 @@
       row.dot.style.background = row.dot.style.color = hexOf(p.color, '#5df3ff');
     });
     const wait = list.filter((p) => !p.fin && !p.out && p.online !== false).length;
-    if (cap) setText(cap, over || !wait ? '本 场 名 次' : '本 场 名 次 · 还 有 ' + wait + ' 人 在 跑');
+    if (cap) setText(cap, over || !wait ? '本场名次' : '本场名次，还有 ' + wait + ' 人在跑');
     paintMyRank(list);
-    $('btnAgainOnline').textContent = '回 到 房 间';
   }
 
   function paintMyRank(list) {
     const rl = $('resRank'), i = list.findIndex((p) => p.pid === NET.me);
     if (!rl || i < 0) return;
     const ok = list[i].fin && !NET.dnf;
-    setText($('resTitle'), ok ? '第 ' + (i + 1) + ' 名' : '未 完 成');
+    setText($('resTitle'), ok ? '第 ' + (i + 1) + ' 名' : '未完成');
     rl.innerHTML = '本场名次 <b></b><span></span>';
     rl.querySelector('b').textContent = ok ? '第 ' + (i + 1) + ' 名' : '未完成';
     rl.querySelector('span').textContent = ' / 共 ' + list.length + ' 人' +

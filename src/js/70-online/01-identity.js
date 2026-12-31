@@ -146,7 +146,7 @@
     const b = $('accMerge');
     if (!b) return;
     b.hidden = !(IDENT.friends && identByAccount());
-    b.textContent = '并入本机游客的 ' + IDENT.friends + ' 位好友';
+    b.firstElementChild.textContent = '并入本机游客的 ' + IDENT.friends + ' 位好友';
   }
   async function identMerge() {
     const b = $('accMerge');

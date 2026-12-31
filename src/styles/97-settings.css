@@ -1,5 +1,3 @@
-  /* ================= 设置页：自定义键位、兑换码 ================= */
-
   /* ================= 比赛中：逆行提示 ================= */
   #wrongWay{position:fixed;left:50%;top:74px;transform:translate(-50%,-8px);visibility:hidden;z-index:6;display:flex;align-items:center;gap:10px;
     padding:9px 22px 9px 16px;border-radius:12px;white-space:nowrap;color:#fff;background:rgba(176,16,32,.92);opacity:0;pointer-events:none;
@@ -92,24 +90,7 @@
     #trackPick .tpfoot{grid-row:8;grid-column:1/-1;margin:10px 0 0;}
   }
 
-  /* ================= 主页好友名单、私信 ================= */
-  #homeFri{position:fixed;inset:0;z-index:77;display:none;place-items:center;padding:20px;}
-  #homeFri.on{display:grid;}
-  #homeFri .fcmask{position:absolute;inset:0;background:rgba(2,1,8,.62);}
-  .hfbox{position:relative;width:min(380px,100%);max-height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;gap:12px;padding:18px;
-    border-radius:16px;background:#150d26;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.6);}
-  .hfhead{display:flex;align-items:baseline;gap:10px;}
-  .hfhead b{font-size:18px;color:#fff;}
-  .hfhead span{font-size:12.5px;color:rgba(255,255,255,.66);}
-  .hfhead button{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;font-size:18px;line-height:1;color:#fff;background:rgba(255,255,255,.08);cursor:pointer;}
-  #homeFriList{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;max-height:none;}
-  #homeFriList:empty{display:none;}
-  #homeFriList .fri{width:100%;font:inherit;text-align:left;color:inherit;border:0;cursor:pointer;}
-  #homeFriList .fri:hover{background:rgba(255,255,255,.1);}
-  #homeFriEmpty{margin:4px 0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.66);}
-  .hffoot{display:flex;gap:8px;}
-  .hffoot .mini{flex:1;padding:10px 8px;font-size:13px;}
-
+  /* ================= 私信 ================= */
   #chat.dmlist .cfoot{display:none;}
   .dmbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);}
   .dmbar b{font-size:14px;color:#fff;}
@@ -127,27 +108,4 @@
   .msg.wait span{opacity:.6;}
   .msg.fail span{background:rgba(255,80,90,.2);}
   .msg button{font:inherit;font-size:11px;padding:0;border:0;background:none;color:#ffaaaa;text-decoration:underline;cursor:pointer;}
-  .dmconv:focus-visible,.dmbar button:focus-visible,.hfbox button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;}
-
-  /* ================= 背景歌曲：设置页和暂停页共用的切歌条、歌单 ================= */
-  .bgmbar{display:flex;align-items:center;gap:10px;max-width:520px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
-  .bgmbar>div{flex:1;min-width:0;text-align:center;}
-  .bgmbar b,.bgmbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em;}
-  .bgmbar b{font-size:15px;color:#fff;}
-  .bgmbar span{margin-top:2px;font-size:12px;color:rgba(255,255,255,.66);}
-  .bgmbar span.wait{color:#ffd58a;}
-  .bgmbar button{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;color:#dff6ff;background:rgba(93,243,255,.12);cursor:pointer;}
-  .bgmbar button:hover{background:rgba(93,243,255,.24);}
-  .bgmbar svg{width:20px;height:20px;}
-  .bgmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:520px;margin-top:10px;}
-  .bgmlist button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:38px;padding:8px 12px;border-radius:11px;font:inherit;text-align:left;
-    color:rgba(255,255,255,.84);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;}
-  .bgmlist button:hover{background:rgba(255,255,255,.09);}
-  .bgmlist button.on{color:#fff;background:rgba(93,243,255,.14);border-color:rgba(93,243,255,.5);}
-  .bgmlist b{font-size:13px;font-weight:600;white-space:nowrap;}
-  .bgmlist span{font-size:12px;color:rgba(255,255,255,.62);white-space:nowrap;}
-  .bgmbar button:focus-visible,.bgmlist button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
-  #pause .bgmbar{margin-bottom:8px;}
-  .pbgm{display:flex;gap:6px;}
-  .pbgm .hlbtn{padding:4px 12px;font-size:12px;letter-spacing:.02em;font-style:normal;white-space:nowrap;}
-  @media (max-width:640px){.bgmlist{margin-right:16px;}}
+  .dmconv:focus-visible,.dmbar button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;}

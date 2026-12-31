@@ -997,10 +997,6 @@
         const pct = Math.round(AudioCfg[p.kind] * 100);
         if (p.range.value !== String(pct)) p.range.value = pct;
         p.val.textContent = pct;
-        p.range.style.background = pct === 0
-          ? 'rgba(255,255,255,.20)'
-          : 'linear-gradient(90deg,#5df3ff,#c25bff)';
-        p.range.style.opacity = pct === 0 ? '.65' : '1';
       }
     };
 

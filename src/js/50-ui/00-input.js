@@ -43,6 +43,7 @@
           const fc = $('friCard');
           if (fc && fc.classList.contains('on')) closeFriCard();
           else if ($('homeFri').classList.contains('on')) closeHomeFri();
+          else if (!$('accSheet').hidden) closeAccSheet();
           else if (CHAT.open) chatOpen(false);
           else togglePause();
           break;

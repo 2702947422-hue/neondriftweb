@@ -122,7 +122,7 @@
   function friPaintAvatar(el, name) {
     if (!el) return;
     const h = friHue(name);
-    el.style.background = 'linear-gradient(148deg,hsl(' + h + ',92%,74%),hsl(' + ((h + 44) % 360) + ',88%,54%))';
+    el.style.background = 'hsl(' + h + ',52%,68%)';
     el.textContent = (String(name || '车').trim().slice(0, 1) || '车');
   }
 
@@ -155,7 +155,7 @@
     const nm = $('fcName'); if (nm) nm.textContent = name;
     const stEl = $('fcState');
     if (stEl) {
-      stEl.textContent = inRoom ? '房 间 中' : (online ? '在 线' : '离 线');
+      stEl.textContent = inRoom ? '房间中' : (online ? '在线' : '离线');
       stEl.className = 'fcst' + (inRoom ? ' room' : (online ? ' on' : ''));
     }
     const code = (f && f.code) || m.code || '';
@@ -173,9 +173,9 @@
     if (bestEl) {
       const b = friBoardBest(name);
       bestEl.innerHTML = b
-        ? ('<u>' + (TRACK_NAME(b.track) || b.track) + '</u> · 第 ' + b.rank + ' 名 · ' + fmt(b.total) +
-          '<br><span style="opacity:.55;font-size:10.5px">本机榜单缓存 · 前 20 名 · 一周一刷</span>')
-        : '暂无该好友的榜单成绩<span style="opacity:.55;font-size:10.5px">（榜单只收前 20 名）</span>';
+        ? ((TRACK_NAME(b.track) || b.track) + ' · 第 ' + b.rank + ' 名 · ' + fmt(b.total) +
+          '<small>按本机缓存的前 20 名算，一周一刷</small>')
+        : '暂无成绩<small>榜单只收前 20 名</small>';
     }
 
     const inv = $('fcInvite');
@@ -184,7 +184,7 @@
       const inLobby = !!(NET.room && NET.room.state === 'lobby');
       const just = !!(f && SOCIAL.invitedAt[f.pid] && performance.now() - SOCIAL.invitedAt[f.pid] < 12000);
       inv.disabled = !f || sameRoom || !inLobby || just;
-      inv.textContent = sameRoom ? '已 在' : (just ? '已 邀' : '邀 请');
+      inv.textContent = sameRoom ? '已在房间' : (just ? '已邀请' : '邀请进房');
       inv.title = !f ? '好友状态还没同步' : (sameRoom ? '这位好友已经在你的房间里' :
         (!inLobby ? '先开一间房，或加入一个还在等待中的房间' : ''));
     }
@@ -194,7 +194,7 @@
       const other = !!(f && f.room && !(NET.room && NET.room.code === f.room));
       rj.style.display = other ? '' : 'none';
     }
-    const del = $('fcDel'); if (del) del.textContent = '删 除';
+    const del = $('fcDel'); if (del) del.textContent = '删除好友';
 
     const box = $('friCard');
     if (box) { box.classList.add('on'); box.setAttribute('aria-hidden', 'false'); }
@@ -228,13 +228,13 @@
     const btn = $('fcDel');
     if (btn && btn.dataset.arm !== '1') {
       btn.dataset.arm = '1';
-      btn.textContent = '确 认 删 除';
+      btn.textContent = '确认删除';
       setTimeout(() => {
-        if (btn && btn.dataset.arm === '1') { btn.dataset.arm = ''; btn.textContent = '删 除 好 友'; }
+        if (btn && btn.dataset.arm === '1') { btn.dataset.arm = ''; btn.textContent = '删除好友'; }
       }, 3200);
       return;
     }
-    if (btn) { btn.dataset.arm = ''; btn.textContent = '删 除 好 友'; }
+    if (btn) { btn.dataset.arm = ''; btn.textContent = '删除好友'; }
     closeFriCard();
     delFriend(pid);
   }
@@ -386,7 +386,7 @@
     bar.innerHTML = '';
     const box = document.createElement('div');
     box.className = 'ib';
-    box.innerHTML = '<div class="ib1">邀 请 对 战</div><div class="ib2"></div>';
+    box.innerHTML = '<div class="ib1">邀请对战</div><div class="ib2"></div>';
     const line = box.querySelector('.ib2');
     line.textContent = (iv.fromName || '好友') + ' 邀请你加入房间 ';
     const b = document.createElement('b');
@@ -398,13 +398,13 @@
 
     const joinBtn = document.createElement('button');
     joinBtn.className = 'btn';
-    joinBtn.textContent = '加 入';
+    joinBtn.textContent = '加入';
     joinBtn.addEventListener('click', () => acceptInvite(iv));
     bar.appendChild(joinBtn);
 
     const noBtn = document.createElement('button');
     noBtn.className = 'btn ghost';
-    noBtn.textContent = '忽 略';
+    noBtn.textContent = '忽略';
     noBtn.addEventListener('click', () => {
       ackInvites([iv.id]);
       SOCIAL.invites = SOCIAL.invites.slice(1);

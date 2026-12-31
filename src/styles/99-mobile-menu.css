@@ -1,7 +1,5 @@
   /* ================= 手机端：菜单与各弹层 =================
-     手机的菜单版式只在这一份里改，排在最后加载。两种握法各一套：
-       竖屏（宽 ≤760）：顶栏 → 内容 → 开始比赛 → 底部导航
-       横屏（高 ≤540）：左侧导航栏，顶栏右端就是「开始比赛」，其余高度全给内容
+     主菜单的手机版式在 47，大厅、完赛、登录等各自写在自己那份里；这里是触屏通用的和聊天、提示。
      约定：正文不小于 12px，能点的东西不矮于 34px，输入框 16px（再小 iOS 会自动放大页面） */
   :root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
     --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);}
@@ -12,88 +10,14 @@
     .volrow.touchonly{display:flex;}
     .kbonly{display:none !important;}         /* 键位设置对触屏没有意义 */
     /* 滑杆：把手做到拇指能按住的大小 */
-    .volrange{height:6px;}
-    .volrange::-webkit-slider-thumb{width:24px;height:24px;}
-    .volrange::-moz-range-thumb{width:24px;height:24px;}
+    .volrange{height:40px;}
+    .volrange::-webkit-slider-thumb{width:16px;height:28px;}
+    .volrange::-moz-range-thumb{width:16px;height:28px;}
     .nameinput,.accsel,#joinCode,#addCode,#cinput{font-size:16px !important;}
   }
-  /* 滑杆在手机上收成细条，贴着右边，不压内容；仍然可以拖 */
-  body.mob .sbx{width:4px;margin-left:5px;background:rgba(255,255,255,.1);}
-  body.mob .sbx::after{content:'';position:absolute;inset:-6px -6px -6px -8px;}
-  body.mob .sbx i{width:4px;box-shadow:none;}
+  body.mob .sbx{margin-left:5px;}
 
   @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){
-
-    /* ---- 完赛：按钮钉在底部，不用滚到底才找得到 ---- */
-    #result{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));overflow:hidden;align-items:center;}
-    #result .card{width:100%;max-height:100%;margin:0;padding:14px 14px 0;border-radius:18px;}
-    #result .kicker{font-size:10px;letter-spacing:.16em;}
-    #result h1{margin:2px 0 8px;font-size:26px !important;}
-    #result .gradebox{margin:0 0 10px;}
-    #result .statgrid{gap:8px;margin:0 0 10px;}
-    #result .stat{padding:9px 11px;}
-    #result .stat .k{margin-bottom:3px;font-size:12px;letter-spacing:.06em;}
-    #result .stat .v{font-size:19px;}
-    #result .gk,#result .gcaps,#result .gcmp,#result .rescap,#result .xpline em{font-size:12px;letter-spacing:.02em;}
-    #result .coinline{margin-top:0;}
-    #result .coinline .ck{font-size:12px;letter-spacing:.02em;}
-    #result .coinline b{white-space:nowrap;}
-    #result .coinline em{font-size:11.5px;}
-    #result .board{max-width:none;max-height:none;}
-    #result .rankline{margin:10px 0;}
-    #result .resacts{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;margin:12px -14px 0;padding:10px 14px 12px;background:linear-gradient(to top,#0d0719 78%,rgba(13,7,25,0));}
-    #result .resacts .btn{flex:1 1 0;width:auto;min-height:48px;margin:0 !important;padding:0 8px;font-size:15px;letter-spacing:.08em;white-space:nowrap;}
-
-    /* ---- 暂停 ---- */
-    #pause{padding:calc(10px + var(--sat)) calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));}
-    #pause .card{max-height:100%;padding:18px;}
-    #pause h1{margin:0 0 4px;font-size:28px !important;}
-    #pause .kicker{display:none;}
-    #pause .pausemix{max-width:none;margin:0 0 14px;padding:6px 14px;}
-    #pause .volrow.big{gap:14px;min-height:42px;padding:0;font-size:13.5px;letter-spacing:.04em;color:rgba(255,255,255,.78);}
-    #pause .volrow.big .volrange{flex:1;width:auto;min-width:0;}
-    #pause .volrow.big .volval{min-width:30px;font-size:14px;}
-    #pause .hlbtn{min-width:62px;min-height:34px;display:grid;place-items:center;padding:0 14px !important;font-size:13px !important;letter-spacing:.02em !important;}
-    #pause .pauseacts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-    #pause .pauseacts .btn{min-height:48px;margin:0 !important;padding:0 10px;font-size:15px;letter-spacing:.08em;}
-    #pause .pauseacts #btnResume{grid-column:1/-1;}
-
-    /* ---- 对战大厅 ---- */
-    #lobby{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));}
-    #lobby .card,#lobby.room .card{width:100%;max-height:100%;padding:16px 14px;border-radius:18px;}
-    #lobby .kicker{display:none;}
-    #lobby h1{margin:0 0 4px;font-size:24px !important;}
-    #lobby .sub{margin:0 0 12px;font-size:12.5px;letter-spacing:.02em;}
-    #lobby .btn{min-height:46px;padding:0 16px;font-size:14px;letter-spacing:.06em;white-space:nowrap;}
-    #lobby #btnCreateRoom{width:100%;}
-    #lobby #btnLobbyBack{position:sticky;bottom:-16px;z-index:3;width:100%;background:#1a1030;}
-    #lobby .joinrow{gap:8px;margin-top:9px;}
-    #lobby #joinCode{min-width:0;flex:1;width:auto;min-height:46px;}
-    #lobby .mini,#friCard .mini{min-height:36px;padding:0 13px;font-size:12.5px;letter-spacing:.02em;}
-    #lobby .lbl,#lobby .fieldlabel{font-size:12px;letter-spacing:.06em;color:rgba(255,255,255,.62);}
-    #lobby .pubempty,#lobby .pubnote,#lobby .socempty{font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.58);}
-    #lobby .pubrow .meta{font-size:12px;letter-spacing:0;}
-    #lobby .pubrow .go{padding:9px 14px;font-size:12.5px;letter-spacing:.02em;}
-    #lobby .socadd input{min-height:42px;padding:0 12px;}
-    #lobby .socadd .mini{min-height:42px;}
-
-    /* ---- 账号、充值、改名、好友 ---- */
-    .accsheet{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));}
-    .accsheet-box{width:min(560px,100%);max-height:100%;padding:14px 16px 18px;scrollbar-width:none;}
-    .accsheet-box::-webkit-scrollbar{display:none;}
-    .accsheet-head{position:sticky;top:-14px;z-index:4;margin:-14px -16px 12px;padding:12px 16px 10px;background:#1a1230;}
-    .accsheet-head b{flex:none;font-size:16px;letter-spacing:.04em;word-spacing:-.15em;}
-    .accsheet-head span{font-size:12px;line-height:1.4;}
-    .accx,.hfhead button{flex:none;width:38px;height:38px;font-size:15px;}
-    #fcClose{width:40px;height:40px;right:4px;top:4px;}
-    .accfig{margin-bottom:9px;}
-    .accfig b{font-size:14.5px;letter-spacing:.04em;}
-    .accfig span{font-size:12px;}
-    .accsheet .chip{min-height:38px;padding:0 16px;font-size:13.5px;letter-spacing:.02em;}
-    .accform,.acccol{align-items:stretch;}
-    .accform .nameinput,.accform .accsel,.acccol .nameinput,.accsecq{max-width:none;}
-    .accform .btn,.acccol .btn,.accbtns .btn{min-height:46px;}
-    .accsheet .panehint{font-size:12px;line-height:1.65;color:rgba(255,255,255,.6);}
 
     /* ---- 聊天 ---- */
     #chat .chead{padding:8px 8px 6px 12px;}
@@ -114,68 +38,11 @@
     #achPop .ad{font-size:12px;}
   }
 
-  /* ================= 竖屏 ================= */
   @media (max-width:760px) and (orientation:portrait){
-    /* 换装：人物钉在上半屏，下面的选项自己滚 */
-
-    #lobby .social{padding-bottom:4px;}
     #chat{left:8px;right:8px;bottom:calc(8px + var(--sab));height:min(460px,64vh);}
   }
-
-  /* ================= 横屏 ================= */
   @media (orientation:landscape) and (max-height:540px){
-
-    /* 完赛：左评级、右成绩 */
-    #result .card{max-width:780px !important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;align-items:start;}
-    #result .card>*{grid-column:1/-1;margin-top:0;margin-bottom:0;}
-    #result .kicker{display:none;}
-    #result h1{font-size:20px !important;}
-    #result .gradebox{grid-column:1;height:100%;}
-    #result .statgrid{grid-column:2;}
-    #result .coinline{grid-column:1;}
-    #result .xpline{grid-column:2;align-self:center;}
-    #result .resacts{margin:0 -14px;}
-    #result .resacts .btn{min-height:44px;}
-
-    /* 暂停：左音量、右按钮 */
-    #pause .card{max-width:700px !important;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 18px;align-items:center;}
-    #pause h1,#pause .sub{grid-column:1/-1;margin:0 !important;}
-    #pause h1{font-size:22px !important;}
-    #pause .pausemix{margin:6px 0 0;}
-    #pause .pauseacts{margin-top:6px;}
-
-    #lobby .card{max-width:760px;}
     #chat{left:auto;right:calc(8px + var(--sar));top:calc(8px + var(--sat));bottom:calc(8px + var(--sab));width:min(420px,62vw);height:auto;}
     #cquick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
     .qk{flex:none;}
-  }
-
-  /* ================= 开场登录页 ================= */
-  @media (max-width:760px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){
-    #gate .gatebox{scrollbar-width:none;}
-    #gate .gatebox::-webkit-scrollbar{display:none;}
-    #gate .gsub,#gate .gcard span{font-size:12.5px;line-height:1.6;}
-    #gate .chip{min-height:38px;padding:0 18px;font-size:13.5px;}
-    #gate .btn{min-height:46px;}
-  }
-  /* 横屏：标题收成一行，表单两列，登录键不用往下滚 */
-  @media (orientation:landscape) and (max-height:540px){
-    #gate .gatebox{width:min(720px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 16px);padding:14px 20px 16px;}
-    #gate{scrollbar-width:none;}
-    #gate::-webkit-scrollbar{display:none;}
-    #gate .gkicker,#gate .gbig,#gate #gateCharHint{display:none;}
-    #gate #gateTitle{margin:0;font-size:18px;}
-    #gate .gsub{margin:8px 0 10px;}
-    #gate .fieldlabel{margin:6px 0 4px;}
-    #gate .nameinput,#gate .accsel{margin:0;max-width:none;width:100%;height:42px;padding-top:0;padding-bottom:0;}
-    #gateFormLogin:not([hidden]),#gateFormReg:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:12px;}
-    #gateFormLogin>:nth-child(1),#gateFormReg>:nth-child(1){order:1;}
-    #gateFormLogin>:nth-child(3),#gateFormReg>:nth-child(3){order:2;}
-    #gateFormLogin>:nth-child(2),#gateFormReg>:nth-child(2){order:3;}
-    #gateFormLogin>:nth-child(4),#gateFormReg>:nth-child(4){order:4;}
-    #gateFormReg>:nth-child(5){order:5;} #gateFormReg>:nth-child(7){order:6;}
-    #gateFormReg>:nth-child(6){order:7;} #gateFormReg>:nth-child(8){order:8;}
-    #gateFormLogin>.btn,#gateFormReg>.btn{order:9;grid-column:1/-1;margin-top:12px;}
-    #gate .btn.ghost{min-height:40px;margin-top:8px;}
-    #gate .accmsg:empty{display:none;}
   }

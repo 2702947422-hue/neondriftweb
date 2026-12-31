@@ -59,7 +59,7 @@
   }
 
   function paintLevel() {
-    const v = lvInfo(), left = v.top ? '满 级' : fmtCoin(v.have) + ' / ' + fmtCoin(v.need);
+    const v = lvInfo(), left = v.top ? '满级' : fmtCoin(v.have) + ' / ' + fmtCoin(v.need);
     for (const id of ['rankLv', 'resLv']) { setText($(id), 'Lv.' + v.lv); $(id).className = lvTier(v.lv); }
     setText($('rankXp'), left);
     setText($('resXp'), '+' + fmtCoin(raceGain.xp) + ' 经验');

@@ -119,43 +119,40 @@
 </div>
 
 <div id="toast"></div>
-<div id="friCard" aria-hidden="true">
-  <div class="fcmask" data-fc="mask"></div>
-  <div class="fcbox" role="dialog" aria-label="好友资料">
-    <button id="fcClose" type="button" aria-label="关闭好友资料">×</button>
-    <div class="fchead">
+<div class="drawer" id="friCard" aria-hidden="true">
+  <div class="drawer-mask" data-fc="mask"></div>
+  <div class="drawer-box" role="dialog" aria-label="好友资料">
+    <header class="dhead">
       <div class="fcav" id="fcAv">车</div>
-      <div class="fcid">
-        <b id="fcName">好友</b>
-        <span class="fcst" id="fcState">离线</span>
-      </div>
-    </div>
-    <div class="fcgrid">
-      <div class="fccell"><i>好 友 码</i><b id="fcCode">—</b></div>
-      <div class="fccell"><i>所 在 房 间</i><b id="fcRoom">—</b></div>
-      <div class="fccell"><i>在 线 记 录</i><b id="fcSeen">尚未同步</b></div>
-      <div class="fccell"><i>认 识 时 间</i><b id="fcSince">—</b></div>
-    </div>
-    <div class="fcbest">
-      <div class="fcbt">本 期 榜 单</div>
-      <div class="fcbl" id="fcBest">暂无该好友的榜单成绩</div>
-    </div>
+      <div><h2 id="fcName">好友</h2><p class="fcst" id="fcState">离线</p></div>
+      <button class="dclose" id="fcClose" type="button">关闭</button>
+    </header>
+    <dl class="dl">
+      <div><dt>好友码</dt><dd id="fcCode">—</dd></div>
+      <div><dt>所在房间</dt><dd id="fcRoom">—</dd></div>
+      <div><dt>在线记录</dt><dd id="fcSeen">尚未同步</dd></div>
+      <div><dt>认识时间</dt><dd id="fcSince">—</dd></div>
+      <div><dt>本期榜单</dt><dd id="fcBest">暂无该好友的榜单成绩</dd></div>
+    </dl>
     <div class="fcacts">
-      <button class="mini" id="fcInvite" type="button" title="邀请这位好友进你的房间">邀 请</button>
-      <button class="mini" id="fcDM" type="button" title="给这位好友发私信">私 聊</button>
-      <button class="mini" id="fcCopyCode" type="button" title="复制好友码发给别人">复 制 码</button>
-      <button class="mini" id="fcRoomJoin" type="button" style="display:none" title="进这位好友所在的房间">进 房</button>
-      <button class="mini warn2" id="fcDel" type="button" title="从好友列表里移除，需要再点一次确认">删 除</button>
+      <button class="mini" id="fcInvite" type="button" title="邀请这位好友进你的房间">邀请进房</button>
+      <button class="mini" id="fcRoomJoin" type="button" style="display:none" title="进这位好友所在的房间">进他的房间</button>
+      <button class="mini" id="fcDM" type="button" title="给这位好友发私信">私聊</button>
+      <button class="mini" id="fcCopyCode" type="button" title="复制好友码发给别人">复制好友码</button>
+      <button class="mini danger" id="fcDel" type="button" title="从好友列表里移除，需要再点一次确认">删除好友</button>
     </div>
   </div>
 </div>
-<div id="homeFri" aria-hidden="true">
-  <div class="fcmask" data-hf="close"></div>
-  <div class="hfbox" role="dialog" aria-label="我的好友">
-    <div class="hfhead"><b>我的好友</b><span id="hfCount"></span><button type="button" data-hf="close" aria-label="关闭">×</button></div>
+<div class="drawer" id="homeFri" aria-hidden="true">
+  <div class="drawer-mask" data-hf="close"></div>
+  <div class="drawer-box" role="dialog" aria-label="我的好友">
+    <header class="dhead">
+      <div><h2>我的好友</h2><p id="hfCount"></p></div>
+      <button class="dclose" type="button" data-hf="close">关闭</button>
+    </header>
     <div class="soclist" id="homeFriList"></div>
-    <p id="homeFriEmpty">还没有好友。把你的好友码发给朋友，或者到「对战」页输入对方的好友码。</p>
-    <div class="hffoot">
+    <p class="panehint" id="homeFriEmpty">还没有好友。把你的好友码发给朋友，或者到「对战」页输入对方的好友码。</p>
+    <div class="fcacts">
       <button class="mini" id="hfCopyCode" type="button">复制我的好友码</button>
       <button class="mini" id="hfManage" type="button">加好友 / 管理</button>
     </div>
@@ -185,74 +182,61 @@
 <!-- ===== 开场门：账号登录 / 游客模式 / 创建角色 ===== -->
 <div id="bootLoad" aria-live="polite">
   <div class="blInner">
-    <div class="blMark"><b>霓 虹 漂 移</b><span>NEON DRIFT</span></div>
+    <b class="blMark">霓虹漂移</b>
     <div class="blBar"><i id="bootFill"></i></div>
     <div class="blRow"><span id="bootText">加载中…</span><b id="bootPct">0%</b></div>
-    <div class="blHint">首次进入会把赛车模型、人物贴图和着色器提前装好，进赛道更顺</div>
+    <p class="blHint">第一次进入要先装好赛车模型和人物贴图，之后会快很多</p>
   </div>
 </div>
 <div id="gate">
-  <div class="gbg" aria-hidden="true"><i class="gl pick on"></i><i class="gl male"></i><i class="gl female"></i><i class="gl fog"></i><i class="gsheen"></i><i class="gstreak"></i></div>
+  <div class="gbg" aria-hidden="true"><i class="gl pick on"></i><i class="gl male"></i><i class="gl female"></i><i class="gl fog"></i></div>
   <div class="gatebox">
-    <div class="gkicker">NEON DRIFT · 山道漂移</div>
-    <div class="gbig">霓 虹 漂 移</div>
-    <h2 id="gateTitle">选 择 进 入 方 式</h2>
-    <p class="gsub" id="gateSub">账号登录：车辆解锁、改装、形象和战绩自动存云端，换设备接着玩；游客模式：填个名字就能开跑，进度自动留在这台设备。</p>
+    <div class="gmark">霓虹漂移</div>
+    <h2 id="gateTitle">选择进入方式</h2>
+    <p class="gsub" id="gateSub">先当游客也行，之后随时可以登录，进度会一起带过去。</p>
 
     <div class="gstep" id="gatePick">
-      <div class="gcards">
-        <button class="gcard" id="gateAcc" type="button">
-          <b>账 号 登 录</b>
-          <span>云端存档 · 全端排行榜<br>换手机 / 换电脑接着玩</span>
-        </button>
-        <button class="gcard" id="gateGuestBtn" type="button">
-          <b>游 客 模 式</b>
-          <span>不用注册，填个名字就开跑<br>进度自动存在本机</span>
-        </button>
-      </div>
+      <button class="gopt lead" id="gateAcc" type="button"><b>账号登录</b><span>云端存档，换手机、换电脑接着玩</span></button>
+      <button class="gopt" id="gateGuestBtn" type="button"><b>游客模式</b><span>不用注册，填个名字就开跑</span></button>
     </div>
 
     <div class="gstep" id="gateLogin" hidden>
       <div class="chips" id="gateTabs">
-        <button class="chip sel" data-gtab="login" type="button">登 录</button>
-        <button class="chip" data-gtab="reg" type="button">注 册</button>
+        <button class="chip sel" data-gtab="login" type="button">登录</button>
+        <button class="chip" data-gtab="reg" type="button">注册</button>
       </div>
-      <div id="gateFormLogin">
-        <div class="fieldlabel">用 户 名</div>
-        <input class="nameinput" id="gateUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
-        <div class="fieldlabel">密 码</div>
-        <input class="nameinput" id="gatePwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
-        <button class="btn" id="gateGo" type="button">登 录</button>
+      <div class="form" id="gateFormLogin">
+        <label class="fld"><span>用户名</span><input class="nameinput" id="gateUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母、数字、下划线或中文"></label>
+        <label class="fld"><span>密码</span><input class="nameinput" id="gatePwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位"></label>
+        <button class="btn" id="gateGo" type="button">登录</button>
       </div>
-      <div id="gateFormReg" hidden>
-        <div class="fieldlabel">用 户 名</div>
-        <input class="nameinput" id="gateRegUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
-        <div class="fieldlabel">密 码</div>
-        <input class="nameinput" id="gateRegPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
-        <div class="fieldlabel">密 保 问 题</div>
-        <select class="accsel" id="gateRegQ"></select>
-        <div class="fieldlabel">密 保 答 案</div>
-        <input class="nameinput" id="gateRegA" maxlength="32" autocomplete="off" spellcheck="false" placeholder="找回密码要用，记住它">
-        <button class="btn" id="gateRegBtn" type="button">注 册</button>
+      <div class="form" id="gateFormReg" hidden>
+        <label class="fld"><span>用户名</span><input class="nameinput" id="gateRegUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母、数字、下划线或中文"></label>
+        <label class="fld"><span>密码</span><input class="nameinput" id="gateRegPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位"></label>
+        <label class="fld"><span>密保问题</span><select class="accsel" id="gateRegQ"></select></label>
+        <label class="fld"><span>密保答案</span><input class="nameinput" id="gateRegA" maxlength="32" autocomplete="off" spellcheck="false" placeholder="找回密码要用，记住它"></label>
+        <button class="btn" id="gateRegBtn" type="button">注册</button>
       </div>
       <div class="accmsg" id="gateMsg"></div>
       <div class="accmsg" id="gateLocalTip" style="display:none"></div>
-      <button class="btn" id="gateLocal" type="button" style="display:none;margin-bottom:10px">用 本 机 账 号 继 续</button>
-      <button class="btn ghost" id="gateBack" type="button">返 回 上 一 步</button>
+      <button class="btn" id="gateLocal" type="button" style="display:none">用本机账号继续</button>
+      <button class="lnk" id="gateBack" type="button">返回上一步</button>
     </div>
 
     <div class="gstep" id="gateChar" hidden>
-      <div class="gpreview" id="gateCharHint">最后一步：创建你的车手。</div>
-      <div class="fieldlabel">选 择 性 别</div>
-      <div class="chips" id="gateGender">
-        <button class="chip sel" data-gg="m" type="button">帅 哥</button>
-        <button class="chip" data-gg="f" type="button">美 女</button>
+      <p class="accmsg" id="gateCharHint">最后一步：创建你的车手。</p>
+      <div class="form">
+        <div class="fld"><span>性别</span>
+          <div class="chips" id="gateGender">
+            <button class="chip sel" data-gg="m" type="button">帅哥</button>
+            <button class="chip" data-gg="f" type="button">美女</button>
+          </div>
+        </div>
+        <label class="fld"><span>角色名</span><input class="nameinput" id="gateName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）"></label>
+        <button class="btn" id="gateEnter" type="button">创建角色，进入游戏</button>
       </div>
-      <div class="fieldlabel">角 色 名</div>
-      <input class="nameinput" id="gateName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
       <div class="accmsg" id="gateMsg2"></div>
-      <button class="btn" id="gateEnter" type="button">创 建 角 色 · 进 入 游 戏</button>
-      <button class="btn ghost" id="gateCharBack" type="button">返 回 上 一 步</button>
+      <button class="lnk" id="gateCharBack" type="button">返回上一步</button>
     </div>
   </div>
 </div>
@@ -570,151 +554,114 @@
   </footer>
 </div>
 
-<div class="accsheet" id="nameSheet" hidden>
-  <div class="accsheet-mask" id="nameMask"></div>
-  <div class="accsheet-box" role="dialog" aria-label="修改车手名">
-    <div class="accsheet-head">
-      <b>车 手 名</b>
-      <span>2-12 个字 · 展示台 / 榜单 / 聊天都用它</span>
-      <button class="accx" id="nameClose" type="button" aria-label="关闭">✕</button>
+<div class="drawer" id="nameSheet" hidden>
+  <div class="drawer-mask" id="nameMask"></div>
+  <div class="drawer-box" role="dialog" aria-label="修改车手名">
+    <header class="dhead">
+      <div><h2>车手名</h2><p>主页、榜单和聊天都用它</p></div>
+      <button class="dclose" id="nameClose" type="button">关闭</button>
+    </header>
+    <div class="form">
+      <input class="nameinput" id="nameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）" aria-label="车手名">
+      <button class="btn" id="nameSave" type="button">保存</button>
     </div>
-    <input class="nameinput" id="nameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="给车手取个名字（2-12 字）">
     <div class="accmsg" id="nameMsg"></div>
-    <div class="accbtns">
-      <button class="btn" id="nameSave" type="button">保 存 名 字</button>
-    </div>
   </div>
 </div>
 
-<div class="accsheet" id="accSheet" hidden>
-  <div class="accsheet-mask" id="accMask"></div>
-  <div class="accsheet-box" role="dialog" aria-label="游玩模式与账号">
-    <div class="accsheet-head">
-      <b>游 玩 模 式</b>
-      <span id="accModeSub">游客 · 进度只存在这台设备</span>
-      <button class="accx" id="accClose" type="button" aria-label="关闭">✕</button>
+<div class="drawer" id="accSheet" hidden>
+  <div class="drawer-mask" id="accMask"></div>
+  <div class="drawer-box" role="dialog" aria-label="账号">
+    <header class="dhead">
+      <div><h2>账号</h2><p id="accModeSub">游客 · 进度只存在这台设备</p></div>
+      <button class="dclose" id="accClose" type="button">关闭</button>
+    </header>
+
+    <div id="accGuest">
+      <div class="chips" id="accTabs">
+        <button class="chip sel" data-atab="login" type="button">登录</button>
+        <button class="chip" data-atab="reg" type="button">注册</button>
+        <button class="chip" data-atab="reset" type="button">忘记密码</button>
+      </div>
+      <div class="form" id="accFormLogin">
+        <label class="fld"><span>用户名</span><input class="nameinput" id="accUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母、数字、下划线或中文"></label>
+        <label class="fld"><span>密码</span><input class="nameinput" id="accPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位"></label>
+        <button class="btn" id="accLogin" type="button">登录并同步存档</button>
+      </div>
+      <div class="form" id="accFormReg" hidden>
+        <label class="fld"><span>用户名</span><input class="nameinput" id="regUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母、数字、下划线或中文"></label>
+        <label class="fld"><span>密码</span><input class="nameinput" id="regPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位"></label>
+        <label class="fld"><span>密保问题（忘记密码时用来找回）</span><select class="accsel" id="regSecq"></select></label>
+        <label class="fld"><span>密保答案</span><input class="nameinput" id="regSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="记住它，找回密码要用"></label>
+        <button class="btn" id="accReg" type="button">注册并登录</button>
+      </div>
+      <div class="form" id="accFormReset" hidden>
+        <label class="fld"><span>用户名</span><input class="nameinput" id="rstUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="要找回的账号"></label>
+        <button class="btn ghost" id="accResetQ" type="button">查询密保问题</button>
+        <p class="accsecq" id="rstQ" hidden></p>
+        <label class="fld"><span>密保答案</span><input class="nameinput" id="rstSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="注册时填的答案"></label>
+        <label class="fld"><span>新密码</span><input class="nameinput" id="rstPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位"></label>
+        <button class="btn" id="accReset" type="button">重置密码</button>
+      </div>
     </div>
-    <button class="accfig" id="accFig" type="button">
-      <b>改 变 人 物 形 象 · 换 装</b>
-      <span id="accFigSub">选性别、换造型、改配色，左边展示台实时预览</span>
-    </button>
-    <button class="accfig" id="accRename" type="button">
-      <b>修 改 车 手 名</b>
-      <span id="accNameSub">展示台、榜单和聊天里显示的名字</span>
-    </button>
-<div class="accwrap">
 
-            <div id="accGuest">
-              <div class="chips" id="accTabs">
-                <button class="chip sel" data-atab="login" type="button">登 录</button>
-                <button class="chip" data-atab="reg" type="button">注 册</button>
-                <button class="chip" data-atab="reset" type="button">忘记密码</button>
-              </div>
+    <div id="accMember" hidden>
+      <div class="accme"><b id="accName">已登录</b><span id="accState">自动存档：已开启</span></div>
+      <button class="rowbtn" id="accRecharge" type="button"><b>点券充值</b><span>1 元 = 100 点券</span></button>
+      <button class="rowbtn" id="accPull" type="button"><b>立即同步云端存档</b><span>合并一次云端进度并刷新页面</span></button>
+      <button class="rowbtn" id="accMerge" type="button" hidden><b>并入本机游客的好友</b></button>
+    </div>
+    <div class="accmsg" id="accMsg"></div>
 
-              <div class="accform" id="accFormLogin">
-                <div class="fieldlabel">用 户 名</div>
-                <input class="nameinput" id="accUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
-                <div class="fieldlabel" style="margin-top:10px">密 码</div>
-                <input class="nameinput" id="accPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
-                <button class="btn" id="accLogin" type="button">登 录 并 同 步 存 档</button>
-              </div>
+    <button class="rowbtn" id="accFig" type="button"><b>换形象</b><span>选性别、换造型、改配色，实景里直接看效果</span></button>
+    <button class="rowbtn" id="accRename" type="button"><b>改车手名</b><span>主页、榜单和聊天里显示的名字</span></button>
 
-              <div class="accform" id="accFormReg" hidden>
-                <div class="fieldlabel">用 户 名</div>
-                <input class="nameinput" id="regUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线 / 中文">
-                <div class="fieldlabel" style="margin-top:10px">密 码</div>
-                <input class="nameinput" id="regPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
-                <div class="fieldlabel" style="margin-top:10px">密 保 问 题（忘记密码时用来找回）</div>
-                <select class="accsel" id="regSecq"></select>
-                <div class="fieldlabel" style="margin-top:10px">密 保 答 案</div>
-                <input class="nameinput" id="regSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="记住它，找回密码要用">
-                <button class="btn" id="accReg" type="button">注 册 并 登 录</button>
-              </div>
-
-              <div class="accform" id="accFormReset" hidden>
-                <div class="fieldlabel">用 户 名</div>
-                <input class="nameinput" id="rstUser" maxlength="16" autocomplete="off" spellcheck="false" placeholder="要找回的账号">
-                <button class="btn ghost" id="accResetQ" type="button" style="margin-top:10px">查 询 密 保 问 题</button>
-                <div class="accsecq" id="rstQ" hidden style="margin-top:10px"></div>
-                <div class="fieldlabel" style="margin-top:10px">密 保 答 案</div>
-                <input class="nameinput" id="rstSeca" maxlength="32" autocomplete="off" spellcheck="false" placeholder="注册时填的答案">
-                <div class="fieldlabel" style="margin-top:10px">新 密 码</div>
-                <input class="nameinput" id="rstPwd" type="password" maxlength="32" autocomplete="off" placeholder="至少 6 位">
-                <button class="btn" id="accReset" type="button">重 置 密 码</button>
-              </div>
-
-              <p class="panehint">没登录也能玩（游客模式），车辆解锁与改装、人物形象、设置和战绩都会自动保存在这台设备上，无需手动上传。注册或登录后，进度会自动同步到云端，换手机或电脑登录同一账号即可继续。</p>
-            </div>
-
-            <div id="accMember" hidden>
-              <div class="accme">
-                <b id="accName">已登录</b>
-                <span id="accState">自动存档：已开启</span>
-              </div>
-              <div class="accbtns">
-                <button class="btn ghost" id="accRecharge" type="button">点 券 充 值 · 1 元 = 100</button>
-                <button class="btn ghost" id="accPull" type="button">立即同步云端存档</button>
-                <button class="btn ghost" id="accMerge" type="button" hidden>并入本机游客的好友</button>
-                <button class="btn quit" id="accLogout" type="button">退 出 登 录</button>
-              </div>
-              <div class="acccol">
-                <div class="fieldlabel">修 改 密 码</div>
-                <input class="nameinput" id="accOld" type="password" maxlength="32" autocomplete="off" placeholder="原密码">
-                <input class="nameinput" id="accNew" type="password" maxlength="32" autocomplete="off" placeholder="新密码（至少 6 位）" style="margin-top:6px">
-                <button class="btn ghost" id="accChg" type="button" style="margin-top:10px">确 认 修 改</button>
-              </div>
-              <p class="panehint">车辆、改装、形象、设置和战绩变化后会自动保存，无需手动上传；网络中断时会在恢复后自动补存。「立即同步云端存档」可手动合并一次云端进度并刷新页面。</p>
-            </div>
-
-            <div class="accmsg" id="accMsg"></div>
-          
+    <div id="accMemberMore" hidden>
+      <h3>修改密码</h3>
+      <div class="form">
+        <input class="nameinput" id="accOld" type="password" maxlength="32" autocomplete="off" placeholder="原密码" aria-label="原密码">
+        <input class="nameinput" id="accNew" type="password" maxlength="32" autocomplete="off" placeholder="新密码（至少 6 位）" aria-label="新密码">
+        <button class="btn ghost" id="accChg" type="button">确认修改</button>
+      </div>
+      <button class="lnk danger" id="accLogout" type="button">退出登录</button>
+    </div>
+    <p class="panehint" id="accHint"></p>
   </div>
 </div>
-</div>
 
-<div class="accsheet" id="paySheet" hidden>
-  <div class="accsheet-mask" id="payMask"></div>
-  <div class="accsheet-box paybox" role="dialog" aria-label="点券充值">
-    <div class="accsheet-head">
-      <b>点 券 充 值</b>
-      <span class="pay-head-sub">汇率 1 元 = 100 点券 · 点券可用于购车、改装与外观（即将开放）</span>
-      <button class="accx" id="payClose" type="button" aria-label="关闭">✕</button>
-    </div>
+<div class="drawer" id="paySheet" hidden>
+  <div class="drawer-mask" id="payMask"></div>
+  <div class="drawer-box" role="dialog" aria-label="点券充值">
+    <header class="dhead">
+      <div><h2>点券充值</h2><p>1 元 = 100 点券，可用于购车、改装与外观（即将开放）</p></div>
+      <button class="dclose" id="payClose" type="button">关闭</button>
+    </header>
 
     <div class="pay-balance">
-      <div>
-        <div class="lb">当 前 点 券</div>
-        <div class="num"><i>✦</i><b id="payBalance">0</b><small>CP</small></div>
-      </div>
-      <div class="right">
-        <div>累计充值 <b id="payTotal">¥0.00</b></div>
-        <div id="payModeTip">本机演示钱包</div>
-      </div>
+      <div class="num"><i>✦</i><b id="payBalance">0</b></div>
+      <p>累计充值 <b id="payTotal">¥0.00</b><br><span id="payModeTip">本机演示钱包</span></p>
     </div>
 
-    <div class="pay-seclabel">选 择 充 值 金 额</div>
+    <h3>充值金额</h3>
     <div class="pay-grid" id="payPkgs"></div>
     <div class="pay-custom">
-      <input class="nameinput" id="payCustom" inputmode="decimal" maxlength="7" placeholder="自定义金额（元，1 ~ 5000）">
-      <span class="unit">元 = <b id="payCustomCp" style="color:#ffd6f0">0</b> 点券</span>
+      <input class="nameinput" id="payCustom" inputmode="decimal" maxlength="7" placeholder="自定义金额（1 ~ 5000 元）" aria-label="自定义金额">
+      <span>= <b id="payCustomCp">0</b> 点券</span>
     </div>
 
-    <div class="pay-seclabel">支 付 方 式</div>
+    <h3>支付方式</h3>
     <div class="pay-channels" id="payChannels">
-      <button class="pay-ch sel" type="button" data-ch="mock">演示支付<span class="tag">即时到账</span></button>
-      <button class="pay-ch disabled" type="button" data-ch="wechat">微信支付<span class="tag">未开通</span></button>
-      <button class="pay-ch disabled" type="button" data-ch="alipay">支付宝<span class="tag">未开通</span></button>
+      <button class="pay-ch sel" type="button" data-ch="mock"><b>演示支付</b><span>即时到账</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="wechat"><b>微信支付</b><span>未开通</span></button>
+      <button class="pay-ch disabled" type="button" data-ch="alipay"><b>支付宝</b><span>未开通</span></button>
     </div>
 
-    <button class="pay-submit" id="paySubmit" type="button">立 即 充 值</button>
-    <div class="pay-msg" id="payMsg"></div>
+    <button class="btn" id="paySubmit" type="button">立即充值</button>
+    <div class="accmsg" id="payMsg"></div>
 
-    <div class="pay-orders">
-      <div class="pay-seclabel" style="margin-top:2px">最 近 订 单</div>
-      <div id="payOrderList"><div class="pay-empty">还没有充值记录</div></div>
-    </div>
-
-    <p class="pay-login-tip" id="payLoginTip">游客模式下为<b>本机演示充值</b>，点券与订单只保存在当前浏览器；登录 / 注册账号后由服务器记账，换设备不丢失。</p>
+    <h3>最近订单</h3>
+    <div id="payOrderList"><div class="pay-empty">还没有充值记录</div></div>
+    <p class="panehint" id="payLoginTip">游客模式下为<b>本机演示充值</b>，点券与订单只保存在当前浏览器；登录 / 注册账号后由服务器记账，换设备不丢失。</p>
   </div>
 </div>
 
@@ -746,176 +693,154 @@
 </div>
 
 <div class="screen" id="lobby">
-  <div class="card">
-    <div class="kicker">ONLINE VERSUS · UP TO 5</div>
-    <h1 style="font-size:42px">线上对战</h1>
-    <p class="sub" id="lobbySub">开一间房，把房号发给朋友，最多 5 人同场竞速</p>
+  <header class="lhead">
+    <div class="ltitle"><h2>线上对战</h2><p id="lobbySub">开一间房，把房号发给朋友，最多 5 人同场竞速</p></div>
+    <div class="roomcode">
+      <span>房号</span><b id="roomCode">-----</b>
+      <button class="mini" id="btnCopyRoom">复制邀请</button><i id="roomRole"></i>
+    </div>
+    <button class="lnk" id="btnLobbyBack">返回主菜单</button>
+  </header>
 
-    <div id="lobbyEntry">
-      <button class="btn" id="btnCreateRoom">创 建 房 间</button>
-      <div class="joinrow">
-        <input id="joinCode" maxlength="5" placeholder="房号" autocomplete="off" spellcheck="false">
-        <button class="btn ghost" id="btnJoinRoom">加 入 房 间</button>
-      </div>
-      <div class="pubwrap">
-        <div class="pubhead">
-          <span class="lbl">公 共 房 间</span>
-          <b id="pubCount"></b>
-          <span class="sp"></span>
-          <button class="mini" id="btnPubRefresh">刷 新</button>
+  <div class="lbody">
+    <div class="lentry" id="lobbyEntry">
+      <section class="lstart">
+        <button class="btn big" id="btnCreateRoom">创建房间</button>
+        <div class="joinrow">
+          <input class="nameinput" id="joinCode" maxlength="5" placeholder="输入房号" aria-label="房号" autocomplete="off" spellcheck="false">
+          <button class="btn ghost" id="btnJoinRoom">加入</button>
         </div>
+        <div class="roomhint" id="lobbyHint"></div>
+      </section>
+      <section class="pubwrap">
+        <div class="lsec"><h3>公共房间</h3><b id="pubCount"></b><button class="mini" id="btnPubRefresh">刷新</button></div>
         <ul class="publist" id="pubList"><li class="pubempty">正在获取房间…</li></ul>
         <div class="pubnote" id="pubNote"></div>
-      </div>
-      <div class="roomhint" id="lobbyHint"></div>
+      </section>
     </div>
 
     <div id="lobbyRoom" style="display:none">
-      <div class="roomcode">
-        <span>房 号</span><b id="roomCode">-----</b><i id="roomRole"></i>
-        <button class="mini" id="btnCopyRoom">复制邀请</button>
-      </div>
-      <div class="fieldlabel">参 战 车 手 <span id="roomCount" style="color:rgba(255,255,255,.6)">1 / 5</span></div>
+      <div class="lsec"><h3>参战车手</h3><b id="roomCount">1 / 5</b></div>
       <div class="seats">
         <ol class="slots" id="roomSlots"></ol>
         <button class="seatmore" id="btnRoomInvite"><b>+</b><span></span></button>
       </div>
-      <div class="rowline roomacts">
-        <button class="btn" id="btnRoomStart">准 备</button>
-        <button class="btn ghost" id="btnRoomCar">换 车</button>
-        <button class="btn quit" id="btnRoomLeave">离 开 房 间</button>
-      </div>
-      <div class="roomhint" id="roomHint" role="status" aria-live="polite"></div>
-      <div class="fieldlabel">模 式 、 赛 道 与 圈 数 <span id="roomWho" style="color:rgba(255,255,255,.45)"></span></div>
+      <div class="lsec"><h3>模式、赛道与圈数</h3><b id="roomWho"></b></div>
       <div class="roomset">
         <div class="roomnow">
-          <div class="roommap" id="roomMap"><div><b></b><i></i></div></div>
           <div class="tracks" id="roomMode">
-            <div class="md tk" data-mode="normal"><span>普通模式</span></div>
-            <div class="md tk" data-mode="speed"><span>竞速赛</span></div>
-            <div class="md tk" data-mode="item"><span>道具赛</span></div>
+            <button class="tk" type="button" data-mode="normal">普通模式</button>
+            <button class="tk" type="button" data-mode="speed">竞速赛</button>
+            <button class="tk" type="button" data-mode="item">道具赛</button>
           </div>
           <div class="tracks" id="roomLaps">
-            <div class="md tk" data-laps="3"><span>3 圈</span></div>
-            <div class="md tk" data-laps="5"><span>5 圈</span></div>
+            <button class="tk" type="button" data-laps="3">3 圈</button>
+            <button class="tk" type="button" data-laps="5">5 圈</button>
           </div>
+          <div class="roommap" id="roomMap"><div><b></b><i></i></div></div>
         </div>
         <div class="roomtracks" id="roomTracks"></div>
       </div>
     </div>
 
-    <div class="social" id="social">
-      <div class="sochead">
-        <span class="lbl">我 的 好 友 码</span>
-        <b id="myFriendCode">------</b>
-        <span class="sp"></span>
-        <button class="mini" id="btnCopyFriend">复制</button>
-      </div>
-      <div class="socadd">
-        <input id="addCode" maxlength="6" placeholder="输入好友码" autocomplete="off" spellcheck="false">
+    <aside class="social" id="social">
+      <div class="lsec"><h3>好友</h3></div>
+      <div class="mycode"><span>我的好友码</span><b id="myFriendCode">------</b><button class="mini" id="btnCopyFriend">复制</button></div>
+      <div class="joinrow">
+        <input class="nameinput" id="addCode" maxlength="6" placeholder="输入好友码" aria-label="好友码" autocomplete="off" spellcheck="false">
         <button class="mini" id="btnAddFriend">加好友</button>
       </div>
       <div class="soclist" id="friendList"></div>
-      <div class="socempty" id="friendEmpty">把好友码发给朋友，互加之后在房间里就能一键邀请开黑</div>
-    </div>
-
-    <button class="btn ghost" id="btnLobbyBack" style="margin-top:14px">返 回</button>
+      <p class="panehint" id="friendEmpty">把好友码发给朋友，互加之后在房间里就能一键邀请</p>
+    </aside>
   </div>
+
+  <footer class="lfoot">
+    <div class="roomhint" id="roomHint" role="status" aria-live="polite"></div>
+    <button class="lnk danger" id="btnRoomLeave">离开房间</button>
+    <button class="btn ghost" id="btnRoomCar">换车</button>
+    <button class="btn big" id="btnRoomStart">准备</button>
+  </footer>
 </div>
 
 <div id="inviteBar"></div>
 
 <div class="screen" id="pause">
-  <div class="card" style="max-width:460px;text-align:center">
-    <div class="kicker">PAUSED</div>
-    <h1 style="font-size:44px">暂停</h1>
-    <p class="sub" id="pauseSub" style="margin-bottom:16px">按 ESC 继续</p>
+  <div class="pzdock">
+    <header><h2>暂停</h2><p id="pauseSub">按 ESC 继续</p></header>
+    <div class="pauseacts">
+      <button class="btn big" id="btnResume">继续</button>
+      <button class="btn ghost" id="btnRestart">重开</button>
+      <button class="btn ghost" id="btnForfeit" style="display:none">放弃本局</button>
+      <button class="btn ghost danger" id="btnQuit">退出本场</button>
+    </div>
     <div class="pausemix">
       <div class="bgmbar">
         <button type="button" data-bgmstep="-1" aria-label="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.6v14H6zM19 5v14L9.6 12z"/></svg></button>
         <div><b data-bgm="name"></b><span data-bgm="state" role="status"></span></div>
         <button type="button" data-bgmstep="1" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 5H18v14h-2.6zM5 5l9.4 7L5 19z"/></svg></button>
       </div>
-      <div class="volrow big">
+      <div class="volrow">
         <span>比赛音乐</span>
-        <span class="pbgm">
-          <i class="hlbtn" data-bgmrace="map">地图配乐</i>
-          <i class="hlbtn" data-bgmrace="list">背景歌曲</i>
-        </span>
+        <div class="seg"><button type="button" class="hlbtn" data-bgmrace="map">地图配乐</button><button type="button" class="hlbtn" data-bgmrace="list">背景歌曲</button></div>
       </div>
-      <div class="volrow big">
-        <span>音 乐</span>
+      <label class="volrow">
+        <span>音乐</span>
         <input type="range" class="volrange" id="pvolMusic" min="0" max="100" step="1" value="100" aria-label="背景音乐音量">
         <b class="volval" id="pvolMusicV">100</b>
-      </div>
-      <div class="volrow big">
-        <span>音 效</span>
+      </label>
+      <label class="volrow">
+        <span>音效</span>
         <input type="range" class="volrange" id="pvolSfx" min="0" max="100" step="1" value="100" aria-label="游戏音效音量">
         <b class="volval" id="pvolSfxV">100</b>
-      </div>
-      <div class="volrow big">
-        <span>帧 率</span>
-        <b class="volval" id="pausePerf" style="min-width:112px;text-align:left">— FPS</b>
-      </div>
-      <div class="volrow big touchonly">
-        <span>视 角</span>
-        <span><i class="hlbtn on" id="pcam" role="button" style="font-style:normal">追尾</i></span>
-      </div>
-      <div class="volrow big">
+      </label>
+      <div class="volrow">
         <span>漂移喷射</span>
-        <span id="pburstGrp" style="display:flex;gap:6px">
-          <i class="hlbtn" id="pburstAuto" style="padding:4px 12px;font-size:10px;letter-spacing:.14em;font-style:normal">自动</i>
-          <i class="hlbtn" id="pburstManual" style="padding:4px 12px;font-size:10px;letter-spacing:.14em;font-style:normal">手动</i>
-        </span>
+        <div class="seg" id="pburstGrp"><button type="button" class="hlbtn" id="pburstAuto">自动</button><button type="button" class="hlbtn" id="pburstManual">手动</button></div>
       </div>
-    </div>
-    <div class="pauseacts">
-      <button class="btn" id="btnResume">继 续</button>
-      <button class="btn ghost" id="btnRestart" style="margin-left:10px">重 开</button>
-      <button class="btn ghost" id="btnForfeit" style="margin-left:10px;display:none">放 弃 本 局</button>
-      <button class="btn quit" id="btnQuit">退 出 本 场</button>
+      <div class="volrow touchonly">
+        <span>视角</span>
+        <div class="seg"><button type="button" class="hlbtn on" id="pcam">追尾</button></div>
+      </div>
+      <div class="volrow"><span>帧率</span><b class="volval" id="pausePerf">— FPS</b></div>
     </div>
   </div>
 </div>
 
 <div class="screen" id="result">
-  <div class="card" style="max-width:560px">
-    <div class="kicker" id="resKicker">RACE COMPLETE</div>
-    <h1 style="font-size:46px" id="resTitle">完 赛</h1>
-    <div class="rescap" id="resVersusCap" style="display:none">对 战 名 次</div>
-    <ol class="board" id="resVersus" style="display:none"></ol>
-    <div class="gradebox">
-      <div class="gbadge g2" id="resGrade"><span>A</span></div>
-      <div class="gside">
-        <div class="gk">本 场 评 级</div>
-        <div class="gtier" id="resTier"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="gcaps"><span>C</span><span>B</span><span>A</span><span>S</span><span>SS</span><span>SSS</span></div>
-        <div class="gcmp" id="resGradeCmp"></div>
-        <div class="gcmp gcaps2" id="resGradeBest" style="margin-top:3px;color:rgba(255,255,255,.44)"></div>
+  <div class="resbody">
+    <header class="reshead"><h2 id="resTitle">完赛</h2><p id="resKicker"></p></header>
+    <section class="resmain">
+      <div class="gradebox">
+        <div class="gbadge g2" id="resGrade">A</div>
+        <div class="gside">
+          <div class="gtier" id="resTier"><i>C</i><i>B</i><i>A</i><i>S</i><i>SS</i><i>SSS</i></div>
+          <p class="gcmp" id="resGradeCmp"></p>
+          <p class="gbest" id="resGradeBest"></p>
+        </div>
       </div>
-    </div>
-    <div class="statgrid">
-      <div class="stat hi"><div class="k">总 耗 时</div><div class="v num" id="resTotal">--:--.---</div></div>
-      <div class="stat"><div class="k">最 佳 单 圈</div><div class="v num" id="resBest">--:--.---</div></div>
-      <div class="stat"><div class="k">漂 移 总 分</div><div class="v num" id="resDrift">0</div></div>
-      <div class="stat"><div class="k">最 高 连 击</div><div class="v num" id="resCombo">×1.0</div></div>
-    </div>
-    <div class="coinline" id="resCoinLine">
-      <span class="ck">本 场 奖 励</span>
-      <b id="resCoin">◆ +0</b>
-      <em id="resCoinNote"></em>
-    </div>
-    <div class="xpline"><i class="lvb" id="resLv">Lv.1</i><div class="xpbar" id="resXpBar"></div><b id="resXp">+0 经验</b><em id="resXpNote"></em></div>
-    <div class="rankline" id="resRank"></div>
-    <div id="resPar"></div>
-    <div class="rescap" id="resBoardCap">本 赛 道 排 行 · 总 耗 时 <span class="cloudchip sea" id="resSeasonChip" style="display:none"></span></div>
-    <ol class="board" id="resBoard"></ol>
-    <div class="resacts">
-      <button class="btn" id="btnAgain" style="margin-top:18px">再 来 一 局</button>
-      <button class="btn ghost" id="btnAgainOnline" style="margin-top:18px;margin-left:10px;display:none">留 在 房 间</button>
-      <button class="btn ghost" id="btnBackMenu" style="margin-top:18px;margin-left:10px">返 回 菜 单</button>
-    </div>
+      <dl class="statgrid">
+        <div class="hi"><dt>总耗时</dt><dd id="resTotal">--:--.---</dd></div>
+        <div><dt>最佳单圈</dt><dd id="resBest">--:--.---</dd></div>
+        <div><dt>漂移总分</dt><dd id="resDrift">0</dd></div>
+        <div><dt>最高连击</dt><dd id="resCombo">×1.0</dd></div>
+      </dl>
+      <div class="gain" id="resCoinLine"><b id="resCoin">◆ +0</b><em id="resCoinNote"></em></div>
+      <div class="gain xp"><b id="resXp">+0 经验</b><i class="lvb" id="resLv">Lv.1</i><div class="xpbar" id="resXpBar"></div><em id="resXpNote"></em></div>
+    </section>
+    <section class="resrank">
+      <h3 id="resVersusCap" style="display:none">本场名次</h3>
+      <ol class="board" id="resVersus" style="display:none"></ol>
+      <p class="rankline" id="resRank"></p>
+      <h3 id="resBoardCap">本赛道排行 <span id="resSeasonChip" style="display:none"></span></h3>
+      <ol class="board" id="resBoard"></ol>
+    </section>
   </div>
+  <footer class="resacts">
+    <button class="btn big" id="btnAgain">再来一局</button>
+    <button class="btn big" id="btnAgainOnline" style="display:none">回到房间</button>
+    <button class="btn ghost big" id="btnBackMenu">返回菜单</button>
+  </footer>
 </div>
 
 <!-- build:scripts -->
