@@ -367,7 +367,7 @@
       }
       const parEl = $('mapPar');
       if (parEl) {
-        const v = fmtPar(parMs(carState.track));
+        const v = fmtPar(parOf(carState.track, race.totalLaps));
         if (parEl.textContent !== v) parEl.textContent = v;
       }
       const curEl = $('mapCur');

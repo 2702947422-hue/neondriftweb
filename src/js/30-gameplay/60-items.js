@@ -64,7 +64,7 @@
   }
   function bindGameMode() {
     $('itemGuide').innerHTML = ITEM_KEYS.map((k) =>
-      '<span>' + itemIcon(k) + '<b>' + ITEMS[k].n + '</b><i>' + ITEMS[k].d + '</i></span>').join('');
+      '<span title="' + ITEMS[k].d + '">' + itemIcon(k) + '<b>' + ITEMS[k].n + '</b><i>' + ITEMS[k].d + '</i></span>').join('');
     Array.from($('modePick').children).forEach((b) => b.addEventListener('click', () => setGameMode(b.dataset.mode)));
     paintGameMode();
     ItemRace.bind();

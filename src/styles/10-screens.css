@@ -4,29 +4,3 @@
   .screen.on{opacity:1;pointer-events:auto;}
   /* 未激活的界面整体彻底不接收点击，避免隐藏按钮盖住底下的界面 */
   .screen:not(.on),.screen:not(.on) *{pointer-events:none !important;}
-
-  /* ---------- 选图页：按场地生成的赛道演示图 ---------- */
-  .tpick{display:grid;}   /* 版式（一屏 3×3）在 97-settings.css */
-  .tpc{position:relative;display:block;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;
-    background:linear-gradient(160deg, rgba(28,14,48,.92), rgba(8,5,18,.94));cursor:pointer;overflow:hidden;
-    transition:transform .22s ease, border-color .22s, box-shadow .22s;text-align:left;}
-  .tpc:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);}
-  .tpc.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.16), 0 18px 40px rgba(0,0,0,.55);}
-  .tpc canvas{display:block;width:100%;height:auto;border-bottom:1px solid rgba(255,255,255,.08);}
-  .tpc .tpi{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:9px 13px 11px;}
-  .tpc .tpi b{font-size:15px;letter-spacing:.1em;color:#f4f7ff;white-space:nowrap;}
-  .tpc .tpi em{margin-left:auto;font-style:normal;font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.62);white-space:nowrap;}
-  .tpc .tpi i{flex-basis:100%;order:3;font-style:normal;font-size:9.5px;letter-spacing:.12em;color:rgba(255,255,255,.34);}
-  .tpc .tagm{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:.14em;padding:4px 9px;
-    border-radius:999px;background:rgba(6,4,14,.72);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.8);}
-  .tpc .tagm.gold{color:#ffd479;border-color:rgba(255,212,121,.5);background:rgba(60,40,6,.6);}
-  .tpc.lock{opacity:.62;}
-  .tpLaps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border-radius:14px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(124,238,255,.14);}
-  .tpLaps>span{font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.5);margin-right:2px;}
-  .tpLaps .hlbtn{min-width:62px;}
-  .tpLaps em{font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.42);font-style:normal;}
-  .tpfoot{display:flex;gap:12px;align-items:stretch;margin-top:18px;}
-  .tpfoot .btn.ghost{flex:0 0 34%;}
-  .tpfoot .btn.start{flex:1;}
-  .btn.start{flex-direction:column;gap:3px;}

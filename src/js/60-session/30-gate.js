@@ -536,14 +536,8 @@
       if (sb) { sb.addEventListener('click', goPick); sb.addEventListener('pointerup', goPick); }
     }
     bindTrackScroll();
-    if ($('tpBack')) $('tpBack').addEventListener('click', () => closeTrackPick());
-    if ($('tpGo')) $('tpGo').addEventListener('click', () => tpGo());
-    if ($('trackPick')) {
-      $('trackPick').addEventListener('click', (ev) => {
-        // 点空白处只关闭，不会误发车
-        if (ev.target && ev.target.id === 'trackPick') closeTrackPick();
-      });
-    }
+    $('tpBack').addEventListener('click', closeTrackPick);
+    $('tpGo').addEventListener('click', tpGo);
     window.addEventListener('keydown', (ev) => {
       if (ev.code !== 'Escape') return;
       const el = $('trackPick');
