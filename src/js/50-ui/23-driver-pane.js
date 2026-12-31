@@ -112,7 +112,9 @@
         if (su) {
           lookState.girlSuit = su.dataset.suit;
           saveLook();
-          try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.girl) applyGirlSuit(showFig, lookState.girlSuit); } catch (e) {}
+          let applied = false;
+          try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.girl) { applyGirlSuit(showFig, lookState.girlSuit); applied = true; } } catch (e) {}
+          if (applied && typeof markFigLookSynced === 'function') markFigLookSynced();
           paintLookUI(); Sfx.blip(660, 0.06, 0.05, 'sine', 0);
           return;
         }
@@ -120,7 +122,9 @@
         if (bsu) {
           lookState.boySuit = bsu.dataset.bsuit;
           saveLook();
-          try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.boy) applyBoySuit(showFig, lookState.boySuit); } catch (e) {}
+          let appliedB = false;
+          try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.boy) { applyBoySuit(showFig, lookState.boySuit); appliedB = true; } } catch (e) {}
+          if (appliedB && typeof markFigLookSynced === 'function') markFigLookSynced();
           paintLookUI(); Sfx.blip(660, 0.06, 0.05, 'sine', 0);
           return;
         }

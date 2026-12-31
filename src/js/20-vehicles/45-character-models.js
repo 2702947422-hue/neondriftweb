@@ -263,10 +263,13 @@
       if (key === 'boy' && !root.userData.animCtl) {
         try { root.userData.animCtl = createBoyIdleCtl(g); } catch (e) {}
       }
+      if (S.liftY) g.position.y = S.liftY;   // 停在这个姿势后脚会陷进地面 5cm，抬回来
+      // 必须先把 g 挂到 root 再换装：套装贴图命中缓存时 apply*Suit 是同步回调，
+      // 若在 root.add(g) 之前 traverse，会找不到任何网格，切性别/点完成/车辆同步触发重建后
+      // 人物就退回 GLB 自带原贴图，表现为“点套装没反应、选了又变回去”。
+      root.add(g);
       if (key === 'girl') applyGirlSuit(root, currentGirlSuit());
       if (key === 'boy') applyBoySuit(root, currentBoySuit());
-      if (S.liftY) g.position.y = S.liftY;   // 停在这个姿势后脚会陷进地面 5cm，抬回来
-      root.add(g);
       root.userData.ownGeo = true;
       // 动画由上面的 animCtl 在展台循环里驱动（figIdle 调用）；没有 animCtl 的模型才走程序化呼吸。
       root.userData.skinRoot = g;

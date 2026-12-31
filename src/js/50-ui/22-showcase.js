@@ -113,6 +113,10 @@
     figSig = sig;
   }
 
+  // 套装 chips 是直接换材质、不重建模型；换完把签名对齐，
+  // 否则下一次 syncShowCar→syncShowFig 会因签名不一致把整个人物重新 parse 一遍（还可能闪回原贴图）。
+  function markFigLookSynced() { try { figSig = JSON.stringify(lookState); } catch (e) {} }
+
   // 人站在车头外侧、比车更靠近镜头，身子朝着镜头
   function placeShowFig() {
     if (showFigShadow) showFigShadow.position.set(showFigX, 0.02, showFigZ);
