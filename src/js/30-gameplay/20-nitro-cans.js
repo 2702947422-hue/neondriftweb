@@ -14,6 +14,7 @@
     count() { return carState.cans | 0; },
     tick(dt, c) {
       if (c.canFlash > 0) c.canFlash = Math.max(0, c.canFlash - dt);
+      if (c.canMute > 0) c.canMute = Math.max(0, c.canMute - dt);
     },
     animate() {},
     // 攒满一槽 → 入库一桶；已经有 2 桶就先憋在槽里不动（槽保持满，氮气键 照样能用）
@@ -22,14 +23,18 @@
       c.cans++;
       c.boost = 0;
       c.canFlash = 1.1;
-      Sfx.whoosh(0.85);
-      toast('氮气桶 +' + c.cans + ' · ' + (document.body.classList.contains('mob') ? '上滑释放' : '按 ' + KeyBinds.main('can') + ' 释放'));
+      // 刚放掉一桶后那一格立即回填：此时只补库存，不再弹提示/音效，免得像"放了个寂寞"
+      if (!(c.canMute > 0)) {
+        Sfx.whoosh(0.85);
+        toast('氮气桶 +' + c.cans + ' · ' + (document.body.classList.contains('mob') ? '上滑释放' : '按 ' + KeyBinds.main('can') + ' 释放'));
+      }
       return true;
     },
     // 放一桶：2 秒满推力（漂移喷最长 1.55 秒），再叠一记推背
     use(c) {
       if (c.cans <= 0) return false;
       c.cans--;
+      c.canMute = 0.4;         // 这 0.4 秒内满槽回填不弹提示（槽里那一格顶上来是正常结算）
       c.burstReady = 0; c.burstHold = 0; c.burstIdle = 0; c.burstWindow = 0;
       c.burstPower = 1;
       c.burstDur = 2.0;
