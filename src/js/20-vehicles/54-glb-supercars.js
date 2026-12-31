@@ -35,9 +35,9 @@
   }
   const superEnv = (mt, min) => { if ('envMapIntensity' in mt) mt.envMapIntensity = Math.max(mt.envMapIntensity || 1, min); };
 
-  // RB22：源包没有拉花贴图，红牛原厂是深蓝车身 + 红牛红分区。漆面按模型局部坐标分区上色
-  // （模型 Y-up、车头 +Z，车长 z≈-2.46~2.94）：鼻锥/前翼端板与尾部引擎盖/尾翼压红，中间保持深蓝。
-  // 只改漆面，碳纤空力件、玻璃、轮胎不受影响；车漆色不参与染色（fixedLivery），保证红蓝原厂配色。
+  // RB22：源包的红牛贴花贴图（redbull_decal_da 等 23 张）未随 FBX 上传，decal/number 层
+  // 只剩纯色壳，直接显示会是一整块发蓝的重复车壳。这里按原车参考图把红色贴花扫带用漆面
+  // shader 还原在 paint 层（模型 Y-up、车头 +Z）：前翼/鼻锥侧红、两侧箱斜向红扫带、尾翼红沿。
   function superRb22Livery(mt) {
     mt.userData.rb22Livery = true;
     mt.onBeforeCompile = (sh) => {
@@ -46,13 +46,23 @@
       sh.fragmentShader = 'varying vec3 vRbP;\n' + sh.fragmentShader.replace('#include <map_fragment>',
         '#include <map_fragment>\n' +
         '  {\n' +
-        '    float lz = vRbP.z;\n' +
-        // 车头：鼻锥 1.52~1.98 渐入；车尾：引擎盖/尾翼 -1.42~-1.92 渐入
-        '    float zf = smoothstep(1.52, 1.98, lz);\n' +
-        '    float zr = smoothstep(-1.42, -1.92, lz);\n' +
-        '    float red = clamp(zf + zr, 0.0, 1.0);\n' +
+        '    float px = abs(vRbP.x), py = vRbP.y, pz = vRbP.z;\n' +
+        // 前翼低位翼面：z>2.2、y<0.52（边缘收窄，避免糊上鼻锥顶面）
+        '    float fw = smoothstep(2.22, 2.34, pz) * (1.0 - smoothstep(0.46, 0.56, py));\n' +
+        // 鼻锥两侧红条：z 1.2~2.1、低位、离开中轴
+        '    float nose = smoothstep(1.18, 1.32, pz) * (1.0 - smoothstep(2.00, 2.14, pz))\n' +
+        '      * (1.0 - smoothstep(0.60, 0.68, py)) * smoothstep(0.12, 0.22, px);\n' +
+        // 两侧箱斜向红扫带：外侧 |x|>0.4，下沿到斜向上收的分界线（前高后低）
+        '    float side = smoothstep(0.42, 0.52, px);\n' +
+        '    float zw = smoothstep(-0.95, -0.78, pz) * (1.0 - smoothstep(0.82, 1.00, pz));\n' +
+        '    float lineY = 0.32 + 0.34 * smoothstep(-0.75, 0.82, pz);\n' +
+        '    float sweep = side * zw * smoothstep(0.22, 0.30, py)\n' +
+        '      * (1.0 - smoothstep(lineY - 0.03, lineY + 0.03, py));\n' +
+        // 尾翼端板/上沿红：z<-2.05、y>0.74
+        '    float rw = smoothstep(-2.02, -2.18, pz) * smoothstep(0.72, 0.82, py);\n' +
+        '    float red = clamp(max(max(fw, nose), max(sweep, rw)), 0.0, 1.0);\n' +
         '    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\n' +
-        '    vec3 rbRed = vec3(0.74, 0.045, 0.062) * (0.80 + 0.55 * lum);\n' +
+        '    vec3 rbRed = vec3(0.62, 0.028, 0.045) * (0.78 + 0.42 * lum);\n' +
         '    diffuseColor.rgb = mix(diffuseColor.rgb, rbRed, red);\n' +
         '  }');
     };
@@ -396,6 +406,8 @@
     loadBodyGLB(obj, (o, name, M) => {
       o.castShadow = false;
       const use = obj.dress(name, o.material, o);
+      // RB22 的 dress 会把自带轮件与缺贴图的贴花层标记隐藏；loadBodyGLB 用返回值覆盖 visible，这里放行 false
+      if (obj.card === 'rb22' && o.visible === false) return false;
       if (use) o.material = M[use];
       else if (!Array.isArray(o.material)) o.material.needsUpdate = true;
       return true;
