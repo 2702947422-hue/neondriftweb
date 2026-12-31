@@ -378,9 +378,9 @@
     cloudSync(key);
   }
 
-  /* ---------------- 选图页：按每张图的场地数据画演示图 ----------------
-     轨迹就是真实赛道点插出来的闭合曲线，配色 / 场景剪影取自该图主题，
-     一眼能看出这张图是城市夜路、赛道、跨江桥、森林环道还是雪原。 */
+  /* ---------------- 赛道图：按每张图的场地数据画 ----------------
+     走线就是真实赛道点插出来的闭合曲线，画法和比赛里的小地图一样：盐白线、橙色起点；
+     缩略图底下再垫一层该图主题的天色和剪影。 */
   let tpPending = '';
 
   function trackPath2D(key, count) {
@@ -403,6 +403,12 @@
   }
 
   function drawTrackPreview(cv, key) {
+    const W = cv.width, H = cv.height;
+    drawTrackBackdrop(cv, key);
+    drawRoute(cv.getContext('2d'), key, W * 0.1, H * 0.17, W * 0.8, H * 0.66, W / 73);
+  }
+
+  function drawTrackBackdrop(cv, key) {
     const def = TRACK_DEFS[key] || TRACK_DEFS.neon;
     const W = cv.width, H = cv.height;
     const ctx = cv.getContext('2d');
@@ -425,74 +431,30 @@
     dk.addColorStop(1, 'rgba(4,2,12,.58)');
     ctx.fillStyle = dk;
     ctx.fillRect(0, 0, W, H);
+  }
 
-    const pts = trackPath2D(key, 220);
-    // 细长形的图（跨江桥那种直道折返）转 90° 摆，别画成一根竖条
-    let rawMinX = 1e9, rawMaxX = -1e9, rawMinZ = 1e9, rawMaxZ = -1e9;
-    pts.forEach((p) => {
-      if (p.x < rawMinX) rawMinX = p.x; if (p.x > rawMaxX) rawMaxX = p.x;
-      if (p.z < rawMinZ) rawMinZ = p.z; if (p.z > rawMaxZ) rawMaxZ = p.z;
-    });
-    const portrait = (rawMaxZ - rawMinZ) > (rawMaxX - rawMinX) * 1.4;
-    const M = (p) => (portrait ? { x: p.z, z: p.x } : { x: p.x, z: p.z });
-    let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
-    pts.forEach((p) => {
-      const q = M(p);
-      if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
-      if (q.z < minZ) minZ = q.z; if (q.z > maxZ) maxZ = q.z;
-    });
-    const padX = 46, padTop = 34, padBot = 38;
-    const s = Math.min((W - padX * 2) / Math.max(1, maxX - minX), (H - padTop - padBot) / Math.max(1, maxZ - minZ));
-    const ox = (W - (maxX - minX) * s) / 2;
-    const oz = padTop + ((H - padTop - padBot) - (maxZ - minZ) * s) / 2;
-    const P = (p) => {
-      const q = M(p);
-      return { x: ox + (q.x - minX) * s, y: oz + (q.z - minZ) * s };
-    };
-    const path = () => {
-      ctx.beginPath();
-      pts.forEach((p, i) => {
-        const q = P(p);
-        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
-      });
-      ctx.closePath();
-    };
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    // 路面阴影
-    path(); ctx.lineWidth = 26; ctx.strokeStyle = 'rgba(0,0,0,.34)'; ctx.stroke();
-    // 两侧边线（取该图主题的冷/暖两色）
-    path(); ctx.lineWidth = 15; ctx.strokeStyle = hex(def.edgeL, 0x5df3ff); ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
-    path(); ctx.lineWidth = 15; ctx.strokeStyle = hex(def.edgeR, 0xff3fa4); ctx.globalAlpha = 0.18; ctx.stroke(); ctx.globalAlpha = 1;
-    // 沥青
-    path(); ctx.lineWidth = 12; ctx.strokeStyle = '#0a0d16'; ctx.stroke();
-    path(); ctx.lineWidth = 9.5; ctx.strokeStyle = '#171d2d'; ctx.stroke();
-    // 中线
-    ctx.setLineDash([7, 9]);
-    path(); ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(232,242,255,.45)'; ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 起跑线：在起点画一块格子旗
-    const s0 = P(pts[0]);
-    const s1 = P(pts[3]);
-    const ang = Math.atan2(s1.y - s0.y, s1.x - s0.x);
+  /* 在 (x, y, w, h) 这一块里居中画走线，lw 是线宽。细长的图（海上大桥那种直道折返）横过来摆 */
+  function drawRoute(ctx, key, x, y, w, h, lw) {
+    const raw = trackPath2D(key, 220);
+    const span = (f) => { const v = raw.map(f); return [Math.min(...v), Math.max(...v)]; };
+    let u = (p) => p.x, v = (p) => p.z, [u0, u1] = span(u), [v0, v1] = span(v);
+    if (v1 - v0 > (u1 - u0) * 1.4) { [u, v] = [v, u]; [u0, u1, v0, v1] = [v0, v1, u0, u1]; }
+    const s = Math.min(w / Math.max(1, u1 - u0), h / Math.max(1, v1 - v0));
+    const ox = x + (w - (u1 - u0) * s) / 2, oy = y + (h - (v1 - v0) * s) / 2;
+    const pts = raw.map((p) => ({ x: ox + (u(p) - u0) * s, y: oy + (v(p) - v0) * s }));
     ctx.save();
-    ctx.translate(s0.x, s0.y);
-    ctx.rotate(ang);
-    for (let r2 = 0; r2 < 2; r2++) {
-      for (let c2 = 0; c2 < 4; c2++) {
-        ctx.fillStyle = (r2 + c2) % 2 ? '#0b0e16' : '#f2f7ff';
-        ctx.fillRect(-4 + c2 * 3.6, -6 + r2 * 3.6, 3.6, 3.6);
-      }
-    }
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((q, i) => { if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+    ctx.closePath();
+    ctx.lineWidth = lw * 2.1; ctx.strokeStyle = 'rgba(18,12,26,.78)'; ctx.stroke();
+    ctx.lineWidth = lw; ctx.strokeStyle = '#f4ece2'; ctx.stroke();
+    // 起跑线：横在路上的一道橙杠
+    ctx.translate(pts[0].x, pts[0].y);
+    ctx.rotate(Math.atan2(pts[3].y - pts[0].y, pts[3].x - pts[0].x));
+    ctx.fillStyle = 'rgb(18,12,26)'; ctx.fillRect(-lw * 0.75, -lw * 1.75, lw * 1.5, lw * 3.5);
+    ctx.fillStyle = '#ff8a4c'; ctx.fillRect(-lw * 0.4, -lw * 1.45, lw * 0.8, lw * 2.9);
     ctx.restore();
-
-    // 内发光 + 暗角
-    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.62);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(2,1,8,.55)');
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, W, H);
   }
 
   // 每张图只画一次，之后各处的缩略图都从这份拷
@@ -514,62 +476,98 @@
 
   function paintTrackPick() {
     const wrap = $('tpick');
-    if (!wrap) return;
-    const keys = Object.keys(TRACK_DEFS);
     if (!wrap.children.length) {
-      keys.forEach((k) => {
-        const def = TRACK_DEFS[k] || {};
+      trackKeys().forEach((k) => {
         const b = document.createElement('button');
         b.className = 'tpc';
         b.type = 'button';
         b.dataset.track = k;
         const cv = document.createElement('canvas');
-        cv.width = 440; cv.height = 176;
-        cv.className = 'tpv';
+        cv.setAttribute('aria-hidden', 'true');
         b.appendChild(cv);
-        const info = document.createElement('div');
-        info.className = 'tpi';
-        info.innerHTML = '<b></b><i></i><em></em>';
-        b.appendChild(info);
-        const tag = document.createElement('span');
-        tag.className = 'tagm';
-        b.appendChild(tag);
+        b.insertAdjacentHTML('beforeend', '<span class="tpi"><b></b><i></i><em></em></span><span class="tagm"></span>');
         b.addEventListener('click', () => { tpSelect(k); });
         b.addEventListener('dblclick', () => { tpSelect(k); tpGo(); });
         wrap.appendChild(b);
-        drawTrackPreview(cv, k);
       });
+      paintTpCards();
     }
     Array.from(wrap.children).forEach((b) => {
-      const k = b.dataset.track;
-      const def = TRACK_DEFS[k] || {};
-      const par = parMs(k);
-      const best = bestTotalOf(k);
-      const fast = isTrackFast(k);
-      const done = isTrackDone(k);
-      b.querySelector('.tpi b').textContent = def.name || k;
-      b.querySelector('.tpi i').textContent = def.kicker ? def.kicker.split('·')[0].trim() : '';
-      b.querySelector('.tpi em').textContent = '目标 ' + fmtPar(par) + (best === Infinity ? '' : ' · 最好 ' + fmtPar(best));
+      const k = b.dataset.track, fast = isTrackFast(k), star = TRACK_STARS[k] || 3;
+      setText(b.querySelector('b'), TRACK_DEFS[k].name || k);
+      const st = b.querySelector('i');
+      setText(st, '★★★★★'.slice(0, star) + '☆☆☆☆☆'.slice(star));
+      st.setAttribute('aria-label', '难度 ' + star + ' / 5');
+      setText(b.querySelector('em'), fmtPar(parOf(k, LapsCfg.n)));
       const tag = b.querySelector('.tagm');
       tag.className = 'tagm' + (fast ? ' gold' : '');
-      tag.textContent = fast ? '达标 ✓' : (done ? '已通关' : (TRACK_PAR[k] && TRACK_PAR[k].diff) || '未通关');
+      setText(tag, fast ? '已达标' : isTrackDone(k) ? '已通关' : '');
     });
+  }
+
+  /* 九宫格的图：底图按卡片裁，走线按卡片的实际大小画，竖的横的都露全 */
+  const tpBackdrop = {};
+  let tpCardSize = '';
+  function paintTpCards() {
+    const cards = Array.from($('tpick').children);
+    if (!cards.length) return;
+    const box = cards[0].querySelector('canvas'), w = box.clientWidth, h = box.clientHeight;
+    if (w < 20 || h < 20 || tpCardSize === w + 'x' + h) return;
+    tpCardSize = w + 'x' + h;
+    const k = Math.min(2, window.devicePixelRatio || 1), pad = Math.min(w, h) * 0.13;
+    for (const b of cards) {
+      const key = b.dataset.track, cv = b.querySelector('canvas');
+      let art = tpBackdrop[key];
+      if (!art) {
+        art = tpBackdrop[key] = document.createElement('canvas');
+        art.width = 560; art.height = 320;
+        drawTrackBackdrop(art, key);
+      }
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      const ctx = cv.getContext('2d'), s = Math.max(w / art.width, h / art.height);
+      ctx.scale(k, k);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(art, (w - art.width * s) / 2, (h - art.height * s) / 2, art.width * s, art.height * s);
+      drawRoute(ctx, key, pad, pad, w - pad * 2, h - pad * 2, Math.max(2.4, Math.min(w, h) / 40));
+    }
   }
 
   function tpSelect(key) {
     if (!TRACK_DEFS[key]) return;
     tpPending = key;
-    Array.from(document.querySelectorAll('#tpick .tpc')).forEach((b) => {
-      b.classList.toggle('sel', b.dataset.track === key);
-    });
-    const def = TRACK_DEFS[key] || {};
-    const par = parMs(key);
-    if ($('tpGoSub')) $('tpGoSub').textContent = (def.name || '') + ' · ' + LapsCfg.n + ' 圈 · ' + (rankOnly(gameMode) ? '5 人' + MODE_NAME[gameMode] : '目标 ' + fmtPar(par));
-    if ($('tpSub')) {
-      const fast = isTrackFast(key), done = isTrackDone(key);
-      $('tpSub').textContent = (rankOnly(gameMode) ? (def.sub || '').replace(/^\d+ 圈计时赛 · /, '') : (def.sub || '')) + '　·　' + (rankOnly(gameMode) ? '只比名次，不计入榜单和达标' : fast ? '该图已达标' : (done ? '该图已通关 · 还没达标' : '该图还没通关'));
-    }
+    paintTpSide();
     Sfx.blip(560, 0.06, 0.05, 'sine', 0);
+  }
+
+  /* 左边：选中这张图的名字、说明、几个数和走线 */
+  function paintTpSide() {
+    const key = tpPending, def = TRACK_DEFS[key];
+    if (!def) return;
+    Array.from($('tpick').children).forEach((b) => {
+      b.classList.toggle('sel', b.dataset.track === key);
+      b.setAttribute('aria-pressed', b.dataset.track === key);
+    });
+    const best = bestTotalOf(key), fast = isTrackFast(key), diff = (TRACK_PAR[key] || {}).diff || '--';
+    setText($('tpTag'), (def.kicker || '').split('·')[0].trim());
+    setText($('tpName'), def.name || key);
+    setText($('tpSub'), (def.sub || '').replace(/^\d+ 圈计时赛 · /, '').split(' · ').join('，') + '。');
+    $('tpFacts').innerHTML = rankOnly(gameMode)
+      ? factHtml('对手', '4 位电脑车手') + factHtml('难度', diff)
+      : factHtml(LapsCfg.n + ' 圈目标', fmtPar(parOf(key, LapsCfg.n))) +
+        factHtml('你的最好', best === Infinity ? '--' : fmtPar(best * LapsCfg.n / 3), fast ? 'gold' : '') +
+        factHtml('难度', diff) +
+        factHtml('进度', fast ? '已达标' : isTrackDone(key) ? '已通关' : '未通关', fast ? 'gold' : '');
+    paintRoute();
+  }
+
+  function paintRoute() {
+    const cv = $('tpRoute'), w = cv.clientWidth, h = cv.clientHeight;
+    if (!tpPending || h < 60) return;
+    const k = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const ctx = cv.getContext('2d');
+    ctx.scale(k, k);
+    drawRoute(ctx, tpPending, 10, 10, w - 20, h - 20, 5);
   }
 
   /* 一屏正好 3 行：滚动停下后对齐到整行，不留半截图 */
@@ -613,7 +611,10 @@
       window.addEventListener(ev, () => { if ($('trackPick').classList.contains('on')) tpSettleSoon(); });
     }
     // 改窗口大小、切到道具赛多出说明时，行高会变，重新对齐
-    if (window.ResizeObserver) new ResizeObserver(() => tpToRow(tpRow, false)).observe(wrap);
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => { tpToRow(tpRow, false); paintTpCards(); }).observe(wrap);
+      new ResizeObserver(paintRoute).observe($('tpRoute'));
+    }
   }
 
   function openTrackPick() {
@@ -937,28 +938,23 @@
   // 圈数选择 UI：菜单「赛道」页；HUD 与赛道文案跟着改
   function bindLapsUI() {
     LapsCfg.load();
-    const b3 = $('laps3'), b5 = $('laps5'), hint = $('lapsHint');
-    const c3 = $('laps3c'), c5 = $('laps5c');
+    const b3 = $('laps3'), b5 = $('laps5');
     const paint = () => {
-      if (b3) b3.classList.toggle('on', LapsCfg.n === 3);
-      if (b5) b5.classList.toggle('on', LapsCfg.n === 5);
-      if (c3) c3.classList.toggle('on', LapsCfg.n === 3);
-      if (c5) c5.classList.toggle('on', LapsCfg.n === 5);
-      if (hint) hint.textContent = LapsCfg.n === 3
-        ? '3 圈短平快 · 一局约 2 分钟'
-        : '5 圈长距离 · 一局约 3~4 分钟';
+      for (const [b, n] of [[b3, 3], [b5, 5]]) {
+        b.classList.toggle('on', LapsCfg.n === n);
+        b.setAttribute('aria-pressed', LapsCfg.n === n);
+      }
       const lt = $('lapTotal'); if (lt) lt.textContent = '/ ' + LapsCfg.n;
-      for (const id of ['trackSub', 'startSub', 'tpGoSub']) {
+      for (const id of ['trackSub', 'startSub']) {
         const el = $(id);
         if (el) el.textContent = el.textContent.replace(/\d+ 圈/, LapsCfg.n + ' 圈');
       }
       if (race.state === 'menu') race.totalLaps = LapsCfg.n;
+      if ($('tpick').children.length) { paintTrackPick(); paintTpSide(); }     // 目标时间跟着圈数走
     };
     const set = (v) => { LapsCfg.n = v; LapsCfg.save(); paint(); };
-    if (b3) b3.addEventListener('click', (e) => { e.stopPropagation(); set(3); });
-    if (b5) b5.addEventListener('click', (e) => { e.stopPropagation(); set(5); });
-    if (c3) c3.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); set(3); });
-    if (c5) c5.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); set(5); });
+    b3.addEventListener('click', () => set(3));
+    b5.addEventListener('click', () => set(5));
     paint();
     window.__paintLaps = paint;
   }

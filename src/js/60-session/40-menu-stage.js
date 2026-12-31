@@ -334,7 +334,7 @@
     lamboSaved = lamboSaved || localStorage.getItem(LS_UNLOCK) === '1';
     refreshLamboCard();                       // 里面会重画赛道卡上的目标时间
     paintCarPrices();
-    if ($('tpick').children.length) paintTrackPick();
+    if ($('tpick').children.length) { paintTrackPick(); paintTpSide(); }
     paintPane(menuPane);
   });
   function gradeIdx(total, par) {

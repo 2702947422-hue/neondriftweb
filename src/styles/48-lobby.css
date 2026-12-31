@@ -78,10 +78,10 @@
   .roommap b{font-size:20px;}
   .roommap i{font-style:normal;font-size:13px;line-height:1.5;color:var(--dim);}
   #lobby .tracks{display:flex;margin-bottom:10px;}
-  .tracks .tk{appearance:none;flex:1;min-height:38px;padding:0 8px;border:1px solid var(--line);font:inherit;font-size:14px;white-space:nowrap;color:var(--dim);background:none;cursor:pointer;}
-  .tracks .tk+.tk{margin-left:-1px;}
-  .tracks .tk:hover{color:var(--salt);}
-  .tracks .tk.sel{border-color:var(--salt);color:var(--ink);background:var(--salt);font-weight:700;}
+  #lobby .tracks .tk{appearance:none;flex:1;min-height:38px;padding:0 8px;border:1px solid var(--line);font:inherit;font-size:14px;white-space:nowrap;color:var(--dim);background:none;cursor:pointer;}
+  #lobby .tracks .tk+.tk{margin-left:-1px;}
+  #lobby .tracks .tk:hover{color:var(--salt);}
+  #lobby .tracks .tk.sel{border-color:var(--salt);color:var(--ink);background:var(--salt);font-weight:700;}
   .roomtracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px 12px;padding:3px;}
   .rtk{appearance:none;padding:0;border:0;font:inherit;text-align:left;color:var(--dim);background:none;cursor:pointer;}
   .rtk canvas{display:block;width:100%;height:auto;border-radius:3px;opacity:.8;transition:opacity .15s;}
@@ -187,7 +187,7 @@
     .lbody{grid-template-columns:minmax(0,1fr) 264px;gap:0 24px;}
     .seats{grid-template-columns:repeat(2,minmax(0,1fr));}
     .roomset{grid-template-columns:minmax(0,2fr) minmax(0,3fr);}
-    .tracks .tk{padding:0 4px;font-size:13px;}
+    #lobby .tracks .tk{padding:0 4px;font-size:13px;}
     .slots li{grid-template-columns:112px minmax(0,1fr) auto;}
     /* 每行两个座位，名字独占一行，状态放到车名旁边 */
     .slots .who{grid-column:2 / 4;}

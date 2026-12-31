@@ -1,23 +1,141 @@
-  /* ================= 选图页的外观：和主菜单同一套（版式在 97-settings.css） ================= */
-  #trackPick .tpcard{border-radius:4px;background:rgba(var(--ink-rgb),.96);}
-  #trackPick .sub{margin:0;font-size:13px;color:var(--dim);}
-  #trackPick .modepick button{border:1px solid var(--line);border-radius:3px;background:none;box-shadow:none;color:var(--salt);}
-  #trackPick .modepick button:hover{border-color:var(--dim);}
-  #trackPick .modepick button.sel,#trackPick .modepick button.on,#trackPick .modepick button[aria-pressed="true"]{border-color:var(--salt);background:var(--salt);color:rgb(var(--ink-rgb));}
-  #trackPick .modepick button.sel *,#trackPick .modepick button.on *,#trackPick .modepick button[aria-pressed="true"] *{color:inherit;}
-  #trackPick .tpc{border:0;border-radius:3px !important;box-shadow:none;}
-  #trackPick .tpc:hover{transform:none;}
-  #trackPick .tpc canvas{opacity:.82;transition:opacity .15s;}
-  #trackPick .tpc:hover canvas,#trackPick .tpc.sel canvas{opacity:1;}
-  #trackPick .tpc.sel{box-shadow:none;outline:3px solid var(--ember);outline-offset:-3px;}
-  #trackPick .tpc .tpi{background:linear-gradient(transparent,rgba(var(--ink-rgb),.9) 62%);}
-  #trackPick .tpc .tpi b{letter-spacing:0;}
-  #trackPick .tpc .tpi em{font-family:var(--latin);font-size:13.5px;letter-spacing:0;color:var(--salt);}
-  #trackPick .tpc .tpi i{display:none;}
-  #trackPick .tpc .tagm{border:0;border-radius:2px;letter-spacing:0;font-size:12px;color:var(--salt);background:rgba(var(--ink-rgb),.78);}
-  #trackPick .tpc .tagm.gold{color:rgb(var(--ink-rgb));background:#ffd08a;}
-  #trackPick .tpLaps{border:1px solid var(--line);border-radius:3px;background:none;}
-  #trackPick .tpLaps>span{font-size:13px;letter-spacing:0;color:var(--dim);}
-  #trackPick .hlbtn{border:0;border-radius:2px;font-size:14px;}
-  #trackPick .tpfoot .btn.start .s1{font-weight:800;letter-spacing:0;}
-  #trackPick .tpfoot .btn.start .s2{font-size:12.5px;letter-spacing:0;color:rgba(var(--ink-rgb),.78);}
+  /* ================= 选图页 =================
+     铺满窗口：顶上三种模式，左边是选中的赛道和它的走线，右边一屏固定 3×3 九张图，多出来的往下滚 */
+  #trackPick{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;background:rgba(var(--ink-rgb),.8);}
+  /* 底下只留实景，主菜单自己的字先收起来 */
+  #menu:has(~ #trackPick.on) :is(.hbar,.panes,.launch,.hfoot){visibility:hidden;}
+  .tphead{flex:none;display:flex;align-items:flex-start;gap:28px;padding:calc(26px + var(--sat)) calc(var(--edge) + var(--sar)) 24px calc(var(--edge) + var(--sal));}
+  .tphead .lnk{margin-left:auto;white-space:nowrap;}
+  .tpbody{flex:1;min-height:0;display:grid;grid-template-columns:clamp(280px,26vw,400px) minmax(0,1fr);gap:0 clamp(28px,3.4vw,60px);
+    padding:0 calc(var(--edge) + var(--sar)) calc(26px + var(--sab)) calc(var(--edge) + var(--sal));}
+
+  /* 模式：和主菜单顶栏一样的文字标签，选中的底下一道橙线 */
+  .modepick{display:flex;gap:clamp(24px,3vw,48px);}
+  .modepick button{appearance:none;position:relative;display:grid;gap:5px;padding:0 0 13px;border:0;font:inherit;text-align:left;color:var(--dim);background:none;cursor:pointer;transition:color .15s;}
+  .modepick button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ember);transform:scaleX(0);transform-origin:0 50%;transition:transform .22s ease;}
+  .modepick button.sel::after{transform:none;}
+  .modepick button:hover,.modepick button.sel{color:var(--salt);}
+  .modepick button:focus-visible{outline:2px solid var(--ember);outline-offset:4px;}
+  .modepick b{font-size:23px;font-weight:800;line-height:1.2;white-space:nowrap;}
+  .modepick span{font-size:13px;line-height:1.4;color:var(--faint);}
+  .modepick .sel span{color:var(--dim);}
+
+  /* 选中的赛道 */
+  .tpside{min-height:0;display:flex;flex-direction:column;}
+  .tpside p{margin:0;}
+  .tptag{font-size:14.5px;color:var(--ember);}
+  .tpside h2{margin:4px 0 8px;font:800 clamp(34px,3.3vw,54px)/1.08 var(--latin);}
+  .tptxt{font-size:14.5px;line-height:1.65;text-wrap:pretty;color:var(--dim);}
+  .tpfacts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 24px;margin:18px 0 0;}
+  .tpfacts dt{font-size:12.5px;color:var(--faint);}
+  .tpfacts dd{margin:3px 0 0;font:600 21px/1.15 var(--latin);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tpfacts .gold dd{color:var(--gold);}
+  .tproute{display:block;flex:1 1 0;width:100%;min-height:0;margin:14px 0;}
+  .itemguide{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-bottom:20px;}
+  #trackPick.items .itemguide{display:grid;}
+  .itemguide span{display:grid;grid-template-columns:28px 1fr;column-gap:9px;align-items:center;}
+  .itemguide svg{grid-row:1/3;width:28px;height:28px;}
+  .itemguide b{font-size:13.5px;line-height:1.3;}
+  .itemguide i{font-style:normal;font-size:12px;line-height:1.35;color:var(--faint);}
+  .tpfoot{display:flex;gap:12px;}
+  .tpfoot .hlbtn{min-height:58px;padding:0 16px;font-size:15px;}
+  .tpfoot .hlbtn:first-child{border-radius:3px 0 0 3px;}
+  .tpfoot .hlbtn:last-child{border-radius:0 3px 3px 0;}
+  .tpfoot .btn{flex:1;padding:0 12px;}
+
+  /* 九张图：每行占三分之一高，图片占满文字以外的地方 */
+  .tpick{--g:18px;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc((100% - var(--g)*2)/3);gap:var(--g);align-content:start;
+    padding-right:20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}   /* 右边 20px 留给滑杆 */
+  .tpick::-webkit-scrollbar{width:0;height:0;}
+  .tpc{appearance:none;position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0;padding:0;border:0;font:inherit;text-align:left;color:var(--dim);background:none;cursor:pointer;transition:color .15s;}
+  .tpc canvas{display:block;flex:1 1 0;width:100%;min-height:0;object-fit:cover;border-radius:3px;filter:brightness(.78);transition:filter .15s;}
+  .tpc:hover,.tpc.sel{color:var(--salt);}
+  .tpc:is(:hover,.sel) canvas{filter:none;}
+  .tpc.sel canvas{outline:3px solid var(--ember);outline-offset:-3px;}
+  .tpc:focus-visible{outline:none;}
+  .tpc:focus-visible canvas{outline:3px solid var(--salt);outline-offset:-3px;}
+  .tpi{flex:none;display:flex;align-items:baseline;gap:9px;white-space:nowrap;}
+  .tpi b{font-size:15px;font-weight:600;line-height:1.25;}
+  .tpi i{font-style:normal;font-size:10.5px;letter-spacing:1px;color:var(--faint);}
+  .tpi em{margin-left:auto;font:600 14px/1 var(--latin);font-variant-numeric:tabular-nums;color:var(--faint);}
+  .tagm{position:absolute;left:0;top:0;padding:4px 8px;border-radius:3px 0 2px 0;font-size:12px;line-height:1.2;color:var(--salt);background:rgba(var(--ink-rgb),.78);}
+  .tagm:empty{display:none;}
+  .tagm.gold{color:var(--ink);background:var(--gold);font-weight:700;}
+  .tpc.sel .tagm{left:3px;top:3px;border-radius:0 0 2px 0;}
+  /* 目标时间、达标标记是普通模式的东西 */
+  #trackPick.ranked :is(.tagm,.tpi em){display:none;}
+
+  /* 窗口不高：先收紧间距，再把道具说明减到只剩名字（指针停上去还能看到），把高度还给走线 */
+  @media (max-height:860px){
+    .tphead{padding-top:calc(20px + var(--sat));padding-bottom:18px;}
+    .tpick{--g:14px;}
+  }
+  @media (max-height:740px),(max-width:1000px) and (orientation:portrait){
+    #trackPick.items .itemguide{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;}
+    .itemguide span{grid-template-columns:1fr;justify-items:center;gap:4px;}
+    .itemguide svg{grid-row:auto;}
+    .itemguide b{font-size:12.5px;font-weight:400;color:var(--dim);}
+    .itemguide i{display:none;}
+  }
+  @media (max-width:1000px),(max-height:620px){
+    .modepick span,.tpi i{display:none;}
+    .modepick b{font-size:19px;}
+    .tphead{align-items:center;}
+  }
+  @media (max-height:620px){
+    .tptxt{display:none;}
+    .tpfacts{margin-top:8px;}
+  }
+
+  /* 手机、平板竖屏：赛道名和数字在上，图在中间，圈数和出发压在底下 */
+  @media (max-width:1000px) and (orientation:portrait){
+    .tphead{gap:14px;padding:calc(12px + var(--sat)) 18px 12px;}
+    .modepick{gap:20px;}
+    .modepick b{font-size:17px;}
+    .modepick button{min-height:44px;align-content:center;padding:0;}
+    .tpbody{display:flex;flex-direction:column;padding:0 18px calc(14px + var(--sab));}
+    .tpside{display:contents;}
+    .tpinfo{flex:none;margin-bottom:14px;}
+    .tpside h2{margin:0;font-size:30px;}
+    .tptxt{display:none;}
+    .tpfacts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin-top:10px;}
+    .tpfacts dd{font-size:17px;}
+    .tproute{display:none;}
+    #trackPick.items .itemguide{flex:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:14px;}
+    .itemguide svg{width:24px;height:24px;}
+    .itemguide b{font-size:11.5px;white-space:nowrap;}
+    .tpick{--g:12px;flex:1;margin-right:-6px;padding-right:14px;column-gap:8px;}
+    .tpc{gap:5px;}
+    .tpi b{font-size:14px;}
+    .tpi em{display:none;}
+    .tagm{padding:3px 6px;font-size:11.5px;}
+    .tpfoot{order:3;flex:none;margin-top:14px;}
+    .tpfoot .hlbtn,.tpfoot .btn{min-height:54px;}
+  }
+
+  /* 手机横屏 */
+  @media (max-height:480px) and (orientation:landscape){
+    .tphead{padding-top:calc(4px + var(--sat));padding-bottom:6px;}
+    .modepick{gap:24px;}
+    .modepick b{font-size:16px;}
+    .modepick button{min-height:40px;align-content:center;padding:0;}
+    .tpbody{grid-template-columns:clamp(196px,27vw,250px) minmax(0,1fr);gap:0 20px;padding-bottom:calc(10px + var(--sab));}
+    .tptag{font-size:12.5px;}
+    .tpside h2{margin:1px 0 0;font-size:25px;}
+    .tpfacts{gap:5px 14px;margin-top:6px;}
+    .tpfacts dt{font-size:11.5px;}
+    .tpfacts dd{margin-top:1px;font-size:16px;}
+    .tproute{margin:6px 0;}
+    #trackPick.items .itemguide{gap:5px 6px;margin-bottom:10px;}
+    .itemguide span{gap:1px;}
+    .itemguide svg{width:22px;height:22px;}
+    .itemguide b{font-size:11.5px;}
+    .tpick{--g:8px;padding-right:14px;}
+    .tpc{gap:3px;}
+    .tpi b{font-size:13px;}
+    .tpi em{font-size:12px;}
+    .tagm{padding:2px 6px;font-size:11px;}
+    .tpfoot{gap:8px;}
+    .tpfoot .hlbtn,.tpfoot .btn{min-height:44px;}
+    .tpfoot .hlbtn{padding:0 10px;font-size:13.5px;}
+    .tpfoot .btn{font-size:16px;}
+  }

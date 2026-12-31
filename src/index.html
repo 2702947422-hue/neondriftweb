@@ -652,29 +652,33 @@
 </div>
 
 <div class="screen" id="trackPick">
-  <div class="card tpcard">
-    <h1>选择赛道</h1>
+  <header class="tphead">
     <div class="modepick" id="modePick" role="group" aria-label="比赛模式">
-      <button type="button" data-mode="normal"><b>普通模式</b><span>计时跑圈 · 冲目标时间、上榜、解锁限定车</span></button>
-      <button type="button" data-mode="speed"><b>竞速赛</b><span>拼氮气和尾流 · 和 4 位电脑车手抢名次</span></button>
-      <button type="button" data-mode="item"><b>道具赛</b><span>吃箱子放道具 · 和 4 位电脑车手抢名次</span></button>
+      <button type="button" data-mode="normal"><b>普通模式</b><span>跑进目标时间，上榜、解锁限定车</span></button>
+      <button type="button" data-mode="speed"><b>竞速赛</b><span>拼氮气和尾流，和 4 位电脑车手抢名次</span></button>
+      <button type="button" data-mode="item"><b>道具赛</b><span>吃箱子放道具，和 4 位电脑车手抢名次</span></button>
     </div>
-    <div class="itemguide" id="itemGuide"></div>
-    <p class="sub" id="tpSub">按场地生成的赛道演示图 · 点一张图看详情，确认后倒数发车</p>
+    <button class="lnk" id="tpBack">返回主菜单</button>
+  </header>
+
+  <div class="tpbody">
+    <section class="tpside" aria-label="选中的赛道">
+      <div class="tpinfo">
+        <p class="tptag" id="tpTag"></p>
+        <h2 id="tpName"></h2>
+        <p class="tptxt" id="tpSub"></p>
+        <dl class="tpfacts" id="tpFacts"></dl>
+      </div>
+      <canvas class="tproute" id="tpRoute" aria-hidden="true"></canvas>
+      <div class="itemguide" id="itemGuide"></div>
+      <div class="tpfoot">
+        <div class="seg" role="group" aria-label="圈数">
+          <button type="button" class="hlbtn" id="laps3">3 圈</button><button type="button" class="hlbtn" id="laps5">5 圈</button>
+        </div>
+        <button class="btn big" id="tpGo">进入赛道</button>
+      </div>
+    </section>
     <div class="tpick" id="tpick"></div>
-    <div class="tpLaps">
-      <span>圈数</span>
-      <div class="hlbtn" id="laps3">3 圈</div>
-      <div class="hlbtn" id="laps5">5 圈</div>
-      <em id="lapsHint">3 圈短平快 · 5 圈更吃节奏</em>
-    </div>
-    <div class="tpfoot">
-      <button class="btn ghost" id="tpBack">返回菜单</button>
-      <button class="btn start" id="tpGo">
-        <span class="s1">进入赛道</span>
-        <span class="s2" id="tpGoSub">霓虹湾 · 3 圈计时赛</span>
-      </button>
-    </div>
   </div>
 </div>
 
