@@ -511,6 +511,19 @@
     return cv;
   }
 
+  // 选图列表里拖页滚动时，松手那一下的 click 不能被当成"点了这张图直接发车"
+  let tpDownAt = null, tpSwipedFar = 0;
+  function tpMarkDown(ev) { tpDownAt = { x: ev.clientX, y: ev.clientY }; tpSwipedFar = 0; }
+  function tpMarkMove(ev) {
+    if (!tpDownAt) return;
+    tpSwipedFar = Math.max(tpSwipedFar, Math.hypot(ev.clientX - tpDownAt.x, ev.clientY - tpDownAt.y));
+  }
+  function tpTakeSwipe() {
+    const far = tpSwipedFar > 14;
+    tpDownAt = null; tpSwipedFar = 0;
+    return far;
+  }
+
   function paintTrackPick() {
     const wrap = $('tpick');
     if (!wrap) return;
@@ -533,8 +546,8 @@
         const tag = document.createElement('span');
         tag.className = 'tagm';
         b.appendChild(tag);
-        b.addEventListener('click', () => { tpSelect(k); });
-        b.addEventListener('dblclick', () => { tpSelect(k); tpGo(); });
+        // 点一张图就选中并发车：不再要求先点"进入赛道"，模式与圈数在列表上方先选好
+        b.addEventListener('click', () => { if (tpTakeSwipe()) return; tpSelect(k); tpGo(); });
         wrap.appendChild(b);
         drawTrackPreview(cv, k);
       });
@@ -606,6 +619,8 @@
   function bindTrackScroll() {
     const wrap = $('tpick');
     wrap.addEventListener('scroll', tpSettleSoon, { passive: true });
+    wrap.addEventListener('pointerdown', tpMarkDown, { passive: true });
+    wrap.addEventListener('pointermove', tpMarkMove, { passive: true });
     wrap.addEventListener('touchstart', () => { tpTouching = true; }, { passive: true });
     for (const ev of ['touchend', 'touchcancel']) wrap.addEventListener(ev, () => { tpTouching = false; tpSettleSoon(); });
     for (const ev of ['pointerup', 'pointercancel']) {

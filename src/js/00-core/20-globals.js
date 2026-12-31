@@ -63,7 +63,9 @@
   // NEON GT（sports）、F8（f）、Model 3（t）2026-12-28 下架；
   // Aventador（l）、F12 Berlinetta（f12）、Cybertruck（cybertruck）2026-12-29 下架。
   // 阿尔法EVO（evo，连带旧 ID evor）2026-12-31 下架：车模与参数资料保留，车库不再出售。
-  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'g', evo: 'g', l: 'g', f12: 'g', cybertruck: 'g' };
+  // 已下架车型：车库不再出售，旧存档/云战绩里的 id 归一到 G63，车模与参数资料保留
+  // evo(阿尔法EVO，连带旧 ID evor) 2026-12-31 下架；f80(法拉利F80) 2026-12-31 用户要求删除
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'g', evo: 'g', f80: 'g', l: 'g', f12: 'g', cybertruck: 'g' };
   function normalizeRetiredCar(m) {
     return RETIRED_CAR_MAP[m] || m;
   }
