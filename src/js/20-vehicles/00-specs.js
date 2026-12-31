@@ -165,6 +165,17 @@
       smokeX: 0.95, smokeBack: 1.50,
       camBack: -0.22, camHeight: -0.12, lookY: 0.82, menuRad: 11.9
     },
+    // 牛魔王 Supra（2026-12-31 新增）：78MB FBX 离线转 GLB（米制、Y-up、车头 +Z），
+    // 车壳 2.06×1.40×4.53，轴距约 2.64。轮圈顶点聚类：前 z=+1.425 / 后 z=-1.218、x≈±.83、r≈.35；
+    // 轮子散在 rims/19/20 合并网格里，离线按轮心删面后交给统一程序轮。
+    supra: {
+      wheelR: 0.350, wheelRF: 0.350, tireW: 0.305, tireWF: 0.305, rimR: 0.238,
+      track: 0.830, axleF: 1.281, axleR: -1.362,
+      contactW: 4.0, contactL: 5.3, glowW: 5.2, glowL: 6.0, poolZ: 8.8,
+      flameX: 0.34, flameY: 0.34, flameZ: -2.20,
+      smokeX: 0.90, smokeBack: 1.42,
+      camBack: -0.20, camHeight: -0.10, lookY: 0.80, menuRad: 11.4
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -259,6 +270,8 @@
     koenigsegg: { acc: 1.26, top: 1.25, grip: 1.21, yaw: 1.10, stab: 1.41 },
     // 野马 GT500：5.2 机械增压 V8 后驱肌肉车，直线加速猛、车身重、弯中抓地一般
     mustang: { acc: 1.22, top: 1.16, grip: 1.13, yaw: 1.05, stab: 1.36 },
+    // 牛魔王 Supra：3.0T 直六后驱 JDM，油门跟脚、车头响应快，车尾活跃适合漂移
+    supra: { acc: 1.20, top: 1.17, grip: 1.15, yaw: 1.08, stab: 1.37 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

@@ -432,6 +432,37 @@
         superEnv(mt, 1.20);
         return 'trim';
       }
+    }),
+    supra: superCar('supra', mediaURL('supra.glb'), {
+      // 牛魔王 / Supra（2026-12-31 新增）：用户给的 78MB FBX（Assimp 转出，米制、Y-up、车头 +Z），
+      // 源包贴图是 textures/gltf_embedded_*.jpg 外部引用但未随包上传，只能按材质名分槽位程序化上色。
+      // 网格按图集合并（01/03/04/05/08 外饰、09/10/11 内饰、06/windows_int 玻璃、rims/19/20 轮与底盘），
+      // 轮子散在三个节点里，离线按轮心圆柱删掉 15.9 万面，交程序轮；保留件 45.5 万面 / 9.7MB。
+      // 轮位由轮圈顶点聚类实测：前 z=+1.425 / 后 z=-1.218（烘焙居中后 1.281 / -1.362）、x≈±.83、r≈.35。
+      fit: [0.83, 0.83, 1.281, -1.362], seat: { center: 'x', y: 0.026 },
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xffffff, 0.30, 0.25, 0.05, 1.60),
+        trim: superPhys(0x0a0b0e, 0.36, 0.34, 0.10, 1.20),
+        inner: superPhys(0x0e1015, 0.22, 0.66, 0.12, 0.72),
+        glass: superGlassDark(),
+        screen: superLamp(0x06121c, 0x4fb8ff, 0.85, 0.10, 0.20),
+        chrome: superPhys(0x9aa3ad, 1.0, 0.22, 0, 1.55, { clearcoat: 0 }),
+        tail: superLamp(0x2a0308, 0xff2a3c, 1.45, 0.20, 0.26),
+        head: superLamp(0xeaf8ff, 0xc8ecff, 1.0, 0.12, 0.20)
+      }),
+      shine: {
+        paint: [0.29, 0.16, 0.055, 0.040, 1.18, 0.78],
+        trim: [0.36, 0.13, 0.100, 0.045, 1.20, 0],
+        glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        chrome: [0.22, 0.08, 0.040, 0.020, 1.55, 0.25]
+      },
+      dress: (name, mt) => {
+        const M = SUPER_CARS.supra.M;
+        if (M[name]) return name;
+        superEnv(mt, 1.15);
+        return 'trim';
+      }
     })
   };
 

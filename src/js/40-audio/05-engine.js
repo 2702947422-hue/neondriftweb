@@ -41,6 +41,8 @@
     koenigsegg: { fire: 'v8cross', split: 0.44, idle: 1500, red: 8200, gears: 7, body: [150, 9], bite: [760, 10], open: [780, 3600], drive: 3.1, rasp: 0.48, turbo: [3100, 0.022], whine: [1500, 0.030], pop: [6, 1050], vol: 0.56 },
     // 野马 GT500：5.2 机械增压 V8，低频厚、增压器啸叫明显、放炮粗
     mustang: { fire: 'v8cross', split: 0.36, idle: 800, red: 7500, gears: 7, body: [120, 10], bite: [640, 9], open: [720, 3300], drive: 3.2, rasp: 0.44, whine: [2400, 0.042], pop: [7, 1000], vol: 0.62 },
+    // 牛魔王 Supra：3.0T 直六，点火间隔均匀、涡轮哨音明显，高转顺滑
+    supra: { fire: 'v6', split: 0.30, idle: 850, red: 7200, gears: 8, body: [230, 7], bite: [700, 8], open: [760, 3500], drive: 2.4, rasp: 0.24, turbo: [3000, 0.020], pop: [3, 1600], vol: 0.58 },
     tesla: { ev: true, tones: [[1, 0.50], [2.02, 0.20], [2.98, 0.07]], low: 95, high: 980, hum: 0.34, inv: 0.010, vol: 0.96 },
     cybertruck: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 70, high: 490, hum: 0.40, inv: 0.006, vol: 1.02 },
     t: { ev: true, tones: [[1, 0.55], [1.51, 0.22], [3.02, 0.08]], low: 80, high: 640, hum: 0.38, inv: 0.007, vol: 1.02 },
