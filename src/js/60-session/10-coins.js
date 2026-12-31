@@ -352,9 +352,10 @@
     if (!wrap) return;
     Array.from(wrap.children).forEach((n) => {
       n.classList.toggle('sel', n.dataset.track === carState.track);
+      // 左上「赛道」页里点一张图 = 选中并直接进比赛，不用再走「开始比赛 → 选图 → 进入赛道」
       n.addEventListener('click', () => {
-        if (carState.track === n.dataset.track) return;
-        setTrack(n.dataset.track);
+        if (carState.track !== n.dataset.track) setTrack(n.dataset.track);
+        startRaceFlow();
       });
     });
     paintTrackStars();
@@ -474,19 +475,6 @@
     return cv;
   }
 
-  // 选图列表里拖页滚动时，松手那一下的 click 不能被当成"点了这张图直接发车"
-  let tpDownAt = null, tpSwipedFar = 0;
-  function tpMarkDown(ev) { tpDownAt = { x: ev.clientX, y: ev.clientY }; tpSwipedFar = 0; }
-  function tpMarkMove(ev) {
-    if (!tpDownAt) return;
-    tpSwipedFar = Math.max(tpSwipedFar, Math.hypot(ev.clientX - tpDownAt.x, ev.clientY - tpDownAt.y));
-  }
-  function tpTakeSwipe() {
-    const far = tpSwipedFar > 14;
-    tpDownAt = null; tpSwipedFar = 0;
-    return far;
-  }
-
   function paintTrackPick() {
     const wrap = $('tpick');
     if (!wrap.children.length) {
@@ -499,8 +487,8 @@
         cv.setAttribute('aria-hidden', 'true');
         b.appendChild(cv);
         b.insertAdjacentHTML('beforeend', '<span class="tpi"><b></b><i></i><em></em></span><span class="tagm"></span>');
-        // 点一张图就选中并发车：不再要求先点"进入赛道"，模式与圈数在侧栏先选好
-        b.addEventListener('click', () => { if (tpTakeSwipe()) return; tpSelect(k); tpGo(); });
+        b.addEventListener('click', () => { tpSelect(k); });
+        b.addEventListener('dblclick', () => { tpSelect(k); tpGo(); });
         wrap.appendChild(b);
       });
       paintTpCards();
@@ -618,8 +606,6 @@
   function bindTrackScroll() {
     const wrap = $('tpick');
     wrap.addEventListener('scroll', tpSettleSoon, { passive: true });
-    wrap.addEventListener('pointerdown', tpMarkDown, { passive: true });
-    wrap.addEventListener('pointermove', tpMarkMove, { passive: true });
     wrap.addEventListener('touchstart', () => { tpTouching = true; }, { passive: true });
     for (const ev of ['touchend', 'touchcancel']) wrap.addEventListener(ev, () => { tpTouching = false; tpSettleSoon(); });
     for (const ev of ['pointerup', 'pointercancel']) {
