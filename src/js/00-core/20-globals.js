@@ -61,8 +61,9 @@
   };
   // 已下架车型：旧存档、云端战绩或对战同步里仍可能带着旧 ID，统一换成在售的车。
   // NEON GT（sports）、F8（f）、Model 3（t）2026-12-28 下架；
-  // Aventador（l）、F12 Berlinetta（f12）、Cybertruck（cybertruck）2026-12-29 下架。车名/参数/模型资料保留给历史战绩与 AI 对手。
-  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'evo', l: 'g', f12: 'g', cybertruck: 'g' };
+  // Aventador（l）、F12 Berlinetta（f12）、Cybertruck（cybertruck）2026-12-29 下架。
+  // 阿尔法EVO（evo，连带旧 ID evor）2026-12-31 下架：车模与参数资料保留，车库不再出售。
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'g', evo: 'g', l: 'g', f12: 'g', cybertruck: 'g' };
   function normalizeRetiredCar(m) {
     return RETIRED_CAR_MAP[m] || m;
   }
