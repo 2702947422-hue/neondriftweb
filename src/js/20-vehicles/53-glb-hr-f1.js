@@ -94,6 +94,7 @@
       gltf.scene.traverse((o) => {
         if (o.isMesh && o.material) o.visible = dress(o, String(o.material.name || '').toLowerCase(), shared);
       });
+      prepLamps(obj.card, gltf.scene, shared);
       obj.ready = gltf.scene; obj.loading = false;
       try { scheduleThumbs(); } catch (e) {}
       if (carState.model !== obj.card) return;

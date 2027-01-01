@@ -61,8 +61,7 @@
     smoke = {
       points, geo, pos, alpha, size, MAX, idx: 0,
       life: new Float32Array(MAX), maxLife: new Float32Array(MAX),
-      vel: new Float32Array(MAX * 3), baseSize: new Float32Array(MAX),
-      soft: new Uint8Array(MAX)
+      vel: new Float32Array(MAX * 3), baseSize: new Float32Array(MAX)
     };
 
     // --- 胎痕 ---
@@ -167,29 +166,18 @@
     };
   }
 
-  function emitSmoke(x, y, z, power, soft) {
+  function emitSmoke(x, y, z) {
     if (!smoke) return;
     const i = smoke.idx;
     smoke.idx = (smoke.idx + 1) % smoke.MAX;
     smoke.pos[i * 3] = x;
     smoke.pos[i * 3 + 1] = y;
     smoke.pos[i * 3 + 2] = z;
-    smoke.soft[i] = soft ? 1 : 0;
-    if (soft) {
-      // 尾气：几乎不散、慢慢往上飘、颗粒很小
-      const p = power ? power : 1;
-      smoke.vel[i * 3] = (Math.random() - 0.5) * 0.3;
-      smoke.vel[i * 3 + 1] = 0.1 + Math.random() * 0.22 * p;
-      smoke.vel[i * 3 + 2] = (Math.random() - 0.5) * 0.3;
-      smoke.life[i] = smoke.maxLife[i] = 0.42 + Math.random() * 0.32;
-      smoke.baseSize[i] = 0.14 + Math.random() * 0.12;
-    } else {
-      smoke.vel[i * 3] = (Math.random() - 0.5) * 1.9;
-      smoke.vel[i * 3 + 1] = 0.7 + Math.random() * 1.1;
-      smoke.vel[i * 3 + 2] = (Math.random() - 0.5) * 2.4;
-      smoke.life[i] = smoke.maxLife[i] = 0.75 + Math.random() * 0.6;
-      smoke.baseSize[i] = 0.5 + Math.random() * 0.55;
-    }
+    smoke.vel[i * 3] = (Math.random() - 0.5) * 1.9;
+    smoke.vel[i * 3 + 1] = 0.7 + Math.random() * 1.1;
+    smoke.vel[i * 3 + 2] = (Math.random() - 0.5) * 2.4;
+    smoke.life[i] = smoke.maxLife[i] = 0.75 + Math.random() * 0.6;
+    smoke.baseSize[i] = 0.5 + Math.random() * 0.55;
     smoke.alpha[i] = 0;
     smoke.geo.attributes.position.needsUpdate = true;
   }
@@ -205,15 +193,8 @@
       pos[i * 3 + 1] += vel[i * 3 + 1] * dt;
       pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
       vel[i * 3] *= 0.96; vel[i * 3 + 1] *= 0.97; vel[i * 3 + 2] *= 0.96;
-      const sf = smoke.soft[i];
-      if (sf === 2) {
-        // 排气管尾气：从管口冒出来就看得见，随后慢慢变淡、变大
-        alpha[i] = Math.max(0, Math.min(1, t * 10) * (1 - t) * 0.6);
-        size[i] = baseSize[i] * (0.55 + t * 1.5);
-      } else {
-        alpha[i] = Math.max(0, (1 - t) * (sf ? 0.085 : 0.32));
-        size[i] = baseSize[i] * (sf ? (0.5 + t * 1.4) : (0.7 + t * 2.0));
-      }
+      alpha[i] = Math.max(0, (1 - t) * 0.32);
+      size[i] = baseSize[i] * (0.7 + t * 2.0);
     }
     smoke.geo.attributes.position.needsUpdate = true;
     smoke.geo.attributes.aAlpha.needsUpdate = true;

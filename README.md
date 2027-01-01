@@ -36,6 +36,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 
 1. 模型放进 `public/`，在 `20-vehicles/54-glb-supercars.js` 的 `SUPER_CARS` 加一项：`fit` 是四个轮位，`dress` 按材质名分配漆面、玻璃和车灯。
 2. `20-vehicles/00-specs.js` 补车型参数、性能和出厂色，`src/index.html` 的 `#models` 加一张卡，然后重画预制图（见下文）。
+3. 量出灯片和排气管口的位置：车灯写进 `20-vehicles/35-lamps.js` 的 `CAR_LAMPS`，管口写进 `30-gameplay/21-exhaust.js` 的 `EXHAUSTS`（电车不写）。漏了不会报错，但这台车不亮灯、不冒尾气。
 
 下架一台车就写进 `RETIRED_CAR_MAP`，旧存档和旧客户端里的它会自动换成指定的车。
 

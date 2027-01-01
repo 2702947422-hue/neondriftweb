@@ -78,8 +78,8 @@
   /* ---------------- 前大灯开关 ---------------- */
   const LS_HEAD = 'neondrift.headlights.v1';
   const HEAD_TINTS = [0xfff6e0, 0xf4ecd6, 0xfff4d8, 0xfff4dc, 0xfff4d6, 0xffd8a0, 0xf2f8ff];
-  // 前灯光柱 / 灯罩光晕 / 地面光斑的暖白色，开关要一起跟着灭
-  const HEAD_GLOWS = [0xfff0cf, 0xfff2d4, 0xfff2d0, 0xfff0d2, 0xffe6b8];
+  // 前灯光柱 / 灯罩光晕的暖白色，开关要一起跟着灭
+  const HEAD_GLOWS = [0xfff0cf, 0xfff2d4, 0xfff2d0, 0xfff0d2];
   const headParts = { mats: [], sprites: [] };
   let headOn = (localStorage.getItem(LS_HEAD) || 'on') !== 'off';
 
@@ -131,7 +131,7 @@
       // 不切 visible：灯光数量一变，three 会把场上所有材质重编译一遍，按一下 L 就顿一下。
       // 改成常驻只调强度，亮度和原来一致，但没有重编译。
       carHeadLight.visible = true;
-      carHeadLight.intensity = headOn ? 11 : 0;
+      carHeadLight.intensity = headOn ? 90 : 0;
     }
     const on = $('hlOn'), off = $('hlOff');
     if (on) on.classList.toggle('on', headOn);

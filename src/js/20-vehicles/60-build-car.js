@@ -405,19 +405,6 @@
     tailPool.userData.groundDecal = true;
     g.add(tailPool);
 
-    // 前照灯光斑
-    const pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.4, 10.5),
-      new THREE.MeshBasicMaterial({
-        map: glowTex || makeGlowTexture(), color: 0xffe6b8, transparent: true, opacity: 0.10,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      })
-    );
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.06, spec.poolZ);
-    pool.userData.groundDecal = true;
-    g.add(pool);
-
     // ---- 轮子 ----
     const evoCar = (carState.model === 'evo' || carState.model === 'hr');
     const tireMat = new THREE.MeshStandardMaterial({ color: evoCar ? 0x111216 : 0x26272f, roughness: 0.9, metalness: 0.06, envMapIntensity: evoCar ? 0.45 : 0.7 });
@@ -829,6 +816,7 @@
     // F8 尾翼：必须挂在车身姿态组上（车模根上的件不进入渲染链），随侧倾俯仰一起动
     if (carState.model === 'f') buildF8Wing(shell);
     addLicensePlates(g);
+    addLampGlow(g);
     // 高模车身由各自的加载逻辑管理（几何还是多副本共享的），只合并程序化的部分。
     // 缩略图要按单个零件算取景框、按零件隐藏光束，画图期间保持零件独立
     if (thumbBusy) { /* 不合并 */ }
@@ -837,6 +825,7 @@
     carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
     carGroup.rotation.y = carState.yaw;
     collectHeadParts();
+    collectLamps();
     applyHeadlights();
   }
 

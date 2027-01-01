@@ -157,6 +157,8 @@
     carState.pos.z = s.p.z + s.left.z * 3.4;
     carState.pos.y = s.p.y || 0;      // 进图必须落在本图路面上，别把上一张图的高度带进来
     carState.yaw = Math.atan2(s.t.x, s.t.z);
+    carState.rx0 = carState.rz0 = carState.ry0 = carState.rh0 = null;   // 插值起点也要清：倒计时里物理不走，留着就会拿上一局的位置去摆车
+    clearExhaust();
     carState.vel.x = 0; carState.vel.z = 0;
     carState.vLong = 0; carState.vLat = 0;
     carState.steer = 0; carState.boost = 40; carState.boostLock = false;

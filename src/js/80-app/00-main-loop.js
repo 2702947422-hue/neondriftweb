@@ -76,6 +76,7 @@
     ItemRace.frame(dt);
     SpeedRace.frame();
     updateGhosts(dt);
+    updateExhaust(dt);
     liveTick();
     tickVBoard();
     onlineGate();
@@ -108,11 +109,11 @@
       carShadowLight.target.position.set(carState.pos.x, roadY + 0.25, carState.pos.z);
       carShadowLight.target.updateMatrixWorld();
     }
-    // 前大灯照射跟着车头走（开关关掉时 intensity 为 0）
+    // 前大灯照射跟着车头走（开关关掉时 intensity 为 0）。光源架得比真车灯高：贴着地面平射，路面几乎接不到光
     if (carHeadLight) {
       const fwd = forwardOf(carState.yaw);
-      carHeadLight.position.set(carState.pos.x + fwd.x * 2.1, roadY + 0.72, carState.pos.z + fwd.z * 2.1);
-      carHeadLight.target.position.set(carState.pos.x + fwd.x * 19, roadY + 0.12, carState.pos.z + fwd.z * 19);
+      carHeadLight.position.set(carState.pos.x + fwd.x * 1.6, roadY + 3.0, carState.pos.z + fwd.z * 1.6);
+      carHeadLight.target.position.set(carState.pos.x + fwd.x * 24, roadY + 0.12, carState.pos.z + fwd.z * 24);
       carHeadLight.target.updateMatrixWorld();
     }
     if (window.__skyMesh) window.__skyMesh.position.set(camera.position.x, roadY, camera.position.z);
