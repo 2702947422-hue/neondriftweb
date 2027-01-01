@@ -403,9 +403,18 @@
   }
 
   function drawTrackPreview(cv, key) {
-    const W = cv.width, H = cv.height;
+    const W = cv.width, H = cv.height, ctx = cv.getContext('2d');
     drawTrackBackdrop(cv, key);
-    drawRoute(cv.getContext('2d'), key, W * 0.1, H * 0.17, W * 0.8, H * 0.66, W / 73);
+    // 赛道区域聚光 + 四角压暗，把视线收到走线上
+    const rg = ctx.createRadialGradient(W / 2, H * 0.52, Math.min(W, H) * 0.08, W / 2, H * 0.52, Math.max(W, H) * 0.72);
+    rg.addColorStop(0, 'rgba(255,150,80,.10)');
+    rg.addColorStop(0.6, 'rgba(18,10,34,.04)');
+    rg.addColorStop(1, 'rgba(6,3,12,.32)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+    // 线宽同时受宽和高约束：宽幅 Hero 上不会因为只按宽度算而变成“粗面条”
+    const lw = Math.max(2.2, Math.min(W / 68, H / 23));
+    drawRoute(ctx, key, W * 0.1, H * 0.15, W * 0.8, H * 0.7, lw);
   }
 
   function drawTrackBackdrop(cv, key) {
@@ -433,7 +442,8 @@
     ctx.fillRect(0, 0, W, H);
   }
 
-  /* 在 (x, y, w, h) 这一块里居中画走线，lw 是线宽。细长的图（海上大桥那种直道折返）横过来摆 */
+  /* 在 (x, y, w, h) 这一块里居中画走线，lw 是线宽。细长的图（海上大桥那种直道折返）横过来摆。
+     分层：投影路基 → 品牌色描边 → 盐白路面 → 中央虚线 → 起点标记；细节按 lw 分级，小图不糊。 */
   function drawRoute(ctx, key, x, y, w, h, lw) {
     const raw = trackPath2D(key, 220);
     const span = (f) => { const v = raw.map(f); return [Math.min(...v), Math.max(...v)]; };
@@ -442,18 +452,72 @@
     const s = Math.min(w / Math.max(1, u1 - u0), h / Math.max(1, v1 - v0));
     const ox = x + (w - (u1 - u0) * s) / 2, oy = y + (h - (v1 - v0) * s) / 2;
     const pts = raw.map((p) => ({ x: ox + (u(p) - u0) * s, y: oy + (v(p) - v0) * s }));
+    const trace = () => {
+      ctx.beginPath();
+      pts.forEach((q, i) => { if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+      ctx.closePath();
+    };
+    const detailed = lw >= 4.2;
     ctx.save();
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    pts.forEach((q, i) => { if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
-    ctx.closePath();
-    ctx.lineWidth = lw * 2.1; ctx.strokeStyle = 'rgba(18,12,26,.78)'; ctx.stroke();
-    ctx.lineWidth = lw; ctx.strokeStyle = '#f4ece2'; ctx.stroke();
-    // 起跑线：横在路上的一道橙杠
-    ctx.translate(pts[0].x, pts[0].y);
-    ctx.rotate(Math.atan2(pts[3].y - pts[0].y, pts[3].x - pts[0].x));
-    ctx.fillStyle = 'rgb(18,12,26)'; ctx.fillRect(-lw * 0.75, -lw * 1.75, lw * 1.5, lw * 3.5);
-    ctx.fillStyle = '#ff8a4c'; ctx.fillRect(-lw * 0.4, -lw * 1.45, lw * 0.8, lw * 2.9);
+    ctx.lineCap = 'round';
+
+    // 深色路基 + 落地投影
+    trace();
+    ctx.lineWidth = lw * 2.5;
+    ctx.strokeStyle = 'rgba(10,6,20,.92)';
+    ctx.shadowColor = 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = lw * 1.1;
+    ctx.shadowOffsetY = lw * 0.16;
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // 品牌橙描边微光
+    trace();
+    ctx.lineWidth = lw * 1.62;
+    ctx.strokeStyle = 'rgba(255,138,76,.30)';
+    ctx.stroke();
+
+    // 盐白主路面
+    trace();
+    ctx.lineWidth = lw * 1.02;
+    ctx.strokeStyle = '#f6efe5';
+    ctx.stroke();
+
+    // 中央车道虚线（尺寸够大才画，避免小图糊成噪点）
+    if (detailed) {
+      trace();
+      ctx.lineWidth = Math.max(1, lw * 0.14);
+      ctx.setLineDash([lw * 0.85, lw * 1.15]);
+      ctx.strokeStyle = 'rgba(24,16,36,.38)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 起跑线：沿起点切线方向摆正；大图用黑白格+橙框，小图保留橙杠
+    const p0 = pts[0], p3 = pts[3] || pts[1] || pts[0];
+    ctx.translate(p0.x, p0.y);
+    ctx.rotate(Math.atan2(p3.y - p0.y, p3.x - p0.x));
+    if (detailed) {
+      const thick = lw * 1.25, spanY = lw * 3.3, cols = 2, rows = 5;
+      const cw = thick / cols, ch = spanY / rows;
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          ctx.fillStyle = ((c + r) & 1) ? '#f6efe5' : '#160f24';
+          ctx.fillRect(-thick / 2 + c * cw, -spanY / 2 + r * ch, cw + 0.6, ch + 0.6);
+        }
+      }
+      ctx.lineWidth = Math.max(1, lw * 0.16);
+      ctx.strokeStyle = '#ff8a4c';
+      ctx.strokeRect(-thick / 2, -spanY / 2, thick, spanY);
+    } else {
+      ctx.fillStyle = 'rgb(18,12,26)';
+      ctx.fillRect(-lw * 0.75, -lw * 1.75, lw * 1.5, lw * 3.5);
+      ctx.fillStyle = '#ff8a4c';
+      ctx.fillRect(-lw * 0.4, -lw * 1.45, lw * 0.8, lw * 2.9);
+    }
     ctx.restore();
   }
 

@@ -227,7 +227,7 @@
   }
   #menu .tkv2 #tracks .tk canvas{
     position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;
-    outline:0;object-fit:cover;opacity:.82;transition:opacity .16s ease,transform .28s ease;
+    outline:0;object-fit:cover;opacity:.92;transition:opacity .16s ease,transform .28s ease;
   }
   #menu .tkv2 #tracks .tk .tk-scrim{
     position:absolute;inset:0;z-index:1;pointer-events:none;
