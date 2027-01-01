@@ -84,6 +84,96 @@
       padGain: 0.052, padCut: 1150, padAttack: 0.4, padWave: 'sawtooth',
       kickGain: 0.72, snareGain: 0.24, hatGain: 0.075, snareType: 'wood'
     },
+    // 万里长城：大鼓 + 五声音阶，像点将台上的战鼓
+    greatwall: {
+      bpm: 108, level: 0.34, root: 57,
+      chords: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -2, 2]],
+      kick: 'x..xx.x.x..xx.x.', snare: '....x.......x.x.', hat: 'x.xxx.xxx.xxx.xx',
+      bass: 'x..x..x.x..x..x.', bassOct: -12, bassLen: 0.2, bassWave: 'sawtooth', bassCut: 420,
+      arp: 'x..x.x..x.x.x...', arpOct: 12, arpGain: 0.05, arpWave: 'triangle', arpDecay: 0.3,
+      padGain: 0.05, padCut: 1200, padAttack: 0.3, padWave: 'sawtooth',
+      kickGain: 0.86, snareGain: 0.26, hatGain: 0.07, snareType: 'wood'
+    },
+    // 沙漠金字塔：弗里吉亚音阶的半音色彩，手鼓切分
+    desert: {
+      bpm: 112, level: 0.33, root: 52,
+      chords: [[0, 4, 7], [1, 5, 8], [0, 4, 7], [-2, 1, 5]],
+      kick: 'x..x..x.x...x...', snare: '....x..x....x..x', hat: 'x.xxx.xxx.xxx.xx',
+      bass: 'x..x..x.x..x.x..', bassOct: -12, bassLen: 0.16, bassWave: 'sawtooth', bassCut: 460,
+      arp: 'xx.x.xx.x.xxx.x.', arpOct: 12, arpGain: 0.046, arpWave: 'sawtooth', arpDecay: 0.18,
+      padGain: 0.042, padCut: 1300, padAttack: 0.2, padWave: 'triangle',
+      kickGain: 0.82, snareGain: 0.24, hatGain: 0.09, snareType: 'wood'
+    },
+    // 热带雨林：木鼓律动 + 水滴一样的短琶音
+    rainforest: {
+      bpm: 116, level: 0.32, root: 55,
+      chords: [[0, 3, 7], [3, 7, 10], [-2, 2, 5], [-5, -2, 2]],
+      kick: 'x...x..xx...x...', snare: '..x...x...x..x..', hat: 'x.x.xxx.x.x.xxx.',
+      bass: 'x.x...x.x.x..x..', bassOct: -12, bassLen: 0.16, bassWave: 'triangle', bassCut: 420,
+      arp: 'x.x..x.xx..x.x.x', arpOct: 24, arpGain: 0.036, arpWave: 'sine', arpDecay: 0.14,
+      padGain: 0.05, padCut: 1100, padAttack: 0.4, padWave: 'triangle',
+      kickGain: 0.78, snareGain: 0.22, hatGain: 0.08, snareType: 'wood'
+    },
+    // 侏罗纪公园：低沉重拍 + 铜管一样的长和弦
+    jurassic: {
+      bpm: 104, level: 0.35, root: 50,
+      chords: [[0, 4, 7], [-2, 2, 5], [3, 7, 10], [5, 9, 12]],
+      kick: 'x.....x.x...x...', snare: '....x.......x...', hat: 'x...x...x.x.x...',
+      bass: 'x...x.x.x...x.x.', bassOct: -12, bassLen: 0.28, bassWave: 'sawtooth', bassCut: 320,
+      arp: 'x...x...x.x.x...', arpOct: 12, arpGain: 0.05, arpWave: 'sawtooth', arpDecay: 0.34,
+      padGain: 0.07, padCut: 1000, padAttack: 0.24, padWave: 'sawtooth',
+      kickGain: 0.92, snareGain: 0.3, hatGain: 0.06, snareType: 'noise'
+    },
+    // 济州岛：海风一样轻快的大调流行电子
+    jeju: {
+      bpm: 122, level: 0.32, root: 60,
+      chords: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]],
+      kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.',
+      bass: 'x..x..x.x..x..x.', bassOct: -12, bassLen: 0.15, bassWave: 'triangle', bassCut: 560,
+      arp: 'x.xx.xx.x.xx.x.x', arpOct: 12, arpGain: 0.046, arpWave: 'triangle', arpDecay: 0.2,
+      padGain: 0.046, padCut: 1700, padAttack: 0.2, padWave: 'triangle',
+      kickGain: 0.78, snareGain: 0.24, hatGain: 0.1, snareType: 'noise'
+    },
+    // 洛杉矶：日落合成器浪潮，滚动低音 + 大反拍
+    losangeles: {
+      bpm: 106, level: 0.34, root: 57,
+      chords: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]],
+      kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.',
+      bass: 'xxxxxxxxxxxxxxxx', bassOct: -12, bassLen: 0.1, bassWave: 'sawtooth', bassCut: 520,
+      arp: 'x.x.x.x.x.x.x.x.', arpOct: 12, arpGain: 0.042, arpWave: 'square', arpDecay: 0.2,
+      padGain: 0.056, padCut: 1500, padAttack: 0.26, padWave: 'sawtooth',
+      kickGain: 0.84, snareGain: 0.32, hatGain: 0.08, snareType: 'noise'
+    },
+    // 加州 1 号公路：公路摇滚味的中速电子，开阔
+    pch: {
+      bpm: 118, level: 0.32, root: 55,
+      chords: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [-5, -1, 2]],
+      kick: 'x..x..x.x..x....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx',
+      bass: 'x.x.x.xxx.x.x.x.', bassOct: -12, bassLen: 0.15, bassWave: 'sawtooth', bassCut: 480,
+      arp: 'x..x..x..x..x.x.', arpOct: 12, arpGain: 0.046, arpWave: 'triangle', arpDecay: 0.26,
+      padGain: 0.05, padCut: 1500, padAttack: 0.3, padWave: 'triangle',
+      kickGain: 0.8, snareGain: 0.26, hatGain: 0.09, snareType: 'noise'
+    },
+    // 江南水乡：宫调五声、琵琶式轮指，轻鼓不抢雨声
+    jiangnan: {
+      bpm: 96, level: 0.32, root: 62,
+      chords: [[0, 4, 7], [-3, 0, 4], [-5, 0, 2], [-5, -1, 2]],
+      kick: 'x.....x.x.......', snare: '....x.......x...', hat: 'x...x...x...x.x.',
+      bass: 'x.....x.x...x...', bassOct: -12, bassLen: 0.3, bassWave: 'sine', bassCut: 420,
+      arp: 'x.x.xx.xx.x.x.xx', arpOct: 12, arpGain: 0.05, arpWave: 'triangle', arpDecay: 0.34,
+      padGain: 0.05, padCut: 1300, padAttack: 0.5, padWave: 'sine',
+      kickGain: 0.6, snareGain: 0.18, hatGain: 0.06, snareType: 'rim'
+    },
+    // 张家界：空灵长音 + 紧密鼓点，越爬越高
+    zhangjiajie: {
+      bpm: 120, level: 0.33, root: 54,
+      chords: [[0, 3, 7], [-4, 0, 3], [-2, 3, 5], [3, 7, 10]],
+      kick: 'x...x...x..xx...', snare: '....x.......x..x', hat: 'x.xxx.xxx.xxx.xx',
+      bass: 'x.xx..x.x.xx..x.', bassOct: -12, bassLen: 0.15, bassWave: 'sawtooth', bassCut: 460,
+      arp: 'x..x..x.x..x.x..', arpOct: 24, arpGain: 0.036, arpWave: 'sine', arpDecay: 0.36,
+      padGain: 0.062, padCut: 1500, padAttack: 0.5, padWave: 'triangle',
+      kickGain: 0.8, snareGain: 0.26, hatGain: 0.085, snareType: 'noise'
+    },
     // 黄金海岸：热带摇滚电子，四拍重鼓 + 明亮琶音，海风一样开阔
     coast: {
       bpm: 124, level: 0.32, root: 59,
@@ -563,8 +653,8 @@
         this.yielded = songs;
         this.applyGain(null, songs ? 0.05 : 0.35);
       }
-      Surf.tick(!inMenu && carState.track === "coast");
-      Breeze.tick(!inMenu && (carState.track === "akina" || carState.track === "akina2"));
+      Surf.tick(!inMenu && ["coast", "jeju", "pch"].includes(carState.track));
+      Breeze.tick(!inMenu && ["akina", "akina2", "greatwall", "rainforest", "zhangjiajie"].includes(carState.track));
       if (songs) { this.setTrack(carState.track); return; }
       this.setTrack(inMenu ? 'menu' : carState.track);
       const ctx = this.ctx;

@@ -1,0 +1,116 @@
+  /* =========================================================
+     张家界：云雾峰林 —— 吊脚楼起点 / 连续发卡上山 / 玻璃桥 / 天门洞 / 百龙天梯 / 山腹隧道
+     路贴着山腰走，两边往下是深谷和云海；两座玻璃桥登记成 own，桥身由这里自己搭
+     ========================================================= */
+  MAP_KIT.zhangjiajie = (function () {
+    const CAVE = [521, 537], DOOR = 471, TIMB = 0x6e4630, GLS = 0x8ae0e8, RCK = [0x9a8870, 0xc4b090, 0x7c6c5a, 0xb49c7c, 0x8c7a64, 0xa8b07a];
+    const glass = (i) => (THEME.spans || []).some(([a, b]) => skIn(i, a, b));
+
+    function road() {
+      return skRoad({ base: '#6c6c70', grain: ['rgba(255,255,255,.08)', 'rgba(0,0,0,.13)'], side: '#ffffff', mid: '#ffc83a', rough: 0.72, env: 0.6, tile: 28, blot: '50,64,50',
+        extra: (x) => { for (const a of [0, 232]) { const g = x.createLinearGradient(a, 0, a + 24, 0); g.addColorStop(a ? 1 : 0, 'rgba(90,110,70,.6)'); g.addColorStop(a ? 0 : 1, 'rgba(90,110,70,0)'); x.fillStyle = g; x.fillRect(a, 0, 24, 512); } } });
+    }
+
+    const roof = (x, y) => skMix(0x3c4248, 0x6a7278, 0.5 + 0.5 * Math.sin(x * 4.4));
+    function gate(g) {
+      const A = HALF_W + 3.2, p = [], q = [];
+      for (const s of [-1, 1]) { p.push(kp(nkRock([[3.4, -2], [3, 2], [3.3, 2.4], [2.6, 7], [2.9, 7.4], [2.2, 12], [2.4, 12.4], [1.6, 15.4], [0, 15.8]], 11, 0.16, s + 3), (x, y) => skMix(RCK[2], RCK[1], 0.5 + 0.5 * Math.sin(y * 2.2)), s * (A + 1.6), 0, 0), kp(skBlob(2, 1, 0.24, 3, 0.5), 0x4f8a48, s * (A + 1.6), 16, 0), kp(kCyl(0.5, 0.56, 11, 9), 0xa8352a, s * (A - 1.1), 5, 0.4), kp(kBox(1.6, 1, 1.6), 0x9a948a, s * (A - 1.1), 0.1, 0.4)); q.push(kp(kSph(0.64, 10, 8), 0xff5a34, s * (A - 3), 7.1, 1, 0, 0, 0, 1, 1.1, 1)); }
+      p.push(kp(kBox(A * 2, 0.9, 1.2), TIMB, 0, 8.2, 0.4), kp(kBox(A * 2 - 2, 2.9, 0.8), 0x8a3226, 0, 10.1, 0.4), kp(nkRoof(A * 2 - 1, 3, 2.2, 1.6, 2.2, true), roof, 0, 11.8, 0.4), kp(kBox(A * 1.3, 0.6, 0.5), 0x4a5056, 0, 14.2, 0.4), kp(nkRoof(8, 2.2, 1.7, 1, 1.5, true), roof, 0, 14.9, 0.4), kp(kBox(6.6, 1.2, 1.4), 0x8a3226, 0, 14.4, 0.4));
+      g.add(kitMesh(p, kitMat({ roughness: 0.9, side: THREE.DoubleSide }), true), kitMesh(q, kitGlowMat()));
+      const sg = new THREE.Group(); sg.position.z = 0.4; g.add(sg); kitGateSign(sg, kitSign('张 家 界', 'ZHANGJIAJIE · SKY PILLARS', { bg: '#2a4a44', fg: '#ffe9a8', line: '#d8b050', sub: '#e0f4e8' }), 15, 2.7, 10.1, 0.44);
+    }
+
+    // 石英砂岩峰柱：一层层平缝，缝里和顶上长松树
+    const pillar = (seed) => { const L = [[1.25, 0], [1.02, 0.1]]; for (let k = 1; k < 11; k++) { const r = 1 - k * 0.022 + 0.1 * Math.sin(k * 2.3 + seed) + (k % 3 ? 0 : 0.09); L.push([r, 0.088 * k + 0.014], [r * 0.95, 0.088 * (k + 1) - 0.006]); } L.push([0.62, 0.995], [0, 1.01]); return kitMerge([kp(nkRock(L, 13, 0.2, seed), (x, y, z) => { const b = Math.floor(y * 11.4), c = skMix(RCK[b % 5], RCK[(b + 2) % 5], 0.5 + 0.5 * Math.sin(Math.atan2(z, x) * 4 + b)); return y > 0.985 ? 0x5a8a48 : skMix(c, 0x6a8a50, b % 3 === 0 ? 0.35 : 0.08); })]); };
+    function pillars(rnd) {
+      const G = [pillar(1), pillar(4), pillar(7)], M = kitMat({ roughness: 1, flatShading: true }), L = [[], [], []], T = [], add = (x, z, r, y0, h) => { L[(rnd() * 3) | 0].push({ x, y: y0, z, ry: rnd() * 6, sx: r, sy: h, sz: r * (0.8 + rnd() * 0.4) }); const n = Math.min(7, 2 + (r / 3 | 0)); for (let k = 0; k < n; k++) { const a = rnd() * 6.283, q = rnd() * r * 0.5; T.push({ x: x + Math.cos(a) * q, y: y0 + h * 0.99 - 0.3, z: z + Math.sin(a) * q, ry: rnd() * 6, s: 0.7 + rnd() * 0.5 }); } for (let k = 0; k < 3; k++) { const a = rnd() * 6.283, u = 0.35 + rnd() * 0.5; T.push({ x: x + Math.cos(a) * r * 0.98, y: y0 + h * u, z: z + Math.sin(a) * r * 0.98, ry: rnd() * 6, s: 0.45 + rnd() * 0.3 }); } };
+      const put = [], free = (x, z, r) => trackDist2D(x, z) > HALF_W + 4 + r * 1.32 && !KIT.keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + r) && !put.some((k) => Math.hypot(k[0] - x, k[1] - z) < (k[2] + r) * 0.92);
+      // 贴着路、谷里、天边三圈
+      for (let k = 0; k < 2600 && put.length < 150; k++) { const s = skAt(rnd() * 900), r = 5 + rnd() * 8.5, o = (rnd() < 0.5 ? 1 : -1) * (HALF_W + 6 + r * 1.35 + Math.pow(rnd(), 1.6) * 60), x = s.p.x + s.left.x * o, z = s.p.z + s.left.z * o; if (!free(x, z, r)) continue; put.push([x, z, r]); const y = KIT.h(x, z) - 6, b = KIT.base(x, z); add(x, z, r, y, Math.max(18, b - y + 8 + rnd() * rnd() * 74)); }
+      for (let k = 0; k < 1500 && put.length < 330; k++) { const a = rnd() * 6.283, d = 330 + rnd() * rnd() * 560, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 11 + rnd() * 20; if (!free(x, z, r)) continue; put.push([x, z, r]); add(x, z, r, KIT.h(x, z) - 10, 66 + rnd() * 120); }
+      G.forEach((g, k) => kitInst(g, M, L[k], { shadow: true, cell: 260 })); kitInst(nkPine(0x23492f, 0x5f8f4c, true), kitMat({ roughness: 1, side: THREE.DoubleSide }), T, { cell: 260 });
+    }
+
+    // 天门洞：整座山穿了一个大洞，路从洞里过
+    function door(rnd) {
+      const s = skAt(DOOR), g = new THREE.Group(), f = (x, y, z) => (y > 58 ? skMix(0x4f8a48, 0x86b058, (y - 58) / 14) : skMix(RCK[2], RCK[1], 0.5 + 0.5 * Math.sin(y * 0.55 + Math.sin(x * 0.2)))), base = new THREE.Mesh(kitMerge([kp(nkTube([[-36, -44, 0], [-35, -8, 2], [-31, 22, -1], [-18, 44, 1], [0, 51, 0], [18, 44, -1], [31, 22, 1], [35, -8, -2], [36, -44, 0]], [24, 20.5, 17, 15, 15, 15, 17, 20.5, 24], 44, 15), f)]), kitMat({ roughness: 1, flatShading: true }));
+      const P = base.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = 1.5 * Math.sin(x * 0.5 + y * 0.7) * Math.sin(z * 0.6 - y * 0.3), q = Math.abs(x) < 13.5 && y < 32 ? 0 : 1; P.setXYZ(i, x + n * q * Math.sign(x || 1) * 0.9, y + n * q * 0.5, z + n * 1.6); } base.geometry.computeVertexNormals(); base.castShadow = base.receiveShadow = true; g.add(base);
+      kitOnRoad(g, DOOR); KIT.keep.push({ x: s.p.x + s.left.x * 36, z: s.p.z + s.left.z * 36, r: 26, y: s.p.y - 8 }, { x: s.p.x - s.left.x * 36, z: s.p.z - s.left.z * 36, r: 26, y: s.p.y - 8 }); for (let k = -5; k <= 5; k += 2) TurnSigns.avoidGate(DOOR + k, HALF_W + 2.6, 1);
+      // 洞顶滴水、山顶的树、洞口挂的红绸
+      const T = []; for (let k = 0; k < 46; k++) { const u = (rnd() - 0.5) * 66, y = 66 - u * u * 0.03, v = (rnd() - 0.5) * 18; T.push({ x: s.p.x + s.left.x * u + s.t.x * v, y: s.p.y + y - Math.abs(v) * 0.2 - 2, z: s.p.z + s.left.z * u + s.t.z * v, ry: rnd() * 6, s: 1 + rnd() * 0.5 }); } kitInst(nkPine(0x23492f, 0x5f8f4c, true), kitMat({ roughness: 1, side: THREE.DoubleSide }), T, { shadow: true });
+      kitParticles(rnd, { n: 70, at: { x: s.p.x, z: s.p.z, r: 9 }, base: s.p.y, y: [0, 34], speed: -11, sway: 0.1, size: 0.3, color: 0xe8f8ff, opacity: 0.8 }); kitGlow(0xfff4d8, 60, 0.35, s.p.x, s.p.y + 22, s.p.z);
+      const sg = new THREE.Group(); kitGateSign(sg, kitSign('天 门 洞', 'HEAVEN\'S GATE', { bg: '#8a3226', fg: '#ffe9a8', line: '#d8b050' }), 11, 2.1, 12.4, 0.3); sg.add(kitMesh([-1, 1].map((d) => kp(kBox(0.5, 14, 0.5), 0xa8352a, d * (HALF_W + 2.6), 6.6, 0)).concat([kp(kBox(HALF_W * 2 + 6, 0.6, 0.5), 0xa8352a, 0, 13.6, 0), kp(kBox(HALF_W * 2 + 6, 0.5, 0.5), 0xa8352a, 0, 11.2, 0)]), kitMat(), true)); kitOnRoad(sg, DOOR - 9); TurnSigns.avoidGate(DOOR - 9, HALF_W + 2.6, 0.6);
+    }
+
+    // 玻璃桥：路面换成玻璃格，两侧钢缆和桥塔
+    function glassBridge() {
+      const t = kitCanvas(256, 256, (x) => { const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, '#5fb4c4'); g.addColorStop(0.5, '#a4e4ea'); g.addColorStop(1, '#4f9eb4'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); kitBlots(x, 256, 256, 9, '36,84,76', 0.34, 20, 60); x.fillStyle = 'rgba(255,255,255,.34)'; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(k * 64 + 12, 60); x.lineTo(k * 64 + 34, 8); x.lineTo(k * 64 + 46, 8); x.lineTo(k * 64 + 24, 60); x.fill(); } x.strokeStyle = '#f4fcff'; x.lineWidth = 6; x.strokeRect(0, 0, 256, 256); x.lineWidth = 4; for (const a of [64, 128, 192]) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a, 256); x.stroke(); } x.beginPath(); x.moveTo(0, 128); x.lineTo(256, 128); x.stroke(); });
+      const gm = new THREE.MeshStandardMaterial({ map: t, roughness: 0.12, metalness: 0.1, envMapIntensity: 1.2, emissive: 0x2a6a78, emissiveIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, side: THREE.DoubleSide }), wh = nkPlain(0xf0f4f4, { roughness: 0.5 }), rope = [], rail = [], W = HALF_W + 2.3;
+      for (const [a, b] of THEME.spans) {
+        const o = TrackFun.fresh(); TrackFun.patch(o, a, b - a, -HALF_W + 0.1, HALF_W - 0.1, 0.02); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv.map((v, k) => (k % 2 ? v * 0.5 : v)), 2)); g.setIndex(o.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m);
+        for (const sd of [-1, 1]) { const q = kitSweep([[sd * (HALF_W + 1), -0.04], [sd * W, -0.04], [sd * W, -1.5], [sd * (W - 1.4), -1.5], [sd * (HALF_W - 0.6), -0.3]], a - 1, b - a + 2, wh); q.castShadow = true; } kitSweep([[-W + 1.4, -0.9], [W - 1.4, -0.9]], a - 1, b - a + 2, gm);
+        const H = 21, tw = kitMerge([-1, 1].flatMap((s) => [kp(nkTaper(2, H + 30, 2.4, 0.6), 0xf4f6f4, s * (W + 1.4), (H - 30) / 2, 0, 0, 0, s * 0.06), kp(kCone(0.9, 2.4, 6), 0xe8502c, s * (W + 0.4), H + 1, 0)]).concat([kp(kBox(W * 2 + 2.4, 1.1, 1.4), 0xf4f6f4, 0, 14.6, 0), kp(kBox(W * 2 + 4, 1.4, 1.8), 0xf4f6f4, 0, -2.2, 0)])); for (const i of [a + 1, b - 1]) { const q = new THREE.Mesh(tw, kitMat({ roughness: 0.5 })); q.castShadow = true; kitOnRoad(q, i); TurnSigns.avoidGate(i, W + 1.2, 1); }
+        for (const sd of [-1, 1]) { const P = []; for (let i = a - 8; i <= b + 8; i++) { const s = skAt(i), e = sd * (W + 0.7), u = (i - a - 1) / (b - a - 2), y = i < a + 1 ? 1 + (H - 1) * (i - a + 8) / 9 : i > b - 1 ? 1 + (H - 1) * (b + 8 - i) / 9 : H - (H - 3) * 4 * u * (1 - u); P.push([s.p.x + s.left.x * e, s.p.y + y, s.p.z + s.left.z * e]); if (i > a + 1 && i < b - 1) rope.push(skLink([s.p.x + s.left.x * e, s.p.y - 0.4, s.p.z + s.left.z * e], P[P.length - 1], 1)); } skTube(P, 0.24, 80, 6, new THREE.MeshStandardMaterial({ color: 0xe8502c, roughness: 0.5 })); for (let i = a - 1; i < b + 1; i += 0.5) { const s = skAt(i), n = skAt(i + 1), e = sd * (W - 0.2); rail.push(skLink([s.p.x + s.left.x * e, s.p.y + 0.6, s.p.z + s.left.z * e], [n.p.x + n.left.x * e, n.p.y + 0.6, n.p.z + n.left.z * e], 1)); } }
+      }
+      kitInst(kBox(0.1, 0.1, 1), nkPlain(0xe8ecec), rope); kitInst(kBox(0.1, 1.1, 1), new THREE.MeshStandardMaterial({ color: GLS, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.2 }), rail.filter((_, k) => k % 2 === 0)); kitInst(kBox(0.16, 0.14, 1), nkPlain(0xf4f8f8), rail.filter((_, k) => k % 2 === 0).map((p) => ({ ...p, y: p.y + 0.6 })));
+    }
+
+    function village(rnd, taken) {
+      // 土家吊脚楼：底下架空，二层挑廊，飞檐
+      const h = []; for (const x of [-4, 0, 4]) for (const z of [-3, 3]) h.push(kp(kCyl(0.24, 0.28, 6.4, 6), TIMB, x, 0, z)); h.push(kp(kBox(9.4, 0.4, 7.4), 0x8a5a3c, 0, 2.6, 0)); nkPavilion(h, 0, 2.8, 0, 9, 6.6, { h: 3.1, wall: 0xa06a44, post: TIMB, beam: 0x5a3826, roof: 0x3c4248, roof2: 0x6a7278, ridge: 0x4a5056, up: 1.5, eave: 1.5 }); for (let k = 0; k < 5; k++) h.push(kp(kBox(1.1, 1.4, 0.1), k === 2 ? 0x4a2c1c : 0xffdca0, -3 + k * 1.5, 4.3, 2.66)); for (let k = 0; k < 14; k++) h.push(kp(kBox(0.08, 0.8, 0.08), TIMB, -4.4 + k * 0.68, 3.2, 3.6)); h.push(kp(kBox(9.2, 0.12, 0.14), TIMB, 0, 3.62, 3.6)); for (const s of [-1, 1]) h.push(kp(kSph(0.32, 8, 6), 0xe8402c, s * 4.3, 5, 4.2), kp(kBox(0.5, 1.2, 0.3), 0xf2c03a, s * 2.4, 5.2, 3.9));
+      const list = skStreet(taken, 846, 984, (i) => (rnd() < 0.72 ? { w: 11.4, d: 9, gap: 6 + rnd() * 2.4, space: 1 + rnd() * 5 } : null)); kitInst(kitMerge(h), kitMat({ roughness: 0.9, side: THREE.DoubleSide }), list.map((b) => ({ x: b.x, y: Math.max(KIT.h(b.x, b.z) - 0.4, b.y - 2.6), z: b.z, ry: b.ry, s: 1.08 })), { shadow: true });
+      skCrowd(rnd, skAlong(-34, 58, 3.3, HALF_W + 3.7, () => rnd() < 0.6).concat(skAlong(-34, 58, 3.5, -HALF_W - 3.7, () => rnd() < 0.55)).filter((q) => Math.abs(((q.i + 450) % 900) - 450) > 4), { cloth: [0x2c3c6a, 0xc83a3a, 0x1f5a5a, 0xf0e4c8, 0xe8a83a, 0x6a3a7a] });
+      // 风雨亭
+      const t = []; nkPavilion(t, 0, 0.6, 0, 6, 6, { h: 3.4, floors: 2, wall: 0xa8352a, post: 0xa8352a, beam: 0x2f6a5c, roof: 0x3c4248, roof2: 0x6a7278, ridge: 0xd8b050, up: 1.5, eave: 1.4, shrink: 0.7 }); t.push(kp(kBox(8.4, 2.4, 8.4), 0x9a948a, 0, -0.4, 0)); const P = []; for (const [i, o] of [[112, 16], [170, -17], [232, 17], [304, 17], [384, -17], [428, -17], [498, 17], [574, -17], [614, 17], [690, 17], [730, -17], [822, 17]]) { const s = skPlot(i, o, 5); if (s) P.push({ x: s.x, y: s.y - 0.4, z: s.z, ry: s.ry, s: 0.9 }); } kitInst(kitMerge(t), kitMat({ roughness: 0.9, side: THREE.DoubleSide }), P, { shadow: true });
+    }
+
+    // 缆车与百龙天梯
+    function lifts() {
+      const cab = (c) => kitMerge([kp(kBox(2.6, 2.4, 3.4), c, 0, -4.4, 0), kp(kBox(2.64, 1.2, 3), 0x24404c, 0, -4.1, 0), kp(kBox(2.1, 1.2, 3.44), 0x24404c, 0, -4.1, 0), kp(kBox(2.8, 0.2, 3.6), 0xffffff, 0, -3.1, 0), kp(kCyl(0.08, 0.08, 3.2, 5), 0x4a4a4c, 0, -1.6, 0)]), line = (A, B, sag) => { const dx = B[0] - A[0], dz = B[2] - A[2], q = Math.hypot(dx, dz), nx = -dz / q * 3.4, nz = dx / q * 3.4, P = (u, s) => [A[0] + dx * u + nx * s, A[1] + (B[1] - A[1]) * u - sag * 4 * u * (1 - u), A[2] + dz * u + nz * s], go = []; for (let k = 0; k <= 10; k++) go.push(P(k / 10, 1)); for (let k = 10; k >= 0; k--) go.push(P(k / 10, -1)); return go; };
+      const mt = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.5 }); [[[-190, 62, 20], [170, 118, -60], 16, 0xe8502c, 12], [[-60, 76, 250], [150, 120, 130], 9, 0xf2c03a, 8], [[-210, 70, -200], [40, 104, -60], 10, 0x3a9ab0, 8]].forEach(([A, B, sag, c, n]) => { const { curve } = skTube(line(A, B, sag), 0.1, 160, 4, mt, true), g = cab(c), m = kitMat({ roughness: 0.4 }); skRide(curve, Array.from({ length: n }, () => new THREE.Mesh(g, m)), 5, curve.getLength() / n); for (const e of [A, B]) { const y = KIT.h(e[0], e[2]) - 2, o = kitMesh([kp(nkTaper(5, e[1] - y + 1, 5, 0.5), 0xd8dcd8, 0, (e[1] - y) / 2, 0), kp(kBox(9, 1, 3), 0xe8502c, 0, e[1] - y + 1, 0)], kitMat({ roughness: 0.7 }), true); o.position.set(e[0], y, e[2]); if (trackDist2D(e[0], e[2]) > HALF_W + 7) scene.add(o); } });
+      const s = skPlot(640, 30, 12, { dy: -4 }) || skPlot(600, 30, 12, { dy: -4 }); if (s) { const H = 86, L = [], y = KIT.h(s.x, s.z) - 4, g = new THREE.Group(), R = kitMesh([kp(nkRock([[1.2, 0], [1, 0.1], [0.96, 0.3], [1, 0.33], [0.9, 0.6], [0.94, 0.63], [0.84, 0.9], [0.6, 1], [0, 1.01]], 13, 0.16, 5), (a, b) => skMix(RCK[2], RCK[1], 0.5 + 0.5 * Math.sin(b * 40)), 0, 0, -9, 0, 0, 0, 12, H + 6, 10)], kitMat({ roughness: 1, flatShading: true }), true); g.add(R); for (const a of [-3.4, 0, 3.4]) for (const b of [1.6, 4.4]) L.push(skLink([a, 0, b], [a, H, b], 1.6)); for (let k = 0; k <= 14; k++) { const q = k * H / 14; L.push(skLink([-3.4, q, 4.4], [3.4, q, 4.4], 1), skLink([-3.4, q, 1.6], [-3.4, q, 4.4], 1), skLink([3.4, q, 1.6], [3.4, q, 4.4], 1)); if (k < 14) L.push(skLink([-3.4, q, 4.4], [0, q + H / 14, 4.4], 0.7), skLink([3.4, q, 4.4], [0, q + H / 14, 4.4], 0.7)); } kitInst(kBox(0.3, 0.3, 1), nkPlain(0xe4e8e8), L, { parent: g }); g.position.set(s.x, y, s.z); g.rotation.y = s.ry; scene.add(g); const cs = [-1.7, 1.7].map((a) => { const c = kitMesh([kp(kBox(2.8, 3.4, 2.4), 0x8ae0e8), kp(kBox(3, 0.3, 2.6), 0xe8502c, 0, 1.8, 0), kp(kBox(3, 0.3, 2.6), 0xe8502c, 0, -1.8, 0)], kitMat({ roughness: 0.3, emissive: 0x2a5a60 })); c.position.set(a, 4, 3); g.add(c); return c; }); parkAnim.push({ nodes: cs, tick: (t) => cs.forEach((c, k) => { c.position.y = 4 + (H - 8) * (0.5 + 0.5 * Math.sin(t * 0.28 + k * Math.PI)); }) }); }
+    }
+
+    function plants(rnd, taken) {
+      const ok = (p) => nkClear(taken, 1.6)(p) && kitLocate(p.x, p.z).sd > HALF_W + 9 && !(skIn(KG.i, CAVE[0] - 3, CAVE[1] + 3) && KG.d < 28) && !(skIn(KG.i, DOOR - 9, DOOR + 9) && KG.d < 44), M = kitMat({ roughness: 1, side: THREE.DoubleSide }), low = (p, a, b) => ({ ...p, y: p.y - 0.4, s: a + rnd() * b });
+      kitInst(nkPine(0x23492f, 0x5f8f4c), M, kitSpots(rnd, 420, HALF_W + 5.5, 60, 2).filter(ok).map((p) => low(p, 0.8, 0.7)), { shadow: true }); kitInst(nkTree({ c0: 0x2f6a3c, c1: 0x94c058, trunk: 0x5a4434, h: 6.4, r: 2.6 }), M, kitSpots(rnd, 300, HALF_W + 6, 60, 2).filter(ok).map((p) => low(p, 0.8, 0.7)), { shadow: true }); kitInst(nkTree({ c0: 0xb83a24, c1: 0xff9a4a, trunk: 0x5a4434, h: 5.4, r: 2.1, n: 3 }), M, kitSpots(rnd, 90, HALF_W + 5, 34, 2).filter(ok).map((p) => low(p, 0.8, 0.5)), { shadow: true });
+      kitInst(kitMerge([kp(skBlob(3.2, 1, 0.24, 4, 0.8), (x, y) => skMix(0x2a5f3c, 0x7aa850, (y - 1) / 5), 0, 2.6, 0)]), M, nkFar(rnd, 640, 40, 640, 46).map((p) => low(p, 0.9, 1)), { cell: 400 });
+      kitInst(skBlob(1, 1, 0.3, 4, 0.7), nkPlain(0xffffff), kitSpots(rnd, 520, HALF_W + 3.4, 34, 0.5).filter(ok).map((p) => ({ ...p, s: 0.4 + rnd() * 0.8, tint: kitPick(rnd, [0x4f8a48, 0x6aa050, 0xff7aa0, 0xffe06a]) }))); kitInst(skBlob(1.5, 1, 0.34, 9, 0.9), nkPlain(0xa8967c, { flatShading: true }), kitSpots(rnd, 220, HALF_W + 5, 60, 1).filter(ok).map((p) => ({ ...p, s: 0.4 + rnd() * 1.5 })), { shadow: true });
+      // 护栏上坐着的猕猴
+      const mk = [kp(kSph(0.3, 8, 6), 0x9a7a54, 0, 0.3, 0, 0, 0, 0, 1, 1.2, 1), kp(kSph(0.21, 8, 6), 0xa88860, 0, 0.78, 0.08), kp(kSph(0.15, 7, 5), 0xf0b098, 0, 0.77, 0.2), kp(nkTube([[0, 0.1, -0.2], [0, -0.3, -0.5], [0, -0.1, -0.8]], [0.06, 0.05, 0.03], 5, 4), 0x9a7a54)]; for (const s of [-1, 1]) mk.push(kp(kSph(0.08, 5, 4), 0xf0b098, s * 0.21, 0.84, 0.04), kp(kBox(0.1, 0.44, 0.1), 0x8a6a48, s * 0.18, 0.22, 0.26, 0.4)); const K = []; for (let k = 0; k < 46; k++) { const i = 90 + rnd() * 720, s = skAt(i), sd = rnd() < 0.5 ? 1 : -1, o = sd * (HALF_W + 2.1); if (kitClear(i, o) && !skIn(i, CAVE[0] - 2, CAVE[1] + 2)) K.push({ x: s.p.x + s.left.x * o, y: s.p.y + 1.06, z: s.p.z + s.left.z * o, ry: Math.atan2(-s.left.x * sd, -s.left.z * sd), s: 1.2 }); } kitInst(kitMerge(mk), kitMove(kitMat({ roughness: 1 }), 'monkey', 'transformed.x += max( 0.0, transformed.y - 0.5 ) * sin( uT * 1.6 + ph * 3.0 ) * 0.3;'), K, { shadow: true });
+    }
+
+    function build() {
+      const rnd = kitBegin(1109), taken = [];
+      door(rnd);
+      kitTerrain({
+        flat: 12, ramp: 46, tile: 13, clear: 6, mat: nkLand({ dark: '80,90,70' }),
+        h: (x, z, d, b) => { const o = Math.hypot(x, z), low = b - (26 + 12 * kitNoise(x * 1.7, z * 1.7)) * kitStep(24, 74, d) + 7 * kitNoise(x * 2.4, z * 2.4) * kitStep(14, 50, d), out = -34 + 10 * kitNoise(x, z), h = low + (out - low) * kitStep(330, 520, o); return h - 34 * (1 - kitStep(16, 62, KG.sd)); },
+        color: (x, z, y, b) => { const n = 0.5 + 0.5 * kitNoise(x * 2.8, z * 2.8), s = kitStep(5, 22, b - y); return skMix(skMix(0x5f8a48, 0x8aac5c, n), skMix(0x8a7a62, 0x5a7a4a, 0.5 + 0.5 * kitNoise(x * 6, z * 6)), s * 0.75); }
+      });
+      nkTunnel(rnd, CAVE[0], CAVE[1], { tex: { base: '#b8a894', dark: '80,70,60', light: '230,220,200' }, color: 0xcabba4, emi: 0x2c2820, h: 9, rock: (y) => (y > 0.5 ? skMix(0x4a8a44, 0x86b058, (y - 0.5) * 2) : skMix(RCK[2], RCK[1], y + 0.7)), lamp: 0xff8a4a, post: [kp(kBox(0.14, 0.14, 0.9), TIMB, 0, 3.8, -0.3)], head: [kp(kSph(0.4, 9, 7), 0xff6a3c, 0, 3.1, 0.1, 0, 0, 0, 1, 1.15, 1)] });
+      glassBridge(); village(rnd, taken); lifts(); pillars(rnd); plants(rnd, taken);
+      const skip = (i) => glass(i) || glass(i + 1) || skIn(i, CAVE[0] - 1, CAVE[1] + 1);
+      // 仿木石栏，挂红绸和铜锁
+      skBarrier([[0, -0.3], [0, 0.4], [0.5, 0.4], [0.6, -1.2]], nkPlain(0x9a948a), { skip }); skPosts(kitMerge([kp(kCyl(0.17, 0.2, 1.2, 7), 0x8a6246, 0, 0.6, 0), kp(kCyl(0.1, 0.1, 3.6, 6), 0x9a7052, 0, 1, 0, 0, 0, Math.PI / 2), kp(kBox(0.1, 0.7, 0.04), 0xe83a2c, 0.6, 0.7, 0.14), kp(kBox(0.1, 0.6, 0.04), 0xe83a2c, -0.9, 0.74, 0.14), kp(kBox(0.16, 0.2, 0.08), 0xe8b840, 1.2, 0.8, 0.12), kp(kBox(0.16, 0.2, 0.08), 0xe8b840, -0.4, 0.8, 0.12)]), kitMat({ roughness: 0.95 }), 3.5, { off: 2, skip });
+      skLamps({ step: 36, off: 3.1, skip: (i) => skip(i) || Math.abs(i - DOOR) < 9, parts: [kp(kCyl(0.11, 0.15, 4, 6), TIMB, 0, 2, 0), kp(kBox(0.12, 0.12, 1.3), TIMB, 0, 3.8, 0.4)], head: [kp(kSph(0.42, 9, 7), 0xff6a3c, 0, 3.1, 0.9, 0, 0, 0, 1, 1.15, 1)] });
+      // 云海：山腰一层层
+      skClouds(rnd, { n: 26, r: [300, 520], y: [-26, 8], w: 300, color: 0xffffff, opacity: 0.62, spin: 0.002 }); skClouds(rnd, { n: 22, r: [520, 900], y: [0, 70], w: 420, color: 0xffffff, opacity: 0.66 }); skClouds(rnd, { n: 14, r: [760, 980], y: [160, 300], w: 320, color: 0xffffff, opacity: 0.85 }); kitRidge(1150, 90, 260, 0xd0dce0, 0x94a8ac, 1.9);
+      const MP = [], sm = []; for (const p of nkFar(rnd, 150, 20, 330, 34)) MP.push(p); for (let k = 0; k < 3; k++) { const q = MP[k * 40 + 5]; if (q) sm.push(q); } for (const q of sm) kitParticles(rnd, { n: 46, at: { x: q.x, z: q.z, r: 80 }, base: q.y + 6, y: [0, 26], speed: 0.7, sway: 8, size: 52, color: 0xffffff, opacity: 0.2, wind: [20, 8] });
+      kitParticles(rnd, { n: 110, y: [-12, 8], speed: 0.3, sway: 6, size: 20, color: 0xffffff, opacity: 0.11, spread: 60, rel: true });
+      skBirds(rnd, 30, { y: [10, 50], size: 1.2 });
+      TrackFun.build({ pad: 0xffd24a, ramp: 0xff6a3c, side: 0x9a948a, pier: 0xb4a890 });
+      TurnSigns.build({ bg: '#a8281e', fg: '#ffe9a8', line: '#ffe9a8', back: TIMB, off: (i) => (glass(i) ? 2.6 : 3.3), lift: (i) => (glass(i) ? 0.9 : null), tight: [[CAVE[0] - 1, CAVE[1] + 1]], narrow: [1.35, 0.6] });
+    }
+
+    function preview(x, W, H) {
+      skPrev.disc(x, W * 0.8, H * 0.2, 34, 'rgba(255,255,240,.98)', 'rgba(255,250,220,0)');
+      const pil = (a, w, t, c, d) => { x.fillStyle = c; x.beginPath(); x.moveTo(a - w, H); x.lineTo(a - w * 0.86, t + 30); x.lineTo(a - w * 0.94, t + 26); x.lineTo(a - w * 0.72, t); x.lineTo(a + w * 0.7, t + 3); x.lineTo(a + w * 0.95, t + 34); x.lineTo(a + w * 0.84, t + 38); x.lineTo(a + w, H); x.fill(); x.fillStyle = d; for (let k = 0; k < 5; k++) x.fillRect(a - w * 0.9, t + 16 + k * 21, w * 1.8, 2.4); x.fillStyle = '#3f6a44'; for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(a + (k - 1.5) * w * 0.4, t - 2 - (k % 2) * 5, w * 0.34, 6, 0, 0, 6.3); x.fill(); } };
+      for (const [a, w, t] of [[0.1, 15, 0.34], [0.3, 12, 0.24], [0.56, 14, 0.3], [0.78, 13, 0.38], [0.94, 15, 0.27]]) pil(W * a, w, H * t, '#a4acaa', 'rgba(255,255,255,.2)');
+      x.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 0; k < 9; k++) { x.beginPath(); x.ellipse(W * k / 8, H * 0.72, 44, 11, 0, 0, 6.3); x.fill(); } for (const [a, w, t] of [[0.2, 21, 0.36], [0.68, 23, 0.28]]) pil(W * a, w, H * t, '#9a8468', 'rgba(70,54,38,.34)');
+      x.strokeStyle = '#8ae0e8'; x.lineWidth = 5; x.beginPath(); x.moveTo(W * 0.26, H * 0.56); x.quadraticCurveTo(W * 0.44, H * 0.61, W * 0.62, H * 0.56); x.stroke(); x.strokeStyle = '#e8502c'; x.lineWidth = 2; x.beginPath(); x.moveTo(W * 0.26, H * 0.45); x.quadraticCurveTo(W * 0.44, H * 0.64, W * 0.62, H * 0.45); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.88)'; for (let k = 0; k < 10; k++) { x.beginPath(); x.ellipse(W * k / 9, H * (0.92 + (k % 2) * 0.03), 50, 17, 0, 0, 6.3); x.fill(); }
+    }
+
+    return { road, curbW: 1.35, curb: () => kitCurbMat(['#d84a34', '#f4ecd8'], 2, { roughness: 0.8 }), rail: null, gate, build, preview };
+  })();

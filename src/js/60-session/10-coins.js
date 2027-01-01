@@ -140,11 +140,21 @@
     factory: { ms: 172000, diff: '困难', note: '高架交叉 · 穿厂房 · 矿堆顶上起飞' },
     volcano: { ms: 141000, diff: '难',  note: '爬上火山腰再俯冲 · 飞越熔岩河' },
     moon:    { ms: 160000, diff: '中',  note: '低重力 · 三处大跳 · 环形山大桥' },
-    candy:   { ms: 134000, diff: '中',  note: '过山车式连坡 · 立交 · 甜甜圈飞跃' }
+    candy:   { ms: 134000, diff: '中',  note: '过山车式连坡 · 立交 · 甜甜圈飞跃' },
+    greatwall: { ms: 182000, diff: '困难', note: '关城起步 · 城墙上连穿四座敌楼 · 垛口飞跃 · 水关从城墙底下钻回来' },
+    desert: { ms: 131000, diff: '中', note: '绕金字塔的高速大弯 · 神庙柱廊 · 绿洲 · 红岩峡谷' },
+    rainforest: { ms: 174000, diff: '困难', note: '两座索桥 · 巨木树洞 · 玛雅神庙 · 弯多路窄' },
+    jurassic: { ms: 137000, diff: '难', note: '巨木大门 · 腕龙湖 · 巨龙骨架隧道 · 两处飞跃' },
+    jeju: { ms: 133000, diff: '中', note: '环岛海岸 · 油菜花田 · 爬上山脚再俯冲 · 熔岩洞' },
+    losangeles: { ms: 152000, diff: '中', note: '棕榈大道 · 高架立交 · 市中心楼群 · 爬山看天文台' },
+    pch: { ms: 150000, diff: '难', note: '悬崖拱桥 · 海滩大弯 · 金色山丘 · 红杉林' },
+    jiangnan: { ms: 185000, diff: '困难', note: '十二座石拱桥 · 直角弯接直角弯 · 窄巷贴河' },
+    zhangjiajie: { ms: 184000, diff: '极限', note: '连续发卡上山 · 玻璃桥 · 天门洞 · 云海里一路下山' }
   };
 
   /* 每张地图的难度星级（1-5 星） */
-  const TRACK_STARS = { neon: 3, circuit: 4, bridge: 2, park: 3, ice: 4, xiangyuan: 4, coast: 3, skycity: 3, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3 };
+  const TRACK_STARS = { neon: 3, circuit: 4, bridge: 2, park: 3, ice: 4, xiangyuan: 4, coast: 3, skycity: 3, akina: 5, akina2: 5, ocean: 3, factory: 5, volcano: 4, moon: 3, candy: 3,
+    greatwall: 4, desert: 2, rainforest: 4, jurassic: 4, jeju: 3, losangeles: 3, pch: 4, jiangnan: 4, zhangjiajie: 5 };
   function paintTrackStars() {
     document.querySelectorAll('#tracks .md.tk').forEach((el) => {
       const k = el.dataset.track;

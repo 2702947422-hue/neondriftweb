@@ -23,17 +23,6 @@
       kitGateSign(g, kitSign('黄 金 海 岸', 'TROPIC COAST · SURF & SUN', { bg: '#0f8f98', fg: '#ffffff', line: '#ffd04a', sub: '#fff0b8' }), W * 2 - 3, 2.9, 9, 0.24);
     }
 
-    const palm = (function () {
-      let c; return () => {
-        if (c) return c; const p = [], bend = (k) => 0.055 * k * k;
-        for (let k = 0; k < 5; k++) p.push(kp(kCyl(0.2 - k * 0.012, 0.25 - k * 0.012, 1.7, 5), k % 2 ? 0xa98a64 : 0x947652, bend(k + 0.5), 0.8 + k * 1.55, 0, 0, 0, -0.07 - k * 0.06));
-        const fr = (L) => { const pos = [], n = 5; for (let s = -1; s <= 1; s += 2) for (let k = 0; k < n; k++) { const f = (u) => [u * L, 0.9 * Math.sin(u * 1.9) - 1.9 * u * u, 0], w = (u) => 0.62 * Math.sin(Math.min(1, u * 1.1 + 0.12) * Math.PI) + 0.02, a = f(k / n), b = f((k + 1) / n), wa = s * w(k / n), wb = s * w((k + 1) / n), da = -Math.abs(wa) * 0.45, db = -Math.abs(wb) * 0.45; pos.push(...a, ...b, a[0], a[1] + da, wa, ...b, b[0], b[1] + db, wb, a[0], a[1] + da, wa); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; }, F = fr(3.7);
-        for (let k = 0; k < 9; k++) p.push(kp(F, (x, y, z) => skMix(0x2f9a4c, 0xa6d850, Math.min(1, Math.hypot(x - 1.4, z) / 3.6)), 1.38, 7.9 + (k % 2) * 0.18, 0, 0, k * 0.698, (k % 3) * 0.12 - 0.1));
-        for (let k = 0; k < 3; k++) p.push(kp(kIco(0.26, 0), 0x7a5632, 1.38 + Math.cos(k * 2.1) * 0.3, 7.6, Math.sin(k * 2.1) * 0.3));
-        return (c = kitMerge(p));
-      };
-    })();
-
     function beach(rnd) {
       const at = (i, off) => { const s = skAt(i), x = s.p.x + s.left.x * off, z = s.p.z + s.left.z * off; return { x, z, y: KIT.h(x, z) }; };
       const um = kitMerge([kp(kCone(1.9, 0.8, 10), (x, y, z) => (Math.floor((Math.atan2(z, x) / 6.2832 + 1) * 5) % 2 ? 0xffffff : 0xdadada), 0, 2.7, 0), kp(kCyl(0.05, 0.05, 2.6, 5), 0xf4efe4, 0, 1.3, 0)]);
@@ -131,7 +120,7 @@
       const skNear = (p) => { kitLocate(p.x, p.z); return KG.i; };
       const PM = kitMove(kitMat({ roughness: 0.9, side: THREE.DoubleSide }), 'palm', 'float pk = transformed.y * transformed.y * 0.0035; transformed.x += pk * ( sin( uT * 1.2 + ph ) + 0.3 ); transformed.z += pk * cos( uT * 0.9 + ph * 1.7 );');
       const row = [-1, 1].flatMap((sd) => skAlong(840, 1000, 15, sd * (HALF_W + 4.6)).concat(skAlong(738, 836, 17, sd * (HALF_W + 4.6)))).filter((p) => kitClear(p.i, HALF_W + 4) && Math.abs(((p.i + 450) % 900) - 450) > 4).map((p) => ({ x: p.x, y: KIT.h(p.x, p.z) - 0.2, z: p.z, ry: rnd() * 6.3, s: 1.05 + rnd() * 0.3 }));
-      kitInst(palm(), PM, row.concat(kitSpots(rnd, 300, HALF_W + 5, 85, 2).filter(ok).map((p) => ({ ...p, y: p.y - 0.2, s: 0.85 + rnd() * 0.6 }))), { shadow: true });
+      kitInst(skPalm(), PM, row.concat(kitSpots(rnd, 300, HALF_W + 5, 85, 2).filter(ok).map((p) => ({ ...p, y: p.y - 0.2, s: 0.85 + rnd() * 0.6 }))), { shadow: true });
       const jungle = kitMerge([kp(kCyl(0.26, 0.5, 5, 6), 0x8a6a4a, 0, 2.4, 0), kp(skBlob(3, 1, 0.24, 2, 0.62), (x, y) => skMix(0x1f7a44, 0x7cc850, (y - 4) / 4), 0, 6, 0), kp(skBlob(2, 1, 0.24, 5, 0.6), (x, y) => skMix(0x2a8a4a, 0x98d85a, (y - 5.4) / 3), 1.4, 7.6, 0.6)]);
       const far = []; for (let k = 0; k < 900 && far.length < 420; k++) { const a = rnd() * 6.283, r = 200 + rnd() * 420, x = Math.cos(a) * r, z = Math.sin(a) * r, y = KIT.h(x, z); if (trackDist2D(x, z) > 80 && y > SEA + 4) far.push({ x, y: y - 0.4, z, ry: rnd() * 6, s: 1.4 + rnd() * 1.1 }); }
       kitInst(jungle, kitMat({ roughness: 1 }), kitSpots(rnd, 330, HALF_W + 9, 110, 3).filter((p) => ok(p) && p.y > 2).map((p) => ({ ...p, y: p.y - 0.3, s: 0.8 + rnd() * 0.7 })), { shadow: true }); kitInst(jungle, kitMat({ roughness: 1 }), far);
