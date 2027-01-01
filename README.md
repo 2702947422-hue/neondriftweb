@@ -150,6 +150,7 @@ OSS 只在请求带 `Origin` 时才回跨域头。有人直接打开素材网址
 - 加歌或换歌：文件放进 `music/`，执行 `python tools/bgm/render.py --list` 登记版本号，新歌再往 `BGM_LIST` 加一行；**先把文件传到 OSS 的 `music/`，再部署页面**。
 - 必须是索引在前的 m4a，否则要整首下完才出声：`ffmpeg -i 原文件 -c:a aac -b:a 192k -movflags +faststart music/bgmN.m4a`。
 - `bgm4` 到 `bgm8` 写在 `tools/bgm/songs.py`，`bgm9` 到 `bgm20` 写在 `tools/bgm/beats.py`，`bgm21` 到 `bgm40`（DJ 版）写在 `tools/bgm/dj.py`，改完执行 `python tools/bgm/render.py bgm5` 重新生成（需要 numpy、scipy、ffmpeg）。
+- `bgm41` 到 `bgm46` 带人声，歌词和脚本在 `tools/bgm/vocal.py`，用开源模型 ACE-Step 1.5 生成，要在有显卡的机器上跑（步骤写在文件开头）。
 
 ## 上传模型到 OSS
 

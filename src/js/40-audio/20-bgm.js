@@ -355,7 +355,13 @@
     { id: 'bgm37', name: '长安夜驰', style: 'DJ · 国风电音', url: musicURL('music/bgm37.m4a') },
     { id: 'bgm38', name: '午夜摇摆', style: 'DJ · 中文慢摇', url: musicURL('music/bgm38.m4a') },
     { id: 'bgm39', name: '低音风暴', style: 'DJ · 回响贝斯', url: musicURL('music/bgm39.m4a') },
-    { id: 'bgm40', name: '终场串烧', style: 'DJ · 混音串烧', url: musicURL('music/bgm40.m4a') }
+    { id: 'bgm40', name: '终场串烧', style: 'DJ · 混音串烧', url: musicURL('music/bgm40.m4a') },
+    { id: 'bgm41', name: '踩到底', style: '人声 DJ · 中文', url: musicURL('music/bgm41.m4a') },
+    { id: 'bgm42', name: '霓虹不眠', style: '人声 DJ · 中文', url: musicURL('music/bgm42.m4a') },
+    { id: 'bgm43', name: 'Redline Heart', style: '人声 DJ · 英语', url: musicURL('music/bgm43.m4a') },
+    { id: 'bgm44', name: '밤을 달려', style: '人声 DJ · 韩语', url: musicURL('music/bgm44.m4a') },
+    { id: 'bgm45', name: '真夜中の峠', style: '人声 DJ · 日语', url: musicURL('music/bgm45.m4a') },
+    { id: 'bgm46', name: 'Fuego en la Pista', style: '人声 DJ · 西班牙语', url: musicURL('music/bgm46.m4a') }
   ];
   const LS_BGM = 'neondrift.bgm.v1';
   const BgmCfg = {
