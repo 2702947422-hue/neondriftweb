@@ -464,6 +464,43 @@
         return 'trim';
       }
     }),
+    r8: superCar('r8', mediaURL('r8.glb'), {
+      // 奥迪 R8（2027-01-01 新增）：用户给的 65MB FBX（Assimp 转出，源模型每个三角面独立顶点、完全未焊接），
+      // 离线先 weld 再 meshopt 减面（593,507 → 248,504 面 / 5.80MB），归一成 Y-up / 车头 +Z / 米制 / 胎底 y=0。
+      // 自带轮胎轮毂与卡钳（四轮合并成 rim/wheel/calipers 三组）全部剔除交程序轮；刹车盘不导出。
+      // 车壳 2.144×1.143×4.43，最低点 y=0.096（烘焙时已按轮心归一，这里不再下沉、不再居中，
+      // 否则轮拱会偏离实测轮心）。离线把材质按材质组改名成游戏槽位，运行时 dress 只查表。
+      // 实测轮位：前 z=+1.096 / x=±.858 / r=.346，后 z=-1.473 / x≈±.900 / r=.358（后胎更宽更大）。
+      fit: [0.858, 0.900, 1.096, -1.473], seat: { y: 0 },
+      ownArches: true,
+      mats: () => ({
+        paint: superPhys(0xa8702a, 0.34, 0.26, 0.05, 1.60),
+        // 源模型的车门内衬 / 蜂窝格栅 / 机盖内侧这些黑壳和漆面几乎是同一层曲面，
+        // 减面后必然互相穿插造成斑驳；给它们加一点深度偏移，压到漆面后面去
+        carbon: superPhys(0x0b0d12, 0.42, 0.36, 0.08, 1.30, { clearcoat: 0.8, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+        trim: superPhys(0x121419, 0.44, 0.34, 0.10, 1.15, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+        inner: superPhys(0x0d0f13, 0.24, 0.64, 0.12, 0.80, { polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 }),
+        glass: superGlassDark(),
+        tail: superLamp(0x2a0208, 0xff1a24, 1.55, 0.20, 0.26),
+        head: superLamp(0xeaf8ff, 0xd0eeff, 1.10, 0.12, 0.18),
+        chrome: superPhys(0xa8b0ba, 1.0, 0.22, 0, 1.55, { clearcoat: 0 })
+      }),
+      shine: {
+        paint: [0.26, 0.13, 0.050, 0.040, 1.15, 0.75],
+        carbon: [0.36, 0.14, 0.080, 0.040, 1.30, 0.55],
+        trim: [0.34, 0.13, 0.100, 0.045, 1.15, 0],
+        inner: [0.64, 0.16, 0.120, 0.050, 0.80, 0],
+        glass: [0.09, 0.045, 0.040, 0.018, 1.65, 0.45],
+        chrome: [0.22, 0.08, 0.040, 0.020, 1.55, 0.25]
+      },
+      dress: (name, mt) => {
+        // 离线烘焙已把每个件的材质改名成槽位（paint / trim / carbon / inner / glass / tail / head / chrome）
+        const M = SUPER_CARS.r8.M;
+        if (M[name]) return name;
+        superEnv(mt, 1.20);
+        return 'trim';
+      }
+    }),
     supra: superCar('supra', mediaURL('supra.glb'), {
       // 牛魔王 / Supra（2026-12-31 新增）：用户给的 78MB FBX（Assimp 转出，米制、Y-up、车头 +Z），
       // 源包贴图是 textures/gltf_embedded_*.jpg 外部引用但未随包上传，只能按材质名分槽位程序化上色。

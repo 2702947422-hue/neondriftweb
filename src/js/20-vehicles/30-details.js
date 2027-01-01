@@ -299,6 +299,7 @@
     koenigsegg: { w: 0.30, noFront: true, noRear: true },  // 柯尼塞格：高模自带车尾细节，不叠程序牌照
     mustang: { w: 0.30, noFront: true, noRear: true },      // 野马 GT500：高模自带前后牌照框与车标，不叠程序牌照
     supra: { w: 0.30, noFront: true, noRear: true },        // 牛魔王：高模自带车尾细节，不叠程序牌照
+    r8: { w: 0.30, noFront: true, noRear: true },           // 奥迪 R8：高模自带牌照框与车标，不叠程序牌照
     f: { w: 0.34, frontK: 0.32, rearK: 0.60 },
   };
 

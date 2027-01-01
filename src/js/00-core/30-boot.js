@@ -43,6 +43,7 @@
 
     // 恢复上次选择的氮气焰色 / 喷绘（要在建车之前）
     try {
+      carState.model = normalizeRetiredCar(carState.model);
       const ni = parseInt(localStorage.getItem(LS_NITRO) || '', 10);
       const dc = localStorage.getItem(LS_DECAL);
       const hasLook = Object.keys(carLooks).length > 0;

@@ -176,6 +176,19 @@
       smokeX: 0.90, smokeBack: 1.42,
       camBack: -0.20, camHeight: -0.10, lookY: 0.80, menuRad: 11.4
     },
+    // 奥迪 R8（2027-01-01 新增）：65MB FBX 离线烘焙（Y-up、车头 +Z、米制、胎底 y=0）。
+    // 源模型每三角面独立顶点、完全未焊接，先 weld 再 meshopt 减面（59.3 万 → 24.9 万面 / 5.8MB）。
+    // 自带轮胎轮毂与卡钳整组剔除交统一程序轮；车壳最低点 y=0.096（分件已按轮心归一）。
+    // 轮位由轮胎包围盒实测：前 z=+1.096/x=±.858/r=.346（源模型前轮带转向，胎宽实测 0.59 无效，按后胎×0.8），
+    // 后 z=-1.473/x≈±.900/r=.358/宽 .375。
+    r8: {
+      wheelR: 0.358, wheelRF: 0.346, tireW: 0.375, tireWF: 0.300, rimR: 0.262,
+      track: 0.900, trackF: 0.858, trackR: 0.900, axleF: 1.096, axleR: -1.473, uniformWidth: false,
+      contactW: 4.0, contactL: 5.2, glowW: 5.2, glowL: 6.0, poolZ: 8.8,
+      flameX: 0.42, flameY: 0.52, flameZ: -2.20,
+      smokeX: 0.88, smokeBack: 1.44,
+      camBack: -0.20, camHeight: -0.12, lookY: 0.80, menuRad: 11.5
+    },
     t: {
       wheelR: 0.345, tireW: 0.25, rimR: 0.245, track: 0.85, axleF: 1.40, axleR: -1.42,
       contactW: 3.4, contactL: 5.2, glowW: 4.6, glowL: 5.9, poolZ: 8.4,
@@ -272,6 +285,8 @@
     mustang: { acc: 1.22, top: 1.16, grip: 1.13, yaw: 1.05, stab: 1.36 },
     // 牛魔王 Supra：3.0T 直六后驱 JDM，油门跟脚、车头响应快，车尾活跃适合漂移
     supra: { acc: 1.20, top: 1.17, grip: 1.15, yaw: 1.08, stab: 1.37 },
+    // 奥迪 R8：5.2 自吸 V10 中置四驱，线性出力、抓地与转向响应都很整
+    r8: { acc: 1.22, top: 1.19, grip: 1.20, yaw: 1.08, stab: 1.41 },
     t: { acc: 1.12, top: 0.94, grip: 1.05, yaw: 1.00, stab: 1.12 },
     l: { acc: 1.14, top: 1.10, grip: 1.10, yaw: 1.03, stab: 1.35 },
     f12: { acc: 1.13, top: 1.12, grip: 1.08, yaw: 1.05, stab: 1.30 },

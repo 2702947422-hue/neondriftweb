@@ -180,9 +180,10 @@
     koenigsegg: '#eef2f6', // 柯尼塞格 · 原厂珍珠白（源包白漆材质，可自由改色）
     mustang: '#1c5fd6',    // 谢尔比 GT500 · 谢尔比蓝（橙色前唇/后视镜饰件保留）
     supra: '#c8102e',     // 牛魔王 Supra · 经典速霸红（源包贴图缺失，先给标志性红漆，可自由改色）
+    r8: '#a8702a',        // 奥迪 R8 · 源包 body 材质原色（铜棕金）linear→sRGB 实测值，可自由改色
   };
   // 出厂就是高光泽 + 高级轮毂的高模车，轮毂样式也不收费
-  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla', 'cybertruck', 'm8gte', 'rb22', 'koenigsegg', 'mustang', 'supra'];
+  const BAKED_CARS = ['evo', 'hr', 'lsv', 'g', 'f488', 'p1', 'p1gtr', 'p911', 'f80', 'sf90', 'tesla', 'cybertruck', 'm8gte', 'rb22', 'koenigsegg', 'mustang', 'supra', 'r8'];
   function factoryColor(m) { return FACTORY_COLOR[m] || DEFAULT_LOOK.color; }
   let carLooks = {};
   try { carLooks = JSON.parse(localStorage.getItem(LS_CARLOOK) || '{}') || {}; } catch (e) { carLooks = {}; }
