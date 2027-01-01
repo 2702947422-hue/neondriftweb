@@ -51,6 +51,8 @@
     if (suc) Array.from(suc.children).forEach((n) => n.classList.toggle('sel', n.dataset.suit === (lookState.girlSuit || 'orig')));
     const buc = $('boySuitChips');
     if (buc) Array.from(buc.children).forEach((n) => n.classList.toggle('sel', n.dataset.bsuit === (lookState.boySuit || BOY_SUIT_DEFAULT)));
+    const hdc = $('hairDyeSw');
+    if (hdc) Array.from(hdc.children).forEach((n) => n.classList.toggle('sel', (n.dataset.hair || 'auto') === (lookState.hairDye || 'auto')));
   }
 
   function bindLookUI() {
@@ -80,6 +82,25 @@
       box.innerHTML = LOOK_SWATCHES[key].map((c) =>
         '<div class="sw" data-key="' + key + '" data-c="' + c + '" style="background:' + c + '"></div>').join('');
     });
+    const dyeBox = $('hairDyeSw');
+    if (dyeBox && !dyeBox.children.length) {
+      const DYES = [
+        { id: 'auto', name: '原色', c: 'conic-gradient(from 200deg,#241a14,#3a2418,#14161e,#6b3f24,#241a14)' },
+        { id: '#171310', name: '自然黑', c: '#171310' },
+        { id: '#3a2417', name: '深棕', c: '#3a2417' },
+        { id: '#6e4326', name: '栗棕', c: '#6e4326' },
+        { id: '#c98a4b', name: '蜂蜜金', c: '#c98a4b' },
+        { id: '#e8dcc0', name: '亚麻白金', c: '#e8dcc0' },
+        { id: '#a8232f', name: '酒红', c: '#a8232f' },
+        { id: '#d24b86', name: '玫红', c: '#d24b86' },
+        { id: '#7a4fe0', name: '紫罗兰', c: '#7a4fe0' },
+        { id: '#3f7bd9', name: '雾蓝', c: '#3f7bd9' },
+        { id: '#c7ccd6', name: '银灰', c: '#c7ccd6' }
+      ];
+      dyeBox.innerHTML = DYES.map((o) => o.id === 'auto'
+        ? '<div class="sw hair-auto" data-hair="auto" title="' + o.name + '" style="background:' + o.c + ';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)">原</div>'
+        : '<div class="sw" data-hair="' + o.id + '" title="' + o.name + '" style="background:' + o.c + '"></div>').join('');
+    }
     const box = $('lookbox') || document.querySelector('.lookbox');
     if (box && !box.dataset.bound) {
       box.dataset.bound = '1';
@@ -128,6 +149,15 @@
           paintLookUI(); Sfx.blip(660, 0.06, 0.05, 'sine', 0);
           return;
         }
+        const hd = ev.target.closest('[data-hair]');
+        if (hd) {
+          lookState.hairDye = hd.dataset.hair || 'auto';
+          saveLook();
+          try { if (typeof showFig !== 'undefined' && showFig) applyHairDye(showFig, lookState.hairDye); } catch (e) {}
+          if (typeof markFigLookSynced === 'function') markFigLookSynced();
+          paintLookUI(); Sfx.blip(700, 0.06, 0.05, 'sine', 0);
+          return;
+        }
         const sw = ev.target.closest('[data-key]');
         if (sw) {
           lookState[sw.dataset.key] = sw.dataset.c;
@@ -154,7 +184,7 @@
         lookState.top = '#ece7db'; lookState.bottom = '#39414f';
         lookState.shoe = '#f2f5fb'; lookState.hair = '#14161e';
         lookState.skin = '#e8bd99'; lookState.sock = 'auto'; lookState.girlSuit = 'orig';
-        lookState.boySuit = BOY_SUIT_DEFAULT;
+        lookState.boySuit = BOY_SUIT_DEFAULT; lookState.hairDye = 'auto';
         saveLook();
         try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.girl) applyGirlSuit(showFig, 'orig'); } catch (e) {}
         try { if (typeof showFig !== 'undefined' && showFig && showFig.userData && showFig.userData.boy) applyBoySuit(showFig, BOY_SUIT_DEFAULT); } catch (e) {}

@@ -126,6 +126,179 @@
       });
     });
   }
+  // ===== 发色：单张烘焙贴图无法按材质分离头发，用「头部空间区域 + 肤色/亮部保护」实时换色 =====
+  // 模型原始坐标高 1、面朝 +X；头发集中在 Head 骨骼周围。女生中长发额外开后颈发束区，男生短发不开（避免染到西装）。
+  // 模型原始坐标高 1、面朝 +X；头顶约在 1.0、下颌约 0.86、Head 关节约 0.87。
+  // 染发区只覆盖头顶/两侧/后脑，下沿在脖子以上截断，避免染到衬衫西装；女生另开收紧的颈后发束区。
+  // 女生为蓬松中长发/马尾，区域放宽到肩背，靠 Head 骨骼权重排除衣服；男生短发保持紧凑。
+  const HAIR_REGION = {
+    girl: { cy: 0.050, ry: 0.175, rxz: 0.122, lowA: -0.130, lowB: -0.070, back: 1.0 },
+    boy: { cy: 0.048, ry: 0.090, rxz: 0.082, lowA: -0.100, lowB: -0.052, back: 0.0 }
+  };
+  function hexToHsl(hex) {
+    let h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    const n = parseInt(h, 16);
+    if (!isFinite(n) || h.length !== 6) return { h: 0.08, s: 0.6, l: 0.3 };
+    let r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let hh = 0, ss = 0; const ll = (mx + mn) / 2, d = mx - mn;
+    if (d) {
+      ss = ll > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) hh = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) hh = (b - r) / d + 2;
+      else hh = (r - g) / d + 4;
+      hh /= 6;
+    }
+    return { h: hh, s: ss, l: ll };
+  }
+  function currentHairDye() {
+    try { const v = (typeof lookState !== 'undefined' && lookState.hairDye) || 'auto'; return /^#[0-9a-fA-F]{6}$/.test(v) ? v : 'auto'; } catch (e) { return 'auto'; }
+  }
+  const HAIR_GLSL = `
+    uniform vec3 uHairHead;
+    uniform vec3 uHairFwd;
+    uniform float uHairOn, uHairH, uHairS, uHairL, uHairCy, uHairRy, uHairRxz, uHairBack;
+    uniform float uHairLowA, uHairLowB, uHairUseW, uJ0, uJ1, uJ2;
+    varying vec3 vHairLocal;
+    varying float vHairW;
+    vec3 hsl2rgb(float h, float s, float l) {
+      vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+      return l + s * (rgb - 0.5) * (1.0 - abs(2.0 * l - 1.0));
+    }
+  `;
+  const HAIR_VERT_BODY = `
+    vHairLocal = transformed;
+    float _hw = 0.0;
+    #if defined(USE_SKINNING)
+      for (int _i = 0; _i < 4; _i++) {
+        float _ji = skinIndex[_i];
+        float _wi = skinWeight[_i];
+        if (abs(_ji - uJ0) < 0.5) _hw += _wi;
+        if (abs(_ji - uJ1) < 0.5) _hw += _wi;
+        if (abs(_ji - uJ2) < 0.5) _hw += _wi;
+      }
+    #endif
+    vHairW = _hw;
+  `;
+  const HAIR_FRAG = `
+    if (uHairOn > 0.5) {
+      vec3 hp = vHairLocal - uHairHead;
+      vec3 q = hp; q.y -= uHairCy;
+      float dTop = length(vec3(q.x / uHairRxz, q.y / uHairRy, q.z / uHairRxz));
+      float region = 1.0 - smoothstep(0.80, 1.06, dTop);
+      // 下沿截断（女生长发可放宽到肩背）
+      region *= smoothstep(uHairLowA, uHairLowB, q.y);
+      if (uHairBack > 0.5) {
+        // 颈后/肩背发束：头后下方一团
+        vec3 bp = q - vec3(-0.030, -0.085, 0.0);
+        float dB = length(vec3(bp.x / (uHairRxz * 0.85), bp.y / (uHairRy * 0.85), bp.z / (uHairRxz * 0.85)));
+        float back = (1.0 - smoothstep(0.80, 1.06, dB)) * 0.92;
+        region = max(region, back);
+      }
+      // Head 骨骼权重门控：头发随头骨运动、权重高，衣服/身体权重低
+      float wgate = mix(1.0, smoothstep(0.16, 0.46, vHairW), uHairUseW);
+      // 面部前下方挖空：眼/鼻/脸颊/下颌不参与染发（保留前额发际线）
+      vec3 fwd = normalize(uHairFwd);
+      vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)) + vec3(1e-4, 0.0, 0.0));
+      float fF = dot(hp, fwd), fR = dot(hp, right);
+      vec3 fq = vec3(fF - 0.046, q.y + 0.034, fR);
+      float dFace = length(vec3(fq.x / 0.052, fq.y / 0.060, fq.z / 0.064));
+      float faceGate = smoothstep(0.70, 1.02, dFace);
+      // 肤色保护只用于「前颈」：头顶/刘海几何上是头发，不能因棕发接近肤色而漏染
+      vec3 sc = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545));
+      float lum = dot(sc, vec3(0.299, 0.587, 0.114));
+      float rg = sc.r - sc.g, gb = sc.g - sc.b, rmb = sc.r - sc.b;
+      float skinHue = smoothstep(-0.012, 0.030, rg) * smoothstep(-0.012, 0.026, gb)
+                    * smoothstep(0.018, 0.075, rmb);
+      float skinLum = smoothstep(0.14, 0.30, lum);
+      float neckFront = smoothstep(-0.01, 0.05, fF) * (1.0 - smoothstep(-0.10, -0.045, q.y));
+      float neckProtect = skinHue * skinLum * neckFront;
+      // 低位衣物保护：白/浅色与高饱和橙衣（肩领）不染；头顶高位不启用，避免误伤棕发
+      float clothZone = 1.0 - smoothstep(-0.075, -0.015, q.y);
+      float whiteCloth = smoothstep(0.66, 0.82, lum);
+      float orangeCloth = smoothstep(0.22, 0.32, rmb) * smoothstep(0.40, 0.55, lum);
+      float clothProtect = clamp(max(whiteCloth, orangeCloth), 0.0, 1.0) * clothZone;
+      float mask = clamp(region * wgate * faceGate, 0.0, 1.0)
+                 * (1.0 - neckProtect) * (1.0 - clothProtect);
+      // 保留发丝明暗层次
+      float detail = clamp((lum - 0.05) / 0.55, 0.0, 1.0);
+      float outL = clamp(uHairL * (0.42 + 0.95 * detail), 0.07, 0.93);
+      vec3 dyedSrgb = hsl2rgb(uHairH, uHairS, outL);
+      vec3 dyedLin = pow(dyedSrgb, vec3(2.2));
+      diffuseColor.rgb = mix(diffuseColor.rgb, dyedLin, mask);
+    }
+  `;
+  function installHairShader(m, gender) {
+    if (!m || m.userData.__hairU || !m.isMeshStandardMaterial) return;
+    const reg = HAIR_REGION[gender] || HAIR_REGION.boy;
+    const dye = currentHairDye();
+    const hsl = dye === 'auto' ? { h: 0, s: 0, l: 0.3 } : hexToHsl(dye);
+    const u = {
+      uHairHead: { value: new THREE.Vector3(0, 0.9, 0) },
+      uHairFwd: { value: new THREE.Vector3(1, 0, 0) },
+      uHairOn: { value: dye === 'auto' ? 0 : 1 },
+      uHairH: { value: hsl.h }, uHairS: { value: hsl.s }, uHairL: { value: hsl.l },
+      uHairCy: { value: reg.cy },
+      uHairRy: { value: reg.ry }, uHairRxz: { value: reg.rxz }, uHairBack: { value: reg.back },
+      uHairLowA: { value: reg.lowA }, uHairLowB: { value: reg.lowB },
+      uHairUseW: { value: 0 }, uJ0: { value: -1 }, uJ1: { value: -1 }, uJ2: { value: -1 }
+    };
+    m.userData.__hairU = u;
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.vertexShader = [
+        'varying vec3 vHairLocal;',
+        'varying float vHairW;',
+        'uniform float uJ0, uJ1, uJ2;',
+        shader.vertexShader
+      ].join('\n').replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\n' + HAIR_VERT_BODY
+      );
+      shader.fragmentShader = HAIR_GLSL + shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        '#include <map_fragment>\n' + HAIR_FRAG
+      );
+    };
+    m.customProgramCacheKey = () => 'nd-hair-dye-v4';
+  }
+  function setHairTransform(root, p, fwd, joints) {
+    if (!root || !p) return;
+    root.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach((m) => {
+        if (!m || !m.userData.__hairU) return;
+        const u = m.userData.__hairU;
+        u.uHairHead.value.copy(p);
+        if (fwd) u.uHairFwd.value.copy(fwd);
+        if (joints) {
+          u.uJ0.value = joints.head;
+          u.uJ1.value = joints.top;
+          u.uJ2.value = joints.neck;
+          u.uHairUseW.value = (joints.head >= 0) ? 1 : 0;
+        }
+      });
+    });
+  }
+  function applyHairDye(root, dye) {
+    if (!root) return;
+    dye = dye || currentHairDye();
+    const on = dye && dye !== 'auto';
+    const hsl = on ? hexToHsl(dye) : null;
+    root.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      ms.forEach((m) => {
+        const u = m && m.userData.__hairU;
+        if (!u) return;
+        u.uHairOn.value = on ? 1 : 0;
+        if (hsl) { u.uHairH.value = hsl.h; u.uHairS.value = hsl.s; u.uHairL.value = hsl.l; }
+      });
+    });
+  }
+
   // 新男模只带骨骼、没有动画剪辑：在绑定姿势上叠加很小的程序化动作。
   // 每帧都从原始局部旋转重新乘偏移，避免长时间运行后误差累积或动作“越跑越歪”。
   function createBoyIdleCtl(g) {
@@ -206,6 +379,7 @@
         o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
         const m = o.material;
         if (m) {
+          installHairShader(m, key);
           if (S.mat) {
             // 自带烘焙贴图的模型：按贴图原色走，只压一点粗糙度和环境反射，别把肤色/布料洗白
             m.envMapIntensity = S.mat.env; m.roughness = S.mat.rough; m.metalness = 0.0;
@@ -270,6 +444,31 @@
       root.add(g);
       if (key === 'girl') applyGirlSuit(root, currentGirlSuit());
       if (key === 'boy') applyBoySuit(root, currentBoySuit());
+      try {
+        g.updateMatrixWorld(true);
+        let hp = null, fwd = null;
+        const gq = g.getWorldQuaternion(new THREE.Quaternion()).invert();
+        g.traverse((b) => {
+          if (b.isBone && /(^|:)head$/i.test(b.name || '')) {
+            hp = g.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
+            const hq = b.getWorldQuaternion(new THREE.Quaternion());
+            // Mixamo 面部朝骨骼 +Z；变换到模型 g 局部坐标
+            fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(hq).applyQuaternion(gq);
+          }
+        });
+        const joints = { head: -1, top: -1, neck: -1 };
+        g.traverse((o) => {
+          if (joints.head >= 0 || !o.isSkinnedMesh || !o.skeleton) return;
+          o.skeleton.bones.forEach((b, i) => {
+            const nm = b.name || '';
+            if (joints.head < 0 && /(^|:)head$/i.test(nm)) joints.head = i;
+            if (joints.top < 0 && /headtop/i.test(nm)) joints.top = i;
+            if (joints.neck < 0 && /(^|:)neck$/i.test(nm)) joints.neck = i;
+          });
+        });
+        if (hp) setHairTransform(root, hp, fwd, joints);
+        applyHairDye(root, currentHairDye());
+      } catch (e) {}
       root.userData.ownGeo = true;
       // 动画由上面的 animCtl 在展台循环里驱动（figIdle 调用）；没有 animCtl 的模型才走程序化呼吸。
       root.userData.skinRoot = g;
