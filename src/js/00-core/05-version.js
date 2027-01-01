@@ -1,7 +1,7 @@
   // ===== 版本号 =====
   // 每次发版只改这两行：菜单左上角和控制台都从这里取，用户报问题时报版本号就能确认跑的是哪一版。
-  const ND_VERSION = 'v1.39.21';
-  const ND_BUILD = '2027-01-01';
+  const ND_VERSION = 'v1.39.22';
+  const ND_BUILD = '2027-01-02';
   (function initVersionTag() {
     const el = document.getElementById('ndVer');
     if (el) el.textContent = ND_VERSION + ' · ' + ND_BUILD;
