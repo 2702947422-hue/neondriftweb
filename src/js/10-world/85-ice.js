@@ -56,18 +56,27 @@
       skCrowd(rnd, skAlong(-22, 26, 3.2, HALF_W + 3.6, () => rnd() < 0.7).concat(skAlong(-22, 26, 3.6, -HALF_W - 3.6, () => rnd() < 0.6)));
     }
 
+    // 湖岸半径：朝赛道的一侧往里收，湖面和雪堆（最大约 5.8 米）都落在护栏外
+    function lakeShore(a) {
+      let r = LAKE.r;
+      while (r > 20 && trackDist2D(LAKE.x + Math.cos(a) * r, LAKE.z + Math.sin(a) * r) < HALF_W + 9.2) r -= 0.5;
+      return r;
+    }
+
     function lake(rnd) {
       const y = KIT.h(LAKE.x, LAKE.z);
       const tex = kitCanvas(512, 512, (x) => { x.fillStyle = '#8fcbe6'; x.fillRect(0, 0, 512, 512); kitBlots(x, 512, 512, 40, '40,110,170', 0.3, 30, 110); kitBlots(x, 512, 512, 30, '240,252,255', 0.4, 20, 80); x.strokeStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 34; k++) { let a = Math.random() * 512, b = Math.random() * 512, d = Math.random() * 6.3; x.lineWidth = 1 + Math.random() * 1.6; x.beginPath(); x.moveTo(a, b); for (let j = 0; j < 12; j++) { d += (Math.random() - 0.5) * 0.9; x.lineTo(a += Math.cos(d) * 22, b += Math.sin(d) * 22); } x.stroke(); } });
-      const m = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.12, metalness: 0.2, envMapIntensity: 1.2 }));
+      const ice = new THREE.CircleGeometry(LAKE.r, 70), ip = ice.attributes.position, iu = ice.attributes.uv;
+      for (let i = 1; i < ip.count; i++) { const k = lakeShore(Math.atan2(-ip.getY(i), ip.getX(i))) / LAKE.r; ip.setXY(i, ip.getX(i) * k, ip.getY(i) * k); iu.setXY(i, 0.5 + (iu.getX(i) - 0.5) * k, 0.5 + (iu.getY(i) - 0.5) * k); }
+      const m = new THREE.Mesh(ice, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.12, metalness: 0.2, envMapIntensity: 1.2 }));
       m.rotation.x = -Math.PI / 2; m.position.set(LAKE.x, y + 0.35, LAKE.z); m.receiveShadow = true; scene.add(m);
-      const bank = []; for (let k = 0; k < 70; k++) { const a = k / 70 * 6.283; bank.push({ x: LAKE.x + Math.cos(a) * (LAKE.r + 0.6), y: y + 0.1, z: LAKE.z + Math.sin(a) * (LAKE.r + 0.6), ry: a, sx: 2.6 + rnd() * 1.8, sy: 0.6 + rnd() * 0.5, sz: 3 + rnd() * 2 }); }
+      const bank = []; for (let k = 0; k < 70; k++) { const a = k / 70 * 6.283, r = lakeShore(a) + 0.6, x = LAKE.x + Math.cos(a) * r, z = LAKE.z + Math.sin(a) * r, dip = Math.max(0, y - KIT.h(x, z)); bank.push({ x, y: y + 0.1 - dip, z, ry: a, sx: 2.6 + rnd() * 1.8, sy: 0.6 + rnd() * 0.5 + dip, sz: 3 + rnd() * 2 }); }
       kitInst(skBlob(1, 1, 0.16, 5), kitMat({ vertexColors: false, color: SNOW, roughness: 1 }), bank);
       // 冰屋、企鹅、滑冰的人
       const ig = [kp(kDome(3.4, 16, 7), (x, y, z) => ((Math.floor(y * 1.5) + Math.floor(Math.atan2(z, x) * 3)) % 2 ? 0xe6f2fc : 0xd2e6f6), 0, 0, 0), kp(kCyl(1.4, 1.4, 2.4, 10, true), 0xdcecfa, 0, 0.5, 3.4, Math.PI / 2)];
       kitInst(kitMerge(ig), kitMat({ roughness: 0.9, side: THREE.DoubleSide }), [[-34, 20, 0.6], [-42, 6, 1.2], [30, 34, 3.6]].map(([a, b, r]) => ({ x: LAKE.x + a, y: y + 0.3, z: LAKE.z + b, ry: r })), { shadow: true });
       const pen = kitMerge([kp(kSph(0.42, 9, 7), (x, yy, z) => (z > 0.16 ? 0xffffff : 0x25303e), 0, 0.62, 0, 0, 0, 0, 1, 1.45, 0.92), kp(kSph(0.27, 8, 6), 0x25303e, 0, 1.36, 0), kp(kCone(0.08, 0.3, 5), 0xffa03a, 0, 1.34, 0.36, Math.PI / 2), kp(kBox(0.1, 0.6, 0.28), 0x25303e, 0.43, 0.7, 0, 0, 0, 0.3), kp(kBox(0.1, 0.6, 0.28), 0x25303e, -0.43, 0.7, 0, 0, 0, -0.3), kp(kBox(0.2, 0.08, 0.34), 0xffa03a, 0.16, 0.05, 0.1), kp(kBox(0.2, 0.08, 0.34), 0xffa03a, -0.16, 0.05, 0.1)]), ps = [];
-      for (let k = 0; k < 46; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (LAKE.r - 8); ps.push({ x: LAKE.x + Math.cos(a) * r, y: y + 0.4, z: LAKE.z + Math.sin(a) * r, ry: rnd() * 6.3, s: 1.1 + rnd() * 0.7 }); }
+      for (let k = 0; k < 46; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (lakeShore(a) - 8); ps.push({ x: LAKE.x + Math.cos(a) * r, y: y + 0.4, z: LAKE.z + Math.sin(a) * r, ry: rnd() * 6.3, s: 1.1 + rnd() * 0.7 }); }
       kitInst(pen, kitMove(kitMat({ roughness: 0.6 }), 'peng', 'float pr = sin( uT * 5.0 + ph * 4.0 ) * 0.16; transformed.x += transformed.y * pr; transformed.y += abs( pr ) * 0.4;'), ps, { shadow: true });
     }
 
