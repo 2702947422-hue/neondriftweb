@@ -50,6 +50,14 @@
     burstCfg: BurstCfg,
     nitroCan: NitroCan,
     show: () => ({ fov: showCam ? showCam.fov : -1, asp: showCam ? showCam.aspect : -1, car: !!showCar, fig: !!showFig, pos: showCam ? [ +showCam.position.x.toFixed(2), +showCam.position.y.toFixed(2), +showCam.position.z.toFixed(2) ] : null }),
+    // 展示台取景：自动化脚本固定角度 / 拉近看漆面用（玩家正常拖拽滚轮走 bindShowcaseDrag）
+    showTurn: () => ({ az: +turn.az.toFixed(3), h: +turn.h.toFixed(3), k: +turn.k.toFixed(3) }),
+    setShowTurn(t) {
+      if (t) Object.assign(turn, t);
+      turn.sAz = turn.az; turn.sH = turn.h; turn.sK = turn.k;
+      return { az: +turn.az.toFixed(3), h: +turn.h.toFixed(3), k: +turn.k.toFixed(3) };
+    },
+    setShowFov(v) { if (showCam && v) showCam.fov = +v; return showCam ? showCam.fov : -1; },
     get coins() { return coins; }, set coins(v) { coins = Math.max(0, Math.floor(+v || 0)); saveCoins(); paintCoinChip(); },
     get owned() { return owned; },
     earn: (n) => earnCoins(n),

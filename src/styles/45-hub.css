@@ -137,7 +137,9 @@
   #menu .me-name{margin:12px 0 2px;font-size:clamp(40px,4.2vw,68px);font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   #menu .me-car{font:400 16px/1.4 var(--latin);color:var(--dim);}
   #menu .me-stats{display:flex;gap:34px;margin:20px 0 22px;}
-  #menu .me-acts{display:flex;gap:10px;}
+  /* 2027-01-02 用户要求隐藏车手页右下角的「换形象 / 改名」两个按钮；
+     改名仍可从游玩模式面板进入，换形象仍可从账号面板（accFig）进入，功能不删 */
+  #menu .me-acts{display:none;}
   #menu .launch{position:absolute;z-index:3;right:var(--edge);bottom:62px;width:min(400px,34vw);display:none;grid-template-columns:1fr auto;gap:10px;}
   #menu[data-view="driver"]:not(.editing) .launch{display:grid;animation:hubIn .32s ease both;}
   #menu .next{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:4px;}

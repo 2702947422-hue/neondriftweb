@@ -13,7 +13,7 @@
   "f80": "v5|file:f80.glb?v=6d0b4ce937|f80|#d6111c|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
   "sf90": "v5|file:sf90.glb?v=6eadb1d6df|sf90|#e61c24|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
   "m8gte": "v5|file:m8gte.glb?v=8a152968b6|m8gte|#e9ebef|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
-  "tesla": "v5|file:tesla.glb?v=31d3c39553|tesla|#cf1020|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
+  "tesla": "v5|file:tesla_v2.glb?v=360b50d8a0|tesla|#cf1020|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
   "rb22": "v5|file:rb22.glb?v=a97e2dcb45|rb22|#0b1a37|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50",
   "koenigsegg": "v5|file:koenigsegg.glb?v=1f3c1ce86a|koenigsegg|#eef2f6|none/none/none|0|0|0|50|0|4|0|0|100,0,0,100,0,0|100|50"
 }
