@@ -61,6 +61,7 @@
     // 记下这一步"之前"的位置/朝向：渲染时按剩余步长在两帧物理状态之间插值，
     // 车体运动才是连续的，不会一帧走两步、一帧走一步地顿
     c.rx0 = c.pos.x; c.rz0 = c.pos.z; c.ry0 = c.yaw; c.rh0 = c.pos.y || 0;
+    const vx0 = c.vel.x, vz0 = c.vel.z;
     const racing = race.state === 'race';
     // 每辆车的性能差异：加速 / 极速 / 抓地 / 车身稳定
     const perf = (carSpec && carSpec.perf) || { acc: 1, top: 1, grip: 1, stab: 1 };
@@ -307,6 +308,8 @@
       c.rumbleT = 0;
     }
 
+    feelAccel(c, vx0, vz0, dt);
+
     // --- 漂移计分 ---
     updateDrift(dt, speed, boosting);
     if (racing && THEME.pads) TrackFun.tick(dt, c, lat);
@@ -410,12 +413,7 @@
       const gain = realSpeed * c.slip * 6.6 * race.combo * dt;
       race.drift += gain;
       c.boost = clamp(c.boost + gain * 0.14, 0, 100);
-      // 特效
-      spawnDriftFX(dt);
     } else {
-      sparkGlowTarget = 0;
-      // 松手后的余滑：胎痕和白烟跟着车一起收，不会齐刷刷断掉
-      if (race.state === 'race' && c.slide > 0.25 && c.slip > 0.14 && realSpeed > 9) spawnDriftFX(dt);
       // 漂移结束 → 蓄一发喷射
       if (wasDrifting && race.state === 'race' && c.driftTime > 0.3 && c.burstT <= 0) {
         c.burstReady = 1;
@@ -432,7 +430,7 @@
     }
     c.drifting = drifting;
 
-    if (c.burstT > 0) spawnBurstFX(dt);
+    driftFX(dt);      // 胎痕、白烟、火星
     if (boosting) {
       c.boost = clamp(c.boost - 26 * dt, 0, 100);
       // 喷空即上锁：否则松到 0 的那一帧回充 +0.01，下一帧又被判定为可用，
@@ -455,22 +453,3 @@
     NitroCan.tick(dt, c);
   }
 
-  let burstFxAcc = 0;
-  function spawnBurstFX(dt) {
-    const c = carState;
-    burstFxAcc += dt;
-    if (burstFxAcc < 0.02) return;
-    burstFxAcc = 0;
-    const f = forwardOf(c.yaw), r = rightOf(c.yaw);
-    const tX = carSpec ? carSpec.smokeX : 0.94;
-    const tB = carSpec ? carSpec.smokeBack : 1.35;
-    const spd0 = Math.hypot(c.vel.x, c.vel.z);
-    const sAng = spd0 > 1.2 ? Math.atan2(c.vel.x, c.vel.z) : c.yaw;
-    for (const sx of [-tX, tX]) {
-      const x = c.pos.x - f.x * tB + r.x * sx;
-      const z = c.pos.z - f.z * tB + r.z * sx;
-      if (c.airH > 0.15) continue;
-      emitSmoke(x, (c.pos.y || 0) + 0.32, z, 1.1);
-      laySkid(sx < 0 ? 0 : 1, x, z, sAng, 0.215, 0.84);
-    }
-  }

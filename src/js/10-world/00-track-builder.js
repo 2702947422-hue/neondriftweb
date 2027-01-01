@@ -388,33 +388,34 @@
     return t;
   }
 
-  // 胎痕贴图：中间实、两侧柔边，带两道胎面沟槽，纵向两端轻渐隐（段与段能自然衔接）
+  // 胎痕贴图：横向是胎面（两侧胎肩压得最实、中间几道沟槽），纵向首尾相接、带橡胶颗粒和深浅不匀的拖痕
   function makeSkidTexture() {
-    const W = 48, H = 128;
+    const W = 64, H = 256;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d');
     const img = x.createImageData(W, H);
+    const streak = Array.from({ length: W }, () => Math.random());
+    const ph = Array.from({ length: W }, () => Math.random() * 6.283);
     for (let j = 0; j < H; j++) {
-      const v = (j + 0.5) / H;
-      const ends = Math.min(1, Math.min(v, 1 - v) / 0.16);
+      const v = (j + 0.5) / H * Math.PI * 2;
+      const patch = 0.92 + 0.05 * Math.sin(v * 2 + 1.3) + 0.03 * Math.sin(v * 5);
       for (let i = 0; i < W; i++) {
-        const u = (i + 0.5) / W;
-        const edge = Math.sin(Math.PI * u);
-        const groove = 0.85 + 0.15 * Math.cos(u * Math.PI * 3.4);
-        const a = Math.pow(edge, 1.3) * groove * ends;
+        const u = (i + 0.5) / W, m = Math.min(u, 1 - u);
+        const edge = Math.min(1, m / 0.13);
+        const shoulder = 0.88 + 0.12 * Math.exp(-Math.pow((m - 0.17) / 0.09, 2));
+        const groove = 1 - 0.34 * Math.pow(0.5 + 0.5 * Math.cos(u * Math.PI * 2 * 5), 6);
+        const grain = 0.86 + 0.14 * streak[i] * (0.6 + 0.4 * Math.sin(v * 3 + ph[i])) - 0.16 * Math.random() * Math.random();
+        const a = edge * edge * (3 - 2 * edge) * shoulder * groove * patch * grain;
         const k = (j * W + i) * 4;
-        img.data[k] = 7; img.data[k + 1] = 5; img.data[k + 2] = 11;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
         img.data[k + 3] = Math.max(0, Math.min(255, a * 255));
       }
     }
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
     return t;
   }
 

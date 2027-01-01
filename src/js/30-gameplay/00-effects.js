@@ -21,87 +21,108 @@
   function buildFX() {
     glowTex = makeGlowTexture();
 
-    // --- 漂移烟雾（点精灵） ---
-    const MAX = 300;
+    // --- 轮胎白烟（点精灵）：边缘不规则、会转会散的烟团，贴着地面往外铺 ---
+    const MAX = 360;
     const pos = new Float32Array(MAX * 3);
-    const alpha = new Float32Array(MAX);
-    const size = new Float32Array(MAX);
+    const look = new Float32Array(MAX * 3);          // 不透明度、直径（米）、转角
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
-    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aLook', new THREE.BufferAttribute(look, 3).setUsage(THREE.DynamicDrawUsage));
     const mat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.NormalBlending,
-      uniforms: { uColor: { value: new THREE.Color(0xd9c8ff) } },
+      transparent: true, depthWrite: false,
+      uniforms: { uMap: { value: puffTexture() }, uColor: { value: new THREE.Color() }, uScale: { value: 500 } },
       vertexShader: `
-        attribute float aAlpha; attribute float aSize;
-        varying float vAlpha;
+        attribute vec3 aLook;
+        uniform float uScale;
+        varying vec3 vLook;
         void main(){
-          vAlpha = aAlpha;
-          vec4 mv = modelViewMatrix * vec4(position,1.0);
-          gl_PointSize = aSize * (260.0 / max(0.001, -mv.z));
+          vLook = aLook;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vLook.x *= smoothstep(0.6, 3.2, -mv.z);                   // 贴到镜头上的淡掉，不糊屏
           gl_Position = projectionMatrix * mv;
+          gl_PointSize = aLook.y * uScale / max(0.05, -mv.z);
+          mv.z += min(aLook.y * 0.5, -mv.z * 0.5);                  // 同尾气：烟团下沿不会被路面切出一条直线
+          vec4 p = projectionMatrix * mv;
+          gl_Position.z = p.z / p.w * gl_Position.w;
         }
       `,
       fragmentShader: `
-        uniform vec3 uColor; varying float vAlpha;
+        uniform sampler2D uMap; uniform vec3 uColor;
+        varying vec3 vLook;
         void main(){
           vec2 uv = gl_PointCoord - 0.5;
-          float d = length(uv);
-          float a = smoothstep(0.5, 0.0, d) * vAlpha;
+          float s = sin(vLook.z), c = cos(vLook.z);
+          float a = texture2D(uMap, mat2(c, s, -s, c) * uv + 0.5).a * smoothstep(0.5, 0.34, length(uv)) * vLook.x;
           if (a < 0.004) discard;
-          gl_FragColor = vec4(uColor, a);
+          gl_FragColor = vec4(uColor * (1.04 - uv.y * 0.30), a);    // 上亮下暗，有一点体积
         }
       `
     });
     const points = new THREE.Points(geo, mat);
     points.frustumCulled = false;
+    points.visible = false;
+    points.renderOrder = 2;
     scene.add(points);
 
+    const sf = (n) => new Float32Array(MAX * n);
     smoke = {
-      points, geo, pos, alpha, size, MAX, idx: 0,
-      life: new Float32Array(MAX), maxLife: new Float32Array(MAX),
-      vel: new Float32Array(MAX * 3), baseSize: new Float32Array(MAX)
+      points, geo, mat, pos, look, MAX, idx: 0,
+      life: sf(1), maxLife: sf(1), vel: sf(3), size: sf(1), grow: sf(1), dens: sf(1), spin: sf(1)
     };
 
-    // --- 胎痕 ---
-    const MARK_MAX = 1400;
-    const markGeo = new THREE.PlaneGeometry(1, 1);
-    markGeo.rotateX(-Math.PI / 2);
-    const markAlpha = new Float32Array(MARK_MAX);
-    const markAttr = new THREE.InstancedBufferAttribute(markAlpha, 1);
-    markGeo.setAttribute('aOpacity', markAttr);
+    // --- 胎痕：每个轮子拖一条连续的带子，相邻两段共用同一条边，不重叠也不断开 ---
+    const MARK_MAX = 3600, V = MARK_MAX * 4;
+    const markGeo = new THREE.BufferGeometry();
+    const markAttr = (name, n) => {
+      const a = new THREE.BufferAttribute(new Float32Array(V * n), n).setUsage(THREE.DynamicDrawUsage);
+      markGeo.setAttribute(name, a);
+      return a;
+    };
+    const mPos = markAttr('position', 3), mUv = markAttr('uv', 2), mLook = markAttr('aLook', 3);      // aLook = 浓度、落下的时刻、第几段
+    const mIdx = new Uint16Array(MARK_MAX * 6);
+    for (let i = 0; i < MARK_MAX; i++) mIdx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+    markGeo.setIndex(new THREE.BufferAttribute(mIdx, 1));
     const markMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
       // 贴地贴片在坡道上容易和路面共面闪烁：多边形偏移把胎痕往镜头方向抬一点
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      uniforms: { uMap: { value: makeSkidTexture() }, uTint: { value: new THREE.Color(0x090711) } },
-      vertexShader: [
-        'attribute float aOpacity;',
-        'varying vec2 vUv; varying float vO;',
-        'void main(){',
-        '  vUv = uv; vO = aOpacity;',
-        '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
-        '}'
-      ].join(String.fromCharCode(10)),
-      fragmentShader: [
-        'uniform sampler2D uMap; uniform vec3 uTint;',
-        'varying vec2 vUv; varying float vO;',
-        'void main(){',
-        '  float a = texture2D(uMap, vUv).a * vO;',
-        '  if (a < 0.004) discard;',
-        '  gl_FragColor = vec4(uTint, a);',
-        '}'
-      ].join(String.fromCharCode(10))
+      uniforms: {
+        uMap: { value: makeSkidTexture() }, uTint: { value: new THREE.Color() },
+        uTime: { value: 0 }, uHead: { value: 0 }, uFog: { value: 0 }
+      },
+      vertexShader: `
+        attribute vec3 aLook;
+        uniform float uTime; uniform float uHead; uniform float uFog;
+        varying vec2 vUv; varying float vO;
+        void main(){
+          vUv = uv;
+          float age = uTime - aLook.y;
+          // 先保持几秒，再慢慢磨掉；快被新胎痕顶替的那一批提前淡完，不会突然消失
+          vO = aLook.x * mix(1.0, 0.55, smoothstep(4.0, 16.0, age)) * (1.0 - smoothstep(24.0, 60.0, age))
+            * (1.0 - smoothstep(${(MARK_MAX * 0.8).toFixed(1)}, ${(MARK_MAX * 0.99).toFixed(1)}, uHead - aLook.z));
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float f = uFog * mv.z;
+          vO *= exp(-f * f);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap; uniform vec3 uTint;
+        varying vec2 vUv; varying float vO;
+        void main(){
+          float a = texture2D(uMap, vUv).a * vO;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(uTint, a);
+        }
+      `
     });
-    skid = new THREE.InstancedMesh(markGeo, markMat, MARK_MAX);
-    skid.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    skid = new THREE.Mesh(markGeo, markMat);
     skid.frustumCulled = false;
     skid.renderOrder = 1;
-    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
-    for (let i = 0; i < MARK_MAX; i++) skid.setMatrixAt(i, zero);
+    // 真正画过、也就是传给显卡之后才清掉“改过哪几段”，中间跳过几帧不画也不会漏
+    skid.onAfterRender = () => { const d = skid.userData; d.lo = Infinity; d.hi = -1; };
     scene.add(skid);
-    skid.userData = { idx: 0, max: MARK_MAX, dummy: new THREE.Object3D(), alpha: markAlpha, attr: markAttr };
+    skid.userData = { max: MARK_MAX, head: 0, pos: mPos, uv: mUv, look: mLook, mat: markMat, lo: Infinity, hi: -1, clock: 0 };
 
     // --- 轮胎摩擦火花（限定车漂移时轮胎与地面摩擦迸出的火星，加色混合） ---
     const SMAX = 900;
@@ -109,29 +130,43 @@
     const sAge = new Float32Array(SMAX).fill(1);
     const sSize = new Float32Array(SMAX);
     const sKind = new Float32Array(SMAX);
+    const sVel = new Float32Array(SMAX * 3);
     const sGeo = new THREE.BufferGeometry();
     sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
     sGeo.setAttribute('aAge', new THREE.BufferAttribute(sAge, 1));
     sGeo.setAttribute('aSize', new THREE.BufferAttribute(sSize, 1));
     sGeo.setAttribute('aKind', new THREE.BufferAttribute(sKind, 1));
+    sGeo.setAttribute('aVel', new THREE.BufferAttribute(sVel, 3));
     const sMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,   // 同 flameMaterial
+      uniforms: { uCarVel: { value: new THREE.Vector3() } },
       vertexShader: `
-        attribute float aAge; attribute float aSize; attribute float aKind;
-        varying float vAge; varying float vKind;
+        attribute float aAge; attribute float aSize; attribute float aKind; attribute vec3 aVel;
+        uniform vec3 uCarVel;
+        varying float vAge; varying float vKind; varying vec2 vDir; varying float vThin;
         void main(){
           vAge = aAge; vKind = aKind;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = aSize * (300.0 / max(0.001, -mv.z));
+          float k = 300.0 / max(0.001, -mv.z), dot0 = aSize * k;
+          // 火星按相对镜头的飞行方向拉成一道短光痕：点精灵放大到装得下整道，片元里只画中间那条线
+          vec3 v = (viewMatrix * vec4(aVel - uCarVel, 0.0)).xyz;
+          vec2 s = vec2(v.x, -v.y) + vec2(mv.x, -mv.y) * v.z / max(0.5, -mv.z);
+          float len = length(s), tail = aKind > 0.5 ? 0.0 : min(len * 0.030 * k, dot0 * 1.2 + 0.22 * k);
+          vDir = len > 0.001 ? s / len : vec2(1.0, 0.0);
+          vThin = (dot0 + tail) / max(0.001, dot0);
+          gl_PointSize = dot0 + tail;
           gl_Position = projectionMatrix * mv;
         }
       `,
       fragmentShader: `
-        varying float vAge; varying float vKind;
+        varying float vAge; varying float vKind; varying vec2 vDir; varying float vThin;
         void main(){
           vec2 uv = gl_PointCoord - 0.5;
-          float d = length(uv);
+          vec2 q = vec2(dot(uv, vDir), dot(uv, vec2(-vDir.y, vDir.x))) * vThin;
+          float run = 0.5 * (vThin - 1.0);                            // 光痕半长（以火星直径为单位）
+          q.x -= clamp(q.x, -run, run);
+          float d = length(q);
           float core = smoothstep(0.5, 0.0, d);
           vec3 col; float a;
           if (vKind > 0.5) {
@@ -159,156 +194,151 @@
     sparkLight.castShadow = false;
     scene.add(sparkLight);
     spark = {
-      points: sPoints, geo: sGeo, pos: sPos, age: sAge, size: sSize, kind: sKind, MAX: SMAX, idx: 0,
+      points: sPoints, geo: sGeo, mat: sMat, pos: sPos, age: sAge, size: sSize, kind: sKind, MAX: SMAX, idx: 0,
       life: new Float32Array(SMAX), maxLife: new Float32Array(SMAX),
-      vel: new Float32Array(SMAX * 3), baseSize: new Float32Array(SMAX),
+      vel: sVel, baseSize: new Float32Array(SMAX),
       floor: new Float32Array(SMAX * 3)    // 这颗火星下面的路面：高度 = [0] + [1]·x + [2]·z
     };
   }
 
-  function emitSmoke(x, y, z) {
+  // k：烟团大小和浓度的倍数；vx/vz：刚冒出来时带着的水平速度
+  function emitSmoke(x, y, z, k, vx, vz) {
     if (!smoke) return;
-    const i = smoke.idx;
-    smoke.idx = (smoke.idx + 1) % smoke.MAX;
+    const i = smoke.idx, s = k == null ? 1 : k;
+    smoke.idx = (i + 1) % smoke.MAX;
     smoke.pos[i * 3] = x;
     smoke.pos[i * 3 + 1] = y;
     smoke.pos[i * 3 + 2] = z;
-    smoke.vel[i * 3] = (Math.random() - 0.5) * 1.9;
-    smoke.vel[i * 3 + 1] = 0.7 + Math.random() * 1.1;
-    smoke.vel[i * 3 + 2] = (Math.random() - 0.5) * 2.4;
-    smoke.life[i] = smoke.maxLife[i] = 0.75 + Math.random() * 0.6;
-    smoke.baseSize[i] = 0.5 + Math.random() * 0.55;
-    smoke.alpha[i] = 0;
-    smoke.geo.attributes.position.needsUpdate = true;
+    smoke.vel[i * 3] = (vx || 0) + (Math.random() - 0.5) * 1.9;
+    smoke.vel[i * 3 + 1] = 0.5 + Math.random() * 0.8;
+    smoke.vel[i * 3 + 2] = (vz || 0) + (Math.random() - 0.5) * 1.9;
+    smoke.life[i] = smoke.maxLife[i] = (0.7 + Math.random() * 0.6) * (0.75 + 0.35 * s);
+    smoke.size[i] = (0.42 + Math.random() * 0.24) * (0.6 + 0.4 * s);
+    smoke.grow[i] = (1.5 + Math.random() * 1.1) * s;
+    smoke.dens[i] = Math.min(0.5, (0.31 + Math.random() * 0.12) * s);
+    smoke.spin[i] = (Math.random() - 0.5) * 2.2;
+    smoke.look[i * 3] = 0;
+    smoke.look[i * 3 + 2] = Math.random() * 6.283;
   }
 
+  const _smokeDay = new THREE.Color();
   function updateSmoke(dt) {
     if (!smoke) return;
-    const { pos, alpha, size, vel, life, maxLife, baseSize } = smoke;
+    const { pos, look, vel, life, maxLife, size, grow, dens, spin } = smoke;
+    const drag = Math.exp(-dt * 2.6);
+    let alive = 0;
     for (let i = 0; i < smoke.MAX; i++) {
-      if (life[i] <= 0) { alpha[i] = 0; size[i] = 0; continue; }
+      const q = i * 3;
+      if (life[i] <= 0) { look[q] = 0; look[q + 1] = 0; continue; }
       life[i] -= dt;
-      const t = 1 - life[i] / maxLife[i];
-      pos[i * 3] += vel[i * 3] * dt;
-      pos[i * 3 + 1] += vel[i * 3 + 1] * dt;
-      pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
-      vel[i * 3] *= 0.96; vel[i * 3 + 1] *= 0.97; vel[i * 3 + 2] *= 0.96;
-      alpha[i] = Math.max(0, (1 - t) * 0.32);
-      size[i] = baseSize[i] * (0.7 + t * 2.0);
+      const t = Math.min(1, 1 - life[i] / maxLife[i]);
+      pos[q] += vel[q] * dt; pos[q + 1] += vel[q + 1] * dt; pos[q + 2] += vel[q + 2] * dt;
+      vel[q] *= drag; vel[q + 2] *= drag;
+      vel[q + 1] = vel[q + 1] * drag + 0.35 * (1 - drag);           // 慢慢往上飘
+      look[q] = dens[i] * Math.min(1, t * 16) * Math.pow(1 - t, 1.4);
+      look[q + 1] = size[i] + grow[i] * Math.sqrt(t);
+      look[q + 2] += spin[i] * dt;
+      alive++;
     }
+    smoke.points.visible = alive > 0;
+    if (!alive) return;
     smoke.geo.attributes.position.needsUpdate = true;
-    smoke.geo.attributes.aAlpha.needsUpdate = true;
-    smoke.geo.attributes.aSize.needsUpdate = true;
+    smoke.geo.attributes.aLook.needsUpdate = true;
+    const u = smoke.mat.uniforms;
+    u.uColor.value.setHex(0xa29fb6, THREE.LinearSRGBColorSpace).lerp(_smokeDay.setHex(0xe9eaee, THREE.LinearSRGBColorSpace), skyDay());
+    u.uScale.value = camera.projectionMatrix.elements[5] * renderer.domElement.height / 2;
   }
 
-  // 胎痕朝向用的临时矩阵 / 向量，避免每段都 new
-  const skidM4 = new THREE.Matrix4();
   function skidGroundAt(x, z) {
-    // 补段是沿位移插值出来的，不能统一用“当前车高”：坡道和坡顶处旧段会悬空或插进路面，
-    // 从高处看就像胎痕消失。每段按自己的 (x,z) 投影路面，取该点高度和纵向坡度。
+    // 带子的每条边按自己的 (x,z) 投影路面，取该点高度和纵向坡度，不能统一用“当前车高”：
+    // 坡道和坡顶处会悬空或插进路面，从高处看就像胎痕消失。
     const fallbackY = (carState.pos.y || 0) + 0.03;
-    if (typeof projectRoad !== 'function' || typeof samples === 'undefined') {
-      return { y: fallbackY, nx: 0, ny: 1, nz: 0, tx: 0, tz: 1 };
-    }
-    let hit = null;
-    try { hit = projectRoad({ x, z }, carState.idx || 0, carState.pos.y || 0); } catch (e) { hit = null; }
-    if (!hit || !isFinite(hit.y)) return { y: fallbackY, nx: 0, ny: 1, nz: 0, tx: 0, tz: 1 };
+    const hit = projectRoad({ x, z }, carState.idx || 0, carState.pos.y || 0);
+    if (!hit || !isFinite(hit.y)) return { y: fallbackY, gx: 0, gz: 0, off: 0 };
     const a = samples[hit.i], b = samples[(hit.i + 1) % N_SAMPLES];
     const grade = ((b.p.y || 0) - (a.p.y || 0)) / Math.max(0.001, hit.len);
-    let nx = -grade * hit.tx, ny = 1, nz = -grade * hit.tz;
-    const il = 1 / Math.hypot(nx, ny, nz);
-    return { y: hit.y + 0.03, nx: nx * il, ny: ny * il, nz: nz * il, tx: hit.tx, tz: hit.tz };
+    return { y: hit.y + 0.03, gx: grade * hit.tx, gz: grade * hit.tz, off: Math.sqrt(hit.d2) };
   }
 
-  function addSkidMark(x, z, ang, width, len, alpha) {
-    if (!skid) return;
-    const d = skid.userData;
-    const dummy = d.dummy;
-    const g = skidGroundAt(x, z);
-    // 把胎痕长度方向（车头朝向）投影到坡面内，再用“路面法线 × 长度轴”得到宽度轴，
-    // 贴片整体贴坡，而不是水平一块板插到上坡路面里。
-    let zx = Math.sin(ang), zz = Math.cos(ang);
-    const hd = zx * g.nx + zz * g.nz;
-    zx -= g.nx * hd; zz -= g.nz * hd;
-    let zl = Math.hypot(zx, zz);
-    if (zl < 1e-4) { zx = g.tx || 0; zz = g.tz || 1; zl = Math.hypot(zx, zz); }
-    zx /= zl; zz /= zl;
-    const zy = -(g.nx * zx + g.nz * zz) / g.ny;   // 保证长度轴与法线垂直
-    const zl3 = Math.hypot(zx, zy, zz) || 1;
-    zx /= zl3; zz /= zl3;
-    const zyN = zy / zl3;
-    const xx = g.ny * zz - g.nz * zyN;
-    const xy = g.nz * zx - g.nx * zz;
-    const xz = g.nx * zyN - g.ny * zx;
-    skidM4.makeBasis(
-      new THREE.Vector3(xx, xy, xz),
-      new THREE.Vector3(g.nx, g.ny, g.nz),
-      new THREE.Vector3(zx, zyN, zz)
-    );
-    dummy.position.set(x, g.y, z);
-    dummy.quaternion.setFromRotationMatrix(skidM4);
-    dummy.scale.set(width, 1, len);
-    dummy.updateMatrix();
-    d.idx = (d.idx + 1) % d.max;
-    skid.setMatrixAt(d.idx, dummy.matrix);
-    d.alpha[d.idx] = alpha == null ? 0.92 : alpha;
-    d.attr.needsUpdate = true;
-    skid.instanceMatrix.needsUpdate = true;
-  }
+  // 四条带子：后左、后右、前左、前右。a 是当前浓度，跟着目标渐变，起笔收笔都是慢慢淡入淡出
+  const skidLines = [0, 1, 2, 3].map((k) => ({ on: false, a: 0, seg: -1, v: k * 0.37, x: 0, z: 0, dx: 0, dz: 1, lx: 0, ly: 0, lz: 0, rx: 0, ry: 0, rz: 0, a0: 0 }));
+  const SKID_TILE = 3.2;                 // 胎痕贴图一个循环多少米
 
-  // 按位移补段：帧率低时一帧要走好几米，这里沿路径均匀补齐，痕迹不会断成一截一截
-  const skidLast = [{ x: 0, z: 0, ok: false, t: 0 }, { x: 0, z: 0, ok: false, t: 0 }];
-  function laySkid(k, x, z, ang, width, alpha) {
+  // 当前位置的一条横边：垂直于行进方向，左右两点都贴着坡面
+  function skidEdge(e, x, z, dx, dz, half) {
+    const g = skidGroundAt(x, z), px = -dz * half, pz = dx * half, dy = g.gx * px + g.gz * pz;
+    e.lx = x - px; e.ly = g.y - dy; e.lz = z - pz;
+    e.rx = x + px; e.ry = g.y + dy; e.rz = z + pz;
+    return g.off < HALF_W + 1.55;        // 贴着护栏时外侧轮会探到护栏外面，那边不留印
+  }
+  function skidVert(d, i, x, y, z, u, v, a, t, n) {
+    d.pos.array[i * 3] = x; d.pos.array[i * 3 + 1] = y; d.pos.array[i * 3 + 2] = z;
+    d.uv.array[i * 2] = u; d.uv.array[i * 2 + 1] = v;
+    d.look.array[i * 3] = a; d.look.array[i * 3 + 1] = t; d.look.array[i * 3 + 2] = n;
+  }
+  const _skidTip = {};
+
+  // 每个物理步给一个轮子喂一次位置。want = 目标浓度，half = 胎痕半宽。
+  // 带子的最后一段一直连着轮子往前长，够长、转向或浓度变了才定下来另起一段
+  function laySkid(k, x, z, want, half, dt) {
     if (!skid) return;
-    const st = skidLast[k] || skidLast[0];
-    const dx = x - st.x, dz = z - st.z;
-    const dist = Math.hypot(dx, dz);
-    const now = performance.now();
-    if (!st.ok || dist > 6 || now - st.t > 260) {
-      st.x = x; st.z = z; st.ok = true; st.t = now;
-      addSkidMark(x, z, ang, width, 0.55, alpha);
+    const d = skid.userData, st = skidLines[k];
+    st.a += (want - st.a) * (1 - Math.exp(-dt * (want > st.a ? 16 : 9)));
+    if (want <= 0 && st.a < 0.03) { st.on = false; st.a = 0; return; }
+    let mx = x - st.x, mz = z - st.z, len = Math.hypot(mx, mz);
+    if (!st.on || len > 5) {             // 起笔，或者车被复位挪走了
+      st.on = true; st.seg = -1; st.x = x; st.z = z; st.a0 = 0;
+      const v = carState.vel, sp = Math.hypot(v.x, v.z) || 1;
+      st.dx = v.x / sp; st.dz = v.z / sp;
+      st.a = Math.min(st.a, 0.05);
+      if (!skidEdge(st, x, z, st.dx, st.dz, half)) st.on = false;
       return;
     }
-    st.t = now;
-    if (dist < 0.18) return;
-    const steps = Math.max(1, Math.ceil(dist / 0.4));
-    const segLen = Math.max(0.42, (dist / steps) * 1.2);
-    for (let i = 1; i <= steps; i++) {
-      addSkidMark(st.x + (dx / steps) * i, st.z + (dz / steps) * i, ang, width, segLen, alpha);
+    if (len < 0.06) return;
+    mx /= len; mz /= len;
+    const turn = mx * st.dx + mz * st.dz;
+    if (turn < -0.2) { st.on = false; return; }      // 掉头：另起一条，不让带子自己翻面
+    if (!skidEdge(_skidTip, x, z, mx, mz, half)) { st.on = false; return; }
+    if (st.seg < 0) { st.seg = d.head % d.max; st.no = d.head++; }
+    const i = st.seg * 4, v1 = st.v + len / SKID_TILE, now = d.clock;
+    skidVert(d, i, st.lx, st.ly, st.lz, 0, st.v, st.a0, now, st.no);
+    skidVert(d, i + 1, st.rx, st.ry, st.rz, 1, st.v, st.a0, now, st.no);
+    skidVert(d, i + 2, _skidTip.lx, _skidTip.ly, _skidTip.lz, 0, v1, st.a, now, st.no);
+    skidVert(d, i + 3, _skidTip.rx, _skidTip.ry, _skidTip.rz, 1, v1, st.a, now, st.no);
+    d.lo = Math.min(d.lo, st.seg); d.hi = Math.max(d.hi, st.seg);
+    if (len > 1.3 || (len > 0.35 && (turn < 0.9994 || Math.abs(st.a - st.a0) > 0.07))) {
+      Object.assign(st, _skidTip);
+      st.x = x; st.z = z; st.dx = mx; st.dz = mz; st.a0 = st.a; st.v = v1 % 64; st.seg = -1;
     }
-    st.x = x; st.z = z;
   }
 
-  // 旧痕迹缓慢变淡，而不是被环形缓冲突然覆盖
-  let skidAgeAcc = 0;
+  function skidLift(k) { const st = skidLines[k]; st.on = false; st.a = 0; }
+
+  // 每帧一次：推进时间、把这一帧改过的那几段传给显卡。变淡全在着色器里按时间算
   function ageSkid(dt) {
-    if (!skid || !skid.userData.alpha) return;
-    skidAgeAcc += dt;
-    if (skidAgeAcc < 0.12) return;
-    const step = skidAgeAcc;
-    skidAgeAcc = 0;
-    const k = Math.exp(-step * 0.16);
-    const a = skid.userData.alpha;
-    let dirty = false;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] <= 0) continue;
-      const nv = a[i] * k;
-      a[i] = nv < 0.03 ? 0 : nv;
-      dirty = true;
+    if (!skid) return;
+    const d = skid.userData, u = d.mat.uniforms;
+    if (race.state !== 'pause') d.clock += dt;
+    u.uTime.value = d.clock;
+    u.uHead.value = d.head;
+    u.uFog.value = scene.fog ? scene.fog.density || 0 : 0;
+    u.uTint.value.setHex(THEME.id === 'ice' ? 0x2b3a4a : 0x0a090c, THREE.LinearSRGBColorSpace);
+    if (d.hi < 0) return;
+    for (const a of [d.pos, d.uv, d.look]) {
+      a.updateRange.offset = d.lo * 4 * a.itemSize;
+      a.updateRange.count = (d.hi - d.lo + 1) * 4 * a.itemSize;
+      a.needsUpdate = true;
     }
-    if (dirty) skid.userData.attr.needsUpdate = true;
   }
 
   function clearSkid() {
     if (!skid) return;
     const d = skid.userData;
-    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
-    for (let i = 0; i < d.max; i++) skid.setMatrixAt(i, zero);
-    if (d.alpha) d.alpha.fill(0);
-    if (d.attr) d.attr.needsUpdate = true;
-    skid.instanceMatrix.needsUpdate = true;
-    d.idx = 0;
-    for (let i = 0; i < skidLast.length; i++) skidLast[i].ok = false;
+    d.look.array.fill(0);
+    d.head = 0; d.clock = 0;
+    d.lo = 0; d.hi = d.max - 1;
+    for (const st of skidLines) { st.on = false; st.a = 0; st.seg = -1; }
+    if (smoke) smoke.life.fill(0);
   }
 
   function emitSpark(x, y, z, vx, vy, vz, size, life, kind) {
@@ -357,6 +387,8 @@
     spark.geo.attributes.position.needsUpdate = true;
     spark.geo.attributes.aAge.needsUpdate = true;
     spark.geo.attributes.aSize.needsUpdate = true;
+    spark.geo.attributes.aVel.needsUpdate = true;
+    spark.mat.uniforms.uCarVel.value.set(carState.vel.x, 0, carState.vel.z);      // 镜头跟着车走
     if (sparkLight) {
       // 火光忽明忽暗
       const flick = 0.82 + 0.18 * Math.sin(nowSec() * 47.0) * Math.sin(nowSec() * 31.0);

@@ -47,74 +47,95 @@
     }
   };
 
-  let fxAcc = 0, sparkAcc = 0;
+  // 四个轮子的接地点，口径与 buildCar 里摆轮子的一致。k：0 后左、1 后右、2 前左、3 前右
+  function wheelSpot(k, f, r) {
+    const c = carState, sp = carSpec || { track: 0.9, axleF: 1.3, axleR: -1.3 };
+    const front = k > 1, side = k % 2 ? 1 : -1, t = front ? sp.trackF : sp.trackR;
+    const sx = side * (t != null ? t : sp.track + 0.035), az = front ? sp.axleF : sp.axleR;
+    return { x: c.pos.x + f.x * az + r.x * sx, z: c.pos.z + f.z * az + r.z * sx, side };
+  }
+
+  // 漂移特效总控，每个物理步跑一次。胎痕、白烟、火星共用同一个“滑得多狠”，一起起、一起收，
+  // 松手后跟着车的余滑慢慢淡掉
+  let driftFxK = 0, smokeAcc = 0, sparkAcc = 0;
+  function driftFX(dt) {
+    const c = carState, sp = Math.hypot(c.vel.x, c.vel.z);
+    const racing = race.state === 'race', ground = !(c.airH > 0.15);
+    const sliding = racing && ground && sp > 9 && (c.drifting || (c.slide > 0.25 && c.slip > 0.14));
+    const hard = sliding ? 0.25 + 0.75 * smoothstep((c.slip - 0.10) / 0.45) : 0;
+    driftFxK += (hard - driftFxK) * (1 - Math.exp(-dt * (hard > driftFxK ? 14 : 8)));
+    if (driftFxK < 0.01) driftFxK = 0;
+    const burst = racing && ground && c.burstT > 0 ? clamp(c.burstT / 0.5, 0, 1) : 0;
+    const f = forwardOf(c.yaw), r = rightOf(c.yaw);
+    const out = clamp(c.vLat / 8, -1, 1);                              // 往哪边滑，哪边的轮子压得更重
+
+    // 胎痕。轮胎横着蹭地时印子更宽：胎宽和接地长度按侧滑角折算
+    const beta = Math.atan2(Math.abs(c.vLat), Math.max(1, Math.abs(c.vLong)));
+    for (let k = 0; k < 4; k++) {
+      const front = k > 1;
+      if (!ground) { skidLift(k); continue; }
+      const load = 0.86 + 0.14 * out * (k % 2 ? 1 : -1);
+      // 前轮在反打、顺着车走，只留淡淡一道
+      let want = front ? 0.34 * smoothstep((driftFxK - 0.45) / 0.5) * load : 0.96 * Math.sqrt(driftFxK) * load;
+      if (!hard) want = 0;
+      if (!front) want = Math.max(want, 0.50 * burst);
+      if (want <= 0 && !skidLines[k].on) continue;
+      const w = carSpec ? (front && carSpec.tireWF) || carSpec.tireW || 0.28 : 0.28;
+      const p = wheelSpot(k, f, r);
+      laySkid(k, p.x, p.z, want, 0.5 * (front ? w * 0.85 : w * 0.95 * Math.cos(beta) + 0.24 * Math.sin(beta)), dt);
+    }
+
+    // 白烟：滑得越狠越快，冒得越密越浓。先被车带着走一小段，再往外侧散开
+    const puff = Math.max(driftFxK, burst * 0.45);
+    if (puff > 0.05 && ground) {
+      smokeAcc += dt * (20 + 130 * puff * clamp(sp / 40, 0.35, 1.2));
+      while (smokeAcc >= 1) {
+        smokeAcc -= 1;
+        const k = Math.random() < 0.5 + 0.22 * out ? 1 : 0, p = wheelSpot(k, f, r), back = Math.random() * 0.35;
+        emitSmoke(p.x - f.x * back, (c.pos.y || 0) + 0.16, p.z - f.z * back, 0.45 + 0.6 * puff,
+          c.vel.x * 0.66 + r.x * out * 1.6, c.vel.z * 0.66 + r.z * out * 1.6);
+      }
+    } else smokeAcc = 0;
+
+    if (sliding) spawnDriftSparks(dt, f, r, out);
+    else sparkGlowTarget = 0;
+  }
+
   // 漂移火花：所有车型漂移时轮胎都会与地面摩擦迸出火星
   // （限定车 AVENTADOR / F12 BERLINETTA 稍微更旺一点，保留质感层级）
   const LEGEND_SPARK = { l: 1.16, f12: 1.16 };
-  function spawnDriftFX(dt) {
-    const c = carState;
-    if (c.airH > 0.15) return;
-    const gy = c.pos.y || 0;          // 路面高度：山道/高架都在几十米高程，特效必须跟着车走
-    fxAcc += dt;
-    const f = forwardOf(c.yaw), r = rightOf(c.yaw);
-    if (fxAcc > 0.032) {
-      fxAcc = 0;
-      const tX = carSpec ? carSpec.smokeX : 0.94;
-      const tB = carSpec ? carSpec.smokeBack : 1.3;
-      const spd0 = Math.hypot(c.vel.x, c.vel.z);
-      const sAng = spd0 > 1.2 ? Math.atan2(c.vel.x, c.vel.z) : c.yaw;
-      const aIn = 0.62 + 0.33 * Math.min(1, (c.driftTime || 0) / 0.55);
-      for (const sx of [-tX, tX]) {
-        const x = c.pos.x - f.x * tB + r.x * sx;
-        const z = c.pos.z - f.z * tB + r.z * sx;
-        emitSmoke(x, gy + 0.35, z, 1);
-        laySkid(sx < 0 ? 0 : 1, x, z, sAng, 0.275, aIn);
-      }
-    }
-    spawnDriftSparks(dt, f, r);
-  }
-
-  function spawnDriftSparks(dt, f, r) {
-    const c = carState;
-    const gy = c.pos.y || 0;
+  function spawnDriftSparks(dt, f, r, out) {
+    const c = carState, gy = c.pos.y || 0;
+    const sp = Math.hypot(c.vel.x, c.vel.z) || 1;
+    const bx = -c.vel.x / sp, bz = -c.vel.z / sp;      // 火星相对车身向后甩
+    const power = clamp(sp / 42, 0.45, 1.2) * (0.35 + 0.85 * driftFxK) * (LEGEND_SPARK[c.model] || 1);
+    sparkGlowTarget = 2.2 * power * driftFxK;
+    if (sparkLight) sparkLight.position.set(c.pos.x - f.x * 0.9, gy + 0.38, c.pos.z - f.z * 0.9);
     sparkAcc += dt;
     if (sparkAcc < 0.018) return;
     sparkAcc = 0;
-    const sp = Math.hypot(c.vel.x, c.vel.z) || 1;
-    const bx = -c.vel.x / sp, bz = -c.vel.z / sp;      // 火星相对车身向后甩
-    const out = c.vLat >= 0 ? 1 : -1;                  // 侧滑方向：朝外侧甩
-    const power = clamp(sp / 42, 0.45, 1.2) * clamp(c.slip / 0.45, 0.55, 1.25)
-      * (LEGEND_SPARK[c.model] || 1);
-    const tr = carSpec ? carSpec.track : 0.9;
-    const aF = carSpec ? carSpec.axleF : 1.3, aR = carSpec ? carSpec.axleR : -1.3;
     // 火星先继承一部分车速，才能贴着车尾形成一条火星带
     const ivx = c.vel.x * 0.6, ivz = c.vel.z * 0.6;
-    for (const sx of [-tr, tr]) {
-      // 后轮火星更密、前轮更稀
-      for (const wheel of [[aR, Math.round(4 + power * 4), 0.56], [aF, Math.round(1 + power * 2), 0.36]]) {
-        const az = wheel[0], cnt = wheel[1];
-        const x = c.pos.x + f.x * az + r.x * sx;
-        const z = c.pos.z + f.z * az + r.z * sx;
-        // 接地点的一小团火光（橙红火舌，不是白团）
-        emitSpark(x + (Math.random() - 0.5) * 0.16, gy + 0.09, z + (Math.random() - 0.5) * 0.16,
-          ivx, 0.7, ivz, wheel[2] * (0.8 + Math.random() * 0.45) * power, 0.09 + Math.random() * 0.06, 1);
-        for (let k = 0; k < cnt; k++) {
-          const back = (1.2 + Math.random() * 5.0) * power;
-          const side = out * (0.4 + Math.random() * 2.5) * power;
-          emitSpark(
-            x + (Math.random() - 0.5) * 0.22, gy + 0.05 + Math.random() * 0.08, z + (Math.random() - 0.5) * 0.22,
-            ivx + bx * back + r.x * side + (Math.random() - 0.5) * 1.8,
-            1.0 + Math.random() * 4.0 * power,
-            ivz + bz * back + r.z * side + (Math.random() - 0.5) * 1.8,
-            0.09 + Math.random() * 0.11,
-            0.22 + Math.random() * 0.36
-          );
-        }
+    for (let k = 0; k < 4; k++) {
+      // 后轮火星密、前轮稀；受力大的外侧轮更旺
+      const front = k > 1, p = wheelSpot(k, f, r), load = 1 + 0.45 * out * p.side;
+      const n = (front ? 0.9 : 3.6) * power * load, cnt = Math.floor(n + Math.random());
+      if (!cnt) continue;
+      // 接地点的一小团火光（橙红火舌，不是白团）
+      emitSpark(p.x + (Math.random() - 0.5) * 0.16, gy + 0.09, p.z + (Math.random() - 0.5) * 0.16,
+        ivx, 0.7, ivz, (front ? 0.30 : 0.52) * (0.8 + Math.random() * 0.45) * power * load, 0.09 + Math.random() * 0.06, 1);
+      for (let q = 0; q < cnt; q++) {
+        const back = (1.2 + Math.random() * 5.0) * power;
+        const side = out * (0.4 + Math.random() * 2.5) * power;
+        emitSpark(
+          p.x + (Math.random() - 0.5) * 0.22, gy + 0.05 + Math.random() * 0.08, p.z + (Math.random() - 0.5) * 0.22,
+          ivx + bx * back + r.x * side + (Math.random() - 0.5) * 1.8,
+          0.8 + Math.random() * 3.6 * power,
+          ivz + bz * back + r.z * side + (Math.random() - 0.5) * 1.8,
+          0.06 + Math.random() * 0.07,
+          0.22 + Math.random() * 0.36
+        );
       }
-    }
-    if (sparkLight) {
-      sparkLight.position.set(c.pos.x - f.x * 0.9, gy + 0.38, c.pos.z - f.z * 0.9);
-      sparkGlowTarget = 2.4 * power;
     }
   }
 

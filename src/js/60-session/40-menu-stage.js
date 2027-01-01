@@ -151,6 +151,7 @@
     carRescueCount = 0;
     lastCarRescueAt = 0;
     clearSkid();
+    resetLean();
     perfQuietUntil = nowSec() + 3;
     const s = samples[6];
     carState.pos.x = s.p.x + s.left.x * 3.4;

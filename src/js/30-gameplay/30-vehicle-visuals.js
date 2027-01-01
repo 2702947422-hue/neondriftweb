@@ -3,6 +3,29 @@
      9. 车辆视觉
      ========================================================= */
   let __visDt = 1 / 60;
+  // 车身姿态用的弹簧：临界阻尼精确解，不过冲、跟帧长无关。起步和停下都带缓冲，
+  // 目标值突然跳一下（擦墙、换路段、左右换向）也只会平顺地追过去，不会一抽
+  const LEAN = { slope: { x: 0, v: 0 }, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, heave: { x: 0, v: 0 }, wheel: { x: 0, v: 0 }, idle: { x: 0, v: 0 } };
+  function leanTo(s, to, w, dt) {
+    if (!Number.isFinite(to)) to = 0;
+    const e = Math.exp(-w * dt), d = s.x - to, t = (s.v + w * d) * dt;
+    s.x = to + (d + t) * e;
+    s.v = (s.v - w * t) * e;
+    if (!Number.isFinite(s.x) || !Number.isFinite(s.v)) s.x = s.v = 0;
+    return s.x;
+  }
+  function resetLean() { for (const k in LEAN) LEAN[k].x = LEAN[k].v = 0; carAccelS = 0; }
+  // 幅度软上限：越接近上限越难再加，但不会到顶就卡死不动
+  const softCap = (v, max) => max * Math.tanh(v / max);
+
+  // 每个物理步末尾记一次车身受的前后力。按世界坐标里的速度变化算：漂移时车头一转，
+  // vLong 会跟着变，那不是真的加减速，车身不该点头；擦墙那一下的突变也先削平
+  function feelAccel(c, vx0, vz0, dt) {
+    const f = forwardOf(c.yaw);
+    const a = ((c.vel.x - vx0) * f.x + (c.vel.z - vz0) * f.z) / dt;
+    carAccelS += (clamp(a, -70, 70) - carAccelS) * (1 - Math.exp(-8.5 * dt));
+    if (!isFinite(carAccelS)) carAccelS = 0;
+  }
   function dts2() { return Number.isFinite(__visDt) ? Math.min(0.05, Math.max(__visDt, 1 / 240)) : 1 / 60; }
   function updateCarVisual(dt) {
     const c = carState;
@@ -37,45 +60,39 @@
     const inAir = c.airH > 0.15;
     const pitchTarget = inAir ? Math.atan(clamp(c.vy / Math.max(14, Math.abs(c.vLong)), -0.3, 0.3)) * 0.75
       : Number.isFinite(gradeAlongCar) ? Math.atan(clamp(gradeAlongCar, -0.42, 0.42)) : 0;
-    const prevSlope = Number.isFinite(c.slopeVis) ? c.slopeVis : pitchTarget;
-    const pitchLerp = Math.min(1, dts2() * (inAir ? 4 : 14));
-    c.slopeVis = prevSlope + (pitchTarget - prevSlope) * pitchLerp;
-    if (!Number.isFinite(c.slopeVis)) c.slopeVis = pitchTarget;
+    // 坡度是一段路一个值，直接跟会一格一格地顿
+    c.slopeVis = leanTo(LEAN.slope, pitchTarget, inAir ? 7 : 20, dts2());
     // 上限略放宽到 ±0.24rad，覆盖秋名连续陡坡；坡度本身经过折线长基线平滑，不会因单点毛刺掀车。
     const pitchVis = clamp(-c.slopeVis, -0.24, 0.24);
     carGroup.rotation.x = Number.isFinite(pitchVis) ? pitchVis : 0;
     carGroup.rotation.z = 0;
 
     // 车身姿态：只有车壳（shell）做侧倾/俯仰/压缩，车轮留在水平层
-    // 物理跑 120Hz、渲染帧长又在变，直接拿相邻帧速度差当加速度会抖；
-    // 先做一阶低通，车身俯仰/压缩就顺了
-    const dts = Math.max(dt, 1 / 240);
-    const accelRaw = (c.vLong - (c.prevLong || 0)) / dts;
-    c.prevLong = c.vLong;
-    if (!isFinite(carAccelS)) carAccelS = 0;
-    carAccelS += (accelRaw - carAccelS) * Math.min(1, dt * 8.5);
-    const accel = clamp(carAccelS, -70, 70);
+    // 前后受力在物理步里量好（feelAccel），这里不再拿相邻帧的速度差去算：帧长一变就抖
+    if (race.state !== 'race' && race.state !== 'finish') carAccelS *= Math.exp(-8.5 * dt);
+    const accel = carAccelS, side = c.vLat;
     // 高速时车身不再做任何随机/正弦抖动：只用侧倾 + 俯仰 + 压缩，且幅度压小、跟随更慢，
     // 避免"开快了整台车在抖"的观感
-    const roll = clamp(-c.vLat * 0.0052, -0.058, 0.058);
-    const pitch = clamp(accel * 0.00058, -0.024, 0.024);
-    const heave = clamp(-Math.abs(accel) * 0.00026, -0.016, 0) + clamp(-Math.abs(c.vLat) * 0.0008, -0.013, 0);
+    const roll = softCap(-side * 0.0052, 0.066);
+    const pitch = softCap(accel * 0.00058, 0.026);
+    // 压缩用平方曲线：左右换向经过正中时车身不会先弹起来再砸下去
+    const heave = -0.015 * accel * accel / (accel * accel + 1600) - 0.013 * side * side / (side * side + 90);
     const body = carShell || carGroup;
     // 停车怠速：频率压到 1.5~2.3Hz 的"车身呼吸"，再叠一层 ~3.7Hz 的细纹，
     // 幅度随油门抬一点（给油更明显），怠速时只留一点点"活着"的呼吸感
     const idling = Math.abs(c.vLong) < 1.6 && Math.abs(c.vLat) < 1.6;
     const revK = input.up ? 1.45 : 1.0;
-    const idleAmp = idling ? 0.0028 * revK : 0;
+    const idleAmp = leanTo(LEAN.idle, idling ? 0.0028 * revK : 0, 6, dts2());      // 起步、停下时渐入渐出
     // 怠速抖动：原来 11Hz、幅度 0.007rad，车身和车上的喷绘图案看着一直在哆嗦；
     // 压到 ~4Hz、幅度降到三分之一，只留一点"活着"的呼吸感
     const idleT = nowSec();
-    const idleRoll = idleAmp * (1.10 * Math.sin(idleT * 9.6) + 0.26 * Math.sin(idleT * 23.1));
-    const idlePitch = idleAmp * (0.92 * Math.sin(idleT * 8.2 + 1.1) + 0.20 * Math.sin(idleT * 19.7));
-    body.rotation.z = lerp(body.rotation.z, roll + idleRoll, Math.min(1, dt * 5.2));
-    body.rotation.x = lerp(body.rotation.x, pitch + idlePitch, Math.min(1, dt * 5.8));
+    const idleRoll = idleAmp * (0.53 * Math.sin(idleT * 9.6) + 0.06 * Math.sin(idleT * 23.1));
+    const idlePitch = idleAmp * (0.53 * Math.sin(idleT * 8.2 + 1.1) + 0.06 * Math.sin(idleT * 19.7));
+    body.rotation.z = leanTo(LEAN.roll, roll, 10.5, dts2()) + idleRoll;
+    body.rotation.x = leanTo(LEAN.pitch, pitch, 9, dts2()) + idlePitch;
     // 行驶中的路面颠簸整体取消：只在车停下时保留一点点怠速微抖
     const idleJit = idleAmp * 0.55 * Math.sin(idleT * 11.4 + 0.6);
-    c.heave = lerp(c.heave || 0, heave, Math.min(1, dt * 6));
+    c.heave = leanTo(LEAN.heave, heave, 8, dts2());
     body.position.y = c.heave + idleJit;
     // 接地阴影随速度轻微变淡、拉长，强化高速掠地感
     if (carShadow) {
@@ -94,8 +111,8 @@
     }
 
     // 前轮朝向：平时跟方向盘，漂移时自动反打，指着车实际滑去的方向
-    const wheelYaw = clamp(c.steer * 0.42 * (1 - 0.6 * (c.slide || 0))
-      + (c.vLong > 4 ? Math.atan2(c.vLat, c.vLong) * 0.75 * (c.slide || 0) : 0), -0.6, 0.6);
+    const wheelYaw = leanTo(LEAN.wheel, clamp(c.steer * 0.42 * (1 - 0.6 * (c.slide || 0))
+      + (c.vLong > 4 ? Math.atan2(c.vLat, c.vLong) * 0.75 * (c.slide || 0) : 0), -0.6, 0.6), 22, dts2());
     // 高模 EVO：轮胎是模型自带的独立节点，按车速自转
     if (evoWheels.length) {
       const rr = 0.323;   // 烘焙后胎外径实测 0.323，跟地面同速，不出现"打滑跳一下"
@@ -104,13 +121,13 @@
         if (w.userData.cal && w.userData.cal.length) {
           for (const cc of w.userData.cal) cc.rotation.x = -w.rotation.x;   // 卡钳不跟着转
         }
-        if (w.userData.front) w.rotation.y = lerp(w.rotation.y, wheelYaw, Math.min(1, dt * 12));
+        if (w.userData.front) w.rotation.y = wheelYaw;
       }
     }
     // 车轮
     for (const w of wheels) {
       w.spin.rotation.x += (c.vLong * dt) / (w.r || (carSpec ? carSpec.wheelR : 0.345));
-      if (w.front) w.pivot.rotation.y = lerp(w.pivot.rotation.y, wheelYaw, Math.min(1, dt * 12));
+      if (w.front) w.pivot.rotation.y = wheelYaw;
     }
 
     // 刹车灯
