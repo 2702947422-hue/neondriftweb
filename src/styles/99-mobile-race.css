@@ -12,53 +12,75 @@
   #pad>*{pointer-events:none;}
   body:not(.tdrive) #pad>*{display:none;}
   body.tdrive :is(#boostWrap,#burstTip){display:none;}        /* 都画在按键上了 */
-  #pad svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  #pad svg{display:block;fill:currentColor;}
+  #pad .ln{fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;}
 
-  /* 圆键：平时透出路面，按下变实 */
-  .pk{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(var(--ink-rgb),.5);box-shadow:inset 0 0 0 1.5px rgba(244,236,226,.4);
-    transition:transform .09s,background .12s,color .12s,opacity .16s;}
-  .pk>svg:not(.ring){width:42%;height:42%;}
-  .pk b{font-size:max(11px,calc(var(--d) * .155));font-weight:700;line-height:1.15;}
-  .pk .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
-  #pad .ring circle{stroke-width:6;stroke-linecap:butt;stroke:rgba(244,236,226,.26);}
-  #pad .ring circle+circle{stroke:var(--salt);}
-  .pk:has(.ring){box-shadow:none;}
-  .pk.hit{transform:scale(.93);color:var(--ink);background:var(--salt);}
+  /* 每个键一个颜色，余光就能分清：漂移橙、氮气蓝、喷射金、刹车红，方向是中性的夜色。
+     底子够深，外面再压一圈暗边，雪地、草地、夕阳上都看得清 */
+  :is(.pk,#padKeys,#padSlide){--face:rgba(28,20,40,.74);--edge1:rgba(255,255,255,.2);--lift:0 0 0 3px rgba(var(--ink-rgb),.3),0 4px 12px rgba(var(--ink-rgb),.4);}
+  .pk{--c:var(--salt);position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d) * .02);background:var(--face);box-shadow:inset 0 0 0 2px var(--c),var(--lift);
+    transition:transform .08s,background .12s,color .12s,opacity .16s;}
+  .pk>svg:not(.ring){position:relative;width:46%;height:46%;color:var(--c);}
+  .pk b{position:relative;font-size:max(11px,calc(var(--d) * .165));font-weight:800;line-height:1.1;text-shadow:0 1px 3px rgba(var(--ink-rgb),.75);}
+  /* 按下：整个键亮成自己的颜色，再往外弹一圈 */
+  .pk::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 3px var(--c);opacity:0;pointer-events:none;}
+  .pk.hit{transform:scale(.92);}
+  .pk.hit::after{animation:pkWave .34s ease-out;}
+  @keyframes pkWave{0%{opacity:.9;transform:scale(1);}100%{opacity:0;transform:scale(1.36);}}
   .pk.no{animation:pkNo .28s;}
   @keyframes pkNo{25%{translate:-5px 0;}75%{translate:5px 0;}}
-
-  #kDrift{background:rgba(var(--ink-rgb),.58);}
-  #kDrift.hit{background:rgba(244,236,226,.92);}
-  #pad #kDrift.live #kDriftRing{stroke:var(--ember);}
-  #pad #kDrift.full #kDriftRing{stroke:var(--gold);}
-
-  #pad #kNitro #kNitroRing{transition:stroke-dashoffset .1s linear;}
-  #pad #kNitro:is(.have,.burn) #kNitroRing{stroke:var(--ember);}
-  #kNitro.burn{color:var(--ink);background:var(--ember);}
-  #kNitro.got{animation:pkPop .32s cubic-bezier(.2,.9,.3,1);}
-  #kCans{position:absolute;right:-3px;top:-3px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;font:700 14px/22px var(--latin);text-align:center;color:var(--ink);background:var(--gold);transform:scale(0);transition:transform .16s;}
-  #kNitro.have #kCans{transform:none;}
-
-  body:not(.counting) #kBurst:not(.ready,.hit,.off){opacity:.6;}
-  #kBurst.ready{color:var(--ink);background:var(--ember);box-shadow:none;animation:pkPop .32s cubic-bezier(.2,.9,.3,1);}
-  #kBurst.off{opacity:0;transform:scale(.6);}
   @keyframes pkPop{0%{scale:.7;}55%{scale:1.16;}100%{scale:1;}}
 
-  /* 方向键：两块并排，中间只留一条缝，拇指滑过去就换向 */
-  #padKeys{position:absolute;left:var(--x);top:var(--y);display:flex;gap:6px;transform:translate(-50%,-50%);}
-  #padKeys i{display:grid;place-items:center;width:var(--w);height:var(--h);background:rgba(var(--ink-rgb),.5);box-shadow:inset 0 0 0 1.5px rgba(244,236,226,.4);transition:background .1s,color .1s;}
-  #padL{border-radius:26px 6px 6px 26px;}
-  #padR{border-radius:6px 26px 26px 6px;}
-  #padKeys svg{width:46%;stroke-width:2.6;}
-  #padKeys i.hit{color:var(--ink);background:rgba(244,236,226,.92);}
+  /* 漂移：最常按，整块实色；外圈蓄力，满了变金 */
+  #kDrift{--c:#fff;background:linear-gradient(#ff9d5c,#f0662a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 14px rgba(var(--ink-rgb),.45);}
+  #kDrift .ring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg);}
+  #pad .ring circle{fill:none;stroke-width:6;stroke:rgba(var(--ink-rgb),.5);}
+  #pad .ring circle+circle{stroke:#fff;}
+  #kDrift.hit{background:linear-gradient(#e5581d,#ff8a4c);box-shadow:inset 0 3px 8px rgba(90,20,0,.45);}
+  #pad #kDrift.full #kDriftRing{stroke:#ffe14a;}
+
+  /* 氮气：键里的蓝色液面就是氮气槽，角标是攒下的桶 */
+  #kNitro{--c:#8fdcff;color:#fff;}
+  #kNitro>svg{--c:#fff;}
+  .fuel{position:absolute;inset:3px;border-radius:50%;overflow:hidden;transform:translateZ(0);}
+  .fuel i{position:absolute;inset:0;background:linear-gradient(#2c9bff,#1560d8);box-shadow:inset 0 2px 0 #a9e6ff;transform:translateY(100%);transition:transform .12s linear;}
+  #kNitro.have{box-shadow:inset 0 0 0 2.5px #c5efff,0 0 0 3px rgba(44,155,255,.5),0 0 18px rgba(44,155,255,.65);}
+  #kNitro.hit,#kNitro.burn{background:#1560d8;}
+  #kNitro.burn{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px rgba(92,200,255,.6),0 0 24px rgba(92,200,255,.9);}
+  #kNitro.got{animation:pkPop .32s cubic-bezier(.2,.9,.3,1);}
+  #kCans{position:absolute;right:-5px;top:-5px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;font:700 15px/24px var(--latin);text-align:center;color:var(--ink);background:#ffe14a;box-shadow:0 0 0 2px rgba(var(--ink-rgb),.75);transform:scale(0);transition:transform .16s;}
+  #kNitro.have #kCans{transform:none;}
+
+  /* 喷射：平时压暗，能喷的那一下整块亮金 */
+  #kBurst{--c:#ffd45e;}
+  body:not(.counting) #kBurst:not(.ready,.hit,.off){--c:rgba(255,212,94,.55);color:rgba(244,236,226,.62);}
+  #kBurst:is(.ready,.hit){color:#3a1d00;background:linear-gradient(#ffe778,#ffb21f);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 4px rgba(255,200,60,.4),0 0 22px rgba(255,190,50,.75);}
+  #kBurst:is(.ready,.hit)>svg{color:inherit;}
+  #kBurst:is(.ready,.hit) b{text-shadow:none;}
+  #kBurst.ready{animation:pkPop .32s cubic-bezier(.2,.9,.3,1);}
+  #kBurst.off{opacity:0;transform:scale(.6);}
+
+  #kBrake{--c:#ff6b5e;}
+  #kBrake.hit{background:linear-gradient(#ff6b5e,#d92f2f);}
+  #kBrake.hit>svg{color:#fff;}
+
+  /* 方向键：一整块胶囊从中间分开，拇指滑过去就换向 */
+  #padKeys{position:absolute;left:var(--x);top:var(--y);display:flex;gap:4px;border-radius:calc(var(--h) / 2);transform:translate(-50%,-50%);box-shadow:var(--lift);}
+  #padKeys i{display:grid;place-items:center;width:calc(var(--w) + 1px);height:var(--h);background:var(--face);box-shadow:inset 0 0 0 2px var(--edge1);transition:background .08s,color .08s;}
+  #padL{border-radius:calc(var(--h) / 2) 10px 10px calc(var(--h) / 2);}
+  #padR{border-radius:10px calc(var(--h) / 2) calc(var(--h) / 2) 10px;}
+  #padKeys svg{width:56%;transition:transform .08s;}
+  #padKeys i.hit{color:#2a1408;background:linear-gradient(#fff,#ffd9b8);box-shadow:none;}
+  #padL.hit svg{transform:translateX(-4px);}
+  #padR.hit svg{transform:translateX(4px);}
 
   /* 滑杆：平时停在左下角，按下去挪到手指底下 */
-  #padSlide{--n:0;position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;justify-content:space-between;width:calc(var(--w) * 2 + 58px);height:58px;padding:0 9px;border-radius:29px;
-    transform:translate(-50%,-50%);background:rgba(var(--ink-rgb),.5);box-shadow:inset 0 0 0 1.5px rgba(244,236,226,.4);}
-  #padSlide svg{width:22px;opacity:.7;}
-  #padSlide i{position:absolute;left:calc(50% - 25px);top:4px;width:50px;height:50px;border-radius:50%;background:rgba(244,236,226,.55);transform:translateX(calc(var(--w) * var(--n)));}
-  #padSlide.hit i{background:var(--salt);}
+  #padSlide{--n:0;position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;justify-content:space-between;width:calc(var(--w) * 2 + 68px);height:62px;padding:0 9px;border-radius:31px;
+    transform:translate(-50%,-50%);background:var(--face);box-shadow:inset 0 0 0 2px var(--edge1),var(--lift);}
+  #padSlide svg{width:24px;opacity:.75;}
+  #padSlide i{position:absolute;left:calc(50% - 27px);top:4px;width:54px;height:54px;border-radius:50%;background:linear-gradient(#fff,#d9cbbd);box-shadow:0 2px 8px rgba(var(--ink-rgb),.5);transform:translateX(calc(var(--w) * var(--n)));}
+  #padSlide.hit i{background:linear-gradient(#fff,#ffd0a8);}
   #pad[data-steer="keys"] #padSlide,#pad[data-steer="slide"] #padKeys{display:none;}
 
   /* 新手引导：一句话放在要按的那组键上方，那个键外面套一圈 */
@@ -68,14 +90,12 @@
   #padTip.on{opacity:1;transform:none;}
   #padTip.ok{color:var(--ink);background:var(--ok);}
   body.tdrive.racing .cue{animation:pkCue 1.1s ease-out infinite;}
-  #padKeys.cue{border-radius:28px;}
   @keyframes pkCue{0%{outline:2px solid var(--gold);outline-offset:0;}100%{outline:2px solid transparent;outline-offset:13px;}}
-  @media (prefers-reduced-motion:reduce){.pk.no,#kNitro.got,#kBurst.ready{animation:none;}body.tdrive.racing .cue{animation:none;outline:2px solid var(--gold);outline-offset:4px;}}
+  @media (prefers-reduced-motion:reduce){.pk.no,#kNitro.got,#kBurst.ready,.pk.hit::after{animation:none;}body.tdrive.racing .cue{animation:none;outline:2px solid var(--gold);outline-offset:4px;}}
 
   /* ---- 仪表：上沿压一条夜色托字。右上角只留暂停，视角切换在暂停页里 ---- */
-  body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.62),transparent) top/100% calc(190px + var(--sat)) no-repeat,
-    linear-gradient(transparent,rgba(var(--ink-rgb),.5)) bottom/100% calc(80px + var(--sab)) no-repeat;}
-  body.mob #pauseBtn{right:calc(10px + var(--sar));top:calc(8px + var(--sat));}
+  body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.62),transparent) top/100% calc(190px + var(--sat)) no-repeat;}   /* 下沿不压暗：这一层在按键上面，会把按键盖灰 */
+  body.mob #pauseBtn{right:calc(10px + var(--sar));top:calc(8px + var(--sat));border-radius:50%;background:rgba(28,20,40,.74);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);}
   body.mob :is(#hudTools,#vboard,#boostLabel){display:none;}
 
   /* 左上：圈数、名次、漂移分 */
@@ -142,8 +162,12 @@
   body.itemrace.mob :is(#itemDock em,#itText){display:none;}
   /* 触屏开车时两格道具是右手的键，触摸由 #pad 统一接 */
   body.tdrive.itemrace.mob.racing #itemDock{display:block;inset:0;transform:none;pointer-events:none;}
-  body.tdrive.itemrace.mob #itemDock button{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;pointer-events:none;transition:transform .09s;}
+  body.tdrive.itemrace.mob #itemDock button{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border:0;border-radius:50%;pointer-events:none;
+    background:rgba(28,20,40,.74);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 0 3px rgba(var(--ink-rgb),.3),0 4px 12px rgba(var(--ink-rgb),.4);transition:transform .08s;}
+  body.tdrive.itemrace.mob #itA.has{box-shadow:inset 0 0 0 3px #ffd45e,0 0 0 4px rgba(255,200,60,.35),0 0 18px rgba(255,190,50,.6);}
   body.tdrive.itemrace.mob #itemDock button i{inset:18%;}
+  body.tdrive.itemrace.mob #itemDock button:has(>i:empty)::after{content:'道具';position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:rgba(244,236,226,.6);}
+  body.tdrive.itemrace.mob #itemDock #itB:has(>i:empty)::after{content:'备用';font-size:11px;}
   body.tdrive.itemrace.mob #itemDock button.hit{transform:scale(.92);}
   body.tdrive.itemrace.mob #itemDock button.no{animation:pkNo .28s;}
   body.tdrive.itemrace.mob #itB:not(.has,.roll){opacity:.5;}
@@ -157,6 +181,7 @@
 
   /* ================= 竖屏 ================= */
   @media (max-width:760px) and (orientation:portrait){
+    body.itemrace.mob #padTip.left{bottom:var(--tipR);}             /* 道具格伸到中间来了，提示挪到它们上面 */
     body.itemrace.mob #driftHud{top:calc(164px + var(--sat));}      /* 分数位数多了会碰到正中的道具栏 */
   }
   @media (max-width:380px) and (orientation:portrait){
@@ -169,9 +194,8 @@
   /* ================= 横屏手机 ================= */
   @media (orientation:landscape) and (max-height:540px){
     body.tdrive.mob #draftTip{bottom:calc(20px + var(--sab));}       /* 横屏两个拇指都在两侧，正中下方是空的 */
-    #padTip{max-width:240px;font-size:14px;}
-    body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.6),transparent) top/100% 130px no-repeat,
-      linear-gradient(transparent,rgba(var(--ink-rgb),.45)) bottom/100% 60px no-repeat;}
+    #padTip{max-width:290px;font-size:14px;}
+    body.mob #hud::before{background:linear-gradient(rgba(var(--ink-rgb),.6),transparent) top/100% 130px no-repeat;}
     body.mob #mapWrap:not(.expanded){left:calc(144px + var(--sal));right:auto;top:calc(8px + var(--sat));width:80px;height:80px;}
     body.mob #mapWrap:not(.expanded) #mapInfo{left:calc(100% + 12px);right:auto;top:auto;bottom:0;}
     body.mob #mapWrap:not(.expanded) #mapTurn{justify-content:flex-start;}

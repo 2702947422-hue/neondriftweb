@@ -4,7 +4,7 @@
        左边        转向。方向键：越靠外打得越满，在两键之间滑过去就换向；也可以换成滑杆
        漂移        按住甩尾，外圈是蓄力，松开结束
        喷射        发车时是「起步」，漂移后是小喷，飞跃落地是喷气；用不上时收起来
-       氮气        点一下放一桶；没有桶就烧氮气槽，再点一下收住。外圈是氮气槽，角标是桶数
+       氮气        点一下放一桶；没有桶就烧氮气槽，再点一下收住。键里的液面是氮气槽，角标是桶数
        刹车        按住减速，停住后继续按着是倒车
        道具赛      氮气键的位置换成道具，上面小的那格点一下对调
      手指不用抬：在右手几个键之间滑过去就算按下，从漂移滑到喷射是一个动作
@@ -220,7 +220,7 @@
       flag(el.burst, 'ready', ready); flag(el.burst, 'hit', holding('burst'));
       setText(el.burstTxt, start ? '起步' : '喷射');
 
-      setAttr(el.nitroRing, 'stroke-dashoffset', (100 - c.boost).toFixed(0));
+      setStyle(el.fuel, 'transform', 'translateY(' + (100 - c.boost).toFixed(0) + '%)');
       flag(el.nitro, 'have', c.cans > 0); flag(el.nitro, 'burn', nitro); flag(el.nitro, 'hit', holding('nitro'));
       flag(el.nitro, 'got', c.canFlash > 0);
       setText(el.cans, c.cans);
@@ -277,7 +277,7 @@
     }
     function bind() {
       const id = { pad: 'pad', keys: 'padKeys', keyL: 'padL', keyR: 'padR', slide: 'padSlide', tip: 'padTip', drift: 'kDrift', burst: 'kBurst', nitro: 'kNitro', brake: 'kBrake',
-        item: 'itA', swap: 'itB', driftRing: 'kDriftRing', nitroRing: 'kNitroRing', burstTxt: 'kBurstTxt', brakeTxt: 'kBrakeTxt', cans: 'kCans' };
+        item: 'itA', swap: 'itB', driftRing: 'kDriftRing', fuel: 'kFuel', burstTxt: 'kBurstTxt', brakeTxt: 'kBrakeTxt', cans: 'kCans' };
       for (const k in id) el[k] = $(id[k]);
       for (const k in SPOTS) el[k].addEventListener('animationend', () => el[k].classList.remove('no'));
       load();

@@ -159,16 +159,16 @@
 <!-- 触屏驾驶：左手方向，右手漂移一圈（50-ui/02-touch-drive.js）。触摸都由 #pad 接，里面的键只负责显示 -->
 <div id="pad">
   <div id="padKeys">
-    <i id="padL"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></i>
-    <i id="padR"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></i>
+    <i id="padL"><svg viewBox="0 0 48 48"><path d="M31 8 13 24l18 16 5-6-11-10 11-10z"/></svg></i>
+    <i id="padR"><svg viewBox="0 0 48 48"><path d="m17 8 18 16-18 16-5-6 11-10-11-10z"/></svg></i>
   </div>
-  <div id="padSlide"><svg viewBox="0 0 24 24"><path d="M15 6 9 12l6 6"/></svg><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><i></i></div>
-  <div class="pk" id="kBurst"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><b id="kBurstTxt">起步</b></div>
-  <div class="pk" id="kNitro"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle id="kNitroRing" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>
-    <svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 1.5.8 2.5 2 2.5 0-3.5.5-6.5 2-9z"/></svg><b>氮气</b><em id="kCans">0</em></div>
-  <div class="pk" id="kBrake"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM6 9.3h12M6 14.7h12"/></svg><b id="kBrakeTxt">刹车</b></div>
-  <div class="pk" id="kDrift"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="kDriftRing" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>
-    <svg viewBox="0 0 24 24"><path d="m13.5 2.5 6.5 3.7-4.5 7.9L9 10.4zM8.5 13c-3 1.5-5 4-5.5 8M14 16.2c-2.3.9-3.7 2.5-4.3 4.8"/></svg><b>漂移</b></div>
+  <div id="padSlide"><svg viewBox="0 0 48 48"><path d="M31 8 13 24l18 16 5-6-11-10 11-10z"/></svg><svg viewBox="0 0 48 48"><path d="m17 8 18 16-18 16-5-6 11-10-11-10z"/></svg><i></i></div>
+  <div class="pk" id="kBurst"><svg viewBox="0 0 48 48"><path d="M24 5 42 22v9L24 15 6 31v-9zM24 23l18 16v5L24 33 6 44v-5z"/></svg><b id="kBurstTxt">起步</b></div>
+  <div class="pk" id="kNitro"><span class="fuel"><i id="kFuel"></i></span>
+    <svg viewBox="0 0 48 48"><g transform="rotate(32 24 24)"><path d="M20 2h8v4h4v4h-5v3h-6v-3h-5V6h4z"/><path fill-rule="evenodd" d="M24 14c6 0 9 4 9 9v17a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5V23c0-5 3-9 9-9zm-5 12v9h10v-9z"/></g></svg><b>氮气</b><em id="kCans">0</em></div>
+  <div class="pk" id="kBrake"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M24 9a15 15 0 1 1 0 30 15 15 0 0 1 0-30zm-2.6 6 .8 11h3.6l.8-11zm2.6 13.5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/><path class="ln" d="M7.5 11a21 21 0 0 0 0 26M40.5 11a21 21 0 0 1 0 26"/></svg><b id="kBrakeTxt">刹车</b></div>
+  <div class="pk" id="kDrift"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle id="kDriftRing" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>
+    <svg viewBox="0 0 48 48"><g transform="rotate(38 29 17)"><path d="M17 6h4v8h-4zM37 6h4v8h-4zM17 21h4v8h-4zM37 21h4v8h-4z"/><path fill-rule="evenodd" d="M25 1h8c4 0 6 3 6 7v19c0 3-2 5-5 5H24c-3 0-5-2-5-5V8c0-4 2-7 6-7zm-2.5 13 2 5h9l2-5c-4-2-9-2-13 0zm2 10-1.5 4h12l-1.5-4z"/></g><path class="ln" d="M10 24C5 30 3 37 5 45M24 36c-3 2-5 5-5 9"/></svg><b>漂移</b></div>
   <p id="padTip" role="status"></p>
 </div>
 <button id="pauseBtn" type="button" aria-label="暂停"></button>
