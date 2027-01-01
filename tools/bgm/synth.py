@@ -226,6 +226,40 @@ def cowbell(m, gate=0.16, vel=1.0, p=0.0):
     return pan(np.tanh(x * 1.6) * e * 0.55 * vel, p)
 
 
+def acid(m, gate, cut=300, env=2600, dec=0.11, q=6.0, kind='saw', prev=None, drive=2.2, r=0.04):
+    """酸性贝斯：高共振低通 + 过载，prev 给滑音。"""
+    amp = adsr(gate, 0.003, 0.3, 0.65, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    pitch = m + ((prev - m) * np.exp(-t / 0.03) if prev is not None else 0)
+    x = sweep_lp(osc(kind, hz(pitch), n, 0) * 0.5, cut + env * np.exp(-t / dec), q)
+    return np.stack([np.tanh(x * drive) / np.tanh(drive) * amp] * 2) * 0.6
+
+
+def wobble(m, gate, rate=6.0, lo=160, hi=2600, q=3.0, drive=2.4, r=0.05, phase=0.0):
+    """滤波来回开合的重低音，rate 是每秒开合几次。低频单独走正弦，不跟着晃。"""
+    amp = adsr(gate, 0.005, 1, 0.92, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    fc = lo * (hi / lo) ** (0.5 - 0.5 * np.cos(2 * np.pi * (rate * t + phase)))
+    out = []
+    for ds in ((-0.14, 0.03, 0.15), (-0.16, -0.02, 0.13)):
+        x = sweep_lp(sum(osc('saw', hz(m + 12 + d), n) for d in ds) * 0.45, fc, q)
+        out.append(hp(np.tanh(x * drive) / np.tanh(drive), 120) * 0.55)
+    return (np.stack(out) + 0.8 * osc('sine', hz(m), n, 0)) * amp * 0.7
+
+
+def chip(m, gate, kind='pulse', vib=0.0, r=0.03, p=0.0, prev=None):
+    """游戏机方波。"""
+    amp = adsr(gate, 0.002, 0.25, 0.7, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    pitch = m + vib * np.sin(2 * np.pi * 6 * t) * np.clip((t - 0.15) / 0.2, 0, 1)
+    if prev is not None:
+        pitch = pitch + (prev - m) * np.exp(-t / 0.02)
+    return pan(lp(osc(kind, hz(pitch), n), 9000) * amp * 0.5, p)
+
+
 # ---------------------------------------------------------------- 鼓
 
 def kick(top=190, low=47, dec=0.24, click=0.5, drive=1.6, bend=0.028):
@@ -281,6 +315,33 @@ def tom(m, dec=0.2, p=0.0):
     t = np.arange(n) / SR
     x = np.sin(2 * np.pi * np.cumsum(float(hz(m)) * (1 + 0.9 * np.exp(-t / 0.03))) / SR) * np.exp(-t / dec)
     return pan(np.tanh((x + 0.12 * noise(n) * np.exp(-t / 0.02)) * 1.5) * 0.8, p)
+
+
+def hardkick(m, gate=0.3, drive=5.0, top=420):
+    """硬派底鼓：敲击之后拖一段带音高的过载尾音。"""
+    n = int((gate + 0.04) * SR)
+    t = np.arange(n) / SR
+    f = float(hz(m)) + top * np.exp(-t / 0.022) + 900 * np.exp(-t / 0.004)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (gate * 1.6))
+    x = np.tanh(x * drive + 0.25) - np.tanh(0.25)
+    x = 0.72 * x + 0.34 * bp(np.tanh(x * 3), 500, 3600, 1)
+    e = np.ones(n)
+    k = int(0.05 * SR)
+    e[-k:] = np.linspace(1, 0, k)
+    return np.stack([x * e] * 2) * 0.9
+
+
+def rim(f=1750, dec=0.018, p=0.0):
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    x = (np.sin(2 * np.pi * f * t) + 0.6 * np.sin(2 * np.pi * f * 0.47 * t)) * np.exp(-t / dec) + 0.3 * hp(noise(n), 3000) * np.exp(-t / 0.004)
+    return pan(np.tanh(x * 1.5) * 0.7, p)
+
+
+def shaker(dec=0.045, p=0.3):
+    n = int(0.2 * SR)
+    t = np.arange(n) / SR
+    return pan(bp(noise(n), 5200, 12000, 1) * np.minimum(t / 0.012, 1) * np.exp(-t / dec) * 0.7, p)
 
 
 def riser(sec, lo=400, hi=9000):

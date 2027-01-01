@@ -233,7 +233,19 @@
     { id: 'bgm5', name: '午夜高架', style: '漂移放克', url: musicURL('music/bgm5.m4a') },
     { id: 'bgm6', name: '破晓弯道', style: '鼓打贝斯', url: musicURL('music/bgm6.m4a') },
     { id: 'bgm7', name: '海岸落日', style: '浩室放克', url: musicURL('music/bgm7.m4a') },
-    { id: 'bgm8', name: '燃烧山道', style: '欧陆节拍', url: musicURL('music/bgm8.m4a') }
+    { id: 'bgm8', name: '燃烧山道', style: '欧陆节拍', url: musicURL('music/bgm8.m4a') },
+    { id: 'bgm9', name: '极速霓虹', style: '电子浩室', url: musicURL('music/bgm9.m4a') },
+    { id: 'bgm10', name: '红线转速', style: '重型鼓打贝斯', url: musicURL('music/bgm10.m4a') },
+    { id: 'bgm11', name: '重踏油门', style: '硬派舞曲', url: musicURL('music/bgm11.m4a') },
+    { id: 'bgm12', name: '夜袭环线', style: '巴西放克', url: musicURL('music/bgm12.m4a') },
+    { id: 'bgm13', name: '碎拍街区', style: '大碎拍', url: musicURL('music/bgm13.m4a') },
+    { id: 'bgm14', name: '钢铁节奏', style: '铁克诺', url: musicURL('music/bgm14.m4a') },
+    { id: 'bgm15', name: '热带弯道', style: '拉丁舞曲', url: musicURL('music/bgm15.m4a') },
+    { id: 'bgm16', name: '双重陷阱', style: '陷阱节拍', url: musicURL('music/bgm16.m4a') },
+    { id: 'bgm17', name: '极光冲刺', style: '出神舞曲', url: musicURL('music/bgm17.m4a') },
+    { id: 'bgm18', name: '午夜车库', style: '英式车库', url: musicURL('music/bgm18.m4a') },
+    { id: 'bgm19', name: '弹簧底盘', style: '泽西俱乐部', url: musicURL('music/bgm19.m4a') },
+    { id: 'bgm20', name: '像素狂飙', style: '游戏机电子', url: musicURL('music/bgm20.m4a') }
   ];
   const LS_BGM = 'neondrift.bgm.v1';
   const BgmCfg = {
@@ -376,7 +388,8 @@
       this.errAt = performance.now();
       this.changed();
       const token = this.token;
-      fetch(this.song().url, { method: 'HEAD', cache: 'no-store' }).then((r) => {
+      // 带上独立参数：CDN 会把刚才 <audio> 取到的 404 缓存 1 秒，那份不带跨域头，紧接着查会被浏览器拦下
+      fetch(`${this.song().url}&check=${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then((r) => {
         if (token !== this.token || (r.status !== 404 && r.status !== 403)) return;
         this.missing[this.song().id] = true;
         this.step(1);
