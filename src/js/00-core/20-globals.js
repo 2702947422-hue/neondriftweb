@@ -65,9 +65,9 @@
   // 阿尔法EVO（evo，连带旧 ID evor）2026-12-31 下架：车模与参数资料保留，车库不再出售。
   // 已下架车型：车库不再出售，旧存档/云战绩里的 id 归一到 G63，车模与参数资料保留
   // evo(阿尔法EVO，连带旧 ID evor) 2026-12-31 下架；f80(法拉利F80)、p1gtr(迈凯伦P1 GTR)、
-  // tesla(特斯拉 Roadster)、koenigsegg(柯尼塞格) 2026-12-31 用户要求删除；
+  // koenigsegg(柯尼塞格) 2026-12-31 用户要求删除（同批的 tesla 特斯拉 Roadster 2027-01-01 已重新上架）；
   // supra(牛魔王 Supra) 2027-01-01 用户要求删除。车模与参数资料保留，旧存档统一回退 G63。
-  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'g', evo: 'g', f80: 'g', p1gtr: 'g', tesla: 'g', koenigsegg: 'g', supra: 'g', l: 'g', f12: 'g', cybertruck: 'g' };
+  const RETIRED_CAR_MAP = { lcr: 'g', r: 'g', sports: 'g', f: 'g', t: 'g', evor: 'g', evo: 'g', f80: 'g', p1gtr: 'g', koenigsegg: 'g', supra: 'g', l: 'g', f12: 'g', cybertruck: 'g' };
   function normalizeRetiredCar(m) {
     return RETIRED_CAR_MAP[m] || m;
   }
