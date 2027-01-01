@@ -1,221 +1,263 @@
   /* =========================================================
-     13b. 触屏驾驶：没有按钮，整块屏幕都是操作面
-     车自己给油，一根手指管其余的，左右手、横竖屏都一样：
-       左右拖      转向，拖多少打多少
-       拖到底      甩尾漂移，手指回到中间就结束（结束时喷射）
-       快速上滑    放氮气 / 用道具 / 落地喷气，按当下最该用的来
-       往下拉      刹车，停住后继续拉着是倒车
-       轻点        道具赛里交换两格道具
-     起步：倒计时里按住往下拉，亮 GO 松手弹射
+     13b. 触屏驾驶：双拇指按键
+     车自己给油，左手只管方向，右手围着「漂移」键排一圈：
+       左边        转向。方向键：越靠外打得越满，在两键之间滑过去就换向；也可以换成滑杆
+       漂移        按住甩尾，外圈是蓄力，松开结束
+       喷射        发车时是「起步」，漂移后是小喷，飞跃落地是喷气；用不上时收起来
+       氮气        点一下放一桶；没有桶就烧氮气槽，再点一下收住。外圈是氮气槽，角标是桶数
+       刹车        按住减速，停住后继续按着是倒车
+       道具赛      氮气键的位置换成道具，上面小的那格点一下对调
+     手指不用抬：在右手几个键之间滑过去就算按下，从漂移滑到喷射是一个动作
      ========================================================= */
   const TouchDrive = (() => {
-    const DRIFT_AT = 1.5;          // 拖到满舵距离的 1.5 倍进漂移
-    const LEASH = 1.65;            // 手指再往外走，基准点跟着走，反打不用先拖回来
-    const DRIFT_OFF = 0.42;        // 回到这么近算「回正」
-    const FLICK_MS = 130;
-    const COACH_KEY = 'neondrift.touchcoach.v1';
-    const fingers = new Map();
-    let main = null;               // 管方向的那根手指
-    let gas = matchMedia('(pointer:coarse)').matches;      // 自动给油；触屏笔记本一碰键盘就关，一碰屏幕就开
-    let steer = 0, drift = 0, brake = false, brakeOffAt = 0, nitro = false;
-    let armed = false, pending = false, flickAt = 0, wasState = '';
-    let pad, rail, tag, streak, coach, coachText, shown = '';
+    const LS = 'neondrift.touchkeys.v1';
+    // 圆心离右边、底边的距离和半径，单位 u（390 宽的手机上 1u = 1px）
+    const SPOTS = {
+      drift: { x: 64, y: 64, r: 46 }, burst: { x: 58, y: 168, r: 33 }, nitro: { x: 155, y: 127, r: 37 },
+      brake: { x: 172, y: 42, r: 27 }, item: { x: 155, y: 127, r: 37 }, swap: { x: 146, y: 208, r: 25 }
+    };
+    const SIZES = { s: 0.88, m: 1, l: 1.14 };
+    const PAD_W = 78, PAD_H = 92, SLIDE = 54;      // 方向键单个的宽高；滑杆从中间到打满的距离
+    const TAP_KEEP = 220;                          // 喷射键早按这么多毫秒以内也算数
+
+    const cfg = { steer: 'keys', size: 'm', known: {} };
+    const fingers = new Map();                     // 按下的先后就是 Map 的顺序，方向听最后那根手指的
+    const geo = { u: 1, w: 0, h: 0, cx: 0, cy: 0, right: 0, top: 0, keys: {} };
+    const el = {};
+    let on = matchMedia('(pointer:coarse)').matches;     // 触屏笔记本：一碰键盘就关，一碰屏幕就开
+    let steer = 0, nitro = false, nitroAt = 0, burstAt = -9999, goTap = false, wasState = '';
 
     const onRoad = () => race.state === 'race' || race.state === 'countdown';
-    const span = () => clamp(Math.min(innerWidth, innerHeight) * 0.16, 52, 84);
     const buzz = (ms) => { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } };
+    const holding = (key) => { for (const f of fingers.values()) if (f.key === key) return true; return false; };
+
+    /* ---------------- 设置 ---------------- */
+    function load() {
+      try {
+        const o = JSON.parse(localStorage.getItem(LS)) || {};
+        if (o.steer === 'keys' || o.steer === 'slide') cfg.steer = o.steer;
+        if (SIZES[o.size]) cfg.size = o.size;
+        cfg.known = Object.assign({}, o.known);
+      } catch (e) {}
+    }
+    function save() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
+
+    /* ---------------- 排版：按屏幕大小和安全区算出每个键的位置 ---------------- */
+    function layout() {
+      const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight, tall = h > w;
+      const safe = getComputedStyle(el.pad), px = (k) => parseFloat(safe[k]) || 0;
+      const l = Math.max(14, px('paddingLeft') + 4), r = Math.max(0, px('paddingRight') - 10), b = px('paddingBottom') + (tall ? 22 : 0);
+      // 竖屏左右两组要并排放得下，再大也不能挤到一起
+      const u = Math.min(clamp(Math.min(w, h) / 390, 0.84, 1.2) * SIZES[cfg.size], (w - l - r) / 372);
+      Object.assign(geo, { u, w, h, cx: l + (PAD_W + 3) * u, cy: h - b - (18 + PAD_H / 2) * u });
+      geo.right = tall ? geo.cx + (PAD_W + 8) * u : w * 0.44;
+      geo.top = tall ? geo.cy - (PAD_H / 2 + 80) * u : h * 0.3;
+      for (const k in SPOTS) {
+        const s = SPOTS[k], q = geo.keys[k] = { x: w - r - s.x * u, y: h - b - s.y * u, r: s.r * u };
+        place(el[k], q.x, q.y);
+        el[k].style.setProperty('--d', (q.r * 2).toFixed(1) + 'px');
+      }
+      place(el.keys, geo.cx, geo.cy);
+      el.keys.style.setProperty('--w', (PAD_W * u).toFixed(1) + 'px');
+      el.keys.style.setProperty('--h', (PAD_H * u).toFixed(1) + 'px');
+      el.slide.style.setProperty('--w', (SLIDE * u).toFixed(1) + 'px');
+      el.pad.style.setProperty('--tipL', (h - geo.cy + (PAD_H / 2 + 14) * u).toFixed(0) + 'px');
+      el.pad.style.setProperty('--tipR', (b + 246 * u).toFixed(0) + 'px');
+      document.body.style.setProperty('--padH', (b + 212 * u).toFixed(0) + 'px');
+      el.pad.dataset.steer = cfg.steer;
+    }
+    function place(e, x, y) { e.style.setProperty('--x', x.toFixed(1) + 'px'); e.style.setProperty('--y', y.toFixed(1) + 'px'); }
 
     /* ---------------- 手指 ---------------- */
-    function hold(f) {              // 让一根手指接管方向，基准点就是它现在的位置
-      main = f;
-      f.ax = f.x; f.ay = f.y;
-      steer = 0; drift = 0; brake = false;
+    function usable(k) {
+      if (k === 'nitro') return !ItemRace.on;
+      if (k === 'item') return ItemRace.on && race.state === 'race';
+      if (k === 'swap') return ItemRace.on && !!ItemRace.slots[1];
+      return k !== 'burst' || !el.burst.classList.contains('off');
     }
-    function down(id, x, y, t) {
+    function hit(x, y, slack) {
+      let best = '', near = slack;
+      for (const k in geo.keys) {
+        const q = geo.keys[k], d = Math.hypot(x - q.x, y - q.y) - q.r;
+        if (d <= near && usable(k)) { best = k; near = d; }
+      }
+      return best;
+    }
+    function down(id, x, y) {
       if (!onRoad()) return;
-      gas = true;
-      const f = { id, x, y, x0: x, y0: y, t0: t, hist: [[t, x, y]], far: false };
+      setOn(true);
+      const f = { x, y, key: '', steer: false, ox: x, side: 0 };
       fingers.set(id, f);
-      if (!main) hold(f);
+      const k = hit(x, y, 0);
+      if (k) press(f, k);
+      else if (x < geo.right && y > geo.top) { f.steer = true; f.oy = y; buzz(6); }
+      else { const n = hit(x, y, 20 * geo.u); if (n) press(f, n); }      // 没按准，算最近的那个
     }
-    function move(id, x, y, t) {
+    function move(id, x, y) {
       const f = fingers.get(id);
       if (!f) return;
       f.x = x; f.y = y;
-      if (Math.hypot(x - f.x0, y - f.y0) > 14) f.far = true;
-      f.hist.push([t, x, y]);
-      while (f.hist.length > 2 && t - f.hist[0][0] > FLICK_MS) f.hist.shift();
-      if (f === main) aim(f);
-      const o = f.hist[0], up = o[2] - y;
-      if (race.state === 'race' && !armed && !brake && t - brakeOffAt > 260 && t - flickAt > 360 &&
-          up > span() * 0.62 && up > Math.abs(x - o[1]) * 1.2) {
-        flickAt = t;
-        f.hist = [[t, x, y]];
-        f.ay = y;
-        kick(f);
-      }
+      if (f.steer) return;
+      const k = hit(x, y, 0);
+      if (k && k !== f.key) press(f, k);      // 滑出键外不松手，滑到别的键上才换
     }
-    function up(id, t) {
-      const f = fingers.get(id);
-      if (!f) return;
-      fingers.delete(id);
-      if (!f.far && t - f.t0 < 220 && ItemRace.on && race.state === 'race') ItemRace.swap();
-      if (f !== main) return;
-      if (armed) letGo();
-      main = null;
-      steer = 0; drift = 0; brake = false;
-      const next = fingers.values().next().value;
-      if (next) hold(next);
+    function press(f, k) {
+      f.key = k;
+      let ok = true;
+      if (k === 'nitro') ok = tapNitro();
+      else if (k === 'burst') ok = tapBurst();
+      else if (k === 'swap') ItemRace.swap();
+      else if (k === 'item') {
+        const s = ItemRace.slots[0];
+        ok = !!s && s.roll <= 0 && !ItemRace.held(NET.me);
+        if (ok) { ItemRace.use(); learn('item'); }
+      }
+      buzz(ok ? 12 : 4);
+      if (!ok) { el[k].classList.remove('no'); void el[k].offsetWidth; el[k].classList.add('no'); }
     }
     function release() {            // 暂停、切后台、完赛：全部松开
       fingers.clear();
-      main = null;
-      steer = 0; drift = 0; brake = nitro = armed = pending = false;
+      steer = 0; nitro = goTap = false; burstAt = -9999;
     }
 
-    // 横向：基准点到手指的距离 = 舵量。离屏幕边太近就把行程按比例缩短，保证两边都拖得到底
-    function aim(f) {
-      const s = span();
-      let dx = f.x - f.ax;
-      const room = dx < 0 ? f.ax - 10 : innerWidth - 10 - f.ax;
-      const k = Math.max(24, Math.min(s, room / DRIFT_AT));
-      if (Math.abs(dx) > k * LEASH) {
-        f.ax = f.x - Math.sign(dx) * k * LEASH;
-        dx = f.x - f.ax;
+    /* ---------------- 氮气、喷射 ---------------- */
+    function tapNitro() {
+      const c = carState, now = performance.now();
+      if (race.state !== 'race') return false;
+      if (nitro) { nitro = false; return true; }
+      if (c.cans > 0) {
+        if (now - nitroAt < 450) return true;        // 手抖连点两下，不白扔第二桶
+        nitroAt = now;
+        useNitroCan(); learn('nitro');
+        return true;
       }
-      const n = Math.abs(dx) / k, side = Math.sign(dx);
-      const amt = Math.pow(clamp((Math.abs(dx) - 4) / (k - 4), 0, 1), 1.25);
-      steer = side * amt;
-      f.n = n * side;
-      if (race.state !== 'race') return;
-      if (drift && (side !== drift || n < DRIFT_OFF)) drift = 0;
-      if (!drift && n >= DRIFT_AT && carState.vLong > 10) { drift = side; buzz(14); }
+      if (c.boost >= 8 && !c.boostLock) { nitro = true; learn('nitro'); return true; }
+      toast('氮气不够 · 漂移能攒');
+      return false;
     }
-
-    /* ---------------- 上滑：一个动作，按当下最该用的来 ---------------- */
-    function kick(f) {
-      const c = carState;
-      let ok = true, what = '氮气';
-      if (airBurstReady(c)) { startBurst(); c.airBurstCd = 1.1; what = '落地喷气'; }
-      else if (ItemRace.on) {
-        const s = ItemRace.slots[0];
-        ok = !!s && s.roll <= 0 && !ItemRace.held(NET.me);
-        what = ok ? ITEMS[s.k].n : '还没有道具';
-        if (ok) ItemRace.use();
+    const canLaunch = (c) => performance.now() - race.totalStart < 5200 && Math.abs(c.vLong) < 28 && c.launchCd <= 0;
+    function tapBurst() {
+      if (race.state === 'countdown') {
+        if (race.countdownT <= 0.4) { goTap = true; return true; }      // GO 已经亮了，发车那一刻喷出去
+        toast('早了 · 亮 GO 再点');
+        return false;
       }
-      else if (c.burstReady > 0) { startBurst(); what = '喷射'; }
-      else if (nitro) { nitro = false; what = '收氮气'; }
-      else if (c.cans > 0) { useNitroCan(); what = '氮气桶'; }
-      else if (c.boost >= 8 && !c.boostLock) nitro = true;
-      else { ok = false; what = '氮气不够'; }
-      buzz(ok ? 18 : 5);
-      if (ok) learn(ItemRace.on ? 'item' : 'nitro');
-      streak.textContent = what;
-      streak.className = '';
-      void streak.offsetWidth;
-      streak.className = ok ? 'go' : 'no';
-      streak.style.left = clamp(f.x, 60, innerWidth - 60) + 'px';
-      streak.style.top = Math.max(120, f.y - 40) + 'px';
+      burstAt = performance.now();
+      return true;
+    }
+    function fireBurst(c) {
+      if (canLaunch(c)) startLaunch();
+      else if (airBurstReady(c)) { startBurst(); c.airBurstCd = 1.1; }
+      else if (c.burstReady > 0) { startBurst(); learn('burst'); }
+      else return;
+      burstAt = -9999;
+      buzz(20);
     }
 
-    /* ---------------- 弹射起步 ---------------- */
-    function letGo() {
-      armed = false;
-      if (race.state === 'race') startLaunch();
-      else if (race.countdownT <= 0.4) pending = true;        // GO 已经亮了，发车那一刻喷出去
-      else toast('松早了 · 再拉一次');
+    /* ---------------- 方向 ---------------- */
+    function aim() {
+      let f = null;
+      for (const q of fingers.values()) if (q.steer) f = q;
+      if (!f) { steer = 0; return null; }
+      const u = geo.u;
+      if (cfg.steer === 'keys') {
+        const dx = f.x - geo.cx;
+        if (!f.side || Math.abs(dx) > 5 * u) f.side = dx < 0 ? -1 : 1;
+        steer = f.side * (0.5 + 0.5 * clamp(Math.abs(dx) / (PAD_W * 0.6 * u), 0, 1));
+      } else {
+        const k = SLIDE * u;
+        let dx = f.x - f.ox;
+        if (Math.abs(dx) > k * 1.15) { f.ox = f.x - Math.sign(dx) * k * 1.15; dx = f.x - f.ox; }      // 拖过头时中心跟着走，反打不用先拖回来
+        steer = Math.sign(dx) * Math.pow(clamp((Math.abs(dx) - 3) / (k - 3), 0, 1), 1.2);
+      }
+      return f;
     }
 
-    /* ---------------- 每帧：把手势翻译成 input ---------------- */
+    /* ---------------- 每帧：把按键翻译成 input ---------------- */
     function frame(dt) {
       if (race.state !== wasState) {
         if (race.state === 'countdown' || !onRoad()) release();
-        if (gas && !onRoad()) { releaseDriveKeys(); input.steerAxis = input.steerAxisT = 0; }   // 冲线 / 暂停：别带着最后那一把方向滑出去
+        if (race.state === 'countdown') layout();
+        if (on && !onRoad()) { releaseDriveKeys(); input.steerAxis = input.steerAxisT = 0; }   // 冲线 / 暂停：别带着最后那一把方向滑出去
         wasState = race.state;
       }
-      if (!onRoad() || !gas) { if (shown) teach(''); return; }
-      const racing = race.state === 'race', c = carState, f = main, s = span();
-      if (f) {
-        const dy = f.y - f.ay;
-        if (!racing) {
-          if (!armed && dy > s * 0.75) { armed = true; f.low = f.y; buzz(10); }
-          if (!armed && dy < 0) f.ay = f.y;
-        } else if (!armed) {
-          // 拇指横着划会带一点上下，基准点慢慢跟过去；只有明确往下一拉才算刹车
-          if (!brake) {
-            f.ay += dy * Math.min(1, dt / 0.35);
-            if (dy > s * 0.85 && dy > Math.abs(f.x - f.hist[0][1])) { brake = true; f.low = f.y; nitro = false; buzz(8); }
-          }
-        }
-        if (armed || brake) {
-          f.low = Math.max(f.low, f.y);
-          if (f.low - f.y > s * 0.42) {
-            if (armed) letGo();
-            brake = false; brakeOffAt = performance.now();
-            f.ay = f.y; f.hist = [[brakeOffAt, f.x, f.y]];
-          }
-        }
-      }
+      if (!onRoad() || !on) { if (shown) teach(''); return; }
+      const racing = race.state === 'race', c = carState, f = aim();
+      const brake = holding('brake'), drift = holding('drift');
       if (racing) {
-        if (pending) { pending = false; startLaunch(); }
-        if (armed && performance.now() - race.totalStart > 900) { armed = false; if (f) f.ay = f.y; }
-        if (nitro && (c.boostLock || c.boost <= 0.5)) nitro = false;
+        if (goTap) { goTap = false; startLaunch(); }
+        if (performance.now() - burstAt < TAP_KEEP) fireBurst(c);
+        if (nitro && (brake || c.boostLock || c.boost <= 0.5)) nitro = false;
       }
-      input.up = racing ? !brake : armed;                     // 倒计时里拉住就轰油门
+      input.up = racing ? !brake : holding('burst');          // 倒计时里按着「起步」就轰油门
       input.down = racing && brake;
-      input.hand = racing && !!drift;
+      input.hand = racing && drift;
       input.boost = racing && nitro;
       input.steerAxisT = racing ? steer : 0;
       c.upTapAt = -9;                                         // 键盘的「双击前进」在这里不适用
-      paint(f, s, racing);
+      paint(c, f, racing, drift, brake);
       lesson(dt, racing);
     }
 
-    /* ---------------- 手指上方的指示条：只在按着的时候出现 ---------------- */
-    let sig = '';
-    function paint(f, s, racing) {
-      rail.classList.toggle('on', !!f);
-      if (!f) { sig = ''; return; }
-      rail.style.transform = 'translate(' + clamp(f.ax, s * 1.6 + 8, innerWidth - s * 1.6 - 8).toFixed(1) + 'px,' + Math.max(110, f.y - 92).toFixed(1) + 'px)';
-      const n = clamp((f.n || 0) / DRIFT_AT, -1, 1);
-      const mode = armed ? 'arm' : brake ? 'brake' : drift ? 'drift' : '';
-      const key = n.toFixed(2) + mode + s.toFixed(0);
-      if (key === sig) return;
-      sig = key;
-      rail.style.setProperty('--n', n.toFixed(3));
-      rail.style.setProperty('--w', (s * DRIFT_AT).toFixed(0) + 'px');
-      rail.dataset.mode = mode;
-      setText(tag, armed ? '拉住 · 亮 GO 松手' : brake ? (carState.vLong < -0.5 ? '倒车' : '刹车') : drift ? '漂移 · 回中结束' : '');
+    /* ---------------- 画面 ---------------- */
+    const flag = (e, name, v) => { if (e.classList.contains(name) !== !!v) e.classList.toggle(name, !!v); };
+    function paint(c, f, racing, drift, brake) {
+      flag(el.keyL, 'hit', f && steer < 0); flag(el.keyR, 'hit', f && steer > 0);
+      if (cfg.steer === 'keys') setStyle(el.keys, 'opacity', '1');
+      else {
+        flag(el.slide, 'hit', f);
+        place(el.slide, f ? f.ox : geo.cx, f ? f.oy : geo.cy);
+        el.slide.style.setProperty('--n', steer.toFixed(3));
+      }
+      flag(el.drift, 'hit', drift); flag(el.brake, 'hit', brake);
+      flag(el.drift, 'live', c.drifting); flag(el.drift, 'full', c.drifting && c.driftTime >= 2.2);
+      setAttr(el.driftRing, 'stroke-dashoffset', (100 - (c.drifting ? clamp(c.driftTime / 2.2, 0, 1) * 100 : 0)).toFixed(0));
+      setText(el.brakeTxt, brake && c.vLong < -0.5 ? '倒车' : '刹车');
+
+      const start = !racing || canLaunch(c), air = racing && airBurstReady(c), small = racing && !BurstCfg.auto && c.burstReady > 0;
+      const ready = (racing && start) || race.countdownT <= 0.4 && !racing || air || small;
+      flag(el.burst, 'off', racing && BurstCfg.auto && !start && !air);      // 自动喷射时平时用不上，收起来
+      flag(el.burst, 'ready', ready); flag(el.burst, 'hit', holding('burst'));
+      setText(el.burstTxt, start ? '起步' : '喷射');
+
+      setAttr(el.nitroRing, 'stroke-dashoffset', (100 - c.boost).toFixed(0));
+      flag(el.nitro, 'have', c.cans > 0); flag(el.nitro, 'burn', nitro); flag(el.nitro, 'hit', holding('nitro'));
+      flag(el.nitro, 'got', c.canFlash > 0);
+      setText(el.cans, c.cans);
+      flag(el.item, 'hit', holding('item')); flag(el.swap, 'hit', holding('swap'));
     }
 
-    /* ---------------- 新手引导：一次教一个动作，做出来就过 ---------------- */
+    /* ---------------- 新手引导：一次教一个键，按出来就过 ---------------- */
     const LESSONS = [
-      { id: 'steer', g: 'x', t: '按住屏幕左右拖，车自己给油', when: () => true, done: () => Math.abs(steer) > 0.45, need: 0.6 },
-      { id: 'drift', g: 'far', t: '入弯时往一边拖到底，甩尾漂移', when: () => carState.vLong > 22, done: () => carState.drifting, need: 0.3 },
-      { id: 'nitro', g: 'up', t: '快速上滑，放氮气', when: () => !ItemRace.on && (carState.cans > 0 || carState.boost > 25), done: () => false, need: 1 },
-      { id: 'item', g: 'up', t: '上滑用道具，轻点换另一格', when: () => ItemRace.on && ItemRace.slots[0] && ItemRace.slots[0].roll <= 0, done: () => false, need: 1 },
-      { id: 'brake', g: 'down', t: '往下拉刹车，拉着不放会倒车', when: () => carState.vLong > 30, done: () => brake, need: 0.2 }
+      { id: 'steer', key: 'keys', t: () => (cfg.steer === 'keys' ? '按左右键转向，车自己给油' : '按住这边左右滑动转向，车自己给油'), when: () => true, done: () => Math.abs(steer) > 0.4, need: 0.5 },
+      { id: 'drift', key: 'drift', t: () => '入弯时打着方向，按住「漂移」', when: () => carState.vLong > 22, done: () => carState.drifting, need: 0.4 },
+      { id: 'burst', key: 'burst', t: () => '松开漂移，马上点「喷射」', when: () => cfg.known.drift && !BurstCfg.auto, done: () => false, need: 1 },
+      { id: 'nitro', key: 'nitro', t: () => '点「氮气」冲刺，漂移能攒气', when: () => !ItemRace.on && (carState.cans > 0 || carState.boost > 25), done: () => false, need: 1 },
+      { id: 'item', key: 'item', t: () => '点道具使用，上面小的那格点一下对调', when: () => ItemRace.on && ItemRace.slots[0] && ItemRace.slots[0].roll <= 0, done: () => false, need: 1 }
     ];
-    let known = {}, held = 0, seen = 0, rest = 0;
+    let shown = '', held = 0, seen = 0, rest = 0;
     const skip = {};                // 这一场已经晾过的，先不再烦人
-    try { known = JSON.parse(localStorage.getItem(COACH_KEY)) || {}; } catch (e) {}
     function learn(id) {
-      if (known[id]) return;
-      known[id] = 1;
-      try { localStorage.setItem(COACH_KEY, JSON.stringify(known)); } catch (e) {}
-      if (shown === id) { coach.classList.add('ok'); rest = 1.1; }
+      if (cfg.known[id]) return;
+      cfg.known[id] = 1;
+      save();
+      if (shown === id) { el.tip.classList.add('ok'); rest = 0.9; }
     }
     function teach(id) {
       if (id === shown) return;
       shown = id; held = seen = 0;
       const l = LESSONS.find((q) => q.id === id);
-      coach.classList.toggle('on', !!l);
-      if (l) { coach.classList.remove('ok'); coach.dataset.g = l.g; coachText.textContent = l.t; }
+      for (const q of LESSONS) el[q.key].classList.toggle('cue', !!l && q.key === l.key);
+      el.tip.classList.toggle('on', !!l);
+      if (!l) return;
+      el.tip.classList.remove('ok');
+      el.tip.classList.toggle('left', l.key === 'keys');
+      el.tip.textContent = l.t();
     }
     function lesson(dt, racing) {
       if (!racing) { if (shown) teach(''); rest = 0.8; for (const k in skip) delete skip[k]; return; }
       if (rest > 0) { if ((rest -= dt) <= 0) teach(''); return; }
-      const l = LESSONS.find((q) => q.id === shown) || LESSONS.find((q) => !known[q.id] && !skip[q.id] && q.when());
+      const l = LESSONS.find((q) => q.id === shown) || LESSONS.find((q) => !cfg.known[q.id] && !skip[q.id] && q.when());
       if (!l) return;
       teach(l.id);
       if (l.done()) held += dt;
@@ -223,29 +265,46 @@
       else if ((seen += dt) > 9) { skip[l.id] = 1; teach(''); rest = 1.5; }
     }
 
+    /* ---------------- 开关、绑定 ---------------- */
+    function setOn(v) {
+      on = v;
+      document.body.classList.toggle('tdrive', v);
+    }
+    function paintCfg() {
+      document.querySelectorAll('[data-tsteer]').forEach((b) => b.classList.toggle('on', b.dataset.tsteer === cfg.steer));
+      document.querySelectorAll('[data-tsize]').forEach((b) => b.classList.toggle('on', b.dataset.tsize === cfg.size));
+      layout();
+    }
     function bind() {
-      pad = $('pad'); rail = $('padRail'); tag = $('padTag'); streak = $('padStreak'); coach = $('coach'); coachText = $('coachText');
+      const id = { pad: 'pad', keys: 'padKeys', keyL: 'padL', keyR: 'padR', slide: 'padSlide', tip: 'padTip', drift: 'kDrift', burst: 'kBurst', nitro: 'kNitro', brake: 'kBrake',
+        item: 'itA', swap: 'itB', driftRing: 'kDriftRing', nitroRing: 'kNitroRing', burstTxt: 'kBurstTxt', brakeTxt: 'kBrakeTxt', cans: 'kCans' };
+      for (const k in id) el[k] = $(id[k]);
+      for (const k in SPOTS) el[k].addEventListener('animationend', () => el[k].classList.remove('no'));
+      load();
+      setOn(on);
+      paintCfg();
       // 只用 touch 事件：各家 WebView 里最稳，也能拦住页面滚动和返回手势
-      const each = (fn) => (e) => { for (const t of e.changedTouches) fn(t.identifier, t.clientX, t.clientY, performance.now()); };
-      const start = each(down), go = each(move), off = each((id, x, y, t) => up(id, t));
-      pad.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); }, { passive: false });
-      pad.addEventListener('touchmove', (e) => { e.preventDefault(); go(e); }, { passive: false });
-      pad.addEventListener('touchend', off, { passive: true });
-      pad.addEventListener('touchcancel', off, { passive: true });
-      pad.addEventListener('contextmenu', (e) => e.preventDefault());
+      const each = (fn) => (e) => { for (const t of e.changedTouches) fn(t.identifier, t.clientX, t.clientY); };
+      const start = each(down), go = each(move), off = each((i) => fingers.delete(i));
+      el.pad.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); }, { passive: false });
+      el.pad.addEventListener('touchmove', (e) => { e.preventDefault(); go(e); }, { passive: false });
+      el.pad.addEventListener('touchend', off, { passive: true });
+      el.pad.addEventListener('touchcancel', off, { passive: true });
+      el.pad.addEventListener('contextmenu', (e) => e.preventDefault());
       window.addEventListener('blur', release);
+      window.addEventListener('resize', layout);
       document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
-      const again = $('coachAgain');
-      if (again) again.addEventListener('click', () => {
-        known = {};
-        try { localStorage.removeItem(COACH_KEY); } catch (e) {}
-        toast('下一场重新教一遍');
-      });
+      document.querySelectorAll('[data-tsteer],[data-tsize]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.tsteer) cfg.steer = b.dataset.tsteer; else cfg.size = b.dataset.tsize;
+        save(); paintCfg();
+      }));
+      $('coachAgain').addEventListener('click', () => { cfg.known = {}; save(); toast('下一场重新教一遍'); });
+      window.addEventListener('nd:save-applied', () => { load(); paintCfg(); });      // 换设备登录后跟着云存档过来
     }
     return {
       bind, frame, release,
-      get on() { return gas; },
-      keyboard() { if (gas) { gas = false; release(); releaseDriveKeys(); input.steerAxis = input.steerAxisT = 0; rail.classList.remove('on'); } },
-      state: () => ({ gas, steer, drift, brake, nitro, armed, pending, fingers: fingers.size, lesson: shown })
+      get on() { return on; },
+      keyboard() { if (on) { setOn(false); release(); releaseDriveKeys(); input.steerAxis = input.steerAxisT = 0; } },
+      state: () => ({ on, steer, nitro, goTap, fingers: [...fingers.values()].map((f) => f.key || (f.steer ? 'steer' : '')), lesson: shown, geo, cfg })
     };
   })();

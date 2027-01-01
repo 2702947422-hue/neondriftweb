@@ -239,7 +239,7 @@
       el.classList.toggle('go', txt === 'GO!');
       const gas = KeyBinds.main('up');
       label.textContent = txt === 'GO!' ? '全速出发'
-        : TouchDrive.on ? '按住往下拉 · 亮 GO 松手弹射' : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 落地再双击喷气' : '');
+        : TouchDrive.on ? '亮 GO 点「起步」弹射' : '双击 ' + gas + ' 弹射起步' + (THEME.air ? ' · 落地再双击喷气' : '');
       const lit = txt === 'GO!' ? 3 : (4 - Number(txt)); // 3→1灯 2→2灯 1→3灯 GO→全绿
       cdLights().forEach((d, i) => d.classList.toggle('on', txt === 'GO!' || i < lit));
       num.style.transition = 'none';

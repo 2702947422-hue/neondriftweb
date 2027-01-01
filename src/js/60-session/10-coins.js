@@ -1032,7 +1032,7 @@
     const paint = () => {
       for (const el of autoEls) el.classList.toggle('on', BurstCfg.auto);
       for (const el of manEls) el.classList.toggle('on', !BurstCfg.auto);
-      if (hintEl && TouchDrive.on) hintEl.textContent = '自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后上滑才喷';
+      if (hintEl && TouchDrive.on) hintEl.textContent = '自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后点「喷射」才喷';
       else if (hintEl) hintEl.textContent = BurstCfg.auto
         ? '自动：漂移结束 0.1 秒自己喷出；手动：漂移结束后再按一次前进才喷'
         : '手动：漂移结束后要"松开再按一次"前进才喷，按住不放不算；自动：0.1 秒自己喷出';

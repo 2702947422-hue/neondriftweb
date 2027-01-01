@@ -22,7 +22,7 @@
   // 漂移喷射触发方式：自动（漂移结束 0.1 秒自动喷）/ 手动（按前进键才喷），存本地
   const BURST_KEY = 'neondrift.burst.v1';
   const BurstCfg = {
-    auto: true,
+    auto: !matchMedia('(pointer:coarse)').matches,      // 没选过时：手机默认手动（有喷射键可点），电脑默认自动
     load() {
       try {
         const raw = localStorage.getItem(BURST_KEY);

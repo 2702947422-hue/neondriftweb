@@ -190,7 +190,7 @@
       return { tag: '好 友', text: '好友 <em>' + nf + '</em> 位 · ' + cn + '，房间最多 5 人同场。' };
     },
     () => ({ tag: '操 控', text: document.body.classList.contains('mob')
-      ? '一根手指开车：左右拖转向，拖到底漂移，上滑放氮气，往下拉刹车。车自己给油，屏幕上没有按键。'
+      ? '手机操作重做：车自己给油，左手方向，右手漂移、喷射、氮气、刹车。设置里能换成滑杆转向、调按键大小。'
       : KeyBinds.main('boost') + ' 放氮气槽，' + KeyBinds.main('can') + ' 放氮气桶；漂移后再按油门追喷，落地瞬间双击油门也能喷气。键位可在设置里改。' })
   ];
   let noticeTimer = 0, noticeIdx = 0;

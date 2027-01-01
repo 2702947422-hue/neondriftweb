@@ -124,7 +124,7 @@
       document.body.classList.add('mob');
     }
     TouchDrive.bind();
-    // 触屏层只在真正比赛（倒计时 / 比赛中）出现，菜单、暂停、结算都不留按钮，避免误触
+    // 触屏按键只在真正比赛（倒计时 / 比赛中）出现，菜单、暂停、结算都不留，避免误触
     setInterval(() => {
       const racing = race.state === 'countdown' || race.state === 'race';
       document.body.classList.toggle('counting', race.state === 'countdown');

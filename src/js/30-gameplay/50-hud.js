@@ -465,12 +465,11 @@
     boostWrapEl.classList.toggle('canpick', c.canFlash > 0);
     for (let i = 0; i < canPipEls.length; i++) canPipEls[i].classList.toggle('on', i < c.cans);
 
-    // 漂移喷射提示
+    // 漂移喷射提示（触屏驾驶时不显示，都画在按键上）
     const firing = c.burstT > 0;
     // 有库存时也常驻一条提示，玩家一眼知道桶能放（没桶就自动消失，不占画面）
     const airTip = airBurstReady(c);
-    const mobTip = document.body.classList.contains('mob');   // 触屏的氮气条就在正中，不用常驻提示
-    const showTip = firing || c.burstReady > 0 || (c.cans > 0 && !mobTip) || c.canFlash > 0 || airTip;
+    const showTip = firing || c.burstReady > 0 || c.cans > 0 || c.canFlash > 0 || airTip;
     burstTipEl.classList.toggle('on', showTip);
     burstTipEl.classList.toggle('fire', firing);
     burstTipEl.classList.toggle('ready', !firing && (c.burstReady > 0 || c.canFlash > 0 || airTip));   // 只是报库存时用不带底的字
@@ -478,14 +477,13 @@
     const narrowTip = window.innerWidth <= 420 && window.innerHeight > window.innerWidth;
     // 手动模式下，如果玩家正按着前进不放（按不出喷射），提示改成"松开再按"
     const holdNotPress = !BurstCfg.auto && c.burstReady > 0 && input.up && (c.burstHold || 0) > 0.3;
-    const canTip = mobTip ? '上滑释放' : '按 ' + KeyBinds.main('can') + ' 释放';
+    const canTip = '按 ' + KeyBinds.main('can') + ' 释放';
     const tipTxt = c.canFlash > 0 ? '氮气桶 +1 · ' + canTip
       : firing ? '喷射！'
-      : airTip ? (mobTip ? '落地 · 上滑喷气' : '落地 · 双击油门喷气')
+      : airTip ? '落地 · 双击油门喷气'
       : (c.cans > 0 && c.burstReady <= 0) ? '氮气桶 ×' + c.cans + ' · ' + canTip
-      : (holdNotPress && !mobTip ? '松开再按前进 · 喷射'
-        : (BurstCfg.auto ? (mobTip ? '漂移喷射 · 自动' : '漂移喷射 · 自动触发')
-          : (mobTip ? '喷射就绪 · 上滑' : '漂移喷射 · 手动，再按一次前进')));
+      : (holdNotPress ? '松开再按前进 · 喷射'
+        : (BurstCfg.auto ? '漂移喷射 · 自动触发' : '漂移喷射 · 手动，再按一次前进'));
     setText(burstTipEl, tipTxt);
 
     paintMapInfo();

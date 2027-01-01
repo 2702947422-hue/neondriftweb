@@ -26,7 +26,7 @@
       // 刚放掉一桶后那一格立即回填：此时只补库存，不再弹提示/音效，免得像"放了个寂寞"
       if (!(c.canMute > 0)) {
         Sfx.whoosh(0.85);
-        toast('氮气桶 +' + c.cans + ' · ' + (document.body.classList.contains('mob') ? '上滑释放' : '按 ' + KeyBinds.main('can') + ' 释放'));
+        toast('氮气桶 +' + c.cans + ' · ' + (TouchDrive.on ? '点「氮气」释放' : '按 ' + KeyBinds.main('can') + ' 释放'));
       }
       return true;
     },
