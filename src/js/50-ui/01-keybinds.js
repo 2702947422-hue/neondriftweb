@@ -13,10 +13,11 @@
     { id: 'hand',  name: '手刹漂移',        def: ['ShiftLeft', 'ShiftRight'] },
     { id: 'boost', name: '氮气喷射',        def: ['Space'] },
     { id: 'can',   name: '氮气桶 / 用道具', def: ['ControlLeft', 'ControlRight'] },
-    { id: 'swap',  name: '换道具',          def: ['KeyQ'] }
+    { id: 'swap',  name: '换道具',          def: ['KeyQ'] },
+    { id: 'look',  name: '回头看',          def: ['KeyV'] }
   ];
   // 按住生效的动作（其余是按一下触发一次）
-  const HOLD_KEYS = ['up', 'down', 'left', 'right', 'hand', 'boost'];
+  const HOLD_KEYS = ['up', 'down', 'left', 'right', 'hand', 'boost', 'look'];
   // 不能拿来开车的键。Ctrl / Alt / Cmd 会和油门凑成浏览器快捷键（Ctrl+W 直接关掉网页），其余是游戏自己的功能键
   const KEYS_TAKEN = { Escape: '暂停', Enter: '确认', Tab: '切换焦点', KeyR: '重开', KeyC: '切换视角', KeyL: '车灯', KeyT: '聊天', KeyM: '静音', KeyK: '音乐', KeyN: '下一首', KeyB: '上一首', KeyH: '隐藏其他赛车' };
   const KEY_NAMES = {
@@ -59,9 +60,9 @@
     // 开场那条按键提示：[按键, 作用]
     const hint = (cls, rows) => { $('hintbar').querySelector(cls).innerHTML = rows.map(([k, t]) => '<span><b>' + k + '</b>' + t + '</span>').join(''); };
     const drive = [[K('up'), '加速'], [K('down'), '刹车'], [K('left') + ' ' + K('right'), '转向'], [K('hand'), '手刹漂移']];
-    const kick = ['漂移后按 ' + K('up'), '喷射'], hide = ['H', '隐藏其他车'];
-    hint('.hnormal', [...drive, [K('boost'), '氮气'], [K('can'), '放氮气桶'], kick, hide]);
-    hint('.hitem', [...drive, [K('can') + ' / ' + K('boost'), '用道具'], [K('swap'), '换道具'], kick, hide]);
+    const kick = ['漂移后按 ' + K('up'), '喷射'], look = [K('look'), '回头看'], hide = ['H', '隐藏其他车'];
+    hint('.hnormal', [...drive, [K('boost'), '氮气'], [K('can'), '放氮气桶'], kick, look, hide]);
+    hint('.hitem', [...drive, [K('can') + ' / ' + K('boost'), '用道具'], [K('swap'), '换道具'], kick, look, hide]);
     document.querySelectorAll('[data-bind]').forEach((el) => setText(el, K(el.dataset.bind)));
   }
 

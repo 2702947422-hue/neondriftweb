@@ -175,7 +175,7 @@
     race.lap = 1; race.best = Infinity; race.totalStart = 0; race.lapStart = 0;
     race.back = 0; race.drift = 0; race.combo = 1; race.maxCombo = 1;
     race.state = 'menu';
-    input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
+    input.up = input.down = input.left = input.right = input.hand = input.boost = input.look = false; input.steerAxis = 0; input.steerAxisT = 0;
     carGroup.position.set(carState.pos.x, carState.pos.y || 0, carState.pos.z);
     carGroup.rotation.set(0, carState.yaw, 0);
     prevIdx = carState.idx = 6;
@@ -186,7 +186,6 @@
     $('hud').classList.remove('on');
     setMapExpanded(false);
     camSnap = true;
-    camRaceActive = false;
     $('hintbar').classList.add('on');
     if (menuScreenOn()) {
       parkInStage();
@@ -280,7 +279,7 @@
       race.pauseAt = performance.now();
       document.body.classList.remove('racing');
       $('pause').classList.add('on');
-      input.up = input.down = input.left = input.right = input.hand = input.boost = false; input.steerAxis = 0; input.steerAxisT = 0;
+      input.up = input.down = input.left = input.right = input.hand = input.boost = input.look = false; input.steerAxis = 0; input.steerAxisT = 0;
     } else if (race.state === 'pause') {
       // 对战里暂停不停表，否则暂停就成了作弊
       const delta = online ? 0 : performance.now() - (race.pauseAt || performance.now());
@@ -413,7 +412,7 @@
       rb.appendChild(li);
     }
     awardRace({ dnf: true });
-    input.up = input.down = input.hand = input.boost = false;
+    input.up = input.down = input.hand = input.boost = input.look = false;
     $('btnAgain').style.display = 'none';
     $('btnAgainOnline').style.display = '';
     Sfx.blip(240, 0.28, 0.12, 'sine', 0);
@@ -425,8 +424,6 @@
 
   function finishRace() {
     if (race.state === 'finish') return;   // 幂等：重复触发不会记两次成绩
-    // 展演镜头重新从当前机位平滑缓入
-    camera.userData.fxK = 0; camera.userData.fxLook = null;
     const ranked = rankOnly(race.mode), spot = ranked ? ItemRace.place(NET.me) : null;     // 名次要趁自己还算「在跑」时数
     race.state = 'finish';
     const total = performance.now() - race.totalStart;
@@ -446,7 +443,7 @@
     Sfx.victory();
     Fireworks.start();
     menuT = 0;
-    input.up = input.down = input.hand = input.boost = false;
+    input.up = input.down = input.hand = input.boost = input.look = false;
     setTimeout(() => {
       if (race.state !== 'finish') return;
       Fireworks.safe = true;

@@ -14,7 +14,7 @@
   let smoke, skid, glowTex, spark, sparkLight, sparkGlowTarget = 0;
   const tmpV = { x: 0, z: 0 };
 
-  const input = { up: false, down: false, left: false, right: false, hand: false, boost: false };
+  const input = { up: false, down: false, left: false, right: false, hand: false, boost: false, look: false };
   const race = {
     state: 'menu',          // menu | countdown | race | pause | finish
     mode: 'normal',         // normal | speed（竞速赛）| item（道具赛），开局时定下
@@ -73,7 +73,6 @@
   }
   carState.model = normalizeRetiredCar(carState.model);
   let shake = 0, physAcc = 0;
-  let camSpdS = 0;              // 平滑后的速度比（FOV / 跟车距离都吃这个，防止画面呼吸抖动）
   let wingPaintMat = null;      // 当前车的尾翼涂装材质（buildCar 时生成）
   // 行驶质感 / 帧率相关
   let carAccelS = 0;            // 平滑后的纵向加速度（车身俯仰用）
@@ -123,8 +122,7 @@
   ];
   const CAM_VIEW_KEY = 'neondrift.camview.v1';
   let camView = 0;
-  let camSnap = false;
-  let camRaceActive = false;
+  let camSnap = true;            // 下一帧比赛镜头直接就位，不从上一处滑过来
   try {
     const savedCam = parseInt(localStorage.getItem(CAM_VIEW_KEY), 10);
     if (Number.isInteger(savedCam) && savedCam >= 0 && savedCam < CAM_VIEWS.length) camView = savedCam;
@@ -143,7 +141,6 @@
   function cycleCamView() {
     if (race.state !== 'race' && race.state !== 'countdown' && race.state !== 'pause') return;
     camView = (camView + 1) % CAM_VIEWS.length;
-    camSnap = true;
     try { localStorage.setItem(CAM_VIEW_KEY, String(camView)); } catch (e) {}
     updateCamViewUI();
     if (typeof toast === 'function') toast(currentCamView().name + (document.body.classList.contains('mob') ? '' : '（C）'));

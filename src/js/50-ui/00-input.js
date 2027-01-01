@@ -11,7 +11,7 @@
   const GUARD_KEYS = ['KeyC', 'KeyL', 'KeyK', 'KeyM', 'KeyH', 'KeyB', 'KeyN'];
   const onTrack = () => race.state === 'race' || race.state === 'countdown';
   function releaseDriveKeys() {
-    input.up = input.down = input.left = input.right = input.hand = input.boost = false;
+    input.up = input.down = input.left = input.right = input.hand = input.boost = input.look = false;
   }
 
   function bindInput() {

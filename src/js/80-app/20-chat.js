@@ -82,7 +82,7 @@
       // 打开时才量尺寸：display:none 状态下 offsetWidth 为 0，位置收敛会算错
       try { chatApplyPos(); } catch (e) {}
       // 收起仍按着的油门/方向，避免打字时车辆继续受控；桌面端直接聚焦输入框，T 后即可打字
-      try { input.up = input.down = input.left = input.right = input.hand = input.boost = false; } catch (e) {}
+      try { input.up = input.down = input.left = input.right = input.hand = input.boost = input.look = false; } catch (e) {}
       // 桌面端直接聚焦输入框，T 后即可打字；窄屏（手机）不自动弹键盘，先看消息
       if (window.innerWidth > 900) {
         setTimeout(() => { try { const ci = $('cinput'); if (ci && CHAT.open) ci.focus({ preventScroll: true }); } catch (e) {} }, 50);
