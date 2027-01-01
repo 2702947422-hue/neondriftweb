@@ -21,7 +21,7 @@
       p.push(kp(kCyl(0.66, 0.66, A * 2 + 4, 9), f, 0, 12.2, 0, 0, 0, Math.PI / 2), kp(kBox(18, 3.5, 0.9), 0x7a5a40, 0, 9.4, 0)); for (const s of [-1, 1]) p.push(kp(kBox(0.12, 1.4, 0.12), 0x3a3a3c, s * 7, 11.6, 0));
       // 州道盾牌：绿色铲形
       const sh = new THREE.Shape(); sh.moveTo(0, 2); sh.quadraticCurveTo(0.5, 1.2, 1.5, 0.6); sh.quadraticCurveTo(2, -1, 0.9, -1.8); sh.lineTo(-0.9, -1.8); sh.quadraticCurveTo(-2, -1, -1.5, 0.6); sh.quadraticCurveTo(-0.5, 1.2, 0, 2); const S = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false, curveSegments: 8 });
-      p.push(kp(S, 0xffffff, 0, 14.6, -0.15, 0, 0, 0, 1.12, 1.12, 1), kp(S, 0x1f7a4c, 0, 14.6, -0.25, 0, 0, 0, 1, 1, 1.66)); for (const d of [0.3, -0.3]) q.push(kp(kBox(0.36, 1.7, 0.06), 0xffffff, 0, 14.2, d), kp(kBox(0.4, 0.3, 0.06), 0xffffff, -0.26, 14.82, d));
+      p.push(kp(S, 0xffffff, 0, 14.6, -0.15, 0, 0, 0, 1.12, 1.12, 1), kp(S, 0x1f7a4c, 0, 14.6, -0.25, 0, 0, 0, 1, 1, 1.66)); for (const d of [0.3, -0.3]) q.push(kp(kBox(0.36, 1.7, 0.06), 0xffffff, 0, 14.2, d), kp(kBox(0.4, 0.3, 0.06), 0xffffff, -0.26 * Math.sign(d), 14.82, d));
       g.add(kitMesh(p, kitMat({ roughness: 0.95 }), true), kitMesh(q, kitMat({ roughness: 0.6 })));
       kitGateSign(g, kitSign('加 州 1 号 公 路', 'PACIFIC COAST HIGHWAY · CA-1', { bg: '#1f5a46', fg: '#fff4d8', line: '#ffc428', sub: '#ffe8a8' }), 17, 3, 9.4, 0.47);
     }
@@ -33,7 +33,8 @@
       for (const sd of [-1, 1]) { const pos = [], idx = []; for (let i = i0 - 5; i <= i1 + 5; i++) { const s = skAt(i), y = rib(i), t = 1.1 + 1.1 * Math.abs((i - i0) / (i1 - i0) * 2 - 1); for (const [o, h] of [[HALF_W - 2.6, t], [HALF_W + 0.4, t], [HALF_W + 0.4, -t], [HALF_W - 2.6, -t], [HALF_W - 2.6, t]]) pos.push(s.p.x + s.left.x * o * sd, y + h - 0.6, s.p.z + s.left.z * o * sd); if (i < i1 + 5) for (let j = 0; j < 4; j++) { const k = (i - i0 + 5) * 5 + j; idx.push(k, k + 5, k + 1, k + 1, k + 5, k + 6); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const o = new THREE.Mesh(g, con); o.castShadow = o.receiveShadow = true; scene.add(o); }
       for (let i = a + 1; i < b; i += 2.6) { const s = skAt(i), in0 = i > i0 && i < i1, top = s.p.y - 1.6; for (const sd of [-1, 1]) { const o = sd * (HALF_W - 1.1), x = s.p.x + s.left.x * o, z = s.p.z + s.left.z * o, y = in0 ? rib(i) : Math.max(KIT.h(x, z), SEA - 6) - 1; if (top - y > 1.2) cols.push({ x, y, z, ry: kitYaw(s), sx: 1, sy: top - y, sz: 1 }); } if (in0 && top - rib(i) > 5) caps.push({ x: s.p.x, y: rib(i), z: s.p.z, ry: kitYaw(s) }); }
       const c = kBox(1.1, 1, 1.3); c.translate(0, 0.5, 0); kitInst(c, con, cols, { shadow: true }); kitInst(kBox(HALF_W * 2 - 2, 1, 1.2), con, caps);
-      for (const i of [i0 + 1, i1 - 1]) { const s = skAt(i), f = new THREE.Mesh(nkTaper(HALF_W * 2 + 6, 9, 8, 0.86, 0.7), con); f.position.set(s.p.x, rib(i) - 2.6, s.p.z); f.rotation.y = kitYaw(s); f.castShadow = true; scene.add(f); }
+      // 桥台放在拱肋扎进崖壁的地方
+      for (const dir of [-1, 1]) { let i = (i0 + i1) >> 1; while (i > i0 && i < i1 && KIT.h(skAt(i).p.x, skAt(i).p.z) < rib(i) - 1) i += dir; i -= dir; const s = skAt(i), f = new THREE.Mesh(nkTaper(HALF_W * 2 + 7, 26, 9, 0.84, 0.7), con); f.position.set(s.p.x, rib(i) - 11, s.p.z); f.rotation.y = kitYaw(s); f.castShadow = true; scene.add(f); }
       // 栏杆立柱
       const post = []; for (let i = a - 2; i <= b + 2; i += 1.15) { const s = skAt(i); for (const sd of [-1, 1]) { const o = sd * (W - 0.22); post.push({ x: s.p.x + s.left.x * o, y: s.p.y + 0.85, z: s.p.z + s.left.z * o, ry: kitYaw(s) }); } } kitInst(kitMerge([kp(kBox(0.3, 0.7, 0.4), CON, 0, 0.3, 0), kp(kBox(0.36, 0.2, 3.1), 0xf0e8d8, 0, 0.7, 0)]), kitMat({ roughness: 0.9 }), post);
     }
