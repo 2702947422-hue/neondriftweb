@@ -299,3 +299,160 @@
     #menu .tkv2 #tracks .tk:is(.done,.hit)::after{font-size:10px;padding:2px 7px;}
     #menu .tkv2 #btnTrackGo{height:48px;font-size:16px;}
   }
+
+  /* ================= 排行页 v2：Hero + 赛道胶囊 + 奖牌榜单 + 我的战绩 ================= */
+  #menu .pane[data-pane="rank"].rkv2.on{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:clamp(148px,21vh,200px) auto minmax(0,1fr);
+    gap:13px;
+    padding:14px var(--edge) 16px;
+  }
+  #menu .rkv2 .rk2-hero{
+    position:relative;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#171029;
+  }
+  #menu .rkv2 #rankArt{
+    position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;object-fit:cover;
+  }
+  #menu .rkv2 .rk2-veil{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg,rgba(9,5,17,.94) 0%,rgba(9,5,17,.70) 40%,rgba(9,5,17,.16) 70%,rgba(9,5,17,.30) 100%),
+      linear-gradient(0deg,rgba(8,4,15,.74) 0%,rgba(8,4,15,.08) 50%);
+  }
+  #menu .rkv2 .rk2-hero-in{
+    position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:20px clamp(22px,2.4vw,36px);
+  }
+  #menu .rkv2 .rk2-id{min-width:0;}
+  #menu .rkv2 .spec-tag{margin:0 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;}
+  #menu .rkv2 .spec-name{margin:0;font-size:clamp(28px,3vw,44px);line-height:1.05;text-shadow:0 4px 22px rgba(0,0,0,.55);}
+  #menu .rkv2 .rk2-meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+  #menu .rkv2 #rankSeason,
+  #menu .rkv2 .rk2-par{
+    display:inline-flex;align-items:center;min-height:30px;padding:4px 13px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(13,8,24,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    font-size:12.5px;color:var(--dim);white-space:nowrap;
+  }
+  #menu .rkv2 .rk2-par{color:var(--gold);border-color:rgba(255,208,138,.32);}
+  #menu .rkv2 #rankSeason:empty{display:none;}
+
+  /* 赛道切换胶囊条 */
+  #menu .rkv2 .rk2-trackbar{
+    display:flex;gap:8px;overflow-x:auto;overscroll-behavior:contain;padding:1px 2px 3px;
+    scrollbar-width:none;
+  }
+  #menu .rkv2 .rk2-trackbar::-webkit-scrollbar{display:none;}
+  #menu .rkv2 #rankTracks button{
+    flex:none;min-height:34px;padding:0 16px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(20,13,32,.5);color:var(--dim);font-size:13.5px;white-space:nowrap;cursor:pointer;
+    transition:border-color .15s,color .15s,background .15s,transform .15s;
+  }
+  #menu .rkv2 #rankTracks button:hover{color:var(--salt);border-color:rgba(255,138,76,.5);transform:translateY(-1px);}
+  #menu .rkv2 #rankTracks button.sel{
+    border-color:var(--ember);color:#221006;font-weight:700;
+    background:linear-gradient(135deg,#ffa468,#ff7d3c);
+    box-shadow:0 8px 20px -10px rgba(255,126,54,.8);
+  }
+
+  #menu .rkv2 .rk2-below{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:18px;}
+  #menu .rkv2 .rk2-boardcard{
+    min-height:0;display:flex;flex-direction:column;padding:16px 16px 10px;
+    border:1px solid var(--line);border-radius:8px;background:rgba(19,12,33,.52);
+  }
+  #menu .rkv2 .rk2-listhead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:0 4px 10px;}
+  #menu .rkv2 .rk2-listhead h3{margin:0;font-size:16px;letter-spacing:.04em;}
+  #menu .rkv2 .rk2-listhead h3 em{font-style:normal;color:var(--ember);font-size:13px;margin-left:6px;}
+  #menu .rkv2 .rk2-listhead>span{font-size:12px;color:var(--faint);white-space:nowrap;}
+  #menu .rkv2 .rk2-cols,
+  #menu .rkv2 .ranklist li{
+    display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(0,1fr) 92px 108px;gap:12px;align-items:center;
+  }
+  #menu .rkv2 .rk2-cols{
+    flex:none;padding:4px 18px 8px;font-size:11.5px;letter-spacing:.1em;color:var(--faint);
+  }
+  #menu .rkv2 #rankBoard{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 8px;}
+  #menu .rkv2 .ranklist{margin:0;}
+  #menu .rkv2 .ranklist li{
+    position:relative;left:auto;bottom:auto;width:auto;
+    padding:9px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;
+    background:rgba(255,255,255,.028);font-size:15px;color:var(--dim);
+    transition:border-color .15s,background .15s,transform .15s;
+  }
+  #menu .rkv2 .ranklist li:hover{border-color:rgba(244,236,226,.28);transform:translateX(2px);}
+  #menu .rkv2 .ranklist li .rk{
+    display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--line);font:700 14px/1 var(--latin);color:var(--dim);background:rgba(10,6,20,.5);
+  }
+  #menu .rkv2 .ranklist li .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--salt);}
+  #menu .rkv2 .ranklist li .mdl{
+    display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;color:var(--faint);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  #menu .rkv2 .rk2-dot{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.12);}
+  #menu .rkv2 .ranklist li .best{font:600 13.5px/1 var(--latin);color:var(--faint);font-variant-numeric:tabular-nums;}
+  #menu .rkv2 .ranklist li .tm{
+    min-width:0;text-align:right;font:700 18px/1 var(--latin);color:var(--salt);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  /* 前三名奖牌 */
+  #menu .rkv2 .ranklist li.m1{border-color:rgba(255,208,138,.55);background:linear-gradient(90deg,rgba(255,190,90,.14),rgba(255,255,255,.03) 55%);}
+  #menu .rkv2 .ranklist li.m2{border-color:rgba(214,222,235,.4);background:linear-gradient(90deg,rgba(200,212,230,.10),rgba(255,255,255,.03) 55%);}
+  #menu .rkv2 .ranklist li.m3{border-color:rgba(224,150,96,.42);background:linear-gradient(90deg,rgba(214,132,74,.12),rgba(255,255,255,.03) 55%);}
+  #menu .rkv2 .ranklist li.m1 .rk{color:#2a1a05;background:linear-gradient(135deg,#ffe3a3,#f5b94e);border-color:transparent;box-shadow:0 6px 16px -6px rgba(245,185,78,.8);}
+  #menu .rkv2 .ranklist li.m2 .rk{color:#1c2230;background:linear-gradient(135deg,#eef2f8,#b9c4d4);border-color:transparent;}
+  #menu .rkv2 .ranklist li.m3 .rk{color:#2a1608;background:linear-gradient(135deg,#f0b27a,#c87b41);border-color:transparent;}
+  #menu .rkv2 .ranklist li.m1 .tm,#menu .rkv2 .ranklist li.m2 .tm,#menu .rkv2 .ranklist li.m3 .tm{color:var(--gold);}
+  /* 我自己 */
+  #menu .rkv2 .ranklist li.me{
+    border-color:var(--ember);box-shadow:0 0 0 1px var(--ember),0 12px 28px -18px rgba(255,138,76,.7);
+    background:linear-gradient(90deg,rgba(255,138,76,.16),rgba(255,255,255,.03) 60%);
+  }
+  #menu .rkv2 .ranklist li.me .nm::after{content:'我';margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--ember);color:#221006;font-size:10.5px;font-weight:700;vertical-align:1px;}
+  #menu .rkv2 .ranklist li.empty{
+    display:flex;align-items:center;justify-content:center;min-height:220px;
+    padding:44px 16px;text-align:center;color:var(--faint);font-size:14px;border-style:dashed;background:none;
+  }
+  #menu .rkv2 .ranklist li.empty:hover{transform:none;border-color:var(--line);}
+
+  /* 右侧我的战绩 */
+  #menu .rkv2 .rk2-me{
+    min-height:0;display:flex;flex-direction:column;padding:16px 16px 12px;
+    border:1px solid var(--line);border-radius:8px;background:rgba(19,12,33,.52);
+  }
+  #menu .rkv2 .rk2-me h3{margin:0 0 12px;font-size:15.5px;}
+  #menu .rkv2 #rankStats{display:grid;grid-template-columns:1fr;gap:9px;margin:0;}
+  #menu .rkv2 #rankStats>div{
+    display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
+    padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:rgba(13,8,24,.5);
+  }
+  #menu .rkv2 #rankStats dt{font-size:11.5px;color:var(--faint);}
+  #menu .rkv2 #rankStats dd{margin:0;font:700 16px/1.2 var(--latin);color:var(--salt);white-space:nowrap;}
+  #menu .rkv2 #rankStats .gold dd{color:var(--gold);}
+  #menu .rkv2 .rk2-me .note{margin:auto 2px 0;padding-top:16px;font-size:12px;line-height:1.7;}
+
+  @media (max-width:1100px){
+    #menu .rkv2 .rk2-below{grid-template-columns:minmax(0,1fr);}
+    #menu .rkv2 .rk2-me{order:-1;}
+    #menu .rkv2 #rankStats{grid-template-columns:repeat(3,minmax(0,1fr));}
+    #menu .rkv2 .rk2-me .note{display:none;}
+  }
+  @media (max-width:820px){
+    #menu .pane[data-pane="rank"].rkv2.on{
+      display:flex;flex-direction:column;overflow-y:auto;gap:12px;padding:8px var(--edge) 24px;
+    }
+    #menu .rkv2 .rk2-hero{flex:none;}
+    #menu .rkv2 .rk2-hero-in{position:relative;inset:auto;flex-direction:column;align-items:stretch;gap:12px;padding:18px;}
+    #menu .rkv2 .rk2-veil{background:linear-gradient(180deg,rgba(9,5,17,.5),rgba(9,5,17,.92));}
+    #menu .rkv2 .rk2-meta{align-items:flex-start;flex-direction:row;flex-wrap:wrap;}
+    #menu .rkv2 .rk2-below{display:block;}
+    #menu .rkv2 .rk2-boardcard{padding:14px 12px 8px;}
+    #menu .rkv2 #rankBoard{overflow:visible;}
+    #menu .rkv2 .rk2-cols{display:none;}
+    #menu .rkv2 .ranklist li{grid-template-columns:38px minmax(0,1fr) auto;grid-template-areas:"rk nm tm" "rk mdl tm";row-gap:3px;padding:10px 12px;}
+    #menu .rkv2 .ranklist li .rk{grid-area:rk;width:28px;height:28px;font-size:13px;}
+    #menu .rkv2 .ranklist li .nm{grid-area:nm;font-size:14.5px;}
+    #menu .rkv2 .ranklist li .mdl{grid-area:mdl;font-size:12px;}
+    #menu .rkv2 .ranklist li .best{display:none;}
+    #menu .rkv2 .ranklist li .tm{grid-area:tm;font-size:16px;}
+    #menu .rkv2 .rk2-listhead>span{display:none;}
+    #menu .rkv2 #rankStats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }

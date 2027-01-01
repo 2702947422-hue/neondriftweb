@@ -68,8 +68,19 @@
     return (rankTrackSel && TRACK_DEFS[rankTrackSel]) ? rankTrackSel : carState.track;
   }
 
+  const cssCarColor = (c) => {
+    if (typeof c === 'number' && isFinite(c)) return '#' + c.toString(16).padStart(6, '0');
+    if (typeof c === 'string') {
+      const s = c.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s;
+      if (/^[0-9a-fA-F]{6}$/.test(s)) return '#' + s;
+    }
+    return '';
+  };
+
   function paintRank() {
     const t = rankTrackOf();
+    const def = TRACK_DEFS[t] || {};
     const chips = $('rankTracks');
     if (chips) {
       chips.innerHTML = '';
@@ -85,10 +96,45 @@
         });
         chips.appendChild(b);
       });
+      const bar = chips;
+      const selBtn = chips.querySelector('button.sel');
+      if (selBtn && bar.scrollWidth > bar.clientWidth) {
+        bar.scrollLeft = selBtn.offsetLeft - bar.clientWidth / 2 + selBtn.clientWidth / 2;
+      }
     }
-    setText($('rankName'), tight((TRACK_DEFS[t] || {}).name || t));
+    setText($('rankName'), tight(def.name || t));
+    setText($('rankKicker'), (def.kicker || '').split('·')[0].trim());
+    const par = parMs(t);
+    const parEl = $('rankPar');
+    if (parEl) parEl.textContent = '目标 ' + fmtPar(par);
+    const art = $('rankArt');
+    if (art) {
+      const sizeArt = () => {
+        const w = art.clientWidth, h = art.clientHeight;
+        if (w < 10 || h < 10) return false;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = Math.round(w * dpr), H = Math.round(h * dpr);
+        if (art.width !== W || art.height !== H) { art.width = W; art.height = H; return true; }
+        return false;
+      };
+      if (!art.dataset.ro && window.ResizeObserver) {
+        art.dataset.ro = '1';
+        let raf = 0;
+        new ResizeObserver(() => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            if (sizeArt() && art.dataset.track) drawTrackPreview(art, art.dataset.track);
+          });
+        }).observe(art);
+      }
+      const resized = sizeArt();
+      if (art.dataset.track !== t || resized) { art.dataset.track = t; drawTrackPreview(art, t); }
+    }
     const list = $('rankBoard');
-    const rows = boardList(t).slice(0, 10);
+    const all = boardList(t);
+    const rows = all.slice(0, 10);
+    const countEl = $('rankCount');
+    if (countEl) countEl.textContent = all.length ? all.length + ' 人' : '';
     const me = displayName();
     if (list) {
       list.innerHTML = '';
@@ -100,36 +146,51 @@
       } else {
         rows.forEach((e, i) => {
           const li = document.createElement('li');
-          if (i < 3) li.classList.add('top');
+          if (i < 3) li.classList.add('top', 'm' + (i + 1));
           if (e.name === me) li.classList.add('me');
           const rk = document.createElement('span');
           rk.className = 'rk'; rk.textContent = String(i + 1);
           const nm = document.createElement('span');
           nm.className = 'nm'; nm.textContent = e.name;
-          const blurb = CAR_BLURB[e.model];
           const mdl = document.createElement('span');
-          mdl.className = 'mdl'; mdl.textContent = blurb ? tight(blurb[0]) : '';
+          mdl.className = 'mdl';
+          const blurb = CAR_BLURB[e.model];
+          const mname = blurb ? tight(blurb[0]) : '';
+          if (mname) {
+            const dotColor = cssCarColor(e.color);
+            if (dotColor) {
+              const dot = document.createElement('i');
+              dot.className = 'rk2-dot';
+              dot.style.background = dotColor;
+              mdl.appendChild(dot);
+            }
+            mdl.appendChild(document.createTextNode(mname));
+          } else {
+            mdl.hidden = true;
+          }
+          const best = document.createElement('span');
+          best.className = 'best';
+          best.textContent = e.best ? fmt(e.best) : '--';
           const tm = document.createElement('span');
           tm.className = 'tm'; tm.textContent = fmt(e.total);
-          li.appendChild(rk); li.appendChild(nm); li.appendChild(mdl); li.appendChild(tm);
+          li.appendChild(rk); li.appendChild(nm); li.appendChild(mdl); li.appendChild(best); li.appendChild(tm);
           list.appendChild(li);
         });
       }
     }
     const box = $('rankStats');
     if (box) {
-      const par = parMs(t);
       let myBest = Infinity, myRank = 0;
-      boardList(t).forEach((e, i) => {
+      all.forEach((e, i) => {
         if (e.name !== me) return;
         if (e.total < myBest) { myBest = e.total; myRank = i + 1; }
       });
       box.innerHTML =
         factHtml('我的名次', myRank ? '第 ' + myRank + ' 名' : '未上榜', myRank && myRank <= 3 ? 'gold' : '') +
-        factHtml('我的最好', myBest === Infinity ? '--' : fmtPar(myBest)) +
+        factHtml('我的最好', myBest === Infinity ? '--' : fmt(myBest)) +
         factHtml('目标时间', fmtPar(par)) +
         factHtml('差距', gapText(myBest, par), myBest <= par ? 'gold' : '') +
-        factHtml('本期上榜', rows.length + ' <small>人</small>');
+        factHtml('本期上榜', all.length + ' <small>人</small>');
     }
     paintSeason();
   }

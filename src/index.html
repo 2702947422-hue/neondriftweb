@@ -458,15 +458,38 @@
       </div>
     </section>
 
-    <section class="pane sheet" data-pane="rank">
-      <div class="rk-tracks" id="rankTracks"></div>
-      <div class="rk-main">
-        <div class="rk-head"><h1 class="spec-name" id="rankName"></h1><span id="rankSeason"></span></div>
-        <ol class="board ranklist" id="rankBoard"></ol>
+    <section class="pane sheet rkv2" data-pane="rank">
+      <div class="rk2-hero">
+        <canvas id="rankArt" width="880" height="300"></canvas>
+        <i class="rk2-veil" aria-hidden="true"></i>
+        <div class="rk2-hero-in">
+          <div class="rk2-id">
+            <p class="spec-tag" id="rankKicker"></p>
+            <h1 class="spec-name" id="rankName"></h1>
+          </div>
+          <div class="rk2-meta">
+            <span class="rk2-season" id="rankSeason"></span>
+            <span class="rk2-par" id="rankPar"></span>
+          </div>
+        </div>
       </div>
-      <div class="rk-me">
-        <dl class="facts" id="rankStats"></dl>
-        <p class="note">榜单每周一 0 点换期。跑完 3 圈就能入榜，按总耗时从快到慢排，联网时会合并各端成绩。</p>
+      <div class="rk2-trackbar" id="rankTracks"></div>
+      <div class="rk2-below">
+        <div class="rk2-boardcard">
+          <div class="rk2-listhead">
+            <h3>本期榜单 <em id="rankCount"></em></h3>
+            <span>按总耗时从快到慢 · 前 10 名</span>
+          </div>
+          <div class="rk2-cols" aria-hidden="true">
+            <span>名次</span><span>车手</span><span>车型</span><span>最快圈</span><span>总耗时</span>
+          </div>
+          <ol class="board ranklist" id="rankBoard"></ol>
+        </div>
+        <aside class="rk2-me">
+          <h3>我的战绩</h3>
+          <dl class="facts" id="rankStats"></dl>
+          <p class="note">榜单每周一 0 点换期。跑完 3 圈就能入榜，按总耗时从快到慢排，联网时会合并各端成绩。</p>
+        </aside>
       </div>
     </section>
 
