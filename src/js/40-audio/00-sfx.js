@@ -201,11 +201,15 @@
     // 回火放炮：几颗短促的带通噪声爆点，响几下、什么音色看车
     crackle(power, most) {
       const pop = EngineVoice.of(carState.model).pop;
-      if (!this.ready || this.muted || !this.noise || !pop) return;
-      const ctx = this.ctx, t0 = ctx.currentTime + 0.015;
-      const n = Math.min(most || 9, 1 + Math.floor(Math.random() * pop[0]));
-      let st = t0;
+      if (!pop) return;
+      // 先定好响几下、各在什么时候：排气管的火光（backfire）跟着同一份时间走，静音时照样有火
+      const n = Math.min(most || 9, 1 + Math.floor(Math.random() * pop[0])), at = [0.015];
+      while (at.length < n) at.push(at[at.length - 1] + 0.045 + Math.random() * 0.07);
+      backfire(power, at);
+      if (!this.ready || this.muted || !this.noise) return;
+      const ctx = this.ctx;
       for (let i = 0; i < n; i++) {
+        const st = ctx.currentTime + at[i];
         const src = ctx.createBufferSource();
         src.buffer = this.noise.buffer;
         src.playbackRate.value = 0.6 + Math.random() * 0.7;
@@ -217,7 +221,6 @@
         g.gain.exponentialRampToValueAtTime(0.0001, st + 0.05 + Math.random() * 0.05);
         src.connect(bp); bp.connect(g); g.connect(this.master);
         src.start(st, Math.random()); src.stop(st + 0.15);
-        st += 0.045 + Math.random() * 0.07;
       }
     },
     // 涡轮泄压：猛收油那一声「嘶」

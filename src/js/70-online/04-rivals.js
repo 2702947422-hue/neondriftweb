@@ -85,6 +85,7 @@
       // 材质换成自己的一份：主车的材质每帧都在被改（刹车灯、喷绘矩阵）
       const mats = new Map(), livery = [];
       const copy = (m) => {
+        if (m === lampGlowMat) return rivalGlowMat;
         if (!m || m.isShaderMaterial) return m;
         if (!mats.has(m)) {
           const c = m.userData && m.userData.liverySetup ? cloneLiveryMaterial(m) : cloneBodyMaterial(m);

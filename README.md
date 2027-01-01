@@ -11,7 +11,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 | `src/js/` | 游戏代码，按目录和文件名顺序拼进**同一个闭包** |
 | `src/vendor/` | three.js r158 与 GLTFLoader |
 | `src/images/` | 登录门背景图、车库预制缩略图（`cars/`）、房间里的人物图（`figures/`） |
-| `music/` | 背景歌曲原件，传到 OSS 的 `music/` 用，不进产物 |
+| `music/` | 背景歌曲原件，传到 OSS 的 `music/` 用，不进产物，也不进 git |
 | `public/` | 贴图、`nd-config.js` 和还没放到 OSS 的模型，原样拷进产物 |
 | `tools/build.mjs` | 构建脚本（esbuild 压缩、内容哈希、预压缩 gzip） |
 | `tools/dev-server.mjs` | 本地静态服务，并把 `/lbapi` 转发到本机后端 |
@@ -36,6 +36,7 @@ three.js 赛车游戏前端。源码在 `src/`，构建产物在 `dist/`，只�
 
 1. 模型放进 `public/`，在 `20-vehicles/54-glb-supercars.js` 的 `SUPER_CARS` 加一项：`fit` 是四个轮位，`dress` 按材质名分配漆面、玻璃和车灯。
 2. `20-vehicles/00-specs.js` 补车型参数、性能和出厂色，`src/index.html` 的 `#models` 加一张卡，然后重画预制图（见下文）。
+3. 量出灯片和排气管口的位置：车灯写进 `20-vehicles/35-lamps.js` 的 `CAR_LAMPS`，管口写进 `30-gameplay/21-exhaust.js` 的 `EXHAUSTS`（电车不写）。漏了不会报错，但这台车不亮灯、不冒尾气。
 
 下架一台车就写进 `RETIRED_CAR_MAP`，旧存档和旧客户端里的它会自动换成指定的车。
 
@@ -125,7 +126,7 @@ window.ND_API_BASE = '/lbapi';
 
 - 只下载当前选中的车和当前性别的人物；车库卡片用 `src/images/cars/` 里的预制图，不为缩略图下载整台车模。
 - 下载过的 `.glb` 存进浏览器 IndexedDB（库名 `nd-media`），以后直接从本地读。键里带着版本号，换了模型会自动重新下载，旧的自动清掉。
-- **版本号不用手写**：构建时按文件内容（MD5）生成 `?v=`，模型和人物贴图换文件只需替换 `public/` 里的同名文件；背景歌曲见下文。
+- **版本号不用手写**：构建时按文件内容（MD5）生成 `?v=`，换文件时替换 `public/` 里的同名文件；已经移出 git 的素材还要更新登记，见「上传模型到 OSS」；背景歌曲见下文。
 - 下载前会核对线上文件和构建时是不是同一份。CDN 返回旧包时立刻中断，换一个网址重取，还不对就用站点自带的那份。
 - 顺序是本地库 → OSS → 同源文件。连续 15 秒没有收到新数据才算超时。
 
@@ -135,7 +136,12 @@ window.ND_API_BASE = '/lbapi';
 没有重画时，程序车会现场渲染，靠高模的车会先显示旧图，等模型下载后再更新。
 房间里的人物图同理：换了人物模型或服装后执行 `await __ND.bakeFigures()`，写回 `src/images/figures/`。
 
-**CDN 缓存**：给 `/neon/*.glb` 和 `/music/*.m4a` 配缓存规则（例如 30 天，保留查询参数），否则每次请求都会回源。
+**先加跨域响应头**：素材域名走的是阿里云 ESA。在 ESA 控制台给 `dirtrally.wuxianhuanjing.com` 固定加上 `Access-Control-Allow-Origin: *`
+（规则 > 转换规则 > 修改响应头 > ESA到客户端，类型选静态，操作方式选添加）。
+OSS 只在请求带 `Origin` 时才回跨域头。有人直接打开素材网址后，ESA 会缓存一份不带跨域头的，缓存期内浏览器取不到模型和贴图；
+大部分素材网站里没有备份，所以**要先加好响应头，再配下面的长缓存**。
+
+**CDN 缓存**：给 `/neon/*.glb` 和 `/music/*.m4a` 配缓存规则（例如 30 天，保留查询参数），否则每次请求几乎都要回源。
 
 ## 背景歌曲
 
@@ -154,6 +160,11 @@ OSS_AK=xxx OSS_SK=xxx python3 tools/oss_upload_runtime.py
 
 内容没变的文件会跳过；传完自动核对玩家实际访问的 CDN 网址。**先上传，再部署页面**；顺序反了也不会用错模型，只是会多绕一次。
 
-大部分模型只在 OSS 上，内容登记在 `src/media-remote.json`，网站自带的文件里没有它们，OSS 不通就加载不了。换模型时把新文件放进 `public/` 即可（放进去后以 `public/` 为准）；
-如果仍然只想放在 OSS，就更新登记里的 `size` 和 `md5`。
-两张 `p911_mark_*.jpg` 还没传到 OSS，先留在 `public/`；上传并核对后也可以这样搬走。
+大部分模型和贴图只在 OSS 上，内容登记在 `src/media-remote.json`，git 仓库和服务器构建的网站里都没有它们，OSS 不通就加载不了。
+这些文件在 `.gitignore` 里，本地 `public/` 可以留着，本地构建以它为准；**服务器构建只看登记**。
+所以换这类素材要三步：替换 `public/` 里的文件，传到 OSS，更新登记里的 `size` 和 `md5`。漏了登记，服务器上会继续用旧版本号。
+
+还没传到 OSS、仍留在 git 里的有 15 个：已下架的 `supra.glb` 和 12 张 `supra_*.jpg`、`cybertruck.glb`，以及没有用到的 `rb22_carbon_weave.png`。
+两台车的加载代码还在，直接删文件会构建失败；重新上架前先把文件传到 OSS。
+上传并核对后可以同样搬走：登记 `size` 和 `md5`，加进 `.gitignore`，再执行 `git rm --cached`。
+注意上传脚本只扫描 `.glb` 和 `boy_*`、`girl_*`、`p911_mark_*` 的 jpg，其余贴图要手动上传。

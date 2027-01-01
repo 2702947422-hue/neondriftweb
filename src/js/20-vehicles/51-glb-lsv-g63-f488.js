@@ -42,6 +42,7 @@
         else if (/^Vetro/i.test(mn)) { o.material = M.glass; o.userData.lsvGlass = true; }
         o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
       });
+      prepLamps('lsv', src);
       LSV_GLB.ready = src; LSV_GLB.loading = false;
       try { scheduleThumbs(); } catch (e) {}
       if (carState.model === 'lsv') {
@@ -132,6 +133,7 @@
       });
       // 轮根是 Group，traverse 里 isMesh 判断不到，单独按名字隐藏整棵子树
       src.traverse((o) => { if (G63_WHEEL_ROOT.test(o.name)) o.visible = false; });
+      prepLamps('g', src);
       G63_GLB.ready = src; G63_GLB.loading = false;
       try { scheduleThumbs(); } catch (e) {}
       if (carState.model === 'g') {
@@ -216,6 +218,7 @@
         else if (/CSB_Glass/i.test(mn)) { o.material = M.glass; o.userData.f488Glass = true; }
         o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
       });
+      prepLamps('f488', src);
       F488_GLB.ready = src; F488_GLB.loading = false;
       try { scheduleThumbs(); } catch (e) {}
       if (carState.model === 'f488') {

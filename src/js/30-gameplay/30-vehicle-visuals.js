@@ -66,7 +66,6 @@
     const idling = Math.abs(c.vLong) < 1.6 && Math.abs(c.vLat) < 1.6;
     const revK = input.up ? 1.45 : 1.0;
     const idleAmp = idling ? 0.0028 * revK : 0;
-    idleVibe = idleAmp;
     // 怠速抖动：原来 11Hz、幅度 0.007rad，车身和车上的喷绘图案看着一直在哆嗦；
     // 压到 ~4Hz、幅度降到三分之一，只留一点"活着"的呼吸感
     const idleT = nowSec();
@@ -76,7 +75,6 @@
     body.rotation.x = lerp(body.rotation.x, pitch + idlePitch, Math.min(1, dt * 5.8));
     // 行驶中的路面颠簸整体取消：只在车停下时保留一点点怠速微抖
     const idleJit = idleAmp * 0.55 * Math.sin(idleT * 11.4 + 0.6);
-    spawnIdleExhaust(dt, idling);
     c.heave = lerp(c.heave || 0, heave, Math.min(1, dt * 6));
     body.position.y = c.heave + idleJit;
     // 接地阴影随速度轻微变淡、拉长，强化高速掠地感
@@ -118,11 +116,12 @@
     // 刹车灯
     const braking = input.down || input.hand;
     if (brakeMat) {
-      if (brakeMat.userData && brakeMat.userData.grad) brakeMat.color.setHex(braking ? 0xffffff : 0xf0d2d6);
-      else brakeMat.color.setHex(braking ? 0xffa4b4 : 0xff1830);
+      if (brakeMat.userData && brakeMat.userData.grad) brakeMat.color.setHex(braking ? 0xffffff : headOn ? 0xf0d2d6 : 0x5a3a40);
+      else brakeMat.color.setHex(braking ? 0xffa4b4 : headOn ? 0xff1830 : 0x4a0a14);
     }
+    updateLamps(dt, braking);
     if (tailPoolMat) {
-      tailPoolMat.opacity = lerp(tailPoolMat.opacity, braking ? 0.46 : 0.18, Math.min(1, dt * 11));
+      tailPoolMat.opacity = lerp(tailPoolMat.opacity, braking ? 0.50 : headOn ? 0.22 : 0.05, Math.min(1, dt * 11));
     }
 
     // 尾焰

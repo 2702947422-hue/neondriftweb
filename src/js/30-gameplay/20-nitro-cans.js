@@ -118,64 +118,6 @@
     }
   }
 
-  // 各车型排气管口的真实位置（车身局部坐标：x 横向、y 高度、z 前后，z 负为车尾）
-  // 特斯拉 Model 3 是电车，没有排气管
-  const EXHAUST_PIPES = {
-    sports: [[-0.30, 0.34, -2.11], [0.30, 0.34, -2.11]],
-    g: [[0.66, 0.56, -2.35]],
-    f: [[-0.14, 0.45, -2.23], [0.14, 0.45, -2.23]],
-    t: [],
-    l: [[-0.17, 0.45, -2.31], [0.17, 0.45, -2.31]],
-    f12: [[-0.42, 0.445, -2.32], [-0.24, 0.445, -2.32], [0.24, 0.445, -2.32], [0.42, 0.445, -2.32]]
-  };
-  // 尾气只出现在「原地不动 + 低速」：速度越大越稀，超过 EXHAUST_VMAX 完全没有
-  const EXHAUST_V_IDLE = 1.6, EXHAUST_VMAX = 7.5;
-
-  // 一小股尾气：从管口向后、向上慢慢散开
-  function emitExhaust(x, y, z, power, k, bx, bz) {
-    if (!smoke) return;
-    emitSmoke(x, y, z, power, true);
-    const i = (smoke.idx - 1 + smoke.MAX) % smoke.MAX;
-    smoke.soft[i] = 2;
-    const p = 0.45 + Math.random() * 0.45;
-    smoke.vel[i * 3] = bx * p + (Math.random() - 0.5) * 0.2;
-    smoke.vel[i * 3 + 2] = bz * p + (Math.random() - 0.5) * 0.2;
-    smoke.vel[i * 3 + 1] = 0.3 + Math.random() * 0.4 * power;
-    smoke.life[i] = smoke.maxLife[i] = (0.7 + Math.random() * 0.5) * (0.62 + 0.38 * k);
-    smoke.baseSize[i] = (0.44 + Math.random() * 0.24) * (0.72 + 0.28 * k);
-    smoke.geo.attributes.position.needsUpdate = true;
-  }
-
-  // 原地不动 / 低速时从真实排气管口冒小股尾气（柔和、慢、细）
-  let idleFxAcc = 0, idleVibe = 0, exhaustEmitted = 0, exhaustSkip = '', exhaustFrames = 0;
-  function spawnIdleExhaust(dt, idling) {
-    if (!smoke) { exhaustSkip = 'nosmoke'; return; }
-    if (typeof menuScreenOn === 'function' && menuScreenOn()) { exhaustSkip = 'menu'; return; }
-    if (race.state === 'finish' || race.state === 'pause') { exhaustSkip = 'state:' + race.state; idleFxAcc = Math.min(idleFxAcc, 0.05); return; }
-    const c = carState;
-    if (c.launchT > 0) { exhaustSkip = 'launch'; return; }
-    const v = Math.hypot(c.vLong || 0, c.vLat || 0);
-    if (!idling && v >= EXHAUST_VMAX) { exhaustSkip = 'fast'; idleFxAcc = Math.min(idleFxAcc, 0.05); return; }
-    const pipes = EXHAUST_PIPES[c.model] || [];
-    if (!pipes.length) { exhaustSkip = 'nopipes'; return; }
-    exhaustSkip = '';
-    exhaustFrames++;
-    // k：1 = 原地怠速，越接近 EXHAUST_VMAX 越小
-    const k = idling ? 1 : clamp(1 - (v - EXHAUST_V_IDLE) / (EXHAUST_VMAX - EXHAUST_V_IDLE), 0.12, 1);
-    idleFxAcc += dt;
-    const period = (input.up ? 0.09 : 0.15) / (0.45 + 0.55 * k);
-    if (idleFxAcc < period) return;
-    idleFxAcc = 0;
-    const f = forwardOf(c.yaw), r = rightOf(c.yaw);
-    const kick = input.up ? 1 : 0.72;
-    for (const pp of pipes) {
-      const x = c.pos.x + f.x * pp[2] + r.x * pp[0];
-      const z = c.pos.z + f.z * pp[2] + r.z * pp[0];
-      emitExhaust(x, (c.pos.y || 0) + pp[1], z, kick, k, -f.x, -f.z);
-      exhaustEmitted++;
-    }
-  }
-
   function bump(power) {
     shake = Math.min(1.4, shake + power * 0.9);
   }

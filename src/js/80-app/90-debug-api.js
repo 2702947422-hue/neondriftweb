@@ -88,41 +88,21 @@
     items: ItemRace, speed: SpeedRace, bots: Bots, setGameMode, touch: TouchDrive,
     sparkLightI: () => (sparkLight ? +sparkLight.intensity.toFixed(2) : -1),
     sparkInfo() { let alive = 0; if (spark) for (let i = 0; i < spark.MAX; i++) if (spark.life[i] > 0) alive++; return { alive, max: spark ? spark.MAX : 0 }; },
-    dbgSmoke(kind, back, y) {
+    dbgSmoke(back, y) {
       const c = carState;
       const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
       const b = back == null ? 0 : +back, yy = y == null ? 1.2 : +y;
       for (let i = 0; i < 6; i++) {
         const x = c.pos.x - fx * b, z = c.pos.z - fz * b;
-        if (kind === 2) emitExhaust(x, yy, z, 1, 1, -fx, -fz);
-        else emitSmoke(x, yy, z, 1, false);
+        emitSmoke(x, yy, z);
       }
       return true;
     },
-    exhaustInfo() {
-      const c = carState;
-      let alive = 0, lastY = 0, sumF = 0, sumR = 0, sumA = 0, sumS = 0;
-      const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
-      if (smoke) for (let i = 0; i < smoke.MAX; i++) if (smoke.life[i] > 0 && smoke.soft[i]) {
-        alive++; lastY = smoke.pos[i * 3 + 1];
-        const dx = smoke.pos[i * 3] - c.pos.x, dz = smoke.pos[i * 3 + 2] - c.pos.z;
-        sumF += dx * fx + dz * fz; sumR += dx * fz - dz * fx;
-        sumA += smoke.alpha[i]; sumS += smoke.size[i];
-      }
-      return {
-        model: c.model, pipes: (EXHAUST_PIPES[c.model] || []).length,
-        v: +Math.hypot(c.vLong || 0, c.vLat || 0).toFixed(2),
-        idle: Math.abs(c.vLong) < 1.6 && Math.abs(c.vLat) < 1.6,
-        softAlive: alive, lastY: +lastY.toFixed(2),
-        emitted: exhaustEmitted, skip: exhaustSkip, state: race.state, launchT: c.launchT == null ? null : +(+c.launchT).toFixed(2),
-        acc: +(+idleFxAcc).toFixed(3), frames: exhaustFrames,
-        avgFwd: alive ? +(sumF / alive).toFixed(2) : 0, avgRight: alive ? +(sumR / alive).toFixed(2) : 0,
-        avgAlpha: alive ? +(sumA / alive).toFixed(3) : 0, avgSize: alive ? +(sumS / alive).toFixed(3) : 0,
-        pos: [+c.pos.x.toFixed(2), +c.pos.z.toFixed(2)], yaw: +c.yaw.toFixed(3),
-        vis: smoke ? smoke.points.visible : null, par: smoke && smoke.points.parent ? smoke.points.parent.type : null,
-        ro: smoke ? smoke.points.renderOrder : null, max: smoke ? smoke.MAX : 0
-      };
-    },
+    exhaustInfo: () => ({
+      model: carState.model, pipes: pipesOf(carState.model).length, emitted: exhaustEmitted,
+      alive: exhaustFX ? exhaustFX.alive : 0, max: EX_MAX, visible: !!exhaustFX && exhaustFX.points.visible
+    }),
+    backfire,
     gate: onlineGate,
     headlights: setHeadlights,
     rim: () => ({ style: carState.rimIdx, tone: carState.rimTone, spokes: rimStyleDef().n }),

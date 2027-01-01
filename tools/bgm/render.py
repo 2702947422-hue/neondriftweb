@@ -52,7 +52,7 @@ def render(name):
 
 def register():
     data = json.loads(LIST.read_text('utf-8'))
-    data = {k: v for k, v in data.items() if not k.startswith('music/')}
+    # 歌曲不进 git，本地可能不全：只更新本地有的，其余登记保留
     for f in sorted(OUT.glob('*.m4a'), key=lambda f: (len(f.stem), f.stem)):
         b = f.read_bytes()
         data[f'music/{f.name}'] = {'size': len(b), 'md5': hashlib.md5(b).hexdigest()}
