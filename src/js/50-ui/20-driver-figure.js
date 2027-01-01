@@ -41,8 +41,7 @@
   const lookState = {
     gender: 'm', outfit: 'street',
     top: '#ece7db', bottom: '#39414f', shoe: '#f2f5fb', hair: '#14161e',
-    skin: '#e8bd99', sock: 'auto', girlSuit: 'orig', boySuit: 'race',
-    hairDye: 'auto'   // GLB 角色发色：auto = 保留模型原贴图，否则为目标 hex
+    skin: '#e8bd99', sock: 'auto', girlSuit: 'orig', boySuit: 'race'
   };
   try {
     const saved = JSON.parse(localStorage.getItem(LS_LOOK) || 'null');
