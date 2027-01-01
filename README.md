@@ -143,7 +143,7 @@ window.ND_API_BASE = '/lbapi';
 - 网络跟不上时自动暂停，攒够 10 秒缓冲再从原位置接着放。OSS 上没有的歌会跳过，一首都没有时改放程序生成的配乐。
 - 加歌或换歌：文件放进 `music/`，执行 `python tools/bgm/render.py --list` 登记版本号，新歌再往 `BGM_LIST` 加一行；**先把文件传到 OSS 的 `music/`，再部署页面**。
 - 必须是索引在前的 m4a，否则要整首下完才出声：`ffmpeg -i 原文件 -c:a aac -b:a 192k -movflags +faststart music/bgmN.m4a`。
-- `bgm4` 到 `bgm8` 是 `tools/bgm/songs.py` 写的，改完执行 `python tools/bgm/render.py bgm5` 重新生成（需要 numpy、scipy、ffmpeg）。
+- `bgm4` 到 `bgm8` 写在 `tools/bgm/songs.py`，`bgm9` 到 `bgm20` 写在 `tools/bgm/beats.py`，改完执行 `python tools/bgm/render.py bgm5` 重新生成（需要 numpy、scipy、ffmpeg）。
 
 ## 上传模型到 OSS
 

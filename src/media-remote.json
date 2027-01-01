@@ -19,5 +19,17 @@
   "music/bgm5.m4a": { "size": 3662505, "md5": "454033a4d1ca6e263b652cec50f776f0" },
   "music/bgm6.m4a": { "size": 3617434, "md5": "66e3f3f51fb07da630ce1f39ee77c2dc" },
   "music/bgm7.m4a": { "size": 3593796, "md5": "7fbd4d7b6446215395624578d0c7456d" },
-  "music/bgm8.m4a": { "size": 3772887, "md5": "b21d53ed767e4b4c810bbb12bb8ff4d4" }
+  "music/bgm8.m4a": { "size": 3772887, "md5": "b21d53ed767e4b4c810bbb12bb8ff4d4" },
+  "music/bgm9.m4a": { "size": 3778716, "md5": "ca753f52a794b79a7e4f253b0c701538" },
+  "music/bgm10.m4a": { "size": 3924610, "md5": "71ad756c51686b88ba387a07e375a174" },
+  "music/bgm11.m4a": { "size": 3547353, "md5": "dda6671ae226021ca4ad57ec94f14ce6" },
+  "music/bgm12.m4a": { "size": 3562788, "md5": "428f3e8bdff977dae52c1496bd230f0c" },
+  "music/bgm13.m4a": { "size": 3673610, "md5": "dcdcff7399d3922e8e7e87601613b463" },
+  "music/bgm14.m4a": { "size": 3668816, "md5": "866132f022b3ab51b3ffc1f2060e1e04" },
+  "music/bgm15.m4a": { "size": 3678156, "md5": "59009b1f6b271e18e6a55376aa7bba5d" },
+  "music/bgm16.m4a": { "size": 3684315, "md5": "0f1fa52809cc6599a9f9fbc0a794366d" },
+  "music/bgm17.m4a": { "size": 3672745, "md5": "7a64796c43cde5f8eb96384dcc3bb238" },
+  "music/bgm18.m4a": { "size": 3698508, "md5": "b4b0d355983ae426cfdcf6ef75d835c8" },
+  "music/bgm19.m4a": { "size": 3492732, "md5": "265dc1e058be1a8dc1a4da6114670e6c" },
+  "music/bgm20.m4a": { "size": 3686674, "md5": "cc49d7e266a98af4faae3a54cd9ce25f" }
 }
