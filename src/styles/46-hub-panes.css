@@ -152,3 +152,150 @@
   #menu .touchhelp :is(dt,dd){padding:9px 0;border-top:1px solid var(--line);}
   #menu .touchhelp dt{padding-right:18px;font-weight:700;color:var(--salt);}
   #menu .touchhelp dd{color:var(--dim);}
+
+  /* ================= 赛道页 v2：主题 Hero + 卡片墙 + 排行侧栏 ================= */
+  #menu .pane[data-pane="track"].tkv2.on{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:clamp(214px,30vh,292px) minmax(0,1fr);
+    gap:16px;
+    padding:14px var(--edge) 16px;
+  }
+  #menu .tkv2 .tk2-hero{
+    position:relative;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;
+    background:#1a1230;
+  }
+  #menu .tkv2 .trk-art{
+    position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;
+    object-fit:cover;
+  }
+  #menu .tkv2 .tk2-veil{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg,rgba(9,5,17,.94) 0%,rgba(9,5,17,.72) 38%,rgba(9,5,17,.20) 68%,rgba(9,5,17,.34) 100%),
+      linear-gradient(0deg,rgba(8,4,15,.78) 0%,rgba(8,4,15,.10) 46%);
+  }
+  #menu .tkv2 .tk2-hero-in{
+    position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;
+    gap:clamp(20px,3vw,48px);padding:24px clamp(22px,2.4vw,38px);
+  }
+  #menu .tkv2 .tk2-id{min-width:0;max-width:540px;}
+  #menu .tkv2 .spec-tag{margin:0 0 5px;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;}
+  #menu .tkv2 .spec-name{margin:0 0 8px;font-size:clamp(30px,3.1vw,50px);line-height:1.04;text-shadow:0 4px 24px rgba(0,0,0,.55);}
+  #menu .tkv2 .spec-txt{margin:0;max-width:34em;font-size:13.5px;line-height:1.65;color:var(--dim);}
+  #menu .tkv2 .tk2-side{
+    flex:none;display:flex;flex-direction:column;align-items:stretch;gap:11px;
+    width:min(440px,44%);
+  }
+  #menu .tkv2 .tk2-stars{
+    font-style:normal;font-size:15px;letter-spacing:4px;color:var(--gold);text-align:right;
+    text-shadow:0 2px 12px rgba(0,0,0,.7);
+  }
+  #menu .tkv2 #trackStats{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;
+  }
+  #menu .tkv2 #trackStats>div{
+    display:grid;gap:3px;min-width:0;padding:8px 11px;border:1px solid var(--line);border-radius:5px;
+    background:rgba(13,8,24,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  #menu .tkv2 #trackStats dt{font-size:10.5px;letter-spacing:.08em;color:var(--faint);white-space:nowrap;}
+  #menu .tkv2 #trackStats dd{margin:0;font:700 15.5px/1.15 var(--latin);color:var(--salt);white-space:nowrap;}
+  #menu .tkv2 #trackStats .gold dd{color:var(--gold);}
+  #menu .tkv2 #btnTrackGo{
+    margin:0;width:100%;height:52px;border:0;border-radius:5px;font-size:17.5px;letter-spacing:.06em;
+    color:#221006;background:linear-gradient(135deg,#ffa468 0%,#ff7d3c 55%,#ff6a26 100%);
+    box-shadow:0 14px 34px -14px rgba(255,126,54,.75),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:filter .15s,transform .15s,box-shadow .15s;
+  }
+  #menu .tkv2 #btnTrackGo:hover{background:linear-gradient(135deg,#ffb27c,#ff8a4c 55%,#ff7433);filter:brightness(1.05);transform:translateY(-1px);}
+  #menu .tkv2 #btnTrackGo:active{transform:translateY(0);}
+
+  #menu .tkv2 .tk2-below{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:20px;}
+  #menu .tkv2 .tk2-gridwrap{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px 10px 2px;}
+  #menu .tkv2 .tk2-list-head{
+    position:sticky;top:-2px;z-index:3;display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    padding:2px 2px 12px;background:linear-gradient(0deg,rgba(16,10,28,0) 0%,rgba(16,10,28,.92) 28%);
+  }
+  #menu .tkv2 .tk2-list-head h3{margin:0;font-size:16.5px;letter-spacing:.04em;}
+  #menu .tkv2 .tk2-list-head span{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #menu .tkv2 #tracks{grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:16px 14px;margin:0;}
+
+  #menu .tkv2 #tracks .tk{
+    position:relative;display:block;aspect-ratio:16/10;height:auto;overflow:hidden;cursor:pointer;
+    border:1px solid var(--line);border-radius:6px;background:#171026;
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  #menu .tkv2 #tracks .tk canvas{
+    position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;
+    outline:0;object-fit:cover;opacity:.82;transition:opacity .16s ease,transform .28s ease;
+  }
+  #menu .tkv2 #tracks .tk .tk-scrim{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(0deg,rgba(7,4,14,.94) 0%,rgba(7,4,14,.42) 34%,rgba(7,4,14,0) 58%);
+  }
+  #menu .tkv2 #tracks .tk:hover{transform:translateY(-3px);border-color:rgba(255,138,76,.55);box-shadow:0 16px 32px -18px rgba(0,0,0,.95);}
+  #menu .tkv2 #tracks .tk:hover canvas{opacity:1;transform:scale(1.045);}
+  #menu .tkv2 #tracks .tk.sel{
+    border-color:var(--ember);
+    box-shadow:0 0 0 1.5px var(--ember),0 18px 38px -18px rgba(255,138,76,.65);
+  }
+  #menu .tkv2 #tracks .tk.sel canvas{opacity:1;}
+  #menu .tkv2 #tracks .tk span{
+    position:absolute;left:12px;right:12px;bottom:21px;z-index:2;
+    font-size:15.5px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #menu .tkv2 #tracks .tk .tkstars{
+    position:absolute;left:12px;bottom:7px;z-index:2;margin:0 !important;
+    font-size:10px;letter-spacing:1.5px;color:var(--gold);text-shadow:0 1px 7px rgba(0,0,0,.9);
+  }
+  #menu .tkv2 #tracks .tk small{
+    position:absolute;right:9px;top:9px;z-index:3;margin:0;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(9,5,18,.62);backdrop-filter:blur(5px);
+    font:700 11.5px/1.4 var(--latin);color:var(--dim);
+  }
+  #menu .tkv2 #tracks .tk.hit small{color:#241304;background:var(--gold);border-color:var(--gold);}
+  #menu .tkv2 #tracks .tk:is(.done,.hit)::after{
+    z-index:3;left:9px;top:9px;border-radius:999px;padding:3px 9px;
+    font-size:11px;line-height:1.4;backdrop-filter:blur(5px);
+  }
+  /* 已通关与目标时间胶囊分居左右，不重叠 */
+  #menu .tkv2 #tracks .tk:is(.done,.hit) small{right:9px;}
+
+  #menu .tkv2 .tk2-board{
+    min-height:0;display:flex;flex-direction:column;padding:16px 16px 8px;
+    border:1px solid var(--line);border-radius:8px;background:rgba(19,12,33,.52);
+  }
+  #menu .tkv2 .tk2-board h3{margin:0 0 6px;font-size:15.5px;}
+  #menu .tkv2 #menuBoard{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  #menu .tkv2 #menuBoard li{padding:8px 0;font-size:13.5px;}
+
+  @media (max-width:1180px){
+    #menu .tkv2 .tk2-below{grid-template-columns:minmax(0,1fr);}
+    #menu .tkv2 .tk2-board{display:none;}
+  }
+  @media (max-width:900px){
+    #menu .pane[data-pane="track"].tkv2.on{
+      display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:8px var(--edge) 24px;
+    }
+    #menu .tkv2 .tk2-hero{flex:none;min-height:0;}
+    #menu .tkv2 .tk2-hero-in{position:relative;inset:auto;flex-direction:column;align-items:stretch;gap:14px;padding:18px;}
+    #menu .tkv2 .tk2-veil{background:linear-gradient(180deg,rgba(9,5,17,.55),rgba(9,5,17,.92));}
+    #menu .tkv2 .tk2-id{max-width:none;}
+    #menu .tkv2 .tk2-side{width:100%;}
+    #menu .tkv2 .tk2-stars{text-align:left;}
+    #menu .tkv2 .tk2-below{flex:none;display:block;min-height:0;}
+    #menu .tkv2 .tk2-gridwrap{overflow:visible;height:auto;padding-right:0;}
+    #menu .tkv2 .tk2-list-head{position:static;background:none;padding-bottom:10px;}
+    #menu .tkv2 .tk2-list-head span{display:none;}
+  }
+  @media (max-width:620px){
+    #menu .tkv2 #trackStats{grid-template-columns:repeat(2,minmax(0,1fr));}
+    #menu .tkv2 #tracks{grid-template-columns:1fr 1fr;gap:12px 10px;}
+    #menu .tkv2 #tracks .tk{aspect-ratio:16/11;}
+    #menu .tkv2 #tracks .tk span{font-size:13.5px;bottom:19px;}
+    #menu .tkv2 #tracks .tk .tkstars{font-size:9px;letter-spacing:1px;}
+    #menu .tkv2 #tracks .tk small{font-size:10.5px;padding:2px 7px;}
+    #menu .tkv2 #tracks .tk:is(.done,.hit)::after{font-size:10px;padding:2px 7px;}
+    #menu .tkv2 #btnTrackGo{height:48px;font-size:16px;}
+  }

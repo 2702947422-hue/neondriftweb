@@ -4,6 +4,10 @@
   function paintTrackPane() {
     // 小图第一次进来时才画，之后不再重画
     for (const el of $('tracks').children) {
+      if (!el.classList || !el.dataset || !el.dataset.track) continue;
+      if (!el.querySelector('.tk-scrim')) {
+        el.insertAdjacentHTML('afterbegin', '<i class="tk-scrim" aria-hidden="true"></i>');
+      }
       if (!el.querySelector('canvas')) el.prepend(trackThumb(el.dataset.track, 440));
     }
     const t = carState.track, def = TRACK_DEFS[t] || {}, info = TRACK_PAR[t] || {};
@@ -11,8 +15,37 @@
     setText($('trackName'), tight(def.name || t));
     setText($('trackKicker'), (def.kicker || '').split('·')[0].trim());
     setText($('trackSub'), (info.note || '').split(' · ').join('，') + '。');
+    const starEl = $('trackStars');
+    if (starEl) {
+      const n = (typeof TRACK_STARS !== 'undefined' && TRACK_STARS[t]) || 3;
+      starEl.textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
+      starEl.title = `难度 ${n} 星`;
+    }
     const art = $('trackArt');
-    if (art.dataset.track !== t) { art.dataset.track = t; drawTrackPreview(art, t); }
+    // Hero 是宽幅，按实际盒子分辨率重设画布，避免 object-fit 把走线裁掉
+    const sizeHeroArt = () => {
+      const w = art.clientWidth, h = art.clientHeight;
+      if (w < 10 || h < 10) return false;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (art.width !== W || art.height !== H) { art.width = W; art.height = H; return true; }
+      return false;
+    };
+    if (!art.dataset.ro && window.ResizeObserver) {
+      art.dataset.ro = '1';
+      let raf = 0;
+      new ResizeObserver(() => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          if (sizeHeroArt() && art.dataset.track) drawTrackPreview(art, art.dataset.track);
+        });
+      }).observe(art);
+    }
+    const heroResized = sizeHeroArt();
+    if (art.dataset.track !== t || heroResized) {
+      art.dataset.track = t;
+      drawTrackPreview(art, t);
+    }
     $('trackStats').innerHTML =
       factHtml('目标时间', fmtPar(par)) +
       factHtml('你的最好', best === Infinity ? '--' : fmtPar(best), best <= par ? 'gold' : '') +

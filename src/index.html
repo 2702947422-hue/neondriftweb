@@ -395,36 +395,51 @@
       </aside>
     </section>
 
-    <section class="pane sheet" data-pane="track">
-      <div class="trk">
+    <section class="pane sheet tkv2" data-pane="track">
+      <div class="tk2-hero">
         <canvas class="trk-art" id="trackArt" width="880" height="400"></canvas>
-        <p class="spec-tag" id="trackKicker"></p>
-        <h1 class="spec-name" id="trackName"></h1>
-        <p class="spec-txt" id="trackSub"></p>
-        <dl class="facts" id="trackStats"></dl>
-        <button class="solid big" id="btnTrackGo" type="button">进入比赛</button>
-        <h3>本赛道排行</h3>
-        <ol class="board" id="menuBoard"></ol>
-      </div>
-      <div class="trk-list">
-        <div class="tracks" id="tracks">
-          <div class="md tk sel" data-track="neon"><span>霓虹湾</span><small></small></div>
-          <div class="md tk" data-track="circuit"><span>赛车场</span><small></small></div>
-          <div class="md tk" data-track="bridge"><span>海上大桥</span><small></small></div>
-          <div class="md tk" data-track="park"><span>游乐场</span><small></small></div>
-          <div class="md tk" data-track="ice"><span>冰雪世界</span><small></small></div>
-          <div class="md tk" data-track="xiangyuan"><span>古城襄垣</span><small></small></div>
-          <div class="md tk" data-track="coast"><span>黄金海岸</span><small></small></div>
-          <div class="md tk" data-track="skycity"><span>天空之城</span><small></small></div>
-          <div class="md tk" data-track="akina"><span>秋名山</span><small></small></div>
-          <div class="md tk" data-track="akina2"><span>夜樱山</span><small></small></div>
-          <div class="md tk" data-track="ocean"><span>海底世界</span><small></small></div>
-          <div class="md tk" data-track="factory"><span>废旧工厂</span><small></small></div>
-          <div class="md tk" data-track="volcano"><span>熔岩火山</span><small></small></div>
-          <div class="md tk" data-track="moon"><span>月球基地</span><small></small></div>
-          <div class="md tk" data-track="candy"><span>糖果王国</span><small></small></div>
+        <i class="tk2-veil" aria-hidden="true"></i>
+        <div class="tk2-hero-in">
+          <div class="tk2-id">
+            <p class="spec-tag" id="trackKicker"></p>
+            <h1 class="spec-name" id="trackName"></h1>
+            <p class="spec-txt" id="trackSub"></p>
+          </div>
+          <div class="tk2-side">
+            <i class="tk2-stars" id="trackStars" aria-label="难度星级"></i>
+            <dl class="facts" id="trackStats"></dl>
+            <button class="solid big" id="btnTrackGo" type="button">进入比赛</button>
+          </div>
         </div>
-        <p class="note">选一张图，再点左边「进入比赛」开跑；图名旁边是目标时间，跑进去就算达标。</p>
+      </div>
+      <div class="tk2-below">
+        <div class="trk-list tk2-gridwrap">
+          <div class="tk2-list-head">
+            <h3>全部赛道</h3>
+            <span>点卡片选中，再按「进入比赛」开跑；角标时间为 3 圈目标成绩</span>
+          </div>
+          <div class="tracks" id="tracks">
+            <div class="md tk sel" data-track="neon"><span>霓虹湾</span><small></small></div>
+            <div class="md tk" data-track="circuit"><span>赛车场</span><small></small></div>
+            <div class="md tk" data-track="bridge"><span>海上大桥</span><small></small></div>
+            <div class="md tk" data-track="park"><span>游乐场</span><small></small></div>
+            <div class="md tk" data-track="ice"><span>冰雪世界</span><small></small></div>
+            <div class="md tk" data-track="xiangyuan"><span>古城襄垣</span><small></small></div>
+            <div class="md tk" data-track="coast"><span>黄金海岸</span><small></small></div>
+            <div class="md tk" data-track="skycity"><span>天空之城</span><small></small></div>
+            <div class="md tk" data-track="akina"><span>秋名山</span><small></small></div>
+            <div class="md tk" data-track="akina2"><span>夜樱山</span><small></small></div>
+            <div class="md tk" data-track="ocean"><span>海底世界</span><small></small></div>
+            <div class="md tk" data-track="factory"><span>废旧工厂</span><small></small></div>
+            <div class="md tk" data-track="volcano"><span>熔岩火山</span><small></small></div>
+            <div class="md tk" data-track="moon"><span>月球基地</span><small></small></div>
+            <div class="md tk" data-track="candy"><span>糖果王国</span><small></small></div>
+          </div>
+        </div>
+        <aside class="tk2-board">
+          <h3>本赛道排行</h3>
+          <ol class="board" id="menuBoard"></ol>
+        </aside>
       </div>
     </section>
 
