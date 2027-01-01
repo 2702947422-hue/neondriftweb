@@ -357,6 +357,142 @@ def impact(sec=1.6):
     return np.stack([low + lp(noise(n), 1800) * np.exp(-t / 0.35) * 0.22 for _ in range(2)]) * 0.6
 
 
+# ---------------------------------------------------------------- DJ 音色
+
+VOWEL = {'a': (800, 1200, 2700), 'e': (530, 1840, 2600), 'i': (320, 2300, 3000), 'o': (460, 860, 2600), 'u': (340, 760, 2400)}
+
+
+def vox(m, gate, vowel='a', prev=None, r=0.08, det=0.1, breath=0.05):
+    """人声切片：锯齿波过三个共振峰，没有歌词，只有“啊、哦”的口型。"""
+    amp = adsr(gate, 0.012, 0.5, 0.75, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    pitch = m - 0.9 * np.exp(-t / 0.03) + 0.13 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.15) / 0.2, 0, 1)
+    if prev is not None:
+        pitch = pitch + (prev - m) * np.exp(-t / 0.03)
+    out = []
+    for ds in ((-det, 0.02), (-0.02, det)):
+        x = sum(osc('saw', hz(pitch + d), n) for d in ds) * 0.5 + breath * noise(n)
+        y = sum(g * bp(x, f * 0.88, f * 1.13, 1) for f, g in zip(VOWEL[vowel], (1.0, 0.75, 0.4)))
+        out.append(y + 0.12 * lp(x, 500))
+    return np.stack(out) * amp * 1.1
+
+
+def shout(m=57, dec=0.2, voices=5):
+    """一群人喊一声“嘿”：音高先冲后落，开头带气声。"""
+    n = int(0.55 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((2, n))
+    for i in range(voices):
+        late = rng.random() * 0.018
+        pitch = m + (i - voices // 2) * 2.3 + 3.5 * np.exp(-((t - 0.07) / 0.06) ** 2) - 9 * np.clip(t - 0.12, 0, 1)
+        x = osc('saw', hz(pitch), n)
+        glide = np.clip(t / 0.16, 0, 1)
+        y = bp(x, 440, 640, 1) + 0.8 * (bp(x, 1600, 1900, 1) * (1 - glide) + bp(x, 2000, 2400, 1) * glide) + 0.3 * bp(x, 2500, 3100, 1)
+        y = y * np.clip((t - 0.025 - late) / 0.02, 0, 1) * np.exp(-np.maximum(t - 0.1, 0) / dec)
+        out += pan(y + 0.25 * bp(noise(n), 900, 4500, 1) * np.exp(-((t - 0.02) / 0.02) ** 2), (i / max(voices - 1, 1) - 0.5) * 1.4)
+    out[:, -400:] *= np.linspace(1, 0, 400)
+    return np.tanh(out / voices * 3.2) * 0.8
+
+
+def scratch(moves, step, tone=150):
+    """搓碟：一小段“啊”声来回变速播放。moves 是每一下的 (占几个十六分, 走多远)，负数往回搓。"""
+    m = int(0.5 * SR)
+    t = np.arange(m) / SR
+    src = osc('saw', tone * (1 + 0.5 * np.exp(-t / 0.05)), m, 0)
+    src = sum(bp(src + 0.5 * np.random.default_rng(7).standard_normal(m), f * 0.8, f * 1.25, 1) for f in (700, 1250, 2600))
+    pos, amp, at = [], [], 0.05
+    for ln, dist in moves:
+        k = int(ln * step * SR)
+        u = np.linspace(0, 1, k, endpoint=False)
+        pos.append(at + dist * (0.5 - 0.5 * np.cos(np.pi * u)))
+        amp.append(np.sin(np.pi * u) ** 0.6)
+        at = min(max(at + dist, 0.0), 0.45)
+    x = np.interp(np.concatenate(pos) * SR, np.arange(m), src) * np.concatenate(amp)
+    return pan(np.tanh(hp(x, 250) * 2.2) * 0.7, 0.1)
+
+
+def siren(sec, lo=520, hi=1250, rate=2.0):
+    """舞池警笛，越到后面越响。"""
+    n = int(sec * SR)
+    t = np.arange(n) / SR
+    x = osc('square', lo * (hi / lo) ** (0.5 - 0.5 * np.cos(2 * np.pi * rate * t)), n)
+    e = np.linspace(0.15, 1, n)
+    e[-400:] *= np.linspace(1, 0, 400)
+    return pan(lp(hp(x, 400), 3800) * e * 0.3, 0)
+
+
+def donk(m, gate=0.1, index=3.2, ratio=2.0, p=0.0, r=0.1):
+    """弹跳贝斯的“咚”：短促的调频金属声，下面垫正弦。"""
+    amp = adsr(gate, 0.002, 0.16, 0.3, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    f = float(hz(m))
+    ph = 2 * np.pi * np.cumsum(f * (1 + 0.6 * np.exp(-t / 0.008))) / SR
+    x = np.sin(ph + index * np.exp(-t / 0.06) * np.sin(ratio * ph)) + 0.35 * np.sin(2 * ph + 1.5 * np.exp(-t / 0.03) * np.sin(3 * ph))
+    return pan(np.tanh(x * 1.5) * amp * 0.55, p)
+
+
+def logdrum(m, gate=0.25, r=0.1):
+    """圆木鼓贝斯：音高往下坠，木头味的起音。"""
+    amp = adsr(gate, 0.003, 0.45, 0.35, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    ph = 2 * np.pi * np.cumsum(hz(m + 5 * np.exp(-t / 0.03))) / SR
+    x = np.sin(ph + 1.8 * np.exp(-t / 0.05) * np.sin(2 * ph)) + 0.25 * np.sin(3 * ph) * np.exp(-t / 0.08)
+    return np.stack([np.tanh(x * 2.0) * amp] * 2) * 0.62
+
+
+def zheng(m, gate=0.3, p=0.0, bend=0.0):
+    """拨弦（古筝味）：噪声激励的延迟线，越往后越暗。"""
+    n = int(1.5 * SR)
+    f = float(hz(m))
+    d = SR / f
+    k = int(d - 0.5)
+    w = d - k                                       # 小数延迟落在 0.5～1.5，再分给三个抽头
+    taps = np.array([max(0.0, 1 - w), 1 - abs(1 - w), max(0.0, w - 1)])
+    a = np.zeros(k + 3)
+    a[0] = 1
+    a[k:k + 3] -= taps * 0.994 ** (110 / f * 2)
+    burst = np.zeros(n)
+    burst[:k + 1] = lp(np.random.default_rng(int(m)).uniform(-1, 1, k + 1), min(5200, f * 9))
+    x = lfilter([1], a, burst)
+    t = np.arange(n) / SR
+    x = x / (np.max(np.abs(x)) + 1e-9) * np.exp(-t / 0.5) * np.where(t > gate + 0.25, np.exp(-(t - gate - 0.25) / 0.12), 1)
+    x[-400:] *= np.linspace(1, 0, 400)
+    return pan(hp(x, 120) * 0.75, p)
+
+
+def piano(m, gate, r=0.14, p=0.0, hard=1.0):
+    """舞曲钢琴：硬而亮，和弦切得短。"""
+    amp = adsr(gate, 0.002, 0.9, 0.3, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    f = float(hz(m))
+    x = np.zeros(n)
+    for k in range(1, 13):
+        fk = f * k * np.sqrt(1 + 0.0006 * k * k)
+        if fk > 14000:
+            break
+        x += np.sin(2 * np.pi * fk * t + k) * k ** -(1.35 - 0.3 * hard) * np.exp(-t * (0.8 + 0.55 * k))
+    x += 0.15 * bp(noise(n), 1500, 5000, 1) * np.exp(-t / 0.006)
+    return pan(np.tanh(x * 0.8) * amp * 0.6, p)
+
+
+def flute(m, gate, prev=None, r=0.12):
+    """笛子味的主奏：气声 + 慢颤音，音头从下面滑上来。"""
+    amp = adsr(gate, 0.03, 0.6, 0.85, r)
+    n = len(amp)
+    t = np.arange(n) / SR
+    pitch = m - 0.7 * np.exp(-t / 0.035) + 0.22 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.18) / 0.2, 0, 1)
+    if prev is not None:
+        pitch = pitch + (prev - m) * np.exp(-t / 0.025)
+    ph = 2 * np.pi * np.cumsum(hz(pitch)) / SR
+    x = np.sin(ph) + 0.42 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph) + 0.07 * np.sin(4 * ph)
+    f = float(hz(m))
+    return pan((x + 0.5 * bp(noise(n), f * 0.9, min(f * 2.2, 15000), 1)) * amp * 0.42, 0)
+
+
 # ---------------------------------------------------------------- 效果
 
 @lru_cache(maxsize=None)

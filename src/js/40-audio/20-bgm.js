@@ -335,7 +335,27 @@
     { id: 'bgm17', name: '极光冲刺', style: '出神舞曲', url: musicURL('music/bgm17.m4a') },
     { id: 'bgm18', name: '午夜车库', style: '英式车库', url: musicURL('music/bgm18.m4a') },
     { id: 'bgm19', name: '弹簧底盘', style: '泽西俱乐部', url: musicURL('music/bgm19.m4a') },
-    { id: 'bgm20', name: '像素狂飙', style: '游戏机电子', url: musicURL('music/bgm20.m4a') }
+    { id: 'bgm20', name: '像素狂飙', style: '游戏机电子', url: musicURL('music/bgm20.m4a') },
+    { id: 'bgm21', name: '全场摇摆', style: 'DJ · 越南鼓', url: musicURL('music/bgm21.m4a') },
+    { id: 'bgm22', name: '主舞台', style: 'DJ · 大房间', url: musicURL('music/bgm22.m4a') },
+    { id: 'bgm23', name: '弹跳引擎', style: 'DJ · 墨尔本弹跳', url: musicURL('music/bgm23.m4a') },
+    { id: 'bgm24', name: '电流过载', style: 'DJ · 电音浩室', url: musicURL('music/bgm24.m4a') },
+    { id: 'bgm25', name: '未来弹跳', style: 'DJ · 未来浩室', url: musicURL('music/bgm25.m4a') },
+    { id: 'bgm26', name: '深夜低音', style: 'DJ · 拍击浩室', url: musicURL('music/bgm26.m4a') },
+    { id: 'bgm27', name: '迷幻隧道', style: 'DJ · 迷幻出神', url: musicURL('music/bgm27.m4a') },
+    { id: 'bgm28', name: '举起双手', style: 'DJ · 手摇舞曲', url: musicURL('music/bgm28.m4a') },
+    { id: 'bgm29', name: '极限狂欢', style: 'DJ · 快乐硬核', url: musicURL('music/bgm29.m4a') },
+    { id: 'bgm30', name: '地下仓库', style: 'DJ · 科技浩室', url: musicURL('music/bgm30.m4a') },
+    { id: 'bgm31', name: '重低音炮', style: 'DJ · 贝斯浩室', url: musicURL('music/bgm31.m4a') },
+    { id: 'bgm32', name: '热浪慢摇', style: 'DJ · 穆巴通', url: musicURL('music/bgm32.m4a') },
+    { id: 'bgm33', name: '草原夜色', style: 'DJ · 南非浩室', url: musicURL('music/bgm33.m4a') },
+    { id: 'bgm34', name: '日出主场', style: 'DJ · 大气浩室', url: musicURL('music/bgm34.m4a') },
+    { id: 'bgm35', name: '迪斯科滤镜', style: 'DJ · 法式浩室', url: musicURL('music/bgm35.m4a') },
+    { id: 'bgm36', name: '九零舞厅', style: 'DJ · 欧陆舞曲', url: musicURL('music/bgm36.m4a') },
+    { id: 'bgm37', name: '长安夜驰', style: 'DJ · 国风电音', url: musicURL('music/bgm37.m4a') },
+    { id: 'bgm38', name: '午夜摇摆', style: 'DJ · 中文慢摇', url: musicURL('music/bgm38.m4a') },
+    { id: 'bgm39', name: '低音风暴', style: 'DJ · 回响贝斯', url: musicURL('music/bgm39.m4a') },
+    { id: 'bgm40', name: '终场串烧', style: 'DJ · 混音串烧', url: musicURL('music/bgm40.m4a') }
   ];
   const LS_BGM = 'neondrift.bgm.v1';
   const BgmCfg = {

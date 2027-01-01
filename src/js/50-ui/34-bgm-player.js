@@ -14,6 +14,17 @@
       rows.push(b);
     });
 
+    // 歌单只在自己的框里滚，把正在放的那首带到中间；换歌或重新打开设置页时才动，不和手动翻看抢
+    let shown = -1;
+    const reveal = () => {
+      const row = rows[MenuBGM.idx];
+      if (!list.clientHeight) { shown = -1; return; }
+      if (shown === MenuBGM.idx) return;
+      shown = MenuBGM.idx;
+      if (row.offsetTop < list.scrollTop || row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    };
+    new ResizeObserver(reveal).observe(list);
+
     const paint = () => {
       const s = MenuBGM.song(), inMenu = $('menu').classList.contains('on');
       const byMap = !inMenu && BgmCfg.race === 'map';
@@ -30,6 +41,7 @@
         b.classList.toggle('on', i === MenuBGM.idx);
         b.setAttribute('aria-pressed', String(i === MenuBGM.idx));
       });
+      reveal();
       document.querySelectorAll('[data-bgmloop]').forEach((el) => el.classList.toggle('on', el.dataset.bgmloop === BgmCfg.loop));
       document.querySelectorAll('[data-bgmrace]').forEach((el) => el.classList.toggle('on', el.dataset.bgmrace === BgmCfg.race));
     };

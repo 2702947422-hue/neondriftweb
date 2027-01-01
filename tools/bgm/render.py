@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""渲染背景歌曲 4～20 到 music/，并把 music/ 里全部歌曲的大小和 MD5 登记进 src/media-remote.json。
+"""渲染背景歌曲 4～40 到 music/，并把 music/ 里全部歌曲的大小和 MD5 登记进 src/media-remote.json。
 
 用法：python tools/bgm/render.py            渲染全部（每首一个进程）
       python tools/bgm/render.py bgm5       只渲染一首
@@ -21,8 +21,9 @@ LIST = ROOT / 'src' / 'media-remote.json'
 
 def catalog():
     import beats
+    import dj
     import songs
-    return {**songs.SONGS, **beats.SONGS}
+    return {**songs.SONGS, **beats.SONGS, **dj.SONGS}
 
 
 def encode(pcm, out, sr):

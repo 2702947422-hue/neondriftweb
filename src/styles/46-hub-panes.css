@@ -128,7 +128,7 @@
   #menu .bgmbar button{flex:none;width:42px;height:42px;display:grid;place-items:center;}
   #menu .bgmbar button:hover{color:var(--ember);}
   #menu .bgmbar svg{width:20px;height:20px;}
-  #menu .bgmlist{display:block;max-width:none;max-height:none;margin:0 0 8px;padding:0;border:0;background:none;}
+  #menu .bgmlist{display:block;position:relative;max-width:none;max-height:min(460px,56vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent;margin:0 0 8px;padding:0;border:0;background:none;}
   #menu .bgmlist button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:34px;padding:7px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:14px;color:var(--dim);}
   #menu .bgmlist button:hover{color:var(--salt);}
   #menu .bgmlist button:is(.on,.sel){color:var(--ember);font-weight:700;}
