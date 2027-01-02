@@ -5,7 +5,9 @@
     cd /content/ace && uv sync --python 3.12
     MPLBACKEND=agg .venv/bin/python vocal.py make     # 每首出两版，存到 /content/songs
     MPLBACKEND=agg .venv/bin/python vocal.py check    # 语音识别核对唱词，给每版打分
-    MPLBACKEND=agg .venv/bin/python vocal.py pack bgm41=A bgm42=B ...   # 挑好的版本统一响度、编码
+    MPLBACKEND=agg .venv/bin/python vocal.py pack     # 两版都统一响度、编码到 /content/music
+Colab 断开后文件就没了，做完马上下载。挑好的版本改名成 bgmN.m4a 放进 music/，再执行 render.py --list 登记。
+目前歌单里用的版本：41A、42A、43B、44B、45B、46B（A、B 依次对应 seeds 里的两个数）。
 """
 import json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -278,8 +280,10 @@ def make(only):
     from acestep.handler import AceStepHandler
     from acestep.llm_inference import LLMHandler
     from acestep.inference import GenerationParams, GenerationConfig, generate_music
+    from acestep.model_downloader import ensure_main_model
 
     root = Path('/content/ace')
+    print(ensure_main_model(root / 'checkpoints'), flush=True)
     llm, dit = LLMHandler(), AceStepHandler()
     # 先载入歌词模型并直接放进显存，否则 12GB 内存会被撑爆
     print(llm.initialize(checkpoint_dir=str(root / 'checkpoints'), lm_model_path='acestep-5Hz-lm-1.7B',
@@ -328,7 +332,10 @@ def check(only):
             x, sr = sf.read(f)
             m = x.mean(1)
             o = asr({'raw': resample_poly(m, 1, 3).astype(np.float32), 'sampling_rate': 16000}, return_timestamps=True,
-                    generate_kwargs={'language': s['lang'], 'task': 'transcribe'})
+                    generate_kwargs={'language': s['lang'], 'task': 'transcribe', 'condition_on_prev_tokens': False,
+                                     # 前奏和哼唱会让识别卡在同一个字上，重复太多就换温度重来
+                                     'temperature': (0.0, 0.2, 0.4, 0.6, 0.8, 1.0), 'compression_ratio_threshold': 1.8,
+                                     'logprob_threshold': -1.0, 'no_speech_threshold': 0.6})
             got = norm(o['text'])
             hit = sum(b.size for b in difflib.SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks())
             lev = [round(float(10 * np.log10((m[k:k + sr * 10] ** 2).mean() + 1e-9)), 1) for k in range(0, len(m) - sr * 5, sr * 10)]
@@ -338,8 +345,8 @@ def check(only):
             print('  ' + ' / '.join(f"{c['timestamp'][0]:.0f} {c['text'].strip()}" for c in o['chunks']), flush=True)
 
 
-def pack(picks):
-    """挑好的版本：-16 LUFS、编码后峰值 < 0.97、192k AAC，和其余背景歌一致。"""
+def pack(only):
+    """两版都处理：-16 LUFS、编码后峰值 < 0.97、192k AAC，和其余背景歌一致。"""
     import numpy as np, soundfile as sf
     dst = Path('/content/music'); dst.mkdir(exist_ok=True)
 
@@ -347,14 +354,15 @@ def pack(picks):
         e = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(path), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
         return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1])
 
-    for pick in picks:
-        name, v = pick.split('=')
-        src, out = OUT / f'{name}{v}.flac', dst / f'{name}.m4a'
+    for src in sorted(OUT.glob('*.flac')):
+        if only and src.stem[:-1] not in only:
+            continue
+        out = dst / f'{src.stem}.m4a'
         x, sr = sf.read(src)
         loud = np.flatnonzero(np.abs(x).max(1) > 1e-3)          # 去掉首尾静音
         x = x[loud[0]:loud[-1] + 1]
         n = int(sr * .01); x[:n] *= np.linspace(0, 1, n)[:, None]
-        n = int(sr * 1.5); x[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5
+        n = int(sr * 3); x[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5
         sf.write('/content/t.wav', x, sr, subtype='FLOAT')
         gain = 10 ** ((-16 - lufs('/content/t.wav')) / 20)
         ceil = .94
@@ -369,7 +377,7 @@ def pack(picks):
             if peak < .97 or ceil < .6:
                 break
             ceil -= .05
-        print(json.dumps(dict(name=name, v=v, sec=round(len(x) / sr, 1), lufs=lufs(out), peak=round(peak, 3), size=os.path.getsize(out))), flush=True)
+        print(json.dumps(dict(name=src.stem, sec=round(len(x) / sr, 1), lufs=lufs(out), peak=round(peak, 3), size=os.path.getsize(out))), flush=True)
 
 
 if __name__ == '__main__':
